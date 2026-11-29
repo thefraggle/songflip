@@ -1,3 +1,2 @@
-- International Character & Script Support: Preserved title and artist formatting for non-Latin writing systems during playlist deduplication and matching.
-- Link & Redirect Validation: Strengthened address verification across routing paths to block unsupported or malformed links.
-- Resolver Performance & Precision: Improved search accuracy across streaming catalogs and removed redundant full downloads for shortlinks.
+- SoundCloud App Links & Shortlinks: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
+- Share-Sheet Quick Picker: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.

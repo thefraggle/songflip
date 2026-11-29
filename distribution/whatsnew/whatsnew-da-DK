@@ -1,2 +1,2 @@
-- Understøttelse af internationale tegn og skrifttyper: Formateringen af titler og kunstnere er blevet bevaret for ikke-latinske skrivesystemer under deduplikering og matchning af spillelister.
-- Validering af links og omdirigeringer: Styrket adressebekræftelse på tværs af routingstier for at blokere links, der ikke understøttes, eller som er forkert opbygget.
+- SoundCloud-applinks og korte links: SoundCloud-links er blevet ændret til standard-HTTPS-applinks for at sikre, at afspilleren indlæses pålideligt, og at `on.soundcloud.com` og dynamiske korte links er blevet styrket mod for tidlig afslutning og cache-poisoning.
+- Hurtigvælger til delingsark: Når du deler et link fra den aktuelt valgte standardafspiller, åbnes nu automatisk destinationsvælgeren, så lytterne kan vælge en anden streamingtjeneste i stedet for at blive sendt tilbage.

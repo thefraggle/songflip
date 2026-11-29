@@ -1,2 +1,1 @@
-- Prise en charge des caractères et des écritures internationaux : la mise en forme du titre et de l’artiste a été conservée pour les systèmes d’écriture non latins lors de la déduplication et de la mise en correspondance des playlists.
-- Validation des liens et des redirections : renforcement de la vérification des adresses sur les chemins de routage afin de bloquer les liens non pris en charge ou mal formés.
+- Liens d’application et liens courts SoundCloud : remplacement des liens SoundCloud par des liens d’application HTTPS standard pour un chargement fiable du lecteur, et renforcement de « on.soundcloud.com » et du déploiement des liens courts dynamiques contre les fermetures prématurées et l’empoisonnement du cache.

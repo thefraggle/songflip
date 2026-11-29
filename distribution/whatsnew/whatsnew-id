@@ -1,3 +1,1 @@
-- Dukungan Karakter & Aksara Internasional: Format judul dan artis untuk sistem penulisan non-Latin dipertahankan selama deduplikasi dan pencocokan daftar putar.
-- Validasi Tautan & Pengalihan: Penguatan verifikasi alamat di seluruh jalur perutean untuk memblokir tautan yang tidak didukung atau salah format.
-- Performa & Presisi Resolver: Meningkatkan akurasi pencarian di seluruh katalog streaming dan menghilangkan unduhan penuh yang berlebihan untuk tautan pendek.
+- Tautan Aplikasi & Tautan Pendek SoundCloud: Mengganti tautan SoundCloud menjadi Tautan Aplikasi HTTPS standar untuk pemuatan pemutar yang andal dan memperkuat `on.soundcloud.com` serta ekspansi tautan pendek dinamis untuk mencegah penghentian dini dan perusakan cache.

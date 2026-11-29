@@ -1,2 +1,1 @@
-- Suporte a caracteres e sistemas de escrita internacionais: a formatação do título e do artista para sistemas de escrita não latinos foi preservada durante a remoção de duplicatas e a correspondência de playlists.
-- Validação de links e redirecionamentos: reforçamos a verificação de endereços em todos os caminhos de roteamento para bloquear links não compatíveis ou malformados.
+- Links de aplicativos e links curtos do SoundCloud: os links do SoundCloud foram alterados para links de aplicativos HTTPS padrão para garantir um carregamento confiável do reprodutor e uma expansão reforçada de `on.soundcloud.com` e de links curtos dinâmicos contra encerramento prematuro e envenenamento de cache.

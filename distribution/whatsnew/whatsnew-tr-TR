@@ -1,2 +1,1 @@
-- Uluslararası Karakter ve Yazı Dili Desteği: Çalma listesi yinelenen öğeleri kaldırma ve eşleştirme işlemleri sırasında Latin harfleri kullanmayan yazı sistemleri için başlık ve sanatçı biçimlendirmesi korundu.
-- Bağlantı ve Yönlendirme Doğrulaması: Desteklenmeyen veya hatalı biçimlendirilmiş bağlantıları engellemek için yönlendirme yollarındaki adres doğrulaması güçlendirildi.
+- SoundCloud Uygulama Bağlantıları ve Kısa Bağlantılar: Oynatıcının güvenilir bir şekilde yüklenmesi için SoundCloud bağlantıları standart HTTPS Uygulama Bağlantıları ile değiştirildi ve erken sonlandırmaya ve önbellek zehirlenmesine karşı `on.soundcloud.com` ve dinamik kısa bağlantı genişletmesi güçlendirildi.

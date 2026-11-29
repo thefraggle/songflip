@@ -1,4 +1,2 @@
-- SoundCloud App Links & Shortlinks: Improved SoundCloud playback links and shortlink resolution for reliable cross-platform routing.
-- Smart Share Picker: Sharing a track from your default player now opens the destination picker instead of bouncing back.
-- Clear Search Notices: Shows a transparent notice whenever a track opens via catalog search fallback.
-- Resilience & Security: Added adaptive endpoint cooldowns and fail-closed local storage encryption.
+- SoundCloud App Links & Shortlinks: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
+- Share-Sheet Quick Picker: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.

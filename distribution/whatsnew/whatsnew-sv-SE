@@ -1,2 +1,1 @@
-- Stöd för internationella tecken och skriftsystem: Formateringen av titlar och artister för icke-latinska skriftsystem har bevarats under borttagning av dubbletter och matchning av spellistor.
-- Validering av länkar och omdirigeringar: Förbättrad adressverifiering över olika vägar för att blockera länkar som inte stöds eller som är felaktigt formaterade.
+- Applänkar och kortlänkar till SoundCloud: Bytt ut SoundCloud-länkar till vanliga HTTPS-applänkar för pålitlig laddning av spelaren och förstärkt ”on.soundcloud.com” och dynamisk expansion av kortlänkar mot för tidig avslutning och cacheförgiftning.

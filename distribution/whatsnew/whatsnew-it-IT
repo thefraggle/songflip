@@ -1,2 +1,1 @@
-- Supporto di caratteri e sistemi di scrittura internazionali: durante la deduplicazione e l'abbinamento delle playlist, è stata mantenuta la formattazione di titoli e artisti per i sistemi di scrittura non latini.
-- Convalida dei link e dei reindirizzamenti: abbiamo rafforzato la verifica degli indirizzi lungo i percorsi di routing per bloccare i link non supportati o con formati errati.
+- Link e shortlink dell'app SoundCloud: i link di SoundCloud sono stati sostituiti con link dell'app HTTPS standard per garantire un caricamento affidabile del lettore e una maggiore protezione di `on.soundcloud.com` e dell'espansione degli shortlink dinamici contro l'interruzione prematura e il cache poisoning.

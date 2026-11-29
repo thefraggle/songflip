@@ -1,2 +1,1 @@
-- Obsługa znaków i pism międzynarodowych: zachowano formatowanie tytułów i wykonawców w przypadku pism nielacińskich podczas usuwania duplikatów z playlist i dopasowywania.
-- Weryfikacja linków i przekierowań: Wzmocniona weryfikacja adresów na wszystkich ścieżkach routingu w celu blokowania nieobsługiwanych lub nieprawidłowo sformatowanych linków.
+- Linki do aplikacji SoundCloud i skrócone linki: Zmieniono linki SoundCloud na standardowe linki do aplikacji HTTPS, aby zapewnić niezawodne ładowanie odtwarzacza, oraz wzmocniono adres „on.soundcloud.com” i dynamiczne rozwijanie skróconych linków w celu zapobiegania przedwczesnemu zamykaniu i atakom typu „cache poisoning”.

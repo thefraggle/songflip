@@ -1,4 +1,2 @@
-- Imported Playlist Reconversion: Reopening and reconverting previously imported playlist files from history now works seamlessly across any target streaming service.
-- Expanded Playlist Link Detection: Added support for `/browse/VL...` and `watch?list=` playlist URLs alongside updated track matching queries.
-- Acoustic Recognition Integrity (Monitoring Mode): Added optional device-integrity attestation for acoustic recognition token requests with graceful fallback so unconfigured and offline builds remain unaffected.
-- Upgrade Dialog & Purchase Telemetry Stability: Preserved active purchase dialog state throughout transaction completion to ensure reliable event reporting and entitlement storage updates.
+- SoundCloud App Links & Shortlinks: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
+- Share-Sheet Quick Picker: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.

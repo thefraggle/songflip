@@ -1,2 +1,1 @@
-- Ondersteuning voor internationale tekens en schriften: de opmaak van titels en artiesten voor niet-Latijnse schriften is behouden tijdens het verwijderen van duplicaten en het matchen van afspeellijsten.
-- Validatie van links en omleidingen: Verbeterde adresverificatie via routeringspaden om niet-ondersteunde of onjuist opgestelde links te blokkeren.
+- SoundCloud-applinks en korte links: SoundCloud-links zijn gewijzigd in standaard HTTPS-applinks voor betrouwbaar laden van de speler en versterkte `on.soundcloud.com` en dynamische uitbreiding van korte links tegen voortijdige beëindiging en cachevervuiling.

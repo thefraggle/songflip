@@ -1,3 +1,2 @@
-- Støtte for internasjonal karakter og manus: Bevart tittel- og artistformatering for ikke-latinske skriftsystemer under deduplisering og matching av spillelister.
-- Validering av lenke og omdirigering: Forsterket adresseverifisering på tvers av rutingsveier for å blokkere ustøttede eller feilformede lenker.
-- Resolver-ytelse og -presisjon: Forbedret søkenøyaktighet på tvers av strømmekataloger og fjernet overflødige fullstendige nedlastinger for korte lenker.
+- SoundCloud-applenker og korte lenker: Byttet SoundCloud-lenker til standard HTTPS-applenker for pålitelig avspillerinnlasting og herdet `on.soundcloud.com` og dynamisk kortlenkeutvidelse mot for tidlig avslutning og hurtigbufferforgiftning.
+- Hurtigvelger for delingsark: Når du deler en lenke fra den valgte standardspilleren, åpnes nå automatisk målvelgeren, slik at lyttere kan velge en annen strømmetjeneste i stedet for å måtte gå tilbake.

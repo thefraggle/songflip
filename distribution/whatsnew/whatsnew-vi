@@ -1,2 +1,1 @@
-- Hỗ trợ ký tự và hệ chữ viết quốc tế: Giữ nguyên định dạng tiêu đề và tên nghệ sĩ cho các hệ chữ viết không phải chữ Latinh trong quá trình xóa trùng lặp và đối sánh danh sách phát.
-- Xác thực liên kết & chuyển hướng: Tăng cường xác minh địa chỉ trên các đường dẫn định tuyến để chặn các liên kết không được hỗ trợ hoặc có định dạng sai.
+- Liên kết ứng dụng và liên kết rút gọn của SoundCloud: Đã chuyển các liên kết SoundCloud sang liên kết ứng dụng HTTPS tiêu chuẩn để đảm bảo trình phát tải ổn định, đồng thời tăng cường bảo mật cho "on.soundcloud.com" và mở rộng liên kết rút gọn động để chống lại việc chấm dứt sớm và tấn công làm nhiễm độc bộ nhớ đệm.

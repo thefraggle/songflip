@@ -1,2 +1,1 @@
-- Compatibilidad con caracteres y sistemas de escritura internacionales: se ha conservado el formato del título y del artista para los sistemas de escritura no latinos durante la deduplicación y la coincidencia de listas de reproducción.
-- Validación de enlaces y redireccionamientos: Se ha reforzado la verificación de direcciones en todas las rutas de enrutamiento para bloquear los enlaces no admitidos o mal formados.
+- Enlaces de la aplicación SoundCloud y enlaces cortos: Se han cambiado los enlaces de SoundCloud por enlaces de aplicación HTTPS estándar para que el reproductor se cargue de forma fiable y se han reforzado «on.soundcloud.com» y la expansión de enlaces cortos dinámicos para evitar la terminación prematura y el envenenamiento de la caché.

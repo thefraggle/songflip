@@ -1,4 +1,1 @@
-- SoundCloud App-Links & Kurz-Links: Zuverlässigeres Öffnen von SoundCloud-Links und verbesserte Kurz-Link-Auflösung.
-- Schnellwähler beim Teilen: Teilen aus dem eigenen Standard-Player öffnet direkt die Dienst-Auswahl statt Rücksprung.
-- Such-Hinweis: Ein Hinweis informiert klar, wenn statt eines Direkttreffers die Katalogsuche startet.
-- Resilienz & Sicherheit: Adaptive Abkühlzeiten und strikte lokale Verschlüsselung ergänzt.
+- SoundCloud App-Links & Kurz-Links: SoundCloud-Weiterleitungen nutzen nun standardmäßige HTTPS-App-Links für zuverlässiges Laden im Ziel-Player; die Auflösung von `on.soundcloud.com` und dynamischen Kurz-Links wurde gegen vorzeitigen Abbruch und Cache-Vergiftung gehärtet.
