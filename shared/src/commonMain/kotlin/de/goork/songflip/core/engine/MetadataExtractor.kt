@@ -181,8 +181,11 @@ class MetadataExtractor(
                         } else if (resp.status.isSuccess()) {
                             circuitBreaker.recordSuccess(host)
                             val oembed = json.decodeFromString<CommonOEmbedDto>(resp.bodyAsText())
-                            val rawTitle = oembed.title
                             val author = oembed.authorName
+                            var rawTitle = oembed.title
+                            if (!rawTitle.isNullOrEmpty() && !author.isNullOrBlank() && rawTitle.lowercase().endsWith(" by ${author.lowercase()}")) {
+                                rawTitle = rawTitle.dropLast(" by $author".length).trim()
+                            }
                             if (!rawTitle.isNullOrEmpty()) {
                                 val title = UrlUtils.cleanVideoTitle(rawTitle)
                                 return if (!author.isNullOrEmpty() && !title.contains(author, ignoreCase = true)) "$author $title" else title

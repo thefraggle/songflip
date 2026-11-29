@@ -100,6 +100,9 @@ class PackageUtilsTest {
         assertEquals("https://music.youtube.com/watch?v=123", PackageUtils.toNativeAppUri("youtubemusic://music.youtube.com/watch?v=123", "youtubeMusic"))
         assertEquals("https://music.youtube.com/watch?v=123", PackageUtils.toNativeAppUri("https://www.youtube.com/watch?v=123", "youtubeMusic"))
         assertEquals("https://music.youtube.com/watch?v=123", PackageUtils.toNativeAppUri("https://youtu.be/123", "youtubeMusic"))
+        assertEquals("https://soundcloud.com/vcl432/dark-light", PackageUtils.toNativeAppUri("https://soundcloud.com/vcl432/dark-light", "soundcloud"))
+        assertEquals("https://soundcloud.com/vcl432/dark-light", PackageUtils.toNativeAppUri("soundcloud://tracks/vcl432/dark-light", "soundcloud"))
+        assertEquals("https://soundcloud.com/search?q=Dark%20Light", PackageUtils.toNativeAppUri("soundcloud://search?q=Dark%20Light", "soundcloud"))
     }
 
     @Test

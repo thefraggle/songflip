@@ -44,6 +44,7 @@ object UrlUtils {
                 isHostOrSubdomain(host, "youtube.com") && path == "/redirect" -> parsed.parameters["q"]
                 (host == "l.facebook.com" || host == "lm.facebook.com") && path == "/l.php" -> parsed.parameters["u"]
                 host == "l.instagram.com" -> parsed.parameters["u"]
+                host.endsWith(".app.goo.gl") || host.endsWith(".page.link") -> parsed.parameters["link"]
                 else -> null
             }?.trim()
             if (candidate != null && (candidate.startsWith("https://", ignoreCase = true) || candidate.startsWith("http://", ignoreCase = true))) {
@@ -162,7 +163,10 @@ object UrlUtils {
 
         // 7. SoundCloud: soundcloud.com/{artist}/{track} or soundcloud.com/{artist}/sets/{set-slug}
         val soundCloudMatch = Regex("(?:https?://)?(?:www\\.|m\\.)?soundcloud\\.com/([a-zA-Z0-9_-]+)/(sets/[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+)").find(clean)
-        if (soundCloudMatch != null && soundCloudMatch.groupValues[1].lowercase() !in listOf("search", "discover", "upload", "you", "stream", "settings")) {
+        if (soundCloudMatch != null &&
+            !host.equals("on.soundcloud.com", ignoreCase = true) &&
+            soundCloudMatch.groupValues[1].lowercase() !in listOf("search", "discover", "upload", "you", "stream", "settings")
+        ) {
             val user = soundCloudMatch.groupValues[1]
             val pathOrTrack = soundCloudMatch.groupValues[2]
             return "https://soundcloud.com/$user/$pathOrTrack"
@@ -319,6 +323,7 @@ object UrlUtils {
             "tidal.link",
             "youtu.be",
             "on.soundcloud.com",
+            "soundcloud.app.goo.gl",
             "t.co",
             "bit.ly",
             "amzn.to",
@@ -527,7 +532,7 @@ object UrlUtils {
             isHostOrSubdomain(host, "deezer.com", "deezer.page.link") -> MusicPlatform.DEEZER
             isHostOrSubdomain(host, "tidal.com", "tidal.link") -> MusicPlatform.TIDAL
             isHostOrSubdomain(host, "amzn.to", "amzn.eu", "amzn.asia", "a.co") || isAmazonHost(host) -> MusicPlatform.AMAZON_MUSIC
-            isHostOrSubdomain(host, "soundcloud.com") -> MusicPlatform.SOUNDCLOUD
+            isHostOrSubdomain(host, "soundcloud.com", "soundcloud.app.goo.gl") -> MusicPlatform.SOUNDCLOUD
             isHostOrSubdomain(host, "bandcamp.com") -> MusicPlatform.BANDCAMP
             isHostOrSubdomain(host, "qobuz.com") || lower.startsWith("qobuzapp:") || lower.startsWith("qobuz:") -> MusicPlatform.QOBUZ
             isHostOrSubdomain(host, "beatport.com") -> MusicPlatform.BEATPORT
@@ -1190,18 +1195,32 @@ object UrlUtils {
     }
 
     fun toNativeSoundCloudUri(url: String): String {
-        if (url.startsWith("soundcloud:")) return url
         val trimmed = url.trim()
+        // SoundCloud's native custom scheme (com.soundcloud.android) only accepts numeric IDs (e.g. soundcloud://tracks:725908549).
+        // Text slugs and search queries must use HTTPS App Links so the app resolves them instead of showing "Unable to load link" (#299).
+        if (Regex("^soundcloud://(?:tracks|sounds|users|playlists)[:/]\\d+$", RegexOption.IGNORE_CASE).matches(trimmed)) {
+            return trimmed
+        }
+        val legacyTrackSlug = Regex("^soundcloud://tracks/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+)", RegexOption.IGNORE_CASE).find(trimmed)
+        if (legacyTrackSlug != null) {
+            return "https://soundcloud.com/${legacyTrackSlug.groupValues[1]}/${legacyTrackSlug.groupValues[2]}"
+        }
+        if (trimmed.startsWith("soundcloud://search", ignoreCase = true) && trimmed.contains("q=")) {
+            val query = trimmed.substringAfter("q=").substringBefore("&").substringBefore("#").trim()
+            if (query.isNotEmpty()) {
+                return "https://soundcloud.com/search?q=$query"
+            }
+        }
         if (trimmed.contains("soundcloud.com/search") && trimmed.contains("q=")) {
             val query = trimmed.substringAfter("q=").substringBefore("&").substringBefore("#").trim()
             if (query.isNotEmpty()) {
-                return "soundcloud://search?q=$query"
+                return "https://soundcloud.com/search?q=$query"
             }
         }
         val clean = trimmed.substringBefore("?")
-        val match = Regex("(?:https?://)?(?:www\\.|m\\.)?soundcloud\\.com/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+)").find(clean)
-        return if (match != null && match.groupValues[1].lowercase() !in listOf("search", "discover", "upload", "you", "stream")) {
-            "soundcloud://tracks/${match.groupValues[1]}/${match.groupValues[2]}"
+        val match = Regex("(?:https?://)?(?:www\\.|m\\.)?soundcloud\\.com/([a-zA-Z0-9_-]+)/(sets/[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+)").find(clean)
+        return if (match != null && match.groupValues[1].lowercase() !in listOf("search", "discover", "upload", "you", "stream", "settings")) {
+            "https://soundcloud.com/${match.groupValues[1]}/${match.groupValues[2]}"
         } else {
             url
         }

@@ -6,6 +6,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.head
 import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
 import kotlinx.coroutines.CancellationException
 
@@ -39,8 +40,8 @@ class ShortLinkResolver(
     }
 
     fun cacheResolvedShortLink(sourceUrl: String, resolvedUrl: String): String {
-        if (!UrlUtils.isSafeTargetUrl(resolvedUrl) && !UrlUtils.isShortLinkDomain(resolvedUrl)) {
-            return sourceUrl
+        if (!UrlUtils.isSafeTargetUrl(resolvedUrl) || UrlUtils.isShortLinkDomain(resolvedUrl)) {
+            return if (UrlUtils.isSafeTargetUrl(resolvedUrl)) resolvedUrl else sourceUrl
         }
         shortLinkLock.withLock {
             if (shortLinkResolutionCache.size >= 500 && !shortLinkResolutionCache.containsKey(sourceUrl)) {
@@ -53,6 +54,64 @@ class ShortLinkResolver(
 
     internal fun getCachedUrl(url: String): String? {
         return shortLinkLock.withLock { shortLinkResolutionCache[url] }
+    }
+
+    /**
+     * Extracts redirect targets embedded in HTML meta tags or canonical links
+     * when shortlink hosts (e.g. on.soundcloud.com) serve an HTML landing page instead of HTTP 3xx.
+     */
+    internal fun extractCanonicalUrlFromHtml(html: String): String? {
+        if (html.isBlank()) return null
+        val patterns = listOf(
+            Regex("""<meta\s+[^>]*?(?:property|name)=["']og:url["'][^>]*?content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta\s+[^>]*?content=["']([^"']+)["'][^>]*?(?:property|name)=["']og:url["']""", RegexOption.IGNORE_CASE),
+            Regex("""<link\s+[^>]*?rel=["']canonical["'][^>]*?href=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<link\s+[^>]*?href=["']([^"']+)["'][^>]*?rel=["']canonical["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta\s+[^>]*?http-equiv=["']refresh["'][^>]*?content=["'][^"']*?url=([^"';\s]+)""", RegexOption.IGNORE_CASE),
+        )
+        for (regex in patterns) {
+            val match = regex.find(html)?.groupValues?.getOrNull(1)?.trim()
+            if (!match.isNullOrBlank() && (match.startsWith("https://", ignoreCase = true) || match.startsWith("http://", ignoreCase = true))) {
+                return match.replace("&amp;", "&")
+            }
+        }
+        return null
+    }
+
+    private suspend fun resolveViaGetHop(originalUrl: String, currentUrl: String): GetHopOutcome {
+        val getResp = client.get(currentUrl) {
+            header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+        }
+        val rawLocation = getResp.headers["Location"]
+        var candidate = if (!rawLocation.isNullOrBlank()) {
+            resolveRelativeUrl(currentUrl, rawLocation)
+        } else {
+            getResp.request.url.toString()
+        }
+        if (candidate == currentUrl || UrlUtils.isShortLinkDomain(candidate)) {
+            val htmlCandidate = extractCanonicalUrlFromHtml(getResp.bodyAsText())
+                ?.let { resolveRelativeUrl(currentUrl, it) }
+            if (!htmlCandidate.isNullOrBlank() && isAllowedRedirectTarget(htmlCandidate)) {
+                candidate = htmlCandidate
+            }
+        }
+        val normalizedTarget = UrlUtils.normalizeUrl(candidate)
+        if (!isAllowedRedirectTarget(normalizedTarget)) {
+            return GetHopOutcome.Done(UrlUtils.normalizeUrl(originalUrl))
+        }
+        if (!UrlUtils.isShortLinkDomain(normalizedTarget)) {
+            return GetHopOutcome.Done(cacheResolvedShortLink(originalUrl, normalizedTarget))
+        }
+        return if (normalizedTarget != UrlUtils.normalizeUrl(currentUrl)) {
+            GetHopOutcome.NextHop(candidate)
+        } else {
+            GetHopOutcome.Done(normalizedTarget)
+        }
+    }
+
+    private sealed interface GetHopOutcome {
+        data class Done(val url: String) : GetHopOutcome
+        data class NextHop(val nextUrl: String) : GetHopOutcome
     }
 
     suspend fun resolveCanonicalUrl(url: String): String {
@@ -100,24 +159,18 @@ class ShortLinkResolver(
                     if (!UrlUtils.isShortLinkDomain(target)) {
                         return if (isAllowedRedirectTarget(target)) cacheResolvedShortLink(url, target) else UrlUtils.normalizeUrl(url)
                     }
-                    val getResp = client.get(currentUrl) {
-                        header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+                    when (val outcome = resolveViaGetHop(url, currentUrl)) {
+                        is GetHopOutcome.Done -> return outcome.url
+                        is GetHopOutcome.NextHop -> currentUrl = outcome.nextUrl
                     }
-                    val getTarget = UrlUtils.normalizeUrl(getResp.request.url.toString())
-                    return if (isAllowedRedirectTarget(getTarget)) cacheResolvedShortLink(url, getTarget) else UrlUtils.normalizeUrl(url)
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 try {
-                    val getResp = client.get(currentUrl) {
-                        header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+                    when (val outcome = resolveViaGetHop(url, currentUrl)) {
+                        is GetHopOutcome.Done -> return outcome.url
+                        is GetHopOutcome.NextHop -> currentUrl = outcome.nextUrl
                     }
-                    val target = UrlUtils.normalizeUrl(getResp.request.url.toString())
-                    if (!isAllowedRedirectTarget(target)) return UrlUtils.normalizeUrl(url)
-                    if (!UrlUtils.isShortLinkDomain(target)) {
-                        return cacheResolvedShortLink(url, target)
-                    }
-                    return target
                 } catch (inner: Exception) {
                     if (inner is CancellationException) throw inner
                     // Audit #D8: Do not poison memory cache with unresolvable shortlinks on network failure/offline

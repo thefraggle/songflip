@@ -155,13 +155,14 @@ class LinkCache(
         entries.remove(key)
         entries[key] = entry
 
+        val cleanPlatformKey = targetPlatformKey.substringBefore("_")
         ResolutionResult.Success(
             targetUrl = entry.targetUrl,
             platform = entry.platform,
             title = entry.title,
             artist = entry.artist,
             isAlbum = entry.isAlbum,
-            nativeAppUri = entry.nativeAppUri,
+            nativeAppUri = entry.nativeAppUri?.let { UrlUtils.toNativeAppUri(it, cleanPlatformKey) },
             thumbnailUrl = entry.thumbnailUrl
         )
     }

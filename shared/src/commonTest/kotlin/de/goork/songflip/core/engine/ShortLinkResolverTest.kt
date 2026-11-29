@@ -3,6 +3,7 @@ package de.goork.songflip.core.engine
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -97,5 +98,79 @@ class ShortLinkResolverTest {
 
         assertEquals(initial, result)
         assertNull(resolver.getCachedUrl(initial), "Unsafe redirect target must not be cached")
+    }
+
+    @Test
+    fun testOnSoundCloudHeadFailureFallsBackToGetLocationHeader() = runTest {
+        val mockEngine = MockEngine { request ->
+            val reqUrl = request.url.toString()
+            if (reqUrl.contains("on.soundcloud.com")) {
+                if (request.method == HttpMethod.Head) {
+                    respond(content = "", status = HttpStatusCode.MethodNotAllowed)
+                } else {
+                    respond(
+                        content = "",
+                        status = HttpStatusCode.Found,
+                        headers = headersOf(
+                            "Location",
+                            listOf("https://m.soundcloud.com/vcl432/dark-light?ref=clipboard&p=a&c=0")
+                        )
+                    )
+                }
+            } else {
+                respond(content = "OK", status = HttpStatusCode.OK)
+            }
+        }
+        val client = HttpClient(mockEngine) {
+            followRedirects = false
+        }
+        val resolver = ShortLinkResolver(client) { null }
+
+        val shortUrl = "https://on.soundcloud.com/abc123"
+        val resolved = resolver.resolveCanonicalUrl(shortUrl)
+
+        assertEquals("https://soundcloud.com/vcl432/dark-light", resolved)
+        assertEquals("https://soundcloud.com/vcl432/dark-light", resolver.getCachedUrl(shortUrl))
+    }
+
+    @Test
+    fun testOnSoundCloudHtmlCanonicalFallback() = runTest {
+        val mockEngine = MockEngine { request ->
+            if (request.method == HttpMethod.Head) {
+                respond(content = "", status = HttpStatusCode.NotFound)
+            } else {
+                respond(
+                    content = """<html><head><meta property="og:url" content="https://soundcloud.com/forss/flickermood" /></head></html>""",
+                    status = HttpStatusCode.OK
+                )
+            }
+        }
+        val client = HttpClient(mockEngine) {
+            followRedirects = false
+        }
+        val resolver = ShortLinkResolver(client) { null }
+
+        val shortUrl = "https://on.soundcloud.com/htmlHop"
+        val resolved = resolver.resolveCanonicalUrl(shortUrl)
+
+        assertEquals("https://soundcloud.com/forss/flickermood", resolved)
+        assertEquals("https://soundcloud.com/forss/flickermood", resolver.getCachedUrl(shortUrl))
+    }
+
+    @Test
+    fun testUnexpandedShortLinkOnHttp404DoesNotPoisonCache() = runTest {
+        val mockEngine = MockEngine { _ ->
+            respond(content = "Not Found", status = HttpStatusCode.NotFound)
+        }
+        val client = HttpClient(mockEngine) {
+            followRedirects = false
+        }
+        val resolver = ShortLinkResolver(client) { null }
+
+        val shortUrl = "https://on.soundcloud.com/DeadLink"
+        val result = resolver.resolveCanonicalUrl(shortUrl)
+
+        assertEquals(shortUrl, result)
+        assertNull(resolver.getCachedUrl(shortUrl), "Unresolved shortlink after HTTP 404 must not poison cache")
     }
 }

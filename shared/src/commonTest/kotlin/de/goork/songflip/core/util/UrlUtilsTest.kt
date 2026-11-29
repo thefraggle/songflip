@@ -164,6 +164,11 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isShortLinkDomain("https://tidal.link/12345"))
         assertTrue(UrlUtils.isShortLinkDomain("https://apple.co/abc"))
         assertTrue(UrlUtils.isShortLinkDomain("https://on.soundcloud.com/xyz123"))
+        assertTrue(UrlUtils.isShortLinkDomain("https://soundcloud.app.goo.gl/xyz"))
+        assertEquals(
+            "https://soundcloud.com/forss/flickermood",
+            UrlUtils.unwrapSocialRedirectUrl("https://soundcloud.app.goo.gl/?link=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood&apn=com.soundcloud.android")
+        )
         assertTrue(UrlUtils.isShortLinkDomain("https://www.shazam.com/track/558906383/stay"))
         assertTrue(UrlUtils.isShortLinkDomain("https://shazam.com/track/123"))
         assertFalse(UrlUtils.isShortLinkDomain("https://open.spotify.com/track/123"))
@@ -315,9 +320,14 @@ class UrlUtilsTest {
         assertEquals("youtubemusic://music.youtube.com/watch?v=dQw4w9WgXcQ", UrlUtils.toNativeAppUri("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtubeMusic"))
         assertEquals("youtubemusic://music.youtube.com/watch?v=dQw4w9WgXcQ", UrlUtils.toNativeAppUri("https://music.music.youtube.com/watch?v=dQw4w9WgXcQ", "youtubeMusic"))
 
-        // SoundCloud
-        assertEquals("soundcloud://tracks/octobersveryown/drake-gods-plan", UrlUtils.toNativeAppUri("https://soundcloud.com/octobersveryown/drake-gods-plan", "soundcloud"))
-        assertEquals("soundcloud://search?q=Skrillex%20Rumble", UrlUtils.toNativeAppUri("https://soundcloud.com/search?q=Skrillex%20Rumble", "soundcloud"))
+        // SoundCloud: HTTPS App Links for text slugs/search; preserve numeric custom-scheme IDs; self-heal legacy slug schemes
+        assertEquals("https://soundcloud.com/octobersveryown/drake-gods-plan", UrlUtils.toNativeAppUri("https://soundcloud.com/octobersveryown/drake-gods-plan", "soundcloud"))
+        assertEquals("https://soundcloud.com/octobersveryown/drake-gods-plan", UrlUtils.toNativeAppUri("https://m.soundcloud.com/octobersveryown/drake-gods-plan?utm_source=clipboard", "soundcloud"))
+        assertEquals("https://soundcloud.com/search?q=Skrillex%20Rumble", UrlUtils.toNativeAppUri("https://soundcloud.com/search?q=Skrillex%20Rumble", "soundcloud"))
+        assertEquals("https://soundcloud.com/octobersveryown/drake-gods-plan", UrlUtils.toNativeAppUri("soundcloud://tracks/octobersveryown/drake-gods-plan", "soundcloud"))
+        assertEquals("https://soundcloud.com/search?q=Skrillex%20Rumble", UrlUtils.toNativeAppUri("soundcloud://search?q=Skrillex%20Rumble", "soundcloud"))
+        assertEquals("soundcloud://tracks:725908549", UrlUtils.toNativeAppUri("soundcloud://tracks:725908549", "soundcloud"))
+        assertEquals("soundcloud://sounds:725908549", UrlUtils.toNativeAppUri("soundcloud://sounds:725908549", "soundcloud"))
 
         // Qobuz with optional slug (uses official qobuzapp:// native scheme and self-heals legacy qobuz://)
         assertEquals("qobuzapp://track/123456", UrlUtils.toNativeAppUri("https://www.qobuz.com/de-de/track/bohemian-rhapsody/123456", "qobuz"))

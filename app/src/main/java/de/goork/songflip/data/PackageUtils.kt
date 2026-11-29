@@ -245,7 +245,8 @@ object PackageUtils {
                 "amznmp3://music.amazon.com/albums/B000000000"
             )
             "soundcloud" -> listOf(
-                "soundcloud://tracks/artist/track"
+                "https://soundcloud.com/artist/track",
+                "soundcloud://tracks:12345"
             )
             "bandcamp" -> listOf("https://artist.bandcamp.com/track/song")
             "qobuz" -> listOf(
@@ -368,6 +369,7 @@ object PackageUtils {
             "deezer" -> toNativeDeezerUri(url)
             "tidal" -> toNativeTidalUri(url)
             "qobuz" -> de.goork.songflip.core.util.UrlUtils.toNativeQobuzUri(url)
+            "soundcloud" -> de.goork.songflip.core.util.UrlUtils.toNativeSoundCloudUri(url)
             "youtubeMusic" -> normalizeAndroidYouTubeMusicUri(url)
             else -> url
         }
@@ -477,7 +479,12 @@ object PackageUtils {
             }
             return targetPackage to normalizeAndroidYouTubeMusicUri(chosen)
         }
-        val effectiveUri = candidateNativeUri ?: toNativeAppUri(url, cleanKey, targetPackage)
+        val normalizedCandidate = if (cleanKey == "soundcloud" && !candidateNativeUri.isNullOrBlank()) {
+            de.goork.songflip.core.util.UrlUtils.toNativeSoundCloudUri(candidateNativeUri)
+        } else {
+            candidateNativeUri
+        }
+        val effectiveUri = normalizedCandidate ?: toNativeAppUri(url, cleanKey, targetPackage)
         // If the selected client (3rd-party or official) only handles https:// links rather than a custom scheme,
         // fall back to the HTTPS URL on that same package before falling back to an external browser (#139)
         if (targetPackage != null && effectiveUri != url && !effectiveUri.startsWith("http")) {
