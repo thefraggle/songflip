@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">正在重定向音乐链接...</string>
     <string name="redirect_error_toast">无法重定向链接。正在打开原始链接。</string>
+    <string name="redirect_search_fallback_toast">🔍 在 %1$s 上未找到直接匹配 – 正在打开搜索…</string>
     <string name="theme_label">主题</string>
     <string name="theme_system">系统</string>
     <string name="theme_light">浅色</string>

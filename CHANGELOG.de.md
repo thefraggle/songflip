@@ -1,5 +1,11 @@
 # Changelog (Deutsch)
 
+## [1.15.11] - 2026-11-29
+- **SoundCloud App-Links & Kurz-Links**: SoundCloud-Weiterleitungen nutzen nun standardmäßige HTTPS-App-Links für zuverlässiges Laden im Ziel-Player; die Auflösung von `on.soundcloud.com` und dynamischen Kurz-Links wurde gegen vorzeitigen Abbruch und Cache-Vergiftung gehärtet.
+- **Schnellwähler beim Teilen aus dem Standard-Player**: Wird ein Link direkt aus dem eigenen Standard-Player geteilt, öffnet sich nun automatisch die Ziel-Auswahl für einen anderen Streaming-Dienst statt eines Rücksprungs.
+- **Transparenter Such-Hinweis**: Greift mangels Direkttreffer automatisch die Katalogsuche auf der Zielplattform, informiert ein klarer lokalisierter Hinweis darüber.
+- **Resilienz & Speicher-Sicherheit**: Progressive Abkühlzeiten und URL-Slug-Fallbacks bei Metadaten-Endpunkten ergänzt sowie lokale Token-Verschlüsselung nach Fail-Closed-Prinzip durchgesetzt.
+
 ## [1.15.10] - 2026-11-28
 - **Streaming-Icons & Markendarstellung**: YouTube-Music- und YouTube-Symbole in der Anwendung sowie auf geteilten Webseiten auf die offiziellen zweifarbigen Vektorformen aktualisiert.
 - **Server-Cache-Vorhaltedauer**: Gleitende Speicherdauer des serverseitigen Metadaten-Caches gemäß den API-Richtlinien der Streaming-Dienste von 90 auf 30 Tage angepasst.

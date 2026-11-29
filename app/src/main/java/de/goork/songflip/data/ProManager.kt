@@ -74,6 +74,103 @@ object ProManager {
     @Volatile
     internal var isLastCustomerInfoSandbox: Boolean = false
         private set
+
+    internal interface StorageCipher {
+        fun encrypt(plainText: String): String?
+        fun decrypt(stored: String): String?
+    }
+
+    private fun aesGcmEncryptWithKey(secretKey: javax.crypto.SecretKey, plainText: String): String {
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey)
+        val iv = cipher.iv
+        val encrypted = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
+        val combined = ByteArray(1 + iv.size + encrypted.size)
+        combined[0] = iv.size.toByte()
+        System.arraycopy(iv, 0, combined, 1, iv.size)
+        System.arraycopy(encrypted, 0, combined, 1 + iv.size, encrypted.size)
+        return ENC_PREFIX + java.util.Base64.getEncoder().encodeToString(combined)
+    }
+
+    private fun aesGcmDecryptWithKey(secretKey: javax.crypto.SecretKey, stored: String): String? {
+        if (!stored.startsWith(ENC_PREFIX)) return null
+        val raw = java.util.Base64.getDecoder().decode(stored.removePrefix(ENC_PREFIX))
+        if (raw.size < 14) return null
+        val ivLen = raw[0].toInt() and 0xff
+        if (ivLen <= 0 || raw.size <= 1 + ivLen) return null
+        val iv = raw.copyOfRange(1, 1 + ivLen)
+        val cipherBytes = raw.copyOfRange(1 + ivLen, raw.size)
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(
+            javax.crypto.Cipher.DECRYPT_MODE,
+            secretKey,
+            javax.crypto.spec.GCMParameterSpec(128, iv)
+        )
+        return String(cipher.doFinal(cipherBytes), Charsets.UTF_8)
+    }
+
+    private object AndroidKeyStoreStorageCipher : StorageCipher {
+        override fun encrypt(plainText: String): String? {
+            return try {
+                val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                val secretKey = if (keyStore.containsAlias(KEYSTORE_ALIAS)) {
+                    (keyStore.getEntry(KEYSTORE_ALIAS, null) as java.security.KeyStore.SecretKeyEntry).secretKey
+                } else {
+                    val keyGen = javax.crypto.KeyGenerator.getInstance(
+                        android.security.keystore.KeyProperties.KEY_ALGORITHM_AES,
+                        "AndroidKeyStore"
+                    )
+                    val spec = android.security.keystore.KeyGenParameterSpec.Builder(
+                        KEYSTORE_ALIAS,
+                        android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
+                            android.security.keystore.KeyProperties.PURPOSE_DECRYPT
+                    )
+                        .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                        .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .setKeySize(256)
+                        .build()
+                    keyGen.init(spec)
+                    keyGen.generateKey()
+                }
+                aesGcmEncryptWithKey(secretKey, plainText)
+            } catch (t: Throwable) {
+                // Fail closed: never persist sensitive entitlement tokens or timestamps in plaintext (#276).
+                de.goork.songflip.core.util.SongFlipLogger.w("ProManager", "AndroidKeyStore encrypt failed (fail-closed): ${t.message}", t)
+                null
+            }
+        }
+
+        override fun decrypt(stored: String): String? {
+            if (!stored.startsWith(ENC_PREFIX)) return null
+            return try {
+                val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                val entry = keyStore.getEntry(KEYSTORE_ALIAS, null) as? java.security.KeyStore.SecretKeyEntry
+                    ?: return null
+                aesGcmDecryptWithKey(entry.secretKey, stored)
+            } catch (t: Throwable) {
+                de.goork.songflip.core.util.SongFlipLogger.w("ProManager", "Failed to decrypt value from storage: ${t.message}", t)
+                null
+            }
+        }
+    }
+
+    private object JvmTestStorageCipher : StorageCipher {
+        private val testKey = javax.crypto.spec.SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES")
+
+        override fun encrypt(plainText: String): String? = aesGcmEncryptWithKey(testKey, plainText)
+
+        override fun decrypt(stored: String): String? {
+            if (!stored.startsWith(ENC_PREFIX)) return null
+            return try {
+                aesGcmDecryptWithKey(testKey, stored)
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
+
+    @Volatile
+    private var storageCipher: StorageCipher = AndroidKeyStoreStorageCipher
     private val _proState = MutableStateFlow(ProState())
     val proState: StateFlow<ProState> = _proState.asStateFlow()
 
@@ -87,67 +184,11 @@ object ProManager {
     val isPro: Boolean
         get() = _proState.value.isPro
 
-    private fun encryptForStorage(plainText: String): String {
-        return try {
-            val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-            val secretKey = if (keyStore.containsAlias(KEYSTORE_ALIAS)) {
-                (keyStore.getEntry(KEYSTORE_ALIAS, null) as java.security.KeyStore.SecretKeyEntry).secretKey
-            } else {
-                val keyGen = javax.crypto.KeyGenerator.getInstance(
-                    android.security.keystore.KeyProperties.KEY_ALGORITHM_AES,
-                    "AndroidKeyStore"
-                )
-                val spec = android.security.keystore.KeyGenParameterSpec.Builder(
-                    KEYSTORE_ALIAS,
-                    android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
-                        android.security.keystore.KeyProperties.PURPOSE_DECRYPT
-                )
-                    .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
-                    .build()
-                keyGen.init(spec)
-                keyGen.generateKey()
-            }
-            val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey)
-            val iv = cipher.iv
-            val encrypted = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
-            val combined = ByteArray(1 + iv.size + encrypted.size)
-            combined[0] = iv.size.toByte()
-            System.arraycopy(iv, 0, combined, 1, iv.size)
-            System.arraycopy(encrypted, 0, combined, 1 + iv.size, encrypted.size)
-            ENC_PREFIX + java.util.Base64.getEncoder().encodeToString(combined)
-        } catch (t: Throwable) {
-            de.goork.songflip.core.util.SongFlipLogger.d("ProManager", "AndroidKeyStore encrypt unavailable (expected in unit tests): ${t.message}")
-            plainText
-        }
-    }
+    private fun encryptForStorage(plainText: String): String? = storageCipher.encrypt(plainText)
 
     private fun decryptFromStorage(stored: String?): String? {
-        if (stored.isNullOrBlank()) return null
-        if (!stored.startsWith(ENC_PREFIX)) return stored
-        return try {
-            val raw = java.util.Base64.getDecoder().decode(stored.removePrefix(ENC_PREFIX))
-            if (raw.size < 14) return null
-            val ivLen = raw[0].toInt() and 0xff
-            if (ivLen <= 0 || raw.size <= 1 + ivLen) return null
-            val iv = raw.copyOfRange(1, 1 + ivLen)
-            val cipherBytes = raw.copyOfRange(1 + ivLen, raw.size)
-            val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-            val entry = keyStore.getEntry(KEYSTORE_ALIAS, null) as? java.security.KeyStore.SecretKeyEntry
-                ?: return null
-            val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(
-                javax.crypto.Cipher.DECRYPT_MODE,
-                entry.secretKey,
-                javax.crypto.spec.GCMParameterSpec(128, iv)
-            )
-            String(cipher.doFinal(cipherBytes), Charsets.UTF_8)
-        } catch (t: Throwable) {
-            de.goork.songflip.core.util.SongFlipLogger.w("ProManager", "Failed to decrypt value from storage: ${t.message}", t)
-            null
-        }
+        if (stored.isNullOrBlank() || !stored.startsWith(ENC_PREFIX)) return null
+        return storageCipher.decrypt(stored)
     }
 
     private fun getStoredCouponToken(): String? {
@@ -156,7 +197,12 @@ object ProManager {
     }
 
     private fun saveStoredCouponToken(editor: SharedPreferences.Editor, token: String) {
-        editor.putString(KEY_COUPON_TOKEN, encryptForStorage(token))
+        val encrypted = encryptForStorage(token)
+        if (encrypted != null) {
+            editor.putString(KEY_COUPON_TOKEN, encrypted)
+        } else {
+            editor.remove(KEY_COUPON_TOKEN)
+        }
     }
 
     private fun getLastSeenServerTime(): Long {
@@ -173,7 +219,10 @@ object ProManager {
         val sp = prefs ?: return
         val current = getLastSeenServerTime()
         if (timestampMs > current) {
-            sp.edit().putString(KEY_LAST_SEEN_SERVER_TIME, encryptForStorage(timestampMs.toString())).apply()
+            val encrypted = encryptForStorage(timestampMs.toString())
+            if (encrypted != null) {
+                sp.edit().putString(KEY_LAST_SEEN_SERVER_TIME, encrypted).apply()
+            }
         }
     }
 
@@ -240,7 +289,14 @@ object ProManager {
             val sp = prefs ?: return
             val editor = sp.edit()
             when (key) {
-                KEY_COUPON_TOKEN, KEY_LAST_SEEN_SERVER_TIME -> editor.putString(key, encryptForStorage(value))
+                KEY_COUPON_TOKEN, KEY_LAST_SEEN_SERVER_TIME -> {
+                    val encrypted = encryptForStorage(value)
+                    if (encrypted != null) {
+                        editor.putString(key, encrypted)
+                    } else {
+                        editor.remove(key)
+                    }
+                }
                 KEY_RC_IS_PRO -> editor.putBoolean(key, value == "true")
                 KEY_RC_EXPIRATION, KEY_COUPON_EXPIRATION -> editor.putLong(key, value.toLongOrNull() ?: 0L)
                 else -> editor.putString(key, value)
@@ -577,7 +633,17 @@ object ProManager {
     @androidx.annotation.VisibleForTesting
     fun setTestSharedPreferences(sp: SharedPreferences) {
         prefs = sp
+        storageCipher = JvmTestStorageCipher
     }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun setTestStorageCipher(cipher: StorageCipher) {
+        storageCipher = cipher
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun encryptForTestStorage(plainText: String): String =
+        storageCipher.encrypt(plainText) ?: error("Test cipher failed")
 
     @androidx.annotation.VisibleForTesting
     fun setTestStableAndroidId(androidId: String?) {

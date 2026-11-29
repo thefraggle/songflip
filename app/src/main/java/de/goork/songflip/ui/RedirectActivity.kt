@@ -357,7 +357,13 @@ class RedirectActivity : ComponentActivity() {
                         }
                         is RedirectUiState.LaunchTarget -> {
                             LaunchedEffect(state) {
-                                state.feedbackText?.let {
+                                val toastText = if (state.isSearchFallback) {
+                                    val targetName = PackageUtils.getPlatformDisplayName(state.platform.substringBefore("_"))
+                                    getString(R.string.redirect_search_fallback_toast, targetName)
+                                } else {
+                                    state.feedbackText
+                                }
+                                toastText?.let {
                                     Toast.makeText(applicationContext, it, Toast.LENGTH_SHORT).show()
                                 }
                                 openTargetUrl(state.targetUrl, state.platform, state.nativeAppUri)

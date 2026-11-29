@@ -115,6 +115,7 @@
     <string name="legal_contact">Ota yhteyttä</string>
     <string name="redirecting_toast">Uudelleenohjataan musiikkilinkkiä...</string>
     <string name="redirect_error_toast">Linkkiä ei voitu muuntaa. Avataan alkuperäinen linkki.</string>
+    <string name="redirect_search_fallback_toast">🔍 Ei suoraa osumaa palvelussa %1$s – avataan haku…</string>
     <string name="playlist_not_supported_toast">Soittolistoja ei tällä hetkellä tueta.</string>
     <string name="playlist_dialog_title">Soittolista havaittu</string>
     <string name="playlist_dialog_body">SongFlip tukee tällä hetkellä yksittäisiä kappaleita ja albumeita. Täysi soittolistojen muunnos tulee tulevassa päivityksessä!</string>

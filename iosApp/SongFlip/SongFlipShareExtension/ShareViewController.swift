@@ -130,7 +130,9 @@ class ShareViewController: UIViewController {
 
         let handleUrl: (String) -> Void = { [weak self] urlString in
             guard let self = self else { return }
-            if askEveryTime {
+            let incomingPlatformKey = UrlUtils.shared.detectPlatform(url: urlString)?.key
+            let isSamePlatform = incomingPlatformKey != nil && incomingPlatformKey == targetPlatform
+            if askEveryTime || isSamePlatform {
                 DispatchQueue.main.async {
                     self.showQuickPicker(
                         inputUrl: urlString,
@@ -578,8 +580,16 @@ class ShareViewController: UIViewController {
                 self.delayTimer = nil
 
                 switch action {
-                case .openResolved(let targetUrl, _, _, let title, _, _, _, _, _):
-                    if let title = title {
+                case .openResolved(let targetUrl, _, let platformKey, let title, _, _, let isSearchFallback, _, _):
+                    if isSearchFallback {
+                        let cleanKey = platformKey.components(separatedBy: "_").first ?? platformKey
+                        let platformName = MusicPlatform.companion.fromKey(key: cleanKey).displayName
+                        let format = self.localizedText(
+                            for: "redirect_search_fallback_toast",
+                            default: "🔍 No direct match on %@ – opening search…"
+                        )
+                        self.statusLabel.text = String(format: format, platformName)
+                    } else if let title = title {
                         self.statusLabel.text = "🎵 \(title)"
                     }
                     self.openApp(

@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">মিউজিক লিঙ্ক রিডাইরেক্ট করা হচ্ছে...</string>
     <string name="redirect_error_toast">লিঙ্ক রিডাইরেক্ট করা যায়নি। আসল লিঙ্ক খোলা হচ্ছে।</string>
+    <string name="redirect_search_fallback_toast">🔍 %1$s-এ সরাসরি মিল পাওয়া যায়নি – অনুসন্ধান খোলা হচ্ছে…</string>
     <string name="theme_label">থিম</string>
     <string name="theme_system">সিস্টেম</string>
     <string name="theme_light">হালকা</string>

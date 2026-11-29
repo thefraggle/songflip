@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">Перенаправление ссылки...</string>
     <string name="redirect_error_toast">Не удалось перенаправить ссылку. Открываем оригинал.</string>
+    <string name="redirect_search_fallback_toast">🔍 Прямого совпадения на %1$s нет – открываем поиск…</string>
     <string name="theme_label">Тема</string>
     <string name="theme_system">Система</string>
     <string name="theme_light">Светлая</string>

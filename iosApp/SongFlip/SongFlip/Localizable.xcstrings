@@ -101557,6 +101557,221 @@
           }
         }
       }
+    },
+    "redirect_search_fallback_toast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 No direct match on %@ – opening search…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Kein Direkttreffer auf %@ – öffne Suche…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 لا يوجد تطابق مباشر على %@ – جارٍ فتح البحث…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 %@-এ সরাসরি মিল পাওয়া যায়নি – অনুসন্ধান খোলা হচ্ছে…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Žádná přímá shoda na %@ – otevírám vyhledávání…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Intet direkte match på %@ – åbner søgning…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Δεν υπάρχει άμεση αντιστοίχιση στο %@ – άνοιγμα αναζήτησης…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Sin coincidencia directa en %@ – abriendo búsqueda…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Ei suoraa osumaa palvelussa %@ – avataan haku…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Aucune correspondance directe sur %@ – ouverture de la recherche…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 %@ पर कोई सीधा मिलान नहीं – खोज खुल रही है…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Nincs közvetlen találat itt: %@ – keresés megnyitása…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Tidak ada kecocokan langsung di %@ – membuka pencarian…"
+          }
+        },
+        "in": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Tidak ada kecocokan langsung di %@ – membuka pencarian…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Nessuna corrispondenza diretta su %@ – apertura ricerca…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 %@ で直接一致が見つかりません – 検索を開いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 %@에서 직접 일치하는 항목이 없습니다 – 검색을 여는 중…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 %@ वर थेट जुळणी नाही – शोध उघडत आहे…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Ingen direkte treff på %@ – åpner søk…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Geen directe overeenkomst op %@ – zoeken openen…"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Ingen direkte treff på %@ – åpner søk…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Brak bezpośredniego dopasowania w %@ – otwieranie wyszukiwania…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Sem correspondência direta em %@ – a abrir pesquisa…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Sem correspondência direta no %@ – abrindo busca…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Sem correspondência direta em %@ – a abrir pesquisa…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Nicio potrivire directă pe %@ – se deschide căutarea…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Прямого совпадения на %@ нет – открываем поиск…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Ingen direkt träff på %@ – öppnar sökning…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 ไม่พบผลลัพธ์ตรงกันบน %@ – กำลังเปิดการค้นหา…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 %@ üzerinde doğrudan eşleşme yok – arama açılıyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Прямого збігу на %@ не знайдено – відкриваємо пошук…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 Không có kết quả khớp trực tiếp trên %@ – đang mở tìm kiếm…"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 在 %@ 上未找到直接匹配 – 正在打开搜索…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 在 %@ 上未找到直接匹配 – 正在打开搜索…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔍 在 %@ 上找不到直接相符項目 – 正在開啟搜尋…"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

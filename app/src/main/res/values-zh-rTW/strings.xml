@@ -115,6 +115,7 @@
     <string name="legal_contact">聯絡我們</string>
     <string name="redirecting_toast">正在跳轉音樂連結...</string>
     <string name="redirect_error_toast">無法跳轉連結，正在打開原始連結。</string>
+    <string name="redirect_search_fallback_toast">🔍 在 %1$s 上找不到直接相符項目 – 正在開啟搜尋…</string>
     <string name="playlist_not_supported_toast">目前尚不支援播放清單。</string>
     <string name="playlist_dialog_title">偵測到播放清單</string>
     <string name="playlist_dialog_body">SongFlip 目前支援單曲與專輯。完整的播放清單轉換將在未來的更新中推出！</string>

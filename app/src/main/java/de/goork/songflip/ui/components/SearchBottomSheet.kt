@@ -187,6 +187,13 @@ fun SearchBottomSheet(
                         isSearch = res.isSearchFallback,
                         source = "in_app_search"
                     )
+                    if (res.isSearchFallback) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.redirect_search_fallback_toast, targetDisplayName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                     launchTargetPlayer(res.targetUrl, res.nativeAppUri, targetPlatformKey)
                 }
                 else -> {
@@ -407,6 +414,13 @@ fun SearchBottomSheet(
                                                     isSearch = res.isSearchFallback,
                                                     source = "in_app_search_url"
                                                 )
+                                                if (res.isSearchFallback) {
+                                                    Toast.makeText(
+                                                        context,
+                                                        context.getString(R.string.redirect_search_fallback_toast, targetDisplayName),
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
                                                 launchTargetPlayer(res.targetUrl, res.nativeAppUri, targetPlatformKey)
                                             }
                                             else -> {

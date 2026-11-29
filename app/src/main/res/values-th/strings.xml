@@ -115,6 +115,7 @@
     <string name="legal_contact">ติดต่อเรา</string>
     <string name="redirecting_toast">กำลังเปลี่ยนเส้นทางลิงก์เพลง...</string>
     <string name="redirect_error_toast">ไม่สามารถแปลงลิงก์ได้ กำลังเปิดลิงก์เดิม</string>
+    <string name="redirect_search_fallback_toast">🔍 ไม่พบผลลัพธ์ตรงกันบน %1$s – กำลังเปิดการค้นหา…</string>
     <string name="playlist_not_supported_toast">ยังไม่รองรับเพลย์ลิสต์ในขณะนี้</string>
     <string name="playlist_dialog_title">ตรวจพบเพลย์ลิสต์</string>
     <string name="playlist_dialog_body">ปัจจุบัน SongFlip รองรับเพลงเดี่ยวและอัลบั้ม การแปลงเพลย์ลิสต์เต็มรูปแบบจะมาในการอัปเดตในอนาคต!</string>

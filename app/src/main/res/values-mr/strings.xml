@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">संगीत लिंक पुनर्निर्देशित करत आहे...</string>
     <string name="redirect_error_toast">लिंक पुनर्निर्देशित करता आली नाही. मूळ लिंक उघडत आहे.</string>
+    <string name="redirect_search_fallback_toast">🔍 %1$s वर थेट जुळणी नाही – शोध उघडत आहे…</string>
     <string name="theme_label">थीम</string>
     <string name="theme_system">सिस्टम</string>
     <string name="theme_light">लाइट</string>

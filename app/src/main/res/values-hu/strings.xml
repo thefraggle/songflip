@@ -115,6 +115,7 @@
     <string name="legal_contact">Kapcsolat</string>
     <string name="redirecting_toast">Zenei link átirányítása folyamatban...</string>
     <string name="redirect_error_toast">A linket nem sikerült átalakítani. Eredeti link megnyitása.</string>
+    <string name="redirect_search_fallback_toast">🔍 Nincs közvetlen találat itt: %1$s – keresés megnyitása…</string>
     <string name="playlist_not_supported_toast">A lejátszási listák jelenleg nem támogatottak.</string>
     <string name="playlist_dialog_title">Lejátszási lista észlelve</string>
     <string name="playlist_dialog_body">A SongFlip jelenleg az egyes számokat és albumokat támogatja. A teljes lejátszási listák konvertálása egy jövőbeli frissítésben érkezik!</string>

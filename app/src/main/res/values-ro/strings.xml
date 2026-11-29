@@ -115,6 +115,7 @@
     <string name="legal_contact">Contact</string>
     <string name="redirecting_toast">Se redirecționează linkul muzical...</string>
     <string name="redirect_error_toast">Linkul nu a putut fi convertit. Se deschide linkul original.</string>
+    <string name="redirect_search_fallback_toast">🔍 Nicio potrivire directă pe %1$s – se deschide căutarea…</string>
     <string name="playlist_not_supported_toast">Playlisturile nu sunt acceptate în prezent.</string>
     <string name="playlist_dialog_title">Playlist detectat</string>
     <string name="playlist_dialog_body">SongFlip acceptă în prezent melodii individuale și albume. Conversia completă a playlisturilor va veni într-o actualizare viitoare!</string>

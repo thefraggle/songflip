@@ -879,7 +879,13 @@ struct ContentView: View {
                 let action = outcome.action
 
                 switch action {
-                case .openResolved(let targetUrl, let nativeAppUri, let platformKey, let title, let artist, let isAlbum, _, _, let thumb):
+                case .openResolved(let targetUrl, let nativeAppUri, let platformKey, let title, let artist, let isAlbum, let isSearchFallback, _, let thumb):
+                    if isSearchFallback {
+                        let cleanKey = platformKey.components(separatedBy: "_").first ?? platformKey
+                        let platformName = MusicPlatform.companion.fromKey(key: cleanKey).displayName
+                        let format = LocalizationManager.string(for: "redirect_search_fallback_toast", lang: lang)
+                        showToast(String(format: format, platformName))
+                    }
                     HistoryModel.shared.add(
                         title: title ?? LocalizationManager.string(for: "unknown_song", lang: lang),
                         artist: artist,

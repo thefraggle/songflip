@@ -135,6 +135,7 @@
 
     <string name="redirecting_toast">Flipping music link...</string>
     <string name="redirect_error_toast">Could not flip link. Opening original link.</string>
+    <string name="redirect_search_fallback_toast">🔍 No direct match on %1$s – opening search…</string>
     <string name="playlist_not_supported_toast">Playlists are not currently supported.</string>
     <string name="playlist_dialog_title">Playlist Detected</string>
     <string name="playlist_dialog_body">SongFlip currently supports single tracks and albums. Full playlist conversion is coming in a future update!</string>

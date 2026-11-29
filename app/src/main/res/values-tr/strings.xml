@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">Müzik bağlantısı yönlendiriliyor...</string>
     <string name="redirect_error_toast">Bağlantı yönlendirilemedi. Orijinal bağlantı açılıyor.</string>
+    <string name="redirect_search_fallback_toast">🔍 %1$s üzerinde doğrudan eşleşme yok – arama açılıyor…</string>
     <string name="theme_label">Tema</string>
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Açık</string>

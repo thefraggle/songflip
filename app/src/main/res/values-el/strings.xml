@@ -115,6 +115,7 @@
     <string name="legal_contact">Επικοινωνία</string>
     <string name="redirecting_toast">Ανακατεύθυνση συνδέσμου μουσικής...</string>
     <string name="redirect_error_toast">Δεν ήταν δυνατή η μετατροπή. Άνοιγμα αρχικού συνδέσμου.</string>
+    <string name="redirect_search_fallback_toast">🔍 Δεν υπάρχει άμεση αντιστοίχιση στο %1$s – άνοιγμα αναζήτησης…</string>
     <string name="playlist_not_supported_toast">Οι λίστες αναπαραγωγής δεν υποστηρίζονται προς το παρόν.</string>
     <string name="playlist_dialog_title">Εντοπίστηκε λίστα αναπαραγωγής</string>
     <string name="playlist_dialog_body">Το SongFlip υποστηρίζει προς το παρόν μεμονωμένα κομμάτια και άλμπουμ. Η πλήρης υποστήριξη λιστών αναπαραγωγής θα προστεθεί σε μελλοντική ενημέρωση!</string>

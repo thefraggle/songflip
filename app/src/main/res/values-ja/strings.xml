@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">音楽リンクをリダイレクト中...</string>
     <string name="redirect_error_toast">リンクをリダイレクトできませんでした。元のリンクを開きます。</string>
+    <string name="redirect_search_fallback_toast">🔍 %1$s で直接一致が見つかりません – 検索を開いています…</string>
     <string name="theme_label">テーマ</string>
     <string name="theme_system">システム</string>
     <string name="theme_light">ライト</string>

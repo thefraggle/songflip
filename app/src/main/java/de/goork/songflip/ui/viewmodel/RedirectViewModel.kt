@@ -42,7 +42,8 @@ sealed interface RedirectUiState {
         val platform: String,
         val isAlbum: Boolean = false,
         val nativeAppUri: String? = null,
-        val feedbackText: String? = null
+        val feedbackText: String? = null,
+        val isSearchFallback: Boolean = false
     ) : RedirectUiState
 
     data class OpenPlaylistInMain(
@@ -76,6 +77,44 @@ sealed interface RedirectUiState {
 
 class RedirectViewModel : ViewModel() {
 
+    companion object {
+        internal fun isSamePlatformUrl(incomingUrl: String, targetPlatform: String): Boolean {
+            val incomingPlatform = UrlUtils.detectPlatform(incomingUrl) ?: return false
+            return incomingPlatform.key == targetPlatform.substringBefore("_")
+        }
+
+        internal fun shouldOpenQuickPickerForIncoming(
+            incomingUrl: String,
+            targetPlatform: String,
+            askEveryTime: Boolean,
+            isShare: Boolean,
+            isPro: Boolean,
+            fromQuickPicker: Boolean = false
+        ): Boolean {
+            if (fromQuickPicker) return false
+            if (askEveryTime) return true
+            return isShare && !isPro && isSamePlatformUrl(incomingUrl, targetPlatform)
+        }
+
+        internal fun formatLaunchFeedbackText(
+            result: ResolutionResult.Success,
+            targetDisplayName: String
+        ): String {
+            if (result.isSearchFallback) {
+                return "🔍 ➔ $targetDisplayName"
+            }
+            return when {
+                !result.artist.isNullOrBlank() && !result.title.isNullOrBlank() -> {
+                    "🎵 ${result.artist} – ${result.title} ➔ $targetDisplayName"
+                }
+                !result.title.isNullOrBlank() -> {
+                    "🎵 ${result.title} ➔ $targetDisplayName"
+                }
+                else -> "🎵 ➔ $targetDisplayName"
+            }
+        }
+    }
+
     private val _uiState = MutableStateFlow<RedirectUiState>(RedirectUiState.Idle)
     val uiState: StateFlow<RedirectUiState> = _uiState.asStateFlow()
 
@@ -103,7 +142,7 @@ class RedirectViewModel : ViewModel() {
         currentCustomApiToken = customApiToken
         isShareAction = isShare
 
-        if (askEveryTime) {
+        if (shouldOpenQuickPickerForIncoming(incomingUrl, targetPlatform, askEveryTime, isShare, isPro, fromQuickPicker = false)) {
             _uiState.value = RedirectUiState.QuickPicker(
                 incomingUrl = incomingUrl,
                 isResolving = true
@@ -119,7 +158,8 @@ class RedirectViewModel : ViewModel() {
             isShare = isShare,
             isPro = isPro,
             authToken = authToken,
-            settingsRepository = settingsRepository
+            settingsRepository = settingsRepository,
+            fromQuickPicker = false
         )
     }
 
@@ -185,7 +225,8 @@ class RedirectViewModel : ViewModel() {
             isShare = isShareAction,
             isPro = isPro,
             authToken = authToken,
-            settingsRepository = settingsRepository
+            settingsRepository = settingsRepository,
+            fromQuickPicker = true
         )
     }
 
@@ -196,28 +237,13 @@ class RedirectViewModel : ViewModel() {
         isShare: Boolean,
         isPro: Boolean,
         authToken: String,
-        settingsRepository: SettingsRepository?
+        settingsRepository: SettingsRepository?,
+        fromQuickPicker: Boolean = false
     ) {
-        val incomingPlatform = UrlUtils.detectPlatform(incomingUrl)
-        val isSamePlatform = when (targetPlatform) {
-            "spotify" -> incomingPlatform == MusicPlatform.SPOTIFY
-            "appleMusic" -> incomingPlatform == MusicPlatform.APPLE_MUSIC
-            "youtubeMusic" -> incomingPlatform == MusicPlatform.YOUTUBE_MUSIC
-            "deezer" -> incomingPlatform == MusicPlatform.DEEZER
-            "tidal" -> incomingPlatform == MusicPlatform.TIDAL
-            "amazonMusic" -> incomingPlatform == MusicPlatform.AMAZON_MUSIC
-            "soundcloud" -> incomingPlatform == MusicPlatform.SOUNDCLOUD
-            "bandcamp" -> incomingPlatform == MusicPlatform.BANDCAMP
-            "qobuz" -> incomingPlatform == MusicPlatform.QOBUZ
-            "beatport" -> incomingPlatform == MusicPlatform.BEATPORT
-            "audiomack" -> incomingPlatform == MusicPlatform.AUDIOMACK
-            "idagio" -> incomingPlatform == MusicPlatform.IDAGIO
-            "anghami" -> incomingPlatform == MusicPlatform.ANGHAMI
-            else -> false
-        }
+        val isSamePlatform = isSamePlatformUrl(incomingUrl, targetPlatform)
 
         if (isSamePlatform) {
-            if (isShare) {
+            if (isShare && !fromQuickPicker) {
                 if (isPro) {
                     viewModelScope.launch(Dispatchers.IO) {
                         try {
@@ -243,7 +269,11 @@ class RedirectViewModel : ViewModel() {
                     }
                     return
                 } else {
-                    _uiState.value = RedirectUiState.ForwardOriginal(Uri.parse(incomingUrl))
+                    _uiState.value = RedirectUiState.QuickPicker(
+                        incomingUrl = incomingUrl,
+                        isResolving = true
+                    )
+                    loadQuickPickerMetadata(incomingUrl)
                     return
                 }
             }
@@ -313,15 +343,7 @@ class RedirectViewModel : ViewModel() {
             withContext(Dispatchers.Main) {
                 when (result) {
                     is ResolutionResult.Success -> {
-                        val feedback = when {
-                            !result.artist.isNullOrBlank() && !result.title.isNullOrBlank() -> {
-                                "🎵 ${result.artist} – ${result.title} ➔ $targetDisplayName"
-                            }
-                            !result.title.isNullOrBlank() -> {
-                                "🎵 ${result.title} ➔ $targetDisplayName"
-                            }
-                            else -> "🎵 ➔ $targetDisplayName"
-                        }
+                        val feedback = formatLaunchFeedbackText(result, targetDisplayName)
                         settingsRepository?.incrementSuccessfulFlips()
                         SongLinkEngine.shared.cache.markAsHistory(incomingUrl, targetPlatform)
                         UrlUtils.extractCleanUrl(incomingUrl)?.let { clean ->
@@ -342,7 +364,8 @@ class RedirectViewModel : ViewModel() {
                             platform = result.platform,
                             isAlbum = result.isAlbum,
                             nativeAppUri = result.nativeAppUri,
-                            feedbackText = feedback
+                            feedbackText = feedback,
+                            isSearchFallback = result.isSearchFallback
                         )
                     }
                     is ResolutionResult.Podcast -> {

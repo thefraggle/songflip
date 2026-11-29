@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">Omdirigerer musikklenke...</string>
     <string name="redirect_error_toast">Kunne ikke omdirigere lenke. Åpner originallenke.</string>
+    <string name="redirect_search_fallback_toast">🔍 Ingen direkte treff på %1$s – åpner søk…</string>
     <string name="theme_label">Tema</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Lyst</string>

@@ -135,6 +135,7 @@
 
     <string name="redirecting_toast">Musik-Link wird umgewandelt...</string>
     <string name="redirect_error_toast">Link konnte nicht umgewandelt werden. Original-Link wird geöffnet.</string>
+    <string name="redirect_search_fallback_toast">🔍 Kein Direkttreffer auf %1$s – öffne Suche…</string>
     <string name="playlist_not_supported_toast">Playlists werden aktuell nicht unterstützt.</string>
     <string name="playlist_dialog_title">Playlist erkannt</string>
     <string name="playlist_dialog_body">SongFlip unterstützt aktuell Einzelsongs und Alben. Der automatische Playlist-Konverter ist für ein kommendes Update geplant!</string>

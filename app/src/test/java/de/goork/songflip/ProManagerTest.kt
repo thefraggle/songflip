@@ -47,7 +47,7 @@ class ProManagerTest {
 
     private fun storeLifetimeCoupon(token: String) {
         inMemoryPrefs.edit()
-            .putString("pro_coupon_token", token)
+            .putString("pro_coupon_token", ProManager.encryptForTestStorage(token))
             .putString("pro_coupon_type", "lifetime")
             .putString("pro_coupon_code", "VIP-LIFE")
             .apply()
@@ -273,7 +273,7 @@ class ProManagerTest {
             .putString("anonymous_install_id", legacyUuid)
             .putString("pro_coupon_type", "lifetime")
             .putString("pro_coupon_code", "FLIP-CLAM-RKE7")
-            .putString("pro_coupon_token", legacyUuidBoundToken)
+            .putString("pro_coupon_token", ProManager.encryptForTestStorage(legacyUuidBoundToken))
             .apply()
 
         ProManager.setTestStableAndroidId("a1b2c3d4e5f60718")
@@ -282,6 +282,38 @@ class ProManagerTest {
         assertTrue("Legacy UUID-bound coupon must remain valid after ANDROID_ID migration", state.isPro)
         assertEquals("lifetime_coupon", state.proType)
         assertEquals("coupon:$legacyUuidBoundToken", ProManager.getAuthToken())
+    }
+
+    @Test
+    fun testPlaintextTokenInSharedPreferencesIsRejectedAndEncryptFailureFailsClosed() = runBlocking {
+        // 1. Raw unprefixed plaintext tokens in SharedPreferences must be rejected (#276)
+        inMemoryPrefs.edit()
+            .putString("pro_coupon_type", "lifetime")
+            .putString("pro_coupon_code", "VIP-LIFE")
+            .putString("pro_coupon_token", validLifetimeToken)
+            .apply()
+
+        val hydrated = ProManager.hydrateLocalProState()
+        assertFalse("Unencrypted plaintext token must be rejected", hydrated.isPro)
+        assertFalse(ProManager.isPro)
+
+        // 2. When storage encryption fails, redeemCoupon must fail closed without persisting plaintext
+        ProManager.setTestStorageCipher(object : ProManager.StorageCipher {
+            override fun encrypt(plainText: String): String? = null
+            override fun decrypt(stored: String): String? = null
+        })
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("""{"status":"success","type":"lifetime","token":"$validLifetimeToken"}""")
+        )
+
+        ProManager.redeemCoupon("FLIP-LIFETIME-VIP")
+        assertNull(
+            "Plaintext token must never be written when encryption fails",
+            inMemoryPrefs.getString("pro_coupon_token", null)
+        )
+        assertFalse("Pro state must remain false when encrypted token cannot be stored", ProManager.isPro)
     }
 }
 

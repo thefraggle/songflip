@@ -115,6 +115,7 @@
     <string name="legal_contact">Kontakt</string>
     <string name="redirecting_toast">Přesměrovávám hudební odkaz...</string>
     <string name="redirect_error_toast">Odkaz se nepodařilo převést. Otevírám původní odkaz.</string>
+    <string name="redirect_search_fallback_toast">🔍 Žádná přímá shoda na %1$s – otevírám vyhledávání…</string>
     <string name="playlist_not_supported_toast">Playlisty zatím nejsou podporovány.</string>
     <string name="playlist_dialog_title">Detekován playlist</string>
     <string name="playlist_dialog_body">SongFlip v současné době podporuje jednotlivé skladby a alba. Kompletní převod playlistů přijde v budoucí aktualizaci!</string>

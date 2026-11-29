@@ -106,6 +106,7 @@
     <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
     <string name="redirecting_toast">Đang chuyển hướng liên kết âm nhạc...</string>
     <string name="redirect_error_toast">Không thể chuyển hướng liên kết. Đang mở liên kết gốc.</string>
+    <string name="redirect_search_fallback_toast">🔍 Không có kết quả khớp trực tiếp trên %1$s – đang mở tìm kiếm…</string>
     <string name="theme_label">Giao diện</string>
     <string name="theme_system">Hệ thống</string>
     <string name="theme_light">Sáng</string>

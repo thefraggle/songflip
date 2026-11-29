@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.15.11] - 2026-11-29
+- **SoundCloud App Links & Shortlinks**: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
+- **Share-Sheet Quick Picker**: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.
+- **Transparent Search Fallback Feedback**: Opening a catalog search fallback when no direct track match exists now displays a clear localized search notice.
+- **Resilience & Storage Security**: Added progressive backoff and URL-slug fallbacks for metadata endpoints, and enforced fail-closed local token encryption.
+
 ## [1.15.10] - 2026-11-28
 - **Streaming Icon & Brand Alignment**: Updated the YouTube Music and YouTube service icons to their official two-color vector shapes across the application and shared web pages.
 - **Server Cache Retention Cap**: Adjusted the server-side metadata cache rolling retention window from 90 days to 30 days in compliance with external streaming API policies.

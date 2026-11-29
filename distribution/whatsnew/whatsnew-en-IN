@@ -1,3 +1,4 @@
-- International Character & Script Support: Preserved title and artist formatting for non-Latin writing systems during playlist deduplication and matching.
-- Link & Redirect Validation: Strengthened address verification across routing paths to block unsupported or malformed links.
-- Resolver Performance & Precision: Improved search accuracy across streaming catalogs and removed redundant full downloads for shortlinks.
+- SoundCloud App Links & Shortlinks: Improved SoundCloud playback links and shortlink resolution for reliable cross-platform routing.
+- Smart Share Picker: Sharing a track from your default player now opens the destination picker instead of bouncing back.
+- Clear Search Notices: Shows a transparent notice whenever a track opens via catalog search fallback.
+- Resilience & Security: Added adaptive endpoint cooldowns and fail-closed local storage encryption.
