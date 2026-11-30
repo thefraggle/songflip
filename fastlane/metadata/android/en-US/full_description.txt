@@ -1,6 +1,6 @@
 A friend sends you a song link or podcast on Spotify, but you listen on Apple Podcasts, TIDAL, or Deezer?
 
-SongFlip is your seamless, zero-click music link redirect and song link converter for Android. Once enabled, incoming music and podcast links automatically convert in the background and open directly in your favorite player—no manual searching, no ads, no browser detours.
+SongFlip is your seamless, zero-click music link redirect and song link converter for Android. Once enabled, incoming song and podcast links automatically convert in the background and open directly in your favorite player—no manual searching, no ads, no browser detours.
 
 Whether switching Spotify to YouTube Music, Apple Podcasts to Pocket Casts, Spotify to Apple Music, or opening tracks from Shazam, SongFlip works as your universal song converter and link redirect tool to open Spotify links and audio streams instantly.
 
@@ -34,7 +34,7 @@ Enable the quick player chooser to pick your target player on the fly whenever y
 Easily verify and configure Android Open by Default App Links with our interactive 1-tap setup assistant.
 
 • Clipboard Smart-Banner & Native Sharing:
-Convert and open links instantly via the smart dashboard banner, or share universal music URLs directly from WhatsApp, Telegram, Reddit, or your browser.
+Convert and open links instantly via the smart dashboard banner, or share universal audio URLs directly from WhatsApp, Telegram, Reddit, or your browser.
 
 • Universal Web Smart Links & HTML5 Player:
 Generate neutral web-share URLs (songflip.link) with an embedded webplayer to share tracks across platforms on any device or browser.

@@ -174,8 +174,8 @@ Compatible with universal music link protocols including Songlink / Odesli. Buil
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://songflip.link/privacy"""
 
-IOS_EN_KEYWORDS = "spotify,apple,youtube,transfer,deezer,qobuz,tidal,soundcloud,shazam,import,songs,amazon,anghami"
-IOS_DE_KEYWORDS = "spotify,apple,youtube,transfer,deezer,beatport,qobuz,tidal,soundcloud,shazam,lieder,erkennen,amazon"
+IOS_EN_KEYWORDS = "spotify,apple,youtube,deezer,qobuz,tidal,soundcloud,shazam,import,songs,amazon,podcast,liked,odesli"
+IOS_DE_KEYWORDS = "spotify,apple,youtube,deezer,qobuz,tidal,soundcloud,shazam,lieder,erkennen,kostenlos,podcast,teilen"
 
 QUOTE_CHARS = {'"', "'", "“", "”", "‘", "’", "«", "»"}
 
@@ -335,10 +335,10 @@ def main():
                 paras[18] = "Kompatibel mit universellen Streaming-Protokollen wie Songlink / Odesli. Hol dir SongFlip – deinen autonomen Link Converter und Musik-Link Redirect für Android!"
 
         if loc in ('en-US', 'en-GB', 'en-IN'):
-            paras[1] = paras[1].replace("incoming song links and podcast links", "incoming music and podcast links")
+            paras[1] = paras[1].replace("incoming music and podcast links", "incoming song and podcast links").replace("incoming song links and podcast links", "incoming song and podcast links")
             paras[4] = update_p4_platforms(paras[4], loc)
             if len(paras) > 13:
-                paras[13] = "• Clipboard Smart-Banner & Native Sharing:\nConvert and open links instantly via the smart dashboard banner, or share universal music URLs directly from WhatsApp, Telegram, Reddit, or your browser."
+                paras[13] = "• Clipboard Smart-Banner & Native Sharing:\nConvert and open links instantly via the smart dashboard banner, or share universal audio URLs directly from WhatsApp, Telegram, Reddit, or your browser."
             if len(paras) > 14:
                 paras[14] = "• Universal Web Smart Links & HTML5 Player:\nGenerate neutral web-share URLs (songflip.link) with an embedded webplayer to share tracks across platforms on any device or browser."
             if len(paras) > 15:
@@ -349,14 +349,16 @@ def main():
                 paras[-1] = paras[-1].replace("automatic music link redirect", "automatic audio link redirect")
 
         if loc in ('es-419', 'es-ES', 'es-US'):
-            paras[1] = "SongFlip es tu redireccionamiento de enlaces de música y conversor de canciones sin clics para Android. Una vez activado, convierte y abre canciones, álbumes y podcasts entrantes directamente en tu reproductor favorito, sin búsquedas manuales, sin anuncios ni desvíos del navegador."
+            paras[1] = "SongFlip es tu redireccionamiento de enlaces de música y conversor de pistas sin clics para Android. Una vez activado, convierte y abre canciones, álbumes y podcasts entrantes directamente en tu reproductor favorito, sin búsquedas manuales, sin anuncios ni desvíos del navegador."
             paras[2] = "Ya sea para pasar playlist de Spotify a YouTube Music, cambiar de Apple Podcasts a Pocket Casts o de Spotify a Apple Music, SongFlip funciona como tu conversor de música universal para abrir enlaces de Spotify y streams de audio al instante."
-            paras[4] = "• 14 plataformas de streaming, podcasts y Shazam:\nConvierte, abre y redirige sin problemas canciones, álbumes y podcasts en Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp y Anghami. ¡Incluye conversión instantánea para pistas compartidas de Shazam y Last.fm!"
-            paras[11] = "• Selector rápido de reproductores:\nElige tu reproductor de audio de destino cada vez que abras una canción o podcast compartido."
+            paras[4] = "• 14 plataformas de streaming, podcasts y Shazam:\nConvierte, abre y redirige sin problemas pistas, álbumes y podcasts en Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp y Anghami. ¡Incluye conversión instantánea para pistas compartidas de Shazam y Last.fm!"
+            paras[6] = paras[6].replace("Búsqueda directa de canciones:", "Búsqueda directa de temas:").replace("Busque canciones y artistas", "Busque temas y artistas")
+            paras[7] = paras[7].replace("Compartir canciones con código QR:", "Compartir temas con código QR:").replace("para canciones y álbumes", "para temas y álbumes")
+            paras[11] = "• Selector rápido de reproductores:\nElige tu reproductor de audio de destino cada vez que abras un tema o podcast compartido."
             paras[12] = "• Asistente de redirección (Android 12+):\nConfigura la apertura predeterminada en Android con nuestro asistente interactivo de 1 toque."
             paras[13] = "• Banner del portapapeles y menú Compartir:\nConvierte y abre cualquier pista desde el banner inteligente o comparte directamente desde WhatsApp, Telegram o Instagram."
             paras[14] = "• Páginas Web Inteligentes (songflip.link):\nCrea páginas web universales con reproductor integrado para que tus amigos escuchen en cualquier navegador."
-            paras[-1] = "Compatible con protocolos universales de música, incluidos Songlink/Odesli. Descarga SongFlip ahora: tu herramienta automática que convierte y abre enlaces de música, canciones y podcasts en todos los servicios de streaming sin esfuerzo."
+            paras[-1] = "Compatible con protocolos universales de música, incluidos Songlink/Odesli. Descarga SongFlip ahora: tu herramienta automática que convierte y abre enlaces de música, temas y podcasts en todos los servicios de streaming sin esfuerzo."
 
         if loc == 'pt-BR':
             paras[1] = "SongFlip é o seu redirecionamento de links de música e conversor de canções sem clique para Android. Uma vez ativado, converte e abre canções, faixas e podcasts recebidos diretamente no seu player favorito – sem pesquisa manual, sem anúncios, sem desvios do navegador."
@@ -375,26 +377,28 @@ def main():
             paras[-1] = "Compatible avec les protocoles universels de partage musical, notamment Songlink/Odesli. Téléchargez SongFlip maintenant : votre redirection automatique de liens musicaux et convertisseur de chansons pour relier musique et podcasts dans votre lecteur favori sans effort !"
 
         if loc == 'it-IT':
-            paras[1] = "SongFlip è il tuo strumento di reindirizzamento di link musicali e convertitore di canzoni e brani con zero clic per Android. Una volta attivato, converte e apre brani, canzoni e podcast in entrata direttamente nel tuo lettore preferito: senza ricerche manuali, senza pubblicità, senza deviazioni dal browser."
+            paras[1] = "SongFlip è il tuo strumento di reindirizzamento di link musicali e convertitore di canzoni con zero clic per Android. Una volta attivato, converte e apre brani, canzoni e podcast in entrata direttamente nel tuo lettore preferito: senza ricerche manuali, senza pubblicità, senza deviazioni dal browser."
             paras[2] = "Che si tratti di passare da Spotify a YouTube Music, da Apple Podcasts a Pocket Casts, da Spotify a Apple Music o aprire canzoni da Shazam, SongFlip funziona come convertitore di musica universale per aprire link Spotify e flussi audio all'istante."
-            paras[4] = "• 14 piattaforme di streaming, podcast e Shazam:\nConverti e reindirizza senza problemi link di canzoni, brani e podcast su Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp e Anghami. Include il supporto istantaneo per i brani Shazam & Last.fm condivisi!"
+            paras[4] = "• 14 piattaforme di streaming, podcast e Shazam:\nConverti e reindirizza senza problemi link di canzoni, album e podcast su Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp e Anghami. Include il supporto istantaneo per le tracce Shazam & Last.fm condivise!"
+            paras[7] = paras[7].replace("per brani e album", "per tracce e album")
             paras[11] = "• Scelta rapida del lettore:\nScegli al volo il tuo lettore audio di destinazione ogni volta che apri una canzone, un brano o un podcast condiviso."
             paras[12] = "• Assistente di reindirizzamento (Android 12+):\nConfigura l'apertura predefinita su Android con il nostro assistente di configurazione in un solo tocco."
             paras[13] = "• Banner negli appunti e menu Condividi:\nConverti e apri qualsiasi brano tramite il banner o condividi link da WhatsApp, Telegram o Instagram."
             paras[14] = "• Pagine Web Smart (songflip.link):\nCrea pagine Web universali con un player incorporato in modo che gli amici possano ascoltare canzoni e playlist in qualsiasi browser."
-            paras[-1] = "Compatibile con i protocolli di link musicali universali tra cui Songlink/Odesli. Scarica subito SongFlip: il reindirizzamento automatico e convertitore per aprire brani, canzoni e podcast su tutti i servizi di streaming senza sforzo!"
+            paras[-1] = "Compatibile con i protocolli di link musicali universali tra cui Songlink/Odesli. Scarica subito SongFlip: il reindirizzamento automatico e convertitore per aprire tracce, canzoni e podcast su tutti i servizi de streaming senza sforzo!"
 
         if loc == 'id':
             paras[0] = "Seorang teman mengirimi Anda link musik, tautan lagu, atau podcast di Spotify, tetapi Anda mendengarkannya di YouTube Music, Apple Podcasts, atau Deezer?"
             paras[1] = "SongFlip adalah pengalih musik dan pengonversi tautan lagu tanpa klik yang mulus untuk Android. Setelah diaktifkan, link musik dan podcast yang masuk secara otomatis dikonversi di latar belakang dan terbuka langsung di pemutar favorit Anda—tanpa pencarian manual, tanpa iklan, tanpa memutar browser."
-            paras[2] = "Baik mengalihkan Spotify ke YouTube Music, Apple Podcasts ke Pocket Casts, Spotify ke Apple Music, atau membuka lagu dari Shazam, SongFlip berfungsi sebagai pengonversi musik universal untuk buka link Spotify dan streaming audio secara instan."
-            paras[4] = "• 14 Platform Streaming, Podcast & Shazam:\nKonversikan dan alihkan lagu, album, dan podcast dengan lancar di Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, dan Anghami. Termasuk dukungan instan untuk lagu Shazam & Last.fm yang dibagikan!"
+            paras[2] = "Baik mengalihkan Spotify ke YouTube Music, Apple Podcasts ke Pocket Casts, Spotify ke Apple Music, atau membuka trek dari Shazam, SongFlip berfungsi sebagai pengonversi musik universal untuk buka link Spotify dan streaming audio secara instan."
+            paras[4] = "• 14 Platform Streaming, Podcast & Shazam:\nKonversikan dan alihkan trek, album, dan podcast dengan lancar di Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, dan Anghami. Termasuk dukungan instan untuk trek Shazam & Last.fm yang dibagikan!"
+            paras[7] = paras[7].replace("untuk lagu dan album", "untuk trek dan album")
             paras[8] = "• Konverter Podcast & Mesin Pengalih Podcast:\nBagikan acara atau episode podcast lengkap di seluruh platform. SongFlip mencocokkan judul episode secara otomatis untuk mengonversi dan membuka podcast langsung di pemutar favorit Anda."
-            paras[11] = "• Pemilih Pemutar Cepat (Tanya Setiap Saat):\nAktifkan pemilih cepat untuk memilih pemutar tujuan secara instan setiap kali membuka lagu atau podcast."
+            paras[11] = "• Pemilih Pemutar Cepat (Tanya Setiap Saat):\nAktifkan pemilih cepat untuk memilih pemutar tujuan secara instan setiap kali membuka musik atau podcast."
             paras[12] = "• Asisten Pengalihan Cerdas (Android 12+):\nVerifikasi dan konfigurasikan Android Open by Default App Links dengan mudah menggunakan asisten penyiapan 1 ketukan interaktif kami."
             paras[13] = "• Spanduk Cerdas Papan Klip & Berbagi Asli:\nKonversikan dan buka secara instan melalui spanduk dasbor pintar, atau bagikan link langsung dari WhatsApp, Telegram, Reddit, atau Instagram ke SongFlip."
             paras[14] = "• Smart Link Web Universal & Pemutar Web (songflip.link):\nBuat halaman web universal dengan pemutar bawaan agar teman dapat mendengarkan di perangkat apa pun."
-            paras[-1] = "Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter lagu untuk menjembatani lagu & podcast di semua layanan streaming dengan mudah!"
+            paras[-1] = "Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter audio untuk menjembatani trek & podcast di semua layanan streaming dengan mudah!"
 
         new_full = '\n\n'.join(paras)
         new_full = trim_description_if_needed(new_full, paras)
@@ -445,13 +449,13 @@ def main():
         f.write("# 🍎 iOS App Store Listings (de-DE & en-US)\n\n")
         f.write("## 🇩🇪 iOS Deutsch (de-DE)\n\n")
         f.write("### App-Name (29/30 Zeichen)\n```text\nSongFlip: Musik-Link Redirect\n```\n\n")
-        f.write("### Untertitel (28/30 Zeichen)\n```text\nPlaylist & Podcast Converter\n```\n\n")
+        f.write("### Untertitel (29/30 Zeichen)\n```text\nPlaylist Transfer & Converter\n```\n\n")
         f.write(f"### Keywords ({len(IOS_DE_KEYWORDS)}/100 Zeichen)\n```text\n{IOS_DE_KEYWORDS}\n```\n\n")
         f.write(f"### Beschreibung ({len(IOS_DE_DESC)}/4000 Zeichen)\n```text\n{IOS_DE_DESC}\n```\n\n")
         f.write("---\n\n")
         f.write("## 🇺🇸 iOS English (en-US)\n\n")
         f.write("### App Name (29/30 Zeichen)\n```text\nSongFlip: Music Link Redirect\n```\n\n")
-        f.write("### Subtitle (28/30 Zeichen)\n```text\nPlaylist & Podcast Converter\n```\n\n")
+        f.write("### Subtitle (29/30 Zeichen)\n```text\nPlaylist Transfer & Converter\n```\n\n")
         f.write(f"### Keywords ({len(IOS_EN_KEYWORDS)}/100 Zeichen)\n```text\n{IOS_EN_KEYWORDS}\n```\n\n")
         f.write(f"### Description ({len(IOS_EN_DESC)}/4000 Zeichen)\n```text\n{IOS_EN_DESC}\n```\n\n")
         f.write("---\n\n")
@@ -498,9 +502,9 @@ def main():
     with open(os.path.join(IOS_METADATA_DIR, "en-US", "name.txt"), 'w', encoding='utf-8') as f:
         f.write("SongFlip: Music Link Redirect\n")
     with open(os.path.join(IOS_METADATA_DIR, "de-DE", "subtitle.txt"), 'w', encoding='utf-8') as f:
-        f.write("Playlist & Podcast Converter\n")
+        f.write("Playlist Transfer & Converter\n")
     with open(os.path.join(IOS_METADATA_DIR, "en-US", "subtitle.txt"), 'w', encoding='utf-8') as f:
-        f.write("Playlist & Podcast Converter\n")
+        f.write("Playlist Transfer & Converter\n")
     with open(os.path.join(IOS_METADATA_DIR, "de-DE", "description.txt"), 'w', encoding='utf-8') as f:
         f.write(IOS_DE_DESC.strip() + "\n")
     with open(os.path.join(IOS_METADATA_DIR, "en-US", "description.txt"), 'w', encoding='utf-8') as f:

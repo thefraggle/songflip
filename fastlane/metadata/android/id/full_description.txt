@@ -2,12 +2,12 @@ Seorang teman mengirimi Anda link musik, tautan lagu, atau podcast di Spotify, t
 
 SongFlip adalah pengalih musik dan pengonversi tautan lagu tanpa klik yang mulus untuk Android. Setelah diaktifkan, link musik dan podcast yang masuk secara otomatis dikonversi di latar belakang dan terbuka langsung di pemutar favorit Anda—tanpa pencarian manual, tanpa iklan, tanpa memutar browser.
 
-Baik mengalihkan Spotify ke YouTube Music, Apple Podcasts ke Pocket Casts, Spotify ke Apple Music, atau membuka lagu dari Shazam, SongFlip berfungsi sebagai pengonversi musik universal untuk buka link Spotify dan streaming audio secara instan.
+Baik mengalihkan Spotify ke YouTube Music, Apple Podcasts ke Pocket Casts, Spotify ke Apple Music, atau membuka trek dari Shazam, SongFlip berfungsi sebagai pengonversi musik universal untuk buka link Spotify dan streaming audio secara instan.
 
 🚀 FITUR UTAMA:
 
 • 14 Platform Streaming, Podcast & Shazam:
-Konversikan dan alihkan lagu, album, dan podcast dengan lancar di Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, dan Anghami. Termasuk dukungan instan untuk lagu Shazam & Last.fm yang dibagikan!
+Konversikan dan alihkan trek, album, dan podcast dengan lancar di Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, dan Anghami. Termasuk dukungan instan untuk trek Shazam & Last.fm yang dibagikan!
 
 • Listen & Flip (Pengenalan Musik):
 Kenali musik di sekitar Anda langsung di SongFlip. Lagu dicocokkan ke pemutar pilihan Anda dan disimpan ke riwayat. Tanpa sinyal? Simpan sidik jari audio secara offline dan SongFlip akan mengenalinya otomatis saat kembali online.
@@ -16,7 +16,7 @@ Kenali musik di sekitar Anda langsung di SongFlip. Lagu dicocokkan ke pemutar pi
 Cari lagu dan artis langsung di dalam SongFlip dan luncurkan pemutaran secara instan di pemutar streaming pilihan Anda dengan Fast Flip 1-ketuk.
 
 • Berbagi & Memindai Lagu Kode QR:
-Hasilkan dan pindai kode QR universal untuk lagu dan album.
+Hasilkan dan pindai kode QR universal untuk trek dan album.
 
 • Konverter Podcast & Mesin Pengalih Podcast:
 Bagikan acara atau episode podcast lengkap di seluruh platform. SongFlip mencocokkan judul episode secara otomatis untuk mengonversi dan membuka podcast langsung di pemutar favorit Anda.
@@ -28,7 +28,7 @@ Konversi, pindah playlist Spotify ke YouTube Music, dan transfer daftar putar an
 Utamakan master studio, 24-bit Hi-Res, Lossless & Dolby Atmos dibanding radio edit dan kompilasi. Pilih versi lagu dan sematkan favorit dengan 1 ketukan.
 
 • Pemilih Pemutar Cepat (Tanya Setiap Saat):
-Aktifkan pemilih cepat untuk memilih pemutar tujuan secara instan setiap kali membuka lagu atau podcast.
+Aktifkan pemilih cepat untuk memilih pemutar tujuan secara instan setiap kali membuka musik atau podcast.
 
 • Asisten Pengalihan Cerdas (Android 12+):
 Verifikasi dan konfigurasikan Android Open by Default App Links dengan mudah menggunakan asisten penyiapan 1 ketukan interaktif kami.
@@ -54,4 +54,4 @@ Tukarkan kode promo langsung di aplikasi untuk membuka fitur PRO.
 • Sepenuhnya bebas iklan selamanya
 • Tanpa pelacakan atau pengumpulan data
 
-Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter lagu untuk menjembatani lagu & podcast di semua layanan streaming dengan mudah!
+Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter audio untuk menjembatani trek & podcast di semua layanan streaming dengan mudah!
