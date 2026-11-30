@@ -448,5 +448,81 @@ class SongLinkEngineTest {
         assertEquals("Artist One - Cool Track", engine.extractTrackInfo("https://audiomack.com/artist-one/song/cool-track"))
         assertEquals("summer breeze", engine.extractTrackInfo("https://play.anghami.com/song/summer-breeze"))
     }
+
+    @Test
+    fun testSoundCloudToSpotifyUsesCrossPlatformBridgeWhenOdesliMissesSoundCloud() = runTest {
+        val mockEngine = MockEngine { request ->
+            val url = request.url.toString()
+            when {
+                url.startsWith("https://soundcloud.com/oembed") -> respond(
+                    content = """{"title":"Cool Song","author_name":"Artist One"}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url.contains("song.link") && url.contains("soundcloud.com") -> respond(
+                    content = "",
+                    status = HttpStatusCode.NotFound
+                )
+                url.startsWith("https://itunes.apple.com/search") -> respond(
+                    content = """
+                        {
+                          "resultCount": 1,
+                          "results": [
+                            {
+                              "wrapperType": "track",
+                              "kind": "song",
+                              "artistName": "Artist One",
+                              "trackName": "Cool Song",
+                              "collectionName": "Cool Album",
+                              "trackViewUrl": "https://music.apple.com/us/album/cool-song/111?i=222"
+                            }
+                          ]
+                        }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url == "https://song.link/i/222" -> respond(
+                    content = """
+                        <!DOCTYPE html>
+                        <html><body>
+                        <script id="__NEXT_DATA__" type="application/json">
+                        {
+                          "props": {
+                            "pageProps": {
+                              "pageData": {
+                                "pageId": "i/222",
+                                "entityUniqueId": "ITUNES_SONG::222",
+                                "entityData": { "title": "Cool Song", "artistName": "Artist One", "type": "song" },
+                                "sections": [
+                                  {
+                                    "links": [
+                                      { "platform": "spotify", "url": "https://open.spotify.com/track/777abc" },
+                                      { "platform": "appleMusic", "url": "https://music.apple.com/us/album/cool-song/111?i=222" }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                        </script>
+                        </body></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                else -> respond("", status = HttpStatusCode.NotFound)
+            }
+        }
+
+        val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+        val result = engine.resolveTargetUrl("https://soundcloud.com/artist-one/cool-song", "spotify")
+
+        assertTrue(result is ResolutionResult.Success)
+        assertEquals("spotify", result.platform)
+        assertEquals("https://open.spotify.com/track/777abc", result.targetUrl)
+        assertEquals("spotify:track:777abc", result.nativeAppUri)
+    }
 }
 

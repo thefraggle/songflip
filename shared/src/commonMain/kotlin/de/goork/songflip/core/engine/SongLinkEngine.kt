@@ -756,7 +756,7 @@ class SongLinkEngine(
         } else {
             resolver.resolveTrackDetailed(cleanQuery, audiophileMode)
         }
-        return when (outcome) {
+        val directUrl = when (outcome) {
             is ResolutionOutcome.Success -> outcome.data.takeIf { !UrlUtils.isSearchUrl(it) }
             is ResolutionOutcome.RateLimited -> {
                 SongFlipLogger.w("SongLinkEngine", "Direct platform lookup rate-limited for $targetPlatformKey")
@@ -764,6 +764,37 @@ class SongLinkEngine(
             }
             is ResolutionOutcome.NotFound, is ResolutionOutcome.Error -> null
         }
+        if (directUrl != null) return directUrl
+
+        // Spotify has no unauthenticated direct search API; bridge via Apple Music / Deezer -> Odesli.
+        if (targetPlatformKey == "spotify" && cleanQuery.isNotBlank()) {
+            return resolveSpotifyViaCrossPlatformBridge(cleanQuery, isAlbum, audiophileMode)
+        }
+        return null
+    }
+
+    private suspend fun resolveSpotifyViaCrossPlatformBridge(
+        cleanQuery: String,
+        isAlbum: Boolean,
+        audiophileMode: Boolean
+    ): String? {
+        for (bridgeResolver in listOf(appleMusicResolver, deezerResolver)) {
+            val outcome = if (isAlbum) {
+                bridgeResolver.resolveAlbumDetailed(cleanQuery, audiophileMode)
+            } else {
+                bridgeResolver.resolveTrackDetailed(cleanQuery, audiophileMode)
+            }
+            val bridgeUrl = (outcome as? ResolutionOutcome.Success)?.data
+                ?.takeIf { !UrlUtils.isSearchUrl(it) }
+                ?: continue
+            val bridgedSongLink = fetchSongLinkData(bridgeUrl) ?: continue
+            val spotifyUrl = bridgedSongLink.links["spotify"]
+                ?.takeIf { it.isNotBlank() && !UrlUtils.isSearchUrl(it) }
+            if (spotifyUrl != null) {
+                return spotifyUrl
+            }
+        }
+        return null
     }
 
     private suspend fun resolveDirectArtistUrl(artistName: String, targetPlatformKey: String): String? =
