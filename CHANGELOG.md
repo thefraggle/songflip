@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.14] - 2026-11-30
+- **Faster Cross-Platform Bridge & Accurate Timeout Handling**: Parallelized Apple Music and Deezer bridge lookups for Spotify targets and ensured slow responses while online no longer trigger the offline waiting prompt.
+
 ## [1.15.13] - 2026-11-30
 - **Direct Spotify Matching from Indie & SoundCloud Sources**: Added a cross-platform catalog bridge for Spotify targets so shared links from platforms without direct index coverage resolve straight to playable Spotify tracks and albums instead of falling back to search.
 

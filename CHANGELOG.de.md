@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.15.14] - 2026-11-30
+- **Schnellere Katalog-Brücke & präzises Timeout-Verhalten**: Parallele Abfrage von Apple-Music- und Deezer-Katalogen für Spotify-Ziele ergänzt sowie verhindert, dass langsame Antworten bei bestehender Verbindung fälschlich den Offline-Wartedialog auslösen.
+
 ## [1.15.13] - 2026-11-30
 - **Direkte Spotify-Treffer aus SoundCloud- & Indie-Quellen**: Plattformübergreifende Katalog-Brücke für Spotify-Ziele ergänzt, sodass geteilte Links von Quellen ohne direkten Index-Eintrag direkt zu abspielbaren Spotify-Titeln und -Alben statt nur zur Suche aufgelöst werden.
 
