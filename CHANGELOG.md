@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.13] - 2026-11-30
+- **Direct Spotify Matching from Indie & SoundCloud Sources**: Added a cross-platform catalog bridge for Spotify targets so shared links from platforms without direct index coverage resolve straight to playable Spotify tracks and albums instead of falling back to search.
+
 ## [1.15.12] - 2026-11-30
 - **Native App Forwarding While Paused**: Pausing link conversion now forwards incoming links directly to the installed source streaming app instead of opening the web browser, with browser fallback only when no native app is available.
 

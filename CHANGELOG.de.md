@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.15.13] - 2026-11-30
+- **Direkte Spotify-Treffer aus SoundCloud- & Indie-Quellen**: Plattformübergreifende Katalog-Brücke für Spotify-Ziele ergänzt, sodass geteilte Links von Quellen ohne direkten Index-Eintrag direkt zu abspielbaren Spotify-Titeln und -Alben statt nur zur Suche aufgelöst werden.
+
 ## [1.15.12] - 2026-11-30
 - **Direktes Öffnen in der Quell-App bei Pause**: Ist die Link-Konvertierung pausiert, werden eingehende Links nun direkt an die installierte Quell-Streaming-App durchgereicht statt in den Webbrowser; der Browser dient nur noch als Fallback, falls keine native App verfügbar ist.
 
