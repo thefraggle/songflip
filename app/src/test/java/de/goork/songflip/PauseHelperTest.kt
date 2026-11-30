@@ -41,4 +41,22 @@ class PauseHelperTest {
         val diffHours = (target - cal.timeInMillis) / (1000 * 60 * 60)
         assertEquals(4L, diffHours)
     }
+
+    @Test
+    fun testResolvePausedSourcePlatformKeyDetectsSpotifyPlaylistAndTrack() {
+        assertEquals(
+            "spotify",
+            PauseHelper.resolvePausedSourcePlatformKey("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M")
+        )
+        assertEquals(
+            "spotify",
+            PauseHelper.resolvePausedSourcePlatformKey("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT")
+        )
+    }
+
+    @Test
+    fun testResolvePausedSourcePlatformKeyReturnsNullForUnsafeOrUnknownUrls() {
+        assertNull(PauseHelper.resolvePausedSourcePlatformKey("javascript:alert(1)"))
+        assertNull(PauseHelper.resolvePausedSourcePlatformKey("https://example.com/unknown"))
+    }
 }

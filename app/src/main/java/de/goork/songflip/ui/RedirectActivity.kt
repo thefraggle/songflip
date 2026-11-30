@@ -114,7 +114,7 @@ class RedirectActivity : ComponentActivity() {
 
             // 1. Check if SongFlip is currently paused
             if (PauseHelper.isCurrentlyPaused(this)) {
-                forwardOriginalUrl(incomingUri)
+                forwardPausedUrl(incomingUri)
                 finish()
                 suppressTransitionAnimation()
                 return
@@ -518,6 +518,39 @@ class RedirectActivity : ComponentActivity() {
 
         // Stage 3: Safe web browser fallback
         openInBrowser(Uri.parse(effectiveUrl))
+    }
+
+    /**
+     * When SongFlip is paused, pass the link straight to the native source app if installed
+     * (excluding SongFlip itself and generic browsers), falling back to the web browser.
+     */
+    private fun forwardPausedUrl(uri: Uri) {
+        val rawUrl = uri.toString()
+        val sourcePlatformKey = PauseHelper.resolvePausedSourcePlatformKey(rawUrl)
+        if (sourcePlatformKey != null) {
+            val (targetPackage, nativeUriString) = PackageUtils.resolveEffectiveLaunchTarget(
+                this,
+                rawUrl,
+                sourcePlatformKey
+            )
+            if (targetPackage != null) {
+                try {
+                    val appIntent = Intent(Intent.ACTION_VIEW, Uri.parse(nativeUriString)).apply {
+                        setPackage(targetPackage)
+                        putExtra(EXTRA_FORWARDED_FROM_SONGFLIP, true)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
+                    startActivity(appIntent)
+                    return
+                } catch (e: Exception) {
+                    android.util.Log.w(
+                        "RedirectActivity",
+                        "Paused native launch failed for $targetPackage, falling back to browser: ${e.message}"
+                    )
+                }
+            }
+        }
+        openInBrowser(uri)
     }
 
     /**

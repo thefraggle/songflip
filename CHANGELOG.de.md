@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.15.12] - 2026-11-30
+- **Direktes Öffnen in der Quell-App bei Pause**: Ist die Link-Konvertierung pausiert, werden eingehende Links nun direkt an die installierte Quell-Streaming-App durchgereicht statt in den Webbrowser; der Browser dient nur noch als Fallback, falls keine native App verfügbar ist.
+
 ## [1.15.11] - 2026-11-29
 - **SoundCloud App-Links & Kurz-Links**: SoundCloud-Weiterleitungen nutzen nun standardmäßige HTTPS-App-Links für zuverlässiges Laden im Ziel-Player; die Auflösung von `on.soundcloud.com` und dynamischen Kurz-Links wurde gegen vorzeitigen Abbruch und Cache-Vergiftung gehärtet.
 - **Schnellwähler beim Teilen aus dem Standard-Player**: Wird ein Link direkt aus dem eigenen Standard-Player geteilt, öffnet sich nun automatisch die Ziel-Auswahl für einen anderen Streaming-Dienst statt eines Rücksprungs.

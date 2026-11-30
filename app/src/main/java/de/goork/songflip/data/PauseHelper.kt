@@ -1,6 +1,7 @@
 package de.goork.songflip.data
 
 import android.content.Context
+import de.goork.songflip.core.util.UrlUtils
 import java.util.Calendar
 
 object PauseHelper {
@@ -80,5 +81,14 @@ object PauseHelper {
             set(Calendar.MILLISECOND, 0)
         }
         return calendar.timeInMillis
+    }
+
+    /**
+     * Resolves the source platform key for a paused link so RedirectActivity can pass it
+     * straight to the native source app before falling back to the browser.
+     */
+    fun resolvePausedSourcePlatformKey(rawUrl: String): String? {
+        if (!UrlUtils.isSafeTargetUrl(rawUrl)) return null
+        return UrlUtils.detectPlatform(rawUrl)?.key
     }
 }

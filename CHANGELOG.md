@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.12] - 2026-11-30
+- **Native App Forwarding While Paused**: Pausing link conversion now forwards incoming links directly to the installed source streaming app instead of opening the web browser, with browser fallback only when no native app is available.
+
 ## [1.15.11] - 2026-11-29
 - **SoundCloud App Links & Shortlinks**: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
 - **Share-Sheet Quick Picker**: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.
