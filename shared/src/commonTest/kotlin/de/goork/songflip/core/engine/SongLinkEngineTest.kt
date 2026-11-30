@@ -524,5 +524,84 @@ class SongLinkEngineTest {
         assertEquals("https://open.spotify.com/track/777abc", result.targetUrl)
         assertEquals("spotify:track:777abc", result.nativeAppUri)
     }
+
+    @Test
+    fun testSoundCloudToSpotifyFallsBackToDeezerBridgeWhenAppleMusicMisses() = runTest {
+        val mockEngine = MockEngine { request ->
+            val url = request.url.toString()
+            when {
+                url.startsWith("https://soundcloud.com/oembed") -> respond(
+                    content = """{"title":"Nenni","author_name":"BÖ"}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url.contains("song.link") && url.contains("soundcloud.com") -> respond(
+                    content = "",
+                    status = HttpStatusCode.NotFound
+                )
+                url.startsWith("https://itunes.apple.com/search") -> respond(
+                    content = """{"resultCount":0,"results":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url.startsWith("https://api.deezer.com/search") -> respond(
+                    content = """
+                        {
+                          "data": [
+                            {
+                              "id": 999111,
+                              "title": "Nenni",
+                              "link": "https://www.deezer.com/track/999111",
+                              "artist": { "name": "BÖ" },
+                              "album": { "title": "Nenni" }
+                            }
+                          ]
+                        }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url == "https://song.link/d/999111" -> respond(
+                    content = """
+                        <!DOCTYPE html>
+                        <html><body>
+                        <script id="__NEXT_DATA__" type="application/json">
+                        {
+                          "props": {
+                            "pageProps": {
+                              "pageData": {
+                                "pageId": "d/999111",
+                                "entityUniqueId": "DEEZER_SONG::999111",
+                                "entityData": { "title": "Nenni", "artistName": "BÖ", "type": "song" },
+                                "sections": [
+                                  {
+                                    "links": [
+                                      { "platform": "spotify", "url": "https://open.spotify.com/track/888def" },
+                                      { "platform": "deezer", "url": "https://www.deezer.com/track/999111" }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                        </script>
+                        </body></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                else -> respond("", status = HttpStatusCode.NotFound)
+            }
+        }
+
+        val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+        val result = engine.resolveTargetUrl("https://soundcloud.com/bo/nenni", "spotify")
+
+        assertTrue(result is ResolutionResult.Success)
+        assertEquals("spotify", result.platform)
+        assertEquals("https://open.spotify.com/track/888def", result.targetUrl)
+        assertEquals("spotify:track:888def", result.nativeAppUri)
+    }
 }
 

@@ -20,6 +20,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal fun shouldEnterOfflineWaiting(isTimeout: Boolean, hasNetwork: Boolean): Boolean =
+    isTimeout && !hasNetwork
+
 sealed interface RedirectUiState {
     object Idle : RedirectUiState
 
@@ -299,14 +302,19 @@ class RedirectViewModel : ViewModel() {
                     )
                 }
             } else {
-                performResolution(incomingUrl, targetPlatform, isPro, authToken, settingsRepository)
+                performResolution(incomingUrl, targetPlatform, isPro, authToken, settingsRepository, hasNetwork = hasNetwork)
             }
         }
     }
 
     private var resolveJob: kotlinx.coroutines.Job? = null
 
-    fun retryOffline(isPro: Boolean, authToken: String = "", settingsRepository: SettingsRepository? = null) {
+    fun retryOffline(
+        isPro: Boolean,
+        authToken: String = "",
+        settingsRepository: SettingsRepository? = null,
+        hasNetwork: Boolean = true
+    ) {
         _uiState.update { current ->
             if (current is RedirectUiState.OfflineWaiting) {
                 current.copy(isRetrying = true)
@@ -315,7 +323,7 @@ class RedirectViewModel : ViewModel() {
 
         resolveJob?.cancel()
         resolveJob = viewModelScope.launch(Dispatchers.IO) {
-            performResolution(currentIncomingUrl, currentTargetPlatform, isPro, authToken, settingsRepository)
+            performResolution(currentIncomingUrl, currentTargetPlatform, isPro, authToken, settingsRepository, hasNetwork = hasNetwork)
         }
     }
 
@@ -324,7 +332,8 @@ class RedirectViewModel : ViewModel() {
         targetPlatform: String,
         isPro: Boolean,
         authToken: String,
-        settingsRepository: SettingsRepository?
+        settingsRepository: SettingsRepository?,
+        hasNetwork: Boolean
     ) {
         val targetDisplayName = PackageUtils.getPlatformDisplayName(targetPlatform)
         try {
@@ -451,8 +460,8 @@ class RedirectViewModel : ViewModel() {
                             sourcePlatform = sourcePlatform,
                             errorReason = errorReason
                         )
-                        if (result == null) {
-                            // Timeout: give user a chance to retry or wait instead of abrupt browser forward
+                        if (shouldEnterOfflineWaiting(isTimeout = (result == null), hasNetwork = hasNetwork)) {
+                            // Timeout while offline: give user a chance to retry or wait instead of abrupt browser forward
                             _uiState.value = RedirectUiState.OfflineWaiting(
                                 incomingUrl = incomingUrl,
                                 targetPlatform = targetPlatform,

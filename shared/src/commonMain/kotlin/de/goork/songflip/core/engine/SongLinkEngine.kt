@@ -777,24 +777,36 @@ class SongLinkEngine(
         cleanQuery: String,
         isAlbum: Boolean,
         audiophileMode: Boolean
-    ): String? {
-        for (bridgeResolver in listOf(appleMusicResolver, deezerResolver)) {
-            val outcome = if (isAlbum) {
-                bridgeResolver.resolveAlbumDetailed(cleanQuery, audiophileMode)
-            } else {
-                bridgeResolver.resolveTrackDetailed(cleanQuery, audiophileMode)
-            }
-            val bridgeUrl = (outcome as? ResolutionOutcome.Success)?.data
-                ?.takeIf { !UrlUtils.isSearchUrl(it) }
-                ?: continue
-            val bridgedSongLink = fetchSongLinkData(bridgeUrl) ?: continue
-            val spotifyUrl = bridgedSongLink.links["spotify"]
-                ?.takeIf { it.isNotBlank() && !UrlUtils.isSearchUrl(it) }
-            if (spotifyUrl != null) {
-                return spotifyUrl
+    ): String? = supervisorScope {
+        // Query both bridge catalogs concurrently to stay well under the redirect timeout budget.
+        val bridgeResults = listOf(appleMusicResolver, deezerResolver).map { bridgeResolver ->
+            async {
+                val outcome = if (isAlbum) {
+                    bridgeResolver.resolveAlbumDetailed(cleanQuery, audiophileMode)
+                } else {
+                    bridgeResolver.resolveTrackDetailed(cleanQuery, audiophileMode)
+                }
+                val bridgeUrl = (outcome as? ResolutionOutcome.Success)?.data
+                    ?.takeIf { !UrlUtils.isSearchUrl(it) }
+                    ?: return@async null
+                val bridgedSongLink = fetchSongLinkData(bridgeUrl) ?: return@async null
+                bridgedSongLink.links["spotify"]
+                    ?.takeIf { it.isNotBlank() && !UrlUtils.isSearchUrl(it) }
             }
         }
-        return null
+        for (deferred in bridgeResults) {
+            val spotifyUrl = try {
+                deferred.await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (spotifyUrl != null) {
+                return@supervisorScope spotifyUrl
+            }
+        }
+        null
     }
 
     private suspend fun resolveDirectArtistUrl(artistName: String, targetPlatformKey: String): String? =
