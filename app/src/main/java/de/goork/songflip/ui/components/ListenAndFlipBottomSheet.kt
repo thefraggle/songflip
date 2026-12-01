@@ -305,7 +305,12 @@ fun ListenAndFlipBottomSheet(
                                 isFavorited = isFavorited,
                                 onOpenInPlayer = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    openTargetInPlayer(context, st.result.targetUrl, targetPlatformKey)
+                                    openTargetInPlayer(
+                                        context = context,
+                                        rawTargetUrl = st.result.targetUrl,
+                                        platformKey = targetPlatformKey,
+                                        nativeAppUri = st.result.nativeAppUri
+                                    )
                                 },
                                 onChangeTarget = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -555,7 +560,6 @@ private fun ListeningPulseContent(
             !isListening -> stringResource(R.string.listen_and_flip_subtitle)
             signalQuality == de.goork.songflip.data.AcousticSignalQuality.TOO_QUIET -> stringResource(R.string.listen_status_hint)
             signalQuality == de.goork.songflip.data.AcousticSignalQuality.TOO_LOUD -> stringResource(R.string.listen_status_hint_loud)
-            elapsedSeconds >= 4 && amplitude < 0.15f -> stringResource(R.string.listen_status_hint)
             else -> stringResource(R.string.listen_and_flip_subtitle)
         }
 
@@ -1086,8 +1090,13 @@ private fun QuotaExhaustedContent(onUnlockPro: () -> Unit) {
     }
 }
 
-private fun openTargetInPlayer(context: Context, rawTargetUrl: String, platformKey: String) {
-    PackageUtils.launchTargetOrFallback(context, rawTargetUrl, platformKey)
+private fun openTargetInPlayer(
+    context: Context,
+    rawTargetUrl: String,
+    platformKey: String,
+    nativeAppUri: String? = null
+) {
+    PackageUtils.launchTargetOrFallback(context, rawTargetUrl, platformKey, nativeAppUri)
     context.findActivity()?.let { act ->
         de.goork.songflip.data.ReviewHelper.maybeRequestReview(
             activity = act,

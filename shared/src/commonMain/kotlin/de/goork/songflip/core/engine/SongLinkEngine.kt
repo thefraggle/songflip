@@ -59,6 +59,7 @@ class SongLinkEngine(
     companion object {
         val shared: SongLinkEngine by lazy { SongLinkEngine() }
         private val AUDIOPHILE_PLATFORMS = setOf("tidal", "qobuz", "appleMusic", "deezer")
+        private val BRIDGEABLE_PLATFORMS = setOf("spotify", "tidal", "amazonMusic")
     }
 
     private val json = Json {
@@ -350,9 +351,13 @@ class SongLinkEngine(
             if (!forceRefresh) {
                 // 4. L1 Cache Lookup (< 5ms). On forceRefresh we skip the cache read to resolve freshly
                 // from upstream, while preserving existing history and favorite flags (#171).
-                // Self-healing: skip stale Qobuz search fallbacks cached on www.qobuz.com so they re-resolve to direct open.qobuz.com links.
+                // Self-healing: skip stale Qobuz search fallbacks cached on www.qobuz.com and stale
+                // *_search entries for bridgeable platforms (spotify/tidal/amazonMusic) so they re-resolve.
                 val cached = cache.get(canonicalUrl, targetPlatformKey, now)
-                if (cached != null && !cached.targetUrl.contains("www.qobuz.com/")) {
+                val isStaleBridgeableSearch = cached != null &&
+                    cached.platform.endsWith("_search") &&
+                    targetPlatformKey in BRIDGEABLE_PLATFORMS
+                if (cached != null && !cached.targetUrl.contains("www.qobuz.com/") && !isStaleBridgeableSearch) {
                     if (!isPrefetch) {
                         cache.markAsHistory(canonicalUrl, targetPlatformKey, now)
                     }
@@ -364,6 +369,14 @@ class SongLinkEngine(
             val searchQuery = UrlUtils.extractSearchQuery(canonicalUrl)
             if (searchQuery != null) {
                 val directUrl = resolveDirectPlatformUrl(searchQuery, targetPlatformKey, isAlbum = false, audiophileMode = effectiveAudiophile)
+                if (directUrl == null && isPro && authToken.isNotBlank()) {
+                    val l2Direct = queryL2ServerCache(canonicalUrl, targetPlatformKey, authToken, forceRefresh)
+                        ?.takeIf { !UrlUtils.isSearchUrl(it.targetUrl) && !it.platform.endsWith("_search") }
+                    if (l2Direct != null) {
+                        cache.put(canonicalUrl, targetPlatformKey, l2Direct, now, isHistory = !isPrefetch)
+                        return l2Direct
+                    }
+                }
                 val finalTargetUrl = directUrl ?: UrlUtils.buildSearchUrl(searchQuery, targetPlatformKey)
                 val nativeUri = UrlUtils.toNativeAppUri(finalTargetUrl, targetPlatformKey)
                 val result = ResolutionResult.Success(
@@ -378,12 +391,45 @@ class SongLinkEngine(
                 return result
             }
 
-            // 4.5. L2 Server Cache (PRO Feature - < 30ms; bypassed when audiophile prioritization is active so catalog scoring runs)
-            if (isPro && authToken.isNotBlank() && !effectiveAudiophile) {
+            // 4.5. L2 Server Cache (PRO Feature - < 30ms; bypassed in audiophile mode only when the client
+            // has a working unauthenticated/tokenized catalog API — Tidal v1 is retired, so backend /resolve
+            // with Tidal OpenAPI v2 stays enabled when no client Tidal bearer token is configured).
+            var l2SearchFallback: ResolutionResult.Success? = null
+            val allowL2Lookup = isPro && authToken.isNotBlank() && (
+                !effectiveAudiophile ||
+                    (targetPlatformKey == "tidal" && de.goork.songflip.core.engine.resilience.DynamicTokenRegistry.getTidalBearerToken().isNullOrBlank())
+                )
+            if (allowL2Lookup) {
                 val l2Result = queryL2ServerCache(canonicalUrl, targetPlatformKey, authToken, forceRefresh)
                 if (l2Result != null) {
-                    cache.put(canonicalUrl, targetPlatformKey, l2Result, now, isHistory = !isPrefetch)
-                    return l2Result
+                    val isSearchFallback = UrlUtils.isSearchUrl(l2Result.targetUrl) || l2Result.platform.endsWith("_search")
+                    if (!isSearchFallback) {
+                        if (effectiveAudiophile && !l2Result.title.isNullOrBlank()) {
+                            val rawQ = if (!l2Result.artist.isNullOrBlank() && !l2Result.title.contains(l2Result.artist, ignoreCase = true)) {
+                                "${l2Result.artist} ${l2Result.title}"
+                            } else {
+                                l2Result.title
+                            }
+                            val upgraded = resolveDirectPlatformUrl(
+                                query = UrlUtils.cleanSearchQuery(rawQ),
+                                targetPlatformKey = targetPlatformKey,
+                                isAlbum = l2Result.isAlbum,
+                                audiophileMode = true,
+                                allowCrossPlatformBridge = false
+                            )
+                            val finalUrl = if (upgraded != null) UrlUtils.formatTargetUrl(upgraded, targetPlatformKey) else l2Result.targetUrl
+                            val finalResult = l2Result.copy(
+                                targetUrl = finalUrl,
+                                nativeAppUri = UrlUtils.toNativeAppUri(finalUrl, targetPlatformKey).ifBlank { null }
+                            )
+                            cache.put(canonicalUrl, targetPlatformKey, finalResult, now, isHistory = !isPrefetch)
+                            return finalResult
+                        }
+                        cache.put(canonicalUrl, targetPlatformKey, l2Result, now, isHistory = !isPrefetch)
+                        return l2Result
+                    } else {
+                        l2SearchFallback = l2Result
+                    }
                 }
             }
 
@@ -451,7 +497,8 @@ class SongLinkEngine(
                         query = cleanQuery,
                         targetPlatformKey = targetPlatformKey,
                         isAlbum = isAlbum,
-                        audiophileMode = true
+                        audiophileMode = true,
+                        allowCrossPlatformBridge = directUrl.isNullOrEmpty()
                     )
                 } else null
 
@@ -627,6 +674,11 @@ class SongLinkEngine(
                 )
             }
 
+            if (l2SearchFallback != null) {
+                cache.put(canonicalUrl, targetPlatformKey, l2SearchFallback, now, isHistory = !isPrefetch)
+                return l2SearchFallback
+            }
+
             return ResolutionResult.Error("Could not resolve music link", errorReason = "no_match_found")
         } catch (e: Exception) {
             if (e is CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) {
@@ -747,14 +799,15 @@ class SongLinkEngine(
         query: String,
         targetPlatformKey: String,
         isAlbum: Boolean = false,
-        audiophileMode: Boolean = false
+        audiophileMode: Boolean = false,
+        allowCrossPlatformBridge: Boolean = true
     ): String? {
         val cleanQuery = UrlUtils.cleanSearchQuery(query)
-        val resolver = platformResolvers[targetPlatformKey] ?: return null
-        val outcome = if (isAlbum) {
-            resolver.resolveAlbumDetailed(cleanQuery, audiophileMode)
-        } else {
-            resolver.resolveTrackDetailed(cleanQuery, audiophileMode)
+        val resolver = platformResolvers[targetPlatformKey]
+        val outcome = when {
+            resolver == null -> null
+            isAlbum -> resolver.resolveAlbumDetailed(cleanQuery, audiophileMode)
+            else -> resolver.resolveTrackDetailed(cleanQuery, audiophileMode)
         }
         val directUrl = when (outcome) {
             is ResolutionOutcome.Success -> outcome.data.takeIf { !UrlUtils.isSearchUrl(it) }
@@ -762,19 +815,21 @@ class SongLinkEngine(
                 SongFlipLogger.w("SongLinkEngine", "Direct platform lookup rate-limited for $targetPlatformKey")
                 null
             }
-            is ResolutionOutcome.NotFound, is ResolutionOutcome.Error -> null
+            is ResolutionOutcome.NotFound, is ResolutionOutcome.Error, null -> null
         }
-        if (directUrl != null) return directUrl
+        if (directUrl != null) return UrlUtils.formatTargetUrl(directUrl, targetPlatformKey)
 
-        // Spotify has no unauthenticated direct search API; bridge via Apple Music / Deezer -> Odesli.
-        if (targetPlatformKey == "spotify" && cleanQuery.isNotBlank()) {
-            return resolveSpotifyViaCrossPlatformBridge(cleanQuery, isAlbum, audiophileMode)
+        // Platforms without a working unauthenticated direct search API (Spotify, Tidal v2, Amazon Music)
+        // bridge via Apple Music / Deezer -> Odesli.
+        if (allowCrossPlatformBridge && targetPlatformKey in BRIDGEABLE_PLATFORMS && cleanQuery.isNotBlank()) {
+            return resolveViaCrossPlatformBridge(cleanQuery, targetPlatformKey, isAlbum, audiophileMode)
         }
         return null
     }
 
-    private suspend fun resolveSpotifyViaCrossPlatformBridge(
+    private suspend fun resolveViaCrossPlatformBridge(
         cleanQuery: String,
+        targetPlatformKey: String,
         isAlbum: Boolean,
         audiophileMode: Boolean
     ): String? = supervisorScope {
@@ -790,20 +845,21 @@ class SongLinkEngine(
                     ?.takeIf { !UrlUtils.isSearchUrl(it) }
                     ?: return@async null
                 val bridgedSongLink = fetchSongLinkData(bridgeUrl) ?: return@async null
-                bridgedSongLink.links["spotify"]
+                bridgedSongLink.links[targetPlatformKey]
                     ?.takeIf { it.isNotBlank() && !UrlUtils.isSearchUrl(it) }
+                    ?.let { UrlUtils.formatTargetUrl(it, targetPlatformKey) }
             }
         }
         for (deferred in bridgeResults) {
-            val spotifyUrl = try {
+            val resolvedUrl = try {
                 deferred.await()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 null
             }
-            if (spotifyUrl != null) {
-                return@supervisorScope spotifyUrl
+            if (resolvedUrl != null) {
+                return@supervisorScope resolvedUrl
             }
         }
         null

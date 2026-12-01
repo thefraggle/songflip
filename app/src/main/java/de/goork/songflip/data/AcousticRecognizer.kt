@@ -438,6 +438,106 @@ object AcousticRecognizer {
     }
 
     /**
+     * Prepares a non-mutated PCM buffer for ShazamKit fingerprinting with gentle, capped gain
+     * for quiet un-amplified VOICE_RECOGNITION room audio (avoiding clipping and ambient hiss boost).
+     */
+    internal fun prepareFingerprintPcm(
+        rawBuffer: ByteArray,
+        bytesRead: Int,
+        currentGain: Float
+    ): Pair<ByteArray, Float> {
+        if (bytesRead < 2) return Pair(ByteArray(0), currentGain)
+
+        var maxAbs = 0
+        var i = 0
+        while (i + 1 < bytesRead) {
+            val sample = ((rawBuffer[i + 1].toInt() shl 8) or (rawBuffer[i].toInt() and 0xFF)).toShort().toInt()
+            val a = abs(sample)
+            if (a > maxAbs) maxAbs = a
+            i += 2
+        }
+
+        val desiredGain = when {
+            maxAbs < 80 -> 1.0f
+            maxAbs >= 3500 -> 1.0f
+            else -> (4500f / maxAbs.toFloat()).coerceIn(1.0f, 6.0f)
+        }
+
+        val nextGain = when {
+            desiredGain <= 1.0f && maxAbs < 80 -> 1.0f
+            desiredGain < currentGain -> desiredGain
+            else -> currentGain * 0.65f + desiredGain * 0.35f
+        }
+
+        val out = rawBuffer.copyOf(bytesRead)
+        if (nextGain <= 1.02f) {
+            return Pair(out, 1.0f)
+        }
+
+        i = 0
+        while (i + 1 < bytesRead) {
+            val raw = ((out[i + 1].toInt() shl 8) or (out[i].toInt() and 0xFF)).toShort().toInt()
+            val boosted = (raw * nextGain).toInt().coerceIn(-30000, 30000)
+            out[i] = (boosted and 0xFF).toByte()
+            out[i + 1] = ((boosted shr 8) and 0xFF).toByte()
+            i += 2
+        }
+        return Pair(out, nextGain)
+    }
+
+    /**
+     * Hysteresis filter that prevents transient pauses between vocals/drums from flashing
+     * speaker-distance warnings on screen.
+     */
+    internal class SignalQualityStabilizer(
+        private val quietHoldMs: Long = 1_800L,
+        private val loudHoldMs: Long = 350L,
+        private val recoveryHoldMs: Long = 250L
+    ) {
+        private var displayedQuality: AcousticSignalQuality = AcousticSignalQuality.OPTIMAL
+        private var pendingQuality: AcousticSignalQuality = AcousticSignalQuality.OPTIMAL
+        private var pendingSinceMs: Long = 0L
+
+        fun reset() {
+            displayedQuality = AcousticSignalQuality.OPTIMAL
+            pendingQuality = AcousticSignalQuality.OPTIMAL
+            pendingSinceMs = 0L
+        }
+
+        fun update(
+            candidate: AcousticSignalQuality,
+            nowMs: Long,
+            rawPeak: Int = 0
+        ): AcousticSignalQuality {
+            if (candidate == AcousticSignalQuality.TOO_LOUD && rawPeak > 31500) {
+                displayedQuality = AcousticSignalQuality.TOO_LOUD
+                pendingQuality = AcousticSignalQuality.TOO_LOUD
+                pendingSinceMs = nowMs
+                return displayedQuality
+            }
+            if (candidate == displayedQuality) {
+                pendingQuality = candidate
+                pendingSinceMs = nowMs
+                return displayedQuality
+            }
+            if (candidate != pendingQuality) {
+                pendingQuality = candidate
+                pendingSinceMs = nowMs
+                return displayedQuality
+            }
+            val requiredHoldMs = when (candidate) {
+                AcousticSignalQuality.TOO_QUIET -> quietHoldMs
+                AcousticSignalQuality.TOO_LOUD -> loudHoldMs
+                AcousticSignalQuality.OPTIMAL -> recoveryHoldMs
+            }
+            if (nowMs - pendingSinceMs >= requiredHoldMs) {
+                displayedQuality = candidate
+            }
+            return displayedQuality
+        }
+    }
+
+    /**
      * Evaluates the current audio environment quality to provide proactive user guidance (#216).
      * Warns against clipping/extreme distortion or dead silence/low volume after initial grace period.
      */
@@ -448,7 +548,7 @@ object AcousticRecognizer {
     ): AcousticSignalQuality {
         return when {
             rawPeak > 31500 || (rawPeak > 18000 && uiAmplitude >= 0.95f) -> AcousticSignalQuality.TOO_LOUD
-            elapsedSeconds >= 3 && (rawPeak < 650 || uiAmplitude < 0.14f) -> AcousticSignalQuality.TOO_QUIET
+            elapsedSeconds >= 3 && (rawPeak < 160 || (rawPeak < 380 && uiAmplitude < 0.14f)) -> AcousticSignalQuality.TOO_QUIET
             else -> AcousticSignalQuality.OPTIMAL
         }
     }
@@ -562,6 +662,8 @@ object AcousticRecognizer {
                 val bytesPerSecond = sampleRateHz * 2L
                 var nextSnapshotTargetMs = 3_600L
                 var smoothedGain = 4.0f
+                var shazamGain = 1.0f
+                val qualityStabilizer = SignalQualityStabilizer()
                 var maxRawPeakSeen = 0
                 var switchedSourceOnce = false
 
@@ -603,6 +705,8 @@ object AcousticRecognizer {
                                 activeAudioRecord = audioRecord
                                 totalBytesRead = 0L
                                 nextSnapshotTargetMs = 3_600L
+                                shazamGain = 1.0f
+                                qualityStabilizer.reset()
                                 (com.shazam.shazamkit.ShazamKit.createSignatureGenerator(shazamSampleRate) as? com.shazam.shazamkit.ShazamKitResult.Success)?.data?.let {
                                     synchronized(sigLock) {
                                         sigGenerator = it
@@ -613,12 +717,15 @@ object AcousticRecognizer {
                             }
                         }
 
+                        val (fingerprintPcm, nextShazamGain) = prepareFingerprintPcm(readBuffer, bytesRead, shazamGain)
+                        shazamGain = nextShazamGain
                         synchronized(sigLock) {
-                            sigGenerator.append(readBuffer, bytesRead, nowMs)
+                            sigGenerator.append(fingerprintPcm, bytesRead, nowMs)
                         }
 
                         val elapsedSec = (elapsedMs / 1000L).toInt()
-                        val quality = evaluateSignalQuality(rawPeak, uiAmp, elapsedSec)
+                        val rawQuality = evaluateSignalQuality(rawPeak, uiAmp, elapsedSec)
+                        val quality = qualityStabilizer.update(rawQuality, nowMs, rawPeak)
                         _state.value = AcousticRecognitionState.Listening(
                             amplitude = uiAmp,
                             elapsedSeconds = elapsedSec,

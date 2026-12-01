@@ -349,5 +349,22 @@ class PackageUtilsTest {
         // Ensure invalidateCache runs without exceptions
         assertTrue(true)
     }
+
+    @Test
+    fun testExtractNativeSearchSpecForTidalSearchFallback() {
+        val spec = PackageUtils.extractNativeSearchSpec(
+            targetUrl = "https://listen.tidal.com/search?q=Dawid%20Podsiad%C5%82o",
+            targetPackage = "com.aspiro.tidal"
+        )
+        org.junit.Assert.assertNotNull(spec)
+        assertEquals("com.aspiro.tidal", spec!!.targetPackage)
+        assertEquals("Dawid Podsiadło", spec.query)
+
+        val directSpec = PackageUtils.extractNativeSearchSpec(
+            targetUrl = "https://tidal.com/browse/track/12345",
+            targetPackage = "com.aspiro.tidal"
+        )
+        org.junit.Assert.assertNull(directSpec)
+    }
 }
 

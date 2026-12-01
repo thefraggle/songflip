@@ -9,6 +9,11 @@ data class AppPlayerOption(
     val isOfficial: Boolean
 )
 
+data class NativeSearchSpec(
+    val targetPackage: String,
+    val query: String
+)
+
 object PackageUtils {
 
     val packageMap = mapOf(
@@ -710,6 +715,36 @@ object PackageUtils {
         }
     }
 
+    fun extractNativeSearchSpec(targetUrl: String, targetPackage: String): NativeSearchSpec? {
+        if (targetPackage.isBlank() || !de.goork.songflip.core.util.UrlUtils.isSearchUrl(targetUrl)) {
+            return null
+        }
+        val query = de.goork.songflip.core.util.UrlUtils.extractSearchQuery(targetUrl)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: return null
+        return NativeSearchSpec(targetPackage = targetPackage, query = query)
+    }
+
+    internal fun buildNativeSearchIntents(targetUrl: String, targetPackage: String): List<android.content.Intent> {
+        val spec = extractNativeSearchSpec(targetUrl, targetPackage) ?: return emptyList()
+        return listOf(
+            android.content.Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+                setPackage(spec.targetPackage)
+                putExtra(android.app.SearchManager.QUERY, spec.query)
+                putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+                putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+            },
+            android.content.Intent(android.content.Intent.ACTION_SEARCH).apply {
+                setPackage(spec.targetPackage)
+                putExtra(android.app.SearchManager.QUERY, spec.query)
+                putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+        )
+    }
+
     /**
      * Launches native player app if installed; otherwise opens web fallback safely.
      */
@@ -755,10 +790,22 @@ object PackageUtils {
                         context.startActivity(httpsIntent)
                         return true
                     }
-                    android.util.Log.w("PackageUtils", "Target package $targetPackage cannot resolve $uriStr or $targetUrl, falling back to web")
-                } else {
-                    android.util.Log.w("PackageUtils", "Target package $targetPackage cannot resolve $uriStr, falling back to web")
                 }
+
+                // For search fallbacks (e.g. listen.tidal.com/search?q=...), try native in-app search intents
+                // before falling back to the web browser.
+                for (searchIntent in buildNativeSearchIntents(targetUrl, targetPackage)) {
+                    val canResolveSearch = try {
+                        context.packageManager.resolveActivity(searchIntent, 0) != null
+                    } catch (_: Exception) {
+                        false
+                    }
+                    if (canResolveSearch) {
+                        context.startActivity(searchIntent)
+                        return true
+                    }
+                }
+                android.util.Log.w("PackageUtils", "Target package $targetPackage cannot resolve $uriStr or $targetUrl, falling back to web")
             } catch (e: Exception) {
                 android.util.Log.w("PackageUtils", "Direct player launch failed for $targetPackage ($uriStr): ${e.message}")
             }

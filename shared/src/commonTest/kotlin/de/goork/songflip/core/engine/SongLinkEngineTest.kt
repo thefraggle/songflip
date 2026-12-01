@@ -603,5 +603,286 @@ class SongLinkEngineTest {
         assertEquals("https://open.spotify.com/track/888def", result.targetUrl)
         assertEquals("spotify:track:888def", result.nativeAppUri)
     }
+
+    @Test
+    fun testTidalCrossPlatformBridgeResolvesDirectTrackWhenTidalV1Fails() = runTest {
+        val mockEngine = MockEngine { request ->
+            val url = request.url.toString()
+            when {
+                url.contains("tidal.com/v1/search") -> respond(
+                    content = """{"status":401,"userMessage":"Invalid token"}""",
+                    status = HttpStatusCode.Unauthorized
+                )
+                url.contains("song.link") && url.contains("shazam.com") -> respond(
+                    content = """
+                        <!DOCTYPE html>
+                        <html><body>
+                        <script id="__NEXT_DATA__" type="application/json">
+                        {
+                          "props": {
+                            "pageProps": {
+                              "pageData": {
+                                "pageId": "shazam/998877",
+                                "entityUniqueId": "SHAZAM_SONG::998877",
+                                "entityData": { "title": "Małomiasteczkowy", "artistName": "Dawid Podsiadło", "type": "song" },
+                                "sections": [
+                                  {
+                                    "links": [
+                                      { "platform": "spotify", "url": "https://open.spotify.com/track/111abc" }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                        </script>
+                        </body></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                url.startsWith("https://itunes.apple.com/search") -> respond(
+                    content = """{"resultCount":0,"results":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url.startsWith("https://api.deezer.com/search") -> respond(
+                    content = """
+                        {
+                          "data": [
+                            {
+                              "id": 567890,
+                              "title": "Małomiasteczkowy",
+                              "link": "https://www.deezer.com/track/567890",
+                              "artist": { "name": "Dawid Podsiadło" },
+                              "album": { "title": "Małomiasteczkowy" }
+                            }
+                          ]
+                        }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url == "https://song.link/d/567890" -> respond(
+                    content = """
+                        <!DOCTYPE html>
+                        <html><body>
+                        <script id="__NEXT_DATA__" type="application/json">
+                        {
+                          "props": {
+                            "pageProps": {
+                              "pageData": {
+                                "pageId": "d/567890",
+                                "entityUniqueId": "DEEZER_SONG::567890",
+                                "entityData": { "title": "Małomiasteczkowy", "artistName": "Dawid Podsiadło", "type": "song" },
+                                "sections": [
+                                  {
+                                    "links": [
+                                      { "platform": "tidal", "url": "https://listen.tidal.com/track/96543210" },
+                                      { "platform": "deezer", "url": "https://www.deezer.com/track/567890" }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                        </script>
+                        </body></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                else -> respond("", status = HttpStatusCode.NotFound)
+            }
+        }
+
+        val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+        val result = engine.resolveTargetUrl(
+            inputUrl = "https://www.shazam.com/track/998877",
+            targetPlatformKey = "tidal",
+            isPro = true,
+            forceRefresh = true,
+            audiophileMode = true
+        )
+
+        assertTrue(result is ResolutionResult.Success)
+        assertEquals("tidal", result.platform)
+        assertEquals("https://listen.tidal.com/track/96543210", result.targetUrl)
+        assertEquals("tidal://track/96543210", result.nativeAppUri)
+    }
+
+    @Test
+    fun testL2SearchFallbackDoesNotShortCircuitDirectTidalResolution() = runTest {
+        val prevBaseUrl = EngineConfig.backendCacheBaseUrl
+        val prevWebUrl = EngineConfig.backendWebBaseUrl
+        EngineConfig.configureBackend(cacheBaseUrl = "https://cache.songflip.link", webBaseUrl = prevWebUrl)
+        try {
+            val mockEngine = MockEngine { request ->
+                val url = request.url.toString()
+                when {
+                    url.startsWith("https://cache.songflip.link/resolve") -> respond(
+                        content = """{"status":"success","item":{"title":"Get Lucky","artist":"Daft Punk","isAlbum":false,"links":{"tidal":"https://listen.tidal.com/search?q=Daft+Punk+Get+Lucky"}}}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                    url.contains("tidal.com/v1/search") -> respond("", status = HttpStatusCode.Unauthorized)
+                    url.contains("song.link") -> respond(
+                        content = """
+                            <!DOCTYPE html>
+                            <html><body>
+                            <script id="__NEXT_DATA__" type="application/json">
+                            {
+                              "props": {
+                                "pageProps": {
+                                  "pageData": {
+                                    "pageId": "s/getlucky",
+                                    "entityUniqueId": "SPOTIFY_SONG::getlucky",
+                                    "entityData": { "title": "Get Lucky", "artistName": "Daft Punk", "type": "song" },
+                                    "sections": [
+                                      {
+                                        "links": [
+                                          { "platform": "tidal", "url": "https://tidal.com/browse/track/55667788" }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                            </script>
+                            </body></html>
+                        """.trimIndent(),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "text/html")
+                    )
+                    else -> respond("", status = HttpStatusCode.NotFound)
+                }
+            }
+
+            val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+            val result = engine.resolveTargetUrl(
+                inputUrl = "https://open.spotify.com/track/2Foc5Q5nqNiosCNqttzHof",
+                targetPlatformKey = "tidal",
+                isPro = true,
+                authToken = "pro-token",
+                forceRefresh = true
+            )
+
+            assertTrue(result is ResolutionResult.Success)
+            assertEquals("tidal", result.platform)
+            assertEquals("https://tidal.com/browse/track/55667788", result.targetUrl)
+            assertEquals("tidal://track/55667788", result.nativeAppUri)
+        } finally {
+            EngineConfig.configureBackend(cacheBaseUrl = prevBaseUrl, webBaseUrl = prevWebUrl)
+        }
+    }
+
+    @Test
+    fun testL2DirectTidalUsedInAudiophileModeWhenClientTidalV1Unauthorized() = runTest {
+        val prevBaseUrl = EngineConfig.backendCacheBaseUrl
+        val prevWebUrl = EngineConfig.backendWebBaseUrl
+        EngineConfig.configureBackend(cacheBaseUrl = "https://cache.songflip.link", webBaseUrl = prevWebUrl)
+        try {
+            val mockEngine = MockEngine { request ->
+                val url = request.url.toString()
+                when {
+                    url.startsWith("https://cache.songflip.link/resolve") -> respond(
+                        content = """{"status":"success","item":{"title":"Sanah Song","artist":"sanah","isAlbum":false,"links":{"tidal":"https://tidal.com/track/44556677"}}}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                    url.contains("tidal.com/v1/search") -> respond("", status = HttpStatusCode.Unauthorized)
+                    url.contains("song.link") -> respond("", status = HttpStatusCode.InternalServerError)
+                    else -> respond("", status = HttpStatusCode.NotFound)
+                }
+            }
+
+            val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+            val result = engine.resolveTargetUrl(
+                inputUrl = "https://www.shazam.com/track/112233",
+                targetPlatformKey = "tidal",
+                isPro = true,
+                authToken = "pro-token",
+                forceRefresh = true,
+                audiophileMode = true
+            )
+
+            assertTrue(result is ResolutionResult.Success)
+            assertEquals("tidal", result.platform)
+            assertEquals("https://tidal.com/track/44556677", result.targetUrl)
+            assertEquals("tidal://track/44556677", result.nativeAppUri)
+        } finally {
+            EngineConfig.configureBackend(cacheBaseUrl = prevBaseUrl, webBaseUrl = prevWebUrl)
+        }
+    }
+
+    @Test
+    fun testStaleTidalSearchInL1CacheSelfHealsToDirectTrack() = runTest {
+        val cache = LinkCache()
+        val sourceUrl = "https://open.spotify.com/track/2Foc5Q5nqNiosCNqttzHof"
+        cache.put(
+            canonicalUrl = sourceUrl,
+            targetPlatformKey = "tidal",
+            result = ResolutionResult.Success(
+                targetUrl = "https://listen.tidal.com/search?q=Daft%20Punk",
+                platform = "tidal_search",
+                title = "Get Lucky",
+                artist = "Daft Punk",
+                isAlbum = false,
+                nativeAppUri = null
+            ),
+            currentTimeMs = 1_000_000L
+        )
+
+        val mockEngine = MockEngine { request ->
+            val url = request.url.toString()
+            if (url.contains("song.link")) {
+                respond(
+                    content = """
+                        <!DOCTYPE html>
+                        <html><body>
+                        <script id="__NEXT_DATA__" type="application/json">
+                        {
+                          "props": {
+                            "pageProps": {
+                              "pageData": {
+                                "pageId": "s/getlucky",
+                                "entityUniqueId": "SPOTIFY_SONG::getlucky",
+                                "entityData": { "title": "Get Lucky", "artistName": "Daft Punk", "type": "song" },
+                                "sections": [
+                                  {
+                                    "links": [
+                                      { "platform": "tidal", "url": "https://tidal.com/browse/track/88990011" }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                        </script>
+                        </body></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+            } else {
+                respond("", status = HttpStatusCode.NotFound)
+            }
+        }
+
+        val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = cache)
+        val result = engine.resolveTargetUrl(
+            inputUrl = sourceUrl,
+            targetPlatformKey = "tidal",
+            forceRefresh = false
+        )
+
+        assertTrue(result is ResolutionResult.Success)
+        assertEquals("tidal", result.platform)
+        assertEquals("https://tidal.com/browse/track/88990011", result.targetUrl)
+    }
 }
 
