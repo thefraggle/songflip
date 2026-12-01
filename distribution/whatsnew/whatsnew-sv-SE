@@ -1,1 +1,1 @@
-- Unicode-spår- och artistmatchningsstabilitet: Ersatte karaktärsegenskapsklasser med reguljärt uttryck i token-normalisering, artistmatchning, sökdeduplicering och dubblettfiltrering av spellistor med inbyggd karaktärsklassificering för tillförlitlig hantering av internationella titlar och siffror.
+- Direkt öppnande av Tidal-låtar och -album: Utökad katalogkoppling mellan plattformar och serverassisterad upplösning för Tidal-mål, med inbyggd sökfallback i appen så att igenkända och delade låtar öppnas direkt i Tidal-appen istället för i webbläsaren.

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.15.16] - 2026-12-01
+- **Direct Tidal Track & Album Opening**: Expanded cross-platform catalog bridging and server-assisted resolution for Tidal targets, with native in-app search fallback so recognized and shared songs open directly in the Tidal app instead of the web browser.
+- **Calibrated Acoustic Recognition & Room Sensitivity**: Tuned microphone gain staging for room-level speakers and stabilized signal-quality feedback so quiet musical passages no longer trigger false speaker-distance warnings.
+
 ## [1.15.15] - 2026-12-01
 - **Unicode Track & Artist Matching Stability**: Replaced regular-expression character property classes in token normalization, artist matching, search deduplication, and playlist duplicate filtering with native character classification for reliable handling of international titles and numerals.
 

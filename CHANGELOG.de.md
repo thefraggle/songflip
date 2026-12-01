@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.15.16] - 2026-12-01
+- **Direktes Öffnen in Tidal**: Katalog-Brücke und servergestützte Auflösung für Tidal-Ziele erweitert sowie direkte App-Suche ergänzt, damit Songs direkt in der Tidal-App statt im Browser öffnen.
+- **Kalibrierte Musikerkennung**: Mikrofon-Pegel für leisere Lautsprecher optimiert und Signalprüfung geglättet, sodass ruhige Passagen keine falschen Abstandshinweise auslösen.
+
 ## [1.15.15] - 2026-12-01
 - **Stabilität beim Unicode-Titel- und Künstler-Abgleich**: Reguläre Zeichenklassen bei der Token-Normalisierung, Künstler-Erkennung, Such-Deduplizierung und Playlist-Duplikatfilterung durch direkte Zeichenklassifizierung ersetzt, um internationale Titel und Ziffern zuverlässig zu verarbeiten.
 

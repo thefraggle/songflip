@@ -1,1 +1,1 @@
-- Unicode-spor- og kunstnermatchningsstabilitet: Erstattet karakteregenskabsklasser med regulært udtryk i token-normalisering, kunstnermatchning, søgededuplikering og duplikatfiltrering af afspilningslister med indbygget karakterklassificering for pålidelig håndtering af internationale titler og tal.
+- Direkte åbning af Tidal-numre og -albummer: Udvidet katalogoverførsel på tværs af platforme og serverassisteret opløsning for Tidal-mål med indbygget søgefunktion i appen som backup, så numre, der genkendes og deles, åbnes direkte i Tidal-appen i stedet for i webbrowseren.
