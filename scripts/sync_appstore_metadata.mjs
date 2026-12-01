@@ -350,23 +350,46 @@ export async function runSync() {
     }
   }
 
-  // 3. Attach latest valid processed iOS build
-  const buildsRes = await ascRequest(
-    auth,
-    'GET',
-    `/builds?filter[app]=${app.id}&include=preReleaseVersion&sort=-uploadedDate&limit=20`,
-  );
-  const preReleaseById = new Map(
-    (buildsRes.included || [])
-      .filter((item) => item.type === 'preReleaseVersions')
-      .map((item) => [item.id, item]),
-  );
-  const validBuild = (buildsRes.data || []).find((b) => {
-    if (b.attributes?.processingState !== 'VALID') return false;
-    const preId = b.relationships?.preReleaseVersion?.data?.id;
-    const pre = preId ? preReleaseById.get(preId) : null;
-    return !pre || pre.attributes?.platform === 'IOS';
-  });
+  // 3. Attach latest valid processed iOS build matching targetVersion
+  const findMatchingBuild = (builds, preMap, stateFilter) =>
+    (builds || []).find((b) => {
+      if (b.attributes?.processingState !== stateFilter) return false;
+      const preId = b.relationships?.preReleaseVersion?.data?.id;
+      const pre = preId ? preMap.get(preId) : null;
+      if (!pre) return false;
+      return pre.attributes?.platform === 'IOS' && pre.attributes?.version === targetVersion;
+    });
+
+  const buildPreReleaseMap = (res) =>
+    new Map(
+      (res.included || [])
+        .filter((item) => item.type === 'preReleaseVersions')
+        .map((item) => [item.id, item]),
+    );
+
+  const fetchBuilds = () =>
+    ascRequest(
+      auth,
+      'GET',
+      `/builds?filter[app]=${app.id}&include=preReleaseVersion&sort=-uploadedDate&limit=20`,
+    );
+
+  let buildsRes = await fetchBuilds();
+  let preReleaseById = buildPreReleaseMap(buildsRes);
+  let validBuild = findMatchingBuild(buildsRes.data, preReleaseById, 'VALID');
+
+  if (!validBuild && findMatchingBuild(buildsRes.data, preReleaseById, 'PROCESSING')) {
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      console.log(`Waiting for processing IOS build ${targetVersion} (poll ${attempt}/6, 30s)...`);
+      await sleep(30000);
+      buildsRes = await fetchBuilds();
+      preReleaseById = buildPreReleaseMap(buildsRes);
+      validBuild = findMatchingBuild(buildsRes.data, preReleaseById, 'VALID');
+      if (validBuild) break;
+      if (!findMatchingBuild(buildsRes.data, preReleaseById, 'PROCESSING')) break;
+    }
+  }
+
   if (validBuild) {
     try {
       await ascRequest(auth, 'PATCH', `/appStoreVersions/${versionObj.id}/relationships/build`, {
@@ -377,6 +400,15 @@ export async function runSync() {
       );
     } catch (err) {
       console.warn(`Notice: could not attach IOS build automatically (${err.message})`);
+    }
+  } else {
+    const processingBuild = findMatchingBuild(buildsRes.data, preReleaseById, 'PROCESSING');
+    if (processingBuild) {
+      console.log(
+        `Notice: IOS build ${processingBuild.id} (${processingBuild.attributes?.version}) for ${targetVersion} is still PROCESSING after polling; attach manually once Apple finishes processing.`,
+      );
+    } else {
+      console.log(`Notice: no VALID or PROCESSING IOS build found matching version ${targetVersion}.`);
     }
   }
 

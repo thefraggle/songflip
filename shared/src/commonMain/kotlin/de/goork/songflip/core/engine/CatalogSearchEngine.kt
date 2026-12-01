@@ -100,14 +100,14 @@ class CatalogSearchEngine(
             val baseArtist = artist
                 .replace(FEAT_SUFFIX_REGEX, "")
                 .lowercase()
-                .replace(Regex("[^a-z0-9\\p{L}]"), "")
+                .let { ResolverUtils.keepUnicodeAlphanumeric(it) }
                 .trim()
             val baseTitle = ResolverUtils.stripEditionSuffix(title)
                 .replace(FEAT_SUFFIX_REGEX, "")
                 .replace(REMASTER_PAREN_REGEX, "")
                 .replace(REMASTER_DASH_REGEX, "")
                 .lowercase()
-                .replace(Regex("[^a-z0-9\\p{L}]"), "")
+                .let { ResolverUtils.keepUnicodeAlphanumeric(it) }
                 .trim()
             return "$baseArtist|$baseTitle"
         }

@@ -2,6 +2,26 @@ package de.goork.songflip.core.engine.resolvers
 
 object ResolverUtils {
     private val STOP_WORDS = setOf("the", "a", "an", "and", "und", "feat", "ft", "featuring", "with")
+    private val WHITESPACE_SPLIT_REGEX = Regex("\\s+")
+
+    /**
+     * Retains only Unicode letters and digits without relying on Unicode property regex classes
+     * (Kotlin/Native 2.1.0 throws `PatternSyntaxException` on numeric property escapes).
+     */
+    fun keepUnicodeAlphanumeric(text: String): String = buildString(text.length) {
+        for (c in text) {
+            if (c.isLetterOrDigit()) append(c)
+        }
+    }
+
+    /**
+     * Replaces any non-alphanumeric, non-whitespace character with a space using native `Char` checks.
+     */
+    fun replaceNonAlphanumericKeepSpaces(text: String): String = buildString(text.length) {
+        for (c in text) {
+            if (c.isLetterOrDigit() || c.isWhitespace()) append(c) else append(' ')
+        }
+    }
 
     fun normalizeTokens(text: String): List<String> {
         val cleaned = text.lowercase()
@@ -13,8 +33,8 @@ object ResolverUtils {
             .replace("ú", "u").replace("ù", "u").replace("û", "u")
             .replace("ñ", "n").replace("ç", "c")
             .replace("p!nk", "pink").replace("ke\$ha", "kesha")
-            .replace("[^\\p{L}\\p{N}\\s]".toRegex(), " ")
-        return cleaned.split("\\s+".toRegex())
+            .let { replaceNonAlphanumericKeepSpaces(it) }
+        return cleaned.split(WHITESPACE_SPLIT_REGEX)
             .map { it.trim() }
             .filter { (it.length > 1 || it.any { c -> c.code > 127 }) && it !in STOP_WORDS }
     }
@@ -287,13 +307,11 @@ object ResolverUtils {
         return score
     }
 
-    private val NON_ALPHANUMERIC_UNICODE = Regex("[^\\p{L}\\p{N}]")
-
     fun isArtistNameMatch(candidate: String?, target: String?): Boolean {
         fun normalize(str: String): String {
             val s = str.lowercase().trim()
                 .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
-            val stripped = s.replace(NON_ALPHANUMERIC_UNICODE, "")
+            val stripped = keepUnicodeAlphanumeric(s)
             return stripped.ifEmpty { s }
         }
         val normCand = normalize(candidate ?: return false)
