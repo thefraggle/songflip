@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.15.15] - 2026-12-01
+- **Stabilität beim Unicode-Titel- und Künstler-Abgleich**: Reguläre Zeichenklassen bei der Token-Normalisierung, Künstler-Erkennung, Such-Deduplizierung und Playlist-Duplikatfilterung durch direkte Zeichenklassifizierung ersetzt, um internationale Titel und Ziffern zuverlässig zu verarbeiten.
+
 ## [1.15.14] - 2026-11-30
 - **Schnellere Katalog-Brücke & präzises Timeout-Verhalten**: Parallele Abfrage von Apple-Music- und Deezer-Katalogen für Spotify-Ziele ergänzt sowie verhindert, dass langsame Antworten bei bestehender Verbindung fälschlich den Offline-Wartedialog auslösen.
 

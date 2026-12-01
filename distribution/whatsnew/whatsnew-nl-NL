@@ -1,1 +1,1 @@
-- SoundCloud-applinks en korte links: SoundCloud-links zijn gewijzigd in standaard HTTPS-applinks voor betrouwbaar laden van de speler en versterkte `on.soundcloud.com` en dynamische uitbreiding van korte links tegen voortijdige beëindiging en cachevervuiling.
+- Unicode Track & Artist Matching Stabiliteit: Reguliere karaktereigenschappenklassen vervangen bij tokennormalisatie, artiestmatching, zoekdeduplicatie en dubbele filtering van afspeellijsten met native karakterclassificatie voor betrouwbare verwerking van internationale titels en cijfers.

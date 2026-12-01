@@ -1,2 +1,1 @@
-- SoundCloud App Links & Shortlinks: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
-- Share-Sheet Quick Picker: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.
+- ความเสถียรของการจับคู่แทร็กและศิลปินของ Unicode: แทนที่คลาสคุณสมบัติอักขระนิพจน์ทั่วไปในการปรับโทเค็นให้เป็นมาตรฐาน การจับคู่ศิลปิน การขจัดข้อมูลซ้ำซ้อนในการค้นหา และการกรอ...

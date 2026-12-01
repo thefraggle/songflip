@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.15] - 2026-12-01
+- **Unicode Track & Artist Matching Stability**: Replaced regular-expression character property classes in token normalization, artist matching, search deduplication, and playlist duplicate filtering with native character classification for reliable handling of international titles and numerals.
+
 ## [1.15.14] - 2026-11-30
 - **Faster Cross-Platform Bridge & Accurate Timeout Handling**: Parallelized Apple Music and Deezer bridge lookups for Spotify targets and ensured slow responses while online no longer trigger the offline waiting prompt.
 

@@ -1,2 +1,1 @@
-- SoundCloud App Links & Shortlinks: Switched SoundCloud links to standard HTTPS App Links for reliable player loading and hardened `on.soundcloud.com` and dynamic shortlink expansion against premature termination and cache poisoning.
-- Share-Sheet Quick Picker: Sharing a link from the currently selected default player now automatically opens the destination picker so listeners can choose another streaming service instead of bouncing back.
+- Unicode Track & Artist Matching Stability: Replaced regular-expression character property classes in token normalization, artist matching, search deduplication, and playlist duplicate filtering with native character classification for reliable handling of international titles and numerals.

@@ -1,2 +1,1 @@
-- SoundCloud-applenker og korte lenker: Byttet SoundCloud-lenker til standard HTTPS-applenker for pålitelig avspillerinnlasting og herdet `on.soundcloud.com` og dynamisk kortlenkeutvidelse mot for tidlig avslutning og hurtigbufferforgiftning.
-- Hurtigvelger for delingsark: Når du deler en lenke fra den valgte standardspilleren, åpnes nå automatisk målvelgeren, slik at lyttere kan velge en annen strømmetjeneste i stedet for å måtte gå tilbake.
+- Unicode-spor- og artistmatchingsstabilitet: Erstattet karakteregenskapsklasser med regulært uttrykk i token-normalisering, artistmatching, søkededuplisering og duplikatfiltrering av spillelister med innebygd karakterklassifisering for pålitelig håndtering av internasjonale titler og tall.

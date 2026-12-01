@@ -1,1 +1,1 @@
-- Applänkar och kortlänkar till SoundCloud: Bytt ut SoundCloud-länkar till vanliga HTTPS-applänkar för pålitlig laddning av spelaren och förstärkt ”on.soundcloud.com” och dynamisk expansion av kortlänkar mot för tidig avslutning och cacheförgiftning.
+- Unicode-spår- och artistmatchningsstabilitet: Ersatte karaktärsegenskapsklasser med reguljärt uttryck i token-normalisering, artistmatchning, sökdeduplicering och dubblettfiltrering av spellistor med inbyggd karaktärsklassificering för tillförlitlig hantering av internationella titlar och siffror.

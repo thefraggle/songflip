@@ -1,1 +1,1 @@
-- SoundCloud App-Links & Kurz-Links: SoundCloud-Weiterleitungen nutzen nun standardmäßige HTTPS-App-Links für zuverlässiges Laden im Ziel-Player; die Auflösung von `on.soundcloud.com` und dynamischen Kurz-Links wurde gegen vorzeitigen Abbruch und Cache-Vergiftung gehärtet.
+- Stabilität beim Unicode-Titel- und Künstler-Abgleich: Reguläre Zeichenklassen bei der Token-Normalisierung, Künstler-Erkennung, Such-Deduplizierung und Playlist-Duplikatfilterung durch direkte Zeichenklassifizierung ersetzt, um internationale Titel und Ziffern zuverlässig zu verarbeiten.

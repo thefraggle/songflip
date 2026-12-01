@@ -1,1 +1,1 @@
-- Tautan Aplikasi & Tautan Pendek SoundCloud: Mengganti tautan SoundCloud menjadi Tautan Aplikasi HTTPS standar untuk pemuatan pemutar yang andal dan memperkuat `on.soundcloud.com` serta ekspansi tautan pendek dinamis untuk mencegah penghentian dini dan perusakan cache.
+- Stabilitas Pencocokan Lagu & Artis Unicode: Mengganti kelas properti karakter ekspresi reguler dalam normalisasi token, pencocokan artis, deduplikasi pencarian, dan pemfilteran duplikat daftar putar dengan klasifikasi karakter asli untuk penanganan judul dan angka internasional yang andal.
