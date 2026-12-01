@@ -1,6 +1,6 @@
 # Chrome Web Store & Firefox AMO Listing — SongFlip
 
-> Last Updated: 2026-11-27
+> Last Updated: 2026-12-01
 
 ## Store Listing
 
@@ -119,7 +119,7 @@ https://songflip.link/privacy-policy.html
 ---
 
 ## Firefox Add-ons (AMO) Notes
-- Build package: `python3 scripts/build_extension.py` -> `extension/dist/songflip-firefox-v1.0.1.zip`
+- Build package: `python3 scripts/build_extension.py` -> `extension/dist/songflip-firefox-v1.0.2.zip`
 - Add-on ID: `extension@songflip.link` (`strict_min_version: 140.0`, `data_collection_permissions: { required: ["none"] }`, supports `optional_host_permissions` in MV3).
 - No minification or obfuscation is used; reviewers can inspect `background.js`, `popup.js`, and `shared.js` directly inside the XPI/ZIP package.
 
@@ -129,5 +129,6 @@ https://songflip.link/privacy-policy.html
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.0.1 | 2026-11-27 | Fix Chrome Web Store Yellow Argon keyword-spam rejection by removing third-party brand enumerations from manifest and store description. | Draft |
+| 1.0.2 | 2026-12-01 | Harden cover art error fallback, preserve user-gesture token for optional host permissions in Firefox/Chrome popups, and make Recent Flips items clickable to reload results. | Ready |
+| 1.0.1 | 2026-11-27 | Fix Chrome Web Store Yellow Argon keyword-spam rejection by removing third-party brand enumerations from manifest and store description. | Published |
 | 1.0.0 | 2026-11-27 | Initial release: active-tab conversion, context menu actions, optional Desktop App URIs, optional Auto-Redirect, Flippage copy, and mobile app QR funnel for playlists. | Rejected (`Yellow Argon`) |

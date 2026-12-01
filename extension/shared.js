@@ -438,3 +438,16 @@ export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
 
   throw new Error(data.message || data.error || 'Could not resolve this music link.');
 }
+
+/**
+ * Allows only valid HTTPS cover URLs and falls back to the extension icon.
+ */
+export function sanitizeCoverUrl(rawUrl, fallback = 'icons/icon-128.png') {
+  if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === 'https:' ? parsed.toString() : fallback;
+  } catch {
+    return fallback;
+  }
+}

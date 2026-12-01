@@ -1,6 +1,7 @@
 import {
   DEFAULT_SETTINGS,
   GITHUB_REPO_URL,
+  OPTIONAL_MUSIC_ORIGINS,
   PLAY_STORE_URL,
   SONGFLIP_WEB_BASE,
   TARGET_PLATFORMS,
@@ -11,7 +12,8 @@ import {
   isPlaylistUrl,
   isSearchFallbackUrl,
   isSupportedMusicUrl,
-  resolveMusicUrl
+  resolveMusicUrl,
+  sanitizeCoverUrl
 } from './shared.js';
 
 const elements = {
@@ -64,6 +66,9 @@ function setFormBusy(busy) {
   elements.pasteBtn.disabled = busy;
   elements.convertBtn.disabled = busy;
   elements.convertBtn.textContent = busy ? 'Resolving...' : 'Flip';
+  elements.historyList.querySelectorAll('.history-select-btn, .history-btn').forEach((btn) => {
+    btn.disabled = busy;
+  });
 }
 
 function formatSourceLabel(platformKey) {
@@ -95,7 +100,7 @@ function renderResolvedTrack(resolved) {
   const targetWebUrl = getTargetUrlFromResult(resolved, currentSettings.targetPlatform, false);
   const isFallback = isSearchFallbackUrl(targetWebUrl);
 
-  elements.resultCover.src = resolved.coverUrl || 'icons/icon-128.png';
+  elements.resultCover.src = sanitizeCoverUrl(resolved.coverUrl);
   elements.resultSource.textContent = formatSourceLabel(resolved.sourcePlatform);
   elements.resultTitle.textContent = resolved.title || 'Unknown Track';
   elements.resultArtist.textContent = resolved.artist || '';
@@ -118,7 +123,10 @@ function renderResolvedTrack(resolved) {
     elements.openTargetBtn.textContent = `Open in ${targetMeta.name} ↗`;
   }
 
-  elements.copyFlippageBtn.textContent = `Copy Flippage (${resolved.smartUrl.replace('https://', '')})`;
+  elements.copyFlippageBtn.disabled = !resolved.smartUrl;
+  elements.copyFlippageBtn.textContent = resolved.smartUrl
+    ? `Copy Flippage (${resolved.smartUrl.replace('https://', '')})`
+    : 'Flippage unavailable';
   elements.resultCard.classList.remove('hidden');
 }
 
@@ -133,8 +141,14 @@ function renderHistory(items) {
     const li = document.createElement('li');
     li.className = 'history-item';
 
-    const info = document.createElement('div');
-    info.className = 'history-info';
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'history-select-btn';
+    info.title = 'Show in converter';
+    info.addEventListener('click', () => {
+      hideStatus();
+      renderResolvedTrack(item);
+    });
 
     const title = document.createElement('span');
     title.className = 'history-title';
@@ -249,6 +263,12 @@ async function init() {
   elements.toggleAutoRedirect.checked = currentSettings.autoRedirect;
   renderHistory(currentSettings.recentHistory);
 
+  elements.resultCover.addEventListener('error', () => {
+    if (!elements.resultCover.getAttribute('src')?.endsWith('icons/icon-128.png')) {
+      elements.resultCover.src = 'icons/icon-128.png';
+    }
+  });
+
   elements.targetSelect.addEventListener('change', async () => {
     currentSettings.targetPlatform = elements.targetSelect.value;
     await chrome.storage.local.set({ targetPlatform: currentSettings.targetPlatform });
@@ -271,8 +291,21 @@ async function init() {
       return;
     }
 
-    const res = await chrome.runtime.sendMessage({ type: 'REQUEST_AUTO_REDIRECT_PERMISSION' });
-    if (res?.granted) {
+    // Call chrome.permissions.request synchronously on the user gesture so Firefox 140+ & Chrome retain the gesture token
+    const grantPromise = chrome.permissions?.request
+      ? chrome.permissions.request({ origins: OPTIONAL_MUSIC_ORIGINS })
+      : chrome.runtime
+          .sendMessage({ type: 'REQUEST_AUTO_REDIRECT_PERMISSION' })
+          .then((r) => Boolean(r?.granted));
+
+    let granted = false;
+    try {
+      granted = Boolean(await grantPromise);
+    } catch {
+      granted = false;
+    }
+
+    if (granted) {
       currentSettings.autoRedirect = true;
       await chrome.storage.local.set({ autoRedirect: true });
       showStatus('Auto-redirect enabled for supported music links.', 'info');

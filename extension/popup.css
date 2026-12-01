@@ -452,6 +452,26 @@ button:disabled {
   flex: 1;
 }
 
+.history-select-btn {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.history-select-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background-color: var(--surface-hover);
+}
+
+.history-select-btn:active:not(:disabled) {
+  background-color: #334155;
+}
+
 .history-title {
   display: block;
   font-size: 12px;

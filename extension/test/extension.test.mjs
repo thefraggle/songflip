@@ -15,6 +15,7 @@ import {
   toDesktopNativeUri,
   buildSearchFallbackUrl,
   isSearchFallbackUrl,
+  sanitizeCoverUrl,
   resolveMusicUrl
 } from '../shared.js';
 
@@ -181,7 +182,7 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
 
   for (const file of ['manifest.json', 'manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
-    assert.equal(manifest.version, '1.0.1');
+    assert.equal(manifest.version, '1.0.2');
     assert.ok(manifest.description.length > 20 && manifest.description.length <= 132);
     assert.equal(bannedBrandPattern.test(manifest.description), false, `${file} description contains brand keyword spam`);
   }
@@ -200,4 +201,28 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
     ffManifest.browser_specific_settings?.gecko?.data_collection_permissions,
     { required: ['none'] }
   );
+});
+
+test('sanitizeCoverUrl allows only https URLs and falls back to extension icon', () => {
+  assert.equal(
+    sanitizeCoverUrl('https://is1-ssl.mzstatic.com/image/thumb/cover.jpg'),
+    'https://is1-ssl.mzstatic.com/image/thumb/cover.jpg'
+  );
+  assert.equal(sanitizeCoverUrl(null), 'icons/icon-128.png');
+  assert.equal(sanitizeCoverUrl(''), 'icons/icon-128.png');
+  assert.equal(sanitizeCoverUrl('http://example.com/cover.jpg'), 'icons/icon-128.png');
+  assert.equal(sanitizeCoverUrl('javascript:alert(1)'), 'icons/icon-128.png');
+  assert.equal(sanitizeCoverUrl('not-a-valid-url'), 'icons/icon-128.png');
+});
+
+test('popup.html and popup.js harden cover fallback, Firefox permission gesture, and history reload', () => {
+  const popupHtml = fs.readFileSync(path.join(EXT_DIR, 'popup.html'), 'utf8');
+  assert.match(popupHtml, /<img\b[^>]*id="result-cover"[^>]*\balt=""/);
+
+  const popupJs = fs.readFileSync(path.join(EXT_DIR, 'popup.js'), 'utf8');
+  assert.match(popupJs, /resultCover\.addEventListener\(\s*['"]error['"]/);
+  assert.match(popupJs, /sanitizeCoverUrl\(/);
+  assert.match(popupJs, /chrome\.permissions\??\.request/);
+  assert.match(popupJs, /history-select-btn/);
+  assert.match(popupJs, /renderResolvedTrack\(item\)/);
 });
