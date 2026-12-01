@@ -225,7 +225,8 @@ class SongLinkEngine(
         targetPlatformKey = targetPlatformKey,
         authToken = authToken,
         forceRefresh = forceRefresh,
-        platformResolvers = platformResolvers
+        platformResolvers = platformResolvers,
+        countryCode = getSystemCountryCode()
     )
 
     suspend fun resolveTargetUrl(

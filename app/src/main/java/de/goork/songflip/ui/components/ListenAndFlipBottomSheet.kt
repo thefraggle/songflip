@@ -1097,11 +1097,4 @@ private fun openTargetInPlayer(
     nativeAppUri: String? = null
 ) {
     PackageUtils.launchTargetOrFallback(context, rawTargetUrl, platformKey, nativeAppUri)
-    context.findActivity()?.let { act ->
-        de.goork.songflip.data.ReviewHelper.maybeRequestReview(
-            activity = act,
-            settingsRepository = de.goork.songflip.data.SettingsRepository(context),
-            trigger = "listen_success"
-        )
-    }
 }

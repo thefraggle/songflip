@@ -884,5 +884,44 @@ class SongLinkEngineTest {
         assertEquals("tidal", result.platform)
         assertEquals("https://tidal.com/browse/track/88990011", result.targetUrl)
     }
+
+    @Test
+    fun testL2ServerCacheForwardsPlatformAndCountryCode() = runTest {
+        val prevBaseUrl = EngineConfig.backendCacheBaseUrl
+        val prevWebUrl = EngineConfig.backendWebBaseUrl
+        EngineConfig.configureBackend(cacheBaseUrl = "https://cache.songflip.link", webBaseUrl = prevWebUrl)
+        try {
+            var capturedPlatform: String? = null
+            var capturedCountry: String? = null
+            val mockEngine = MockEngine { request ->
+                val url = request.url.toString()
+                if (url.startsWith("https://cache.songflip.link/resolve")) {
+                    capturedPlatform = request.url.parameters["platform"]
+                    capturedCountry = request.url.parameters["country"]
+                    respond(
+                        content = """{"status":"success","item":{"title":"Bohemian Rhapsody","artist":"Queen","isAlbum":false,"links":{"tidal":"https://tidal.com/track/534050211"}}}""",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                } else {
+                    respond("", status = HttpStatusCode.NotFound)
+                }
+            }
+
+            val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+            val result = engine.resolveTargetUrl(
+                inputUrl = "https://open.spotify.com/track/4u7EnebtmKWzUH433cf5Qv",
+                targetPlatformKey = "tidal",
+                isPro = true,
+                authToken = "pro-tok"
+            )
+
+            assertTrue(result is ResolutionResult.Success)
+            assertEquals("tidal", capturedPlatform)
+            assertTrue(!capturedCountry.isNullOrBlank(), "Expected non-blank country parameter on /resolve")
+        } finally {
+            EngineConfig.configureBackend(cacheBaseUrl = prevBaseUrl, webBaseUrl = prevWebUrl)
+        }
+    }
 }
 

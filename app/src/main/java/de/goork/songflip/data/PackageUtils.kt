@@ -14,6 +14,13 @@ data class NativeSearchSpec(
     val query: String
 )
 
+internal data class PlayerLaunchIntentSpec(
+    val uriString: String,
+    val targetPackage: String,
+    val flags: Int,
+    val includeBrowsableCategory: Boolean
+)
+
 object PackageUtils {
 
     val packageMap = mapOf(
@@ -746,8 +753,32 @@ object PackageUtils {
     }
 
     /**
+     * Converts any Tidal web URL or custom `tidal://` URI into Tidal's canonical App Link
+     * (`https://tidal.com/<type>/<id>` without `/browse/` or locale prefixes), which `com.aspiro.tidal`
+     * handles directly without a 301 redirect.
+     */
+    fun toCanonicalTidalAppLink(url: String): String {
+        val clean = url.trim().substringBefore("?").substringBefore("#")
+        if (clean.startsWith("tidal://", ignoreCase = true)) {
+            val schemeMatch = Regex("^tidal://(track|album|artist|playlist)/([0-9a-zA-Z-]+)", RegexOption.IGNORE_CASE).find(clean)
+            if (schemeMatch != null) {
+                val type = schemeMatch.groupValues[1].lowercase()
+                val id = schemeMatch.groupValues[2]
+                return "https://tidal.com/$type/$id"
+            }
+        }
+        val webMatch = Regex("(?:www\\.|listen\\.)?tidal\\.com(?:/[a-zA-Z]{2}(?:-[a-zA-Z]{2})?)?(?:/browse)?/(track|album|artist|playlist)/([0-9a-zA-Z-]+)", RegexOption.IGNORE_CASE).find(clean)
+        if (webMatch != null) {
+            val type = webMatch.groupValues[1].lowercase()
+            val id = webMatch.groupValues[2]
+            return "https://tidal.com/$type/$id"
+        }
+        return url.trim()
+    }
+
+    /**
      * Orders launch URI candidates for a resolved target app package.
-     * Official Tidal (`com.aspiro.tidal`) handles canonical HTTPS App Links (`https://tidal.com/browse/...`)
+     * Official Tidal (`com.aspiro.tidal`) handles canonical HTTPS App Links (`https://tidal.com/track/...`)
      * reliably even when already running in the background, whereas custom `tidal://` URIs can stall
      * on consecutive launches. Third-party clients (e.g. Eclipse) keep their custom scheme first.
      */
@@ -757,10 +788,10 @@ object PackageUtils {
         targetPackage: String
     ): List<String> {
         if (targetPackage == OFFICIAL_TIDAL_PACKAGE &&
-            targetUrl.contains("tidal.com", ignoreCase = true) &&
+            (targetUrl.contains("tidal.com", ignoreCase = true) || effectiveUri.startsWith("tidal://", ignoreCase = true)) &&
             !de.goork.songflip.core.util.UrlUtils.isSearchUrl(targetUrl)
         ) {
-            val canonicalHttps = de.goork.songflip.core.util.UrlUtils.normalizeUrl(targetUrl)
+            val canonicalHttps = toCanonicalTidalAppLink(targetUrl.ifBlank { effectiveUri })
             return listOf(canonicalHttps, effectiveUri, targetUrl)
                 .filter { it.isNotBlank() }
                 .distinct()
@@ -768,6 +799,41 @@ object PackageUtils {
         return listOf(effectiveUri, targetUrl)
             .filter { it.isNotBlank() }
             .distinct()
+    }
+
+    /**
+     * Pure-Kotlin spec for launching an external music player.
+     * Uses `FLAG_ACTIVITY_NEW_TASK` without `FLAG_ACTIVITY_CLEAR_TOP` so cold-start App Link
+     * trampolines (such as Tidal's) are never torn down mid-launch, and attaches `CATEGORY_BROWSABLE`
+     * for HTTP(S) App Links.
+     */
+    internal fun buildPlayerLaunchIntentSpec(
+        candidateUri: String,
+        targetPackage: String
+    ): PlayerLaunchIntentSpec {
+        val isHttp = candidateUri.startsWith("https://", ignoreCase = true) ||
+            candidateUri.startsWith("http://", ignoreCase = true)
+        return PlayerLaunchIntentSpec(
+            uriString = candidateUri,
+            targetPackage = targetPackage,
+            flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+            includeBrowsableCategory = isHttp
+        )
+    }
+
+    internal fun buildExplicitPlayerLaunchIntent(
+        candidateUri: String,
+        targetPackage: String
+    ): android.content.Intent {
+        val spec = buildPlayerLaunchIntentSpec(candidateUri, targetPackage)
+        return android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(spec.uriString)).apply {
+            flags = spec.flags
+            if (spec.includeBrowsableCategory) {
+                addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+            }
+            setPackage(spec.targetPackage)
+            putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
+        }
     }
 
     /**
@@ -787,13 +853,8 @@ object PackageUtils {
         val (targetPackage, uriStr) = resolveEffectiveLaunchTarget(context, targetUrl, platformKey, nativeAppUri)
         if (targetPackage != null) {
             try {
-                val launchFlags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
                 for (candidateUri in buildPreferredLaunchUris(targetUrl, uriStr, targetPackage)) {
-                    val appIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(candidateUri)).apply {
-                        flags = launchFlags
-                        setPackage(targetPackage)
-                        putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
-                    }
+                    val appIntent = buildExplicitPlayerLaunchIntent(candidateUri, targetPackage)
                     val canResolve = try {
                         context.packageManager.resolveActivity(appIntent, 0) != null
                     } catch (_: Exception) {
@@ -808,7 +869,6 @@ object PackageUtils {
                 // For search fallbacks (e.g. listen.tidal.com/search?q=...), try native in-app search intents
                 // before falling back to the web browser.
                 for (searchIntent in buildNativeSearchIntents(targetUrl, targetPackage)) {
-                    searchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     val canResolveSearch = try {
                         context.packageManager.resolveActivity(searchIntent, 0) != null
                     } catch (_: Exception) {

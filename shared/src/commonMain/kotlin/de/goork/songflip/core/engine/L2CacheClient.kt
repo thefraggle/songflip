@@ -91,12 +91,20 @@ class L2CacheClient(
         targetPlatformKey: String,
         authToken: String,
         forceRefresh: Boolean = false,
-        platformResolvers: Map<String, PlatformResolver> = emptyMap()
+        platformResolvers: Map<String, PlatformResolver> = emptyMap(),
+        countryCode: String = ""
     ): ResolutionResult.Success? {
         if (authToken.isBlank()) return null
         val encodedUrl = canonicalUrl.encodeURLParameter()
+        val platformParam = "&platform=${targetPlatformKey.encodeURLParameter()}"
+        val cleanCountry = countryCode.trim().uppercase()
+        val countryParam = if (cleanCountry.length == 2 && cleanCountry.all(Char::isLetter)) {
+            "&country=${cleanCountry.encodeURLParameter()}"
+        } else {
+            ""
+        }
         val refreshParam = if (forceRefresh) "&force_refresh=true" else ""
-        val endpoints = EngineConfig.buildBackendEndpoints("/resolve?url=$encodedUrl$refreshParam")
+        val endpoints = EngineConfig.buildBackendEndpoints("/resolve?url=$encodedUrl$platformParam$countryParam$refreshParam")
         if (endpoints.isEmpty()) return null
 
         for (endpoint in endpoints) {

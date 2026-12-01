@@ -370,9 +370,17 @@ class PackageUtilsTest {
     @Test
     fun testBuildPreferredLaunchUrisPrioritizesHttpsAppLinkForOfficialTidal() {
         assertEquals(
-            listOf("https://tidal.com/browse/track/40213783", "tidal://track/40213783", "https://listen.tidal.com/track/40213783"),
+            listOf("https://tidal.com/track/40213783", "tidal://track/40213783", "https://listen.tidal.com/track/40213783"),
             PackageUtils.buildPreferredLaunchUris(
                 targetUrl = "https://listen.tidal.com/track/40213783",
+                effectiveUri = "tidal://track/40213783",
+                targetPackage = "com.aspiro.tidal"
+            )
+        )
+        assertEquals(
+            listOf("https://tidal.com/track/40213783", "tidal://track/40213783", "https://tidal.com/browse/track/40213783"),
+            PackageUtils.buildPreferredLaunchUris(
+                targetUrl = "https://tidal.com/browse/track/40213783",
                 effectiveUri = "tidal://track/40213783",
                 targetPackage = "com.aspiro.tidal"
             )
@@ -393,6 +401,44 @@ class PackageUtilsTest {
                 targetPackage = "com.spotify.music"
             )
         )
+    }
+
+    @Test
+    fun testToCanonicalTidalAppLinkStripsLegacyBrowseAndLocale() {
+        assertEquals(
+            "https://tidal.com/track/534050211",
+            PackageUtils.toCanonicalTidalAppLink("https://tidal.com/browse/track/534050211")
+        )
+        assertEquals(
+            "https://tidal.com/album/12345",
+            PackageUtils.toCanonicalTidalAppLink("https://tidal.com/pl/browse/album/12345?u=1")
+        )
+        assertEquals(
+            "https://tidal.com/artist/8992",
+            PackageUtils.toCanonicalTidalAppLink("https://listen.tidal.com/artist/8992")
+        )
+        assertEquals(
+            "https://tidal.com/track/534050211",
+            PackageUtils.toCanonicalTidalAppLink("tidal://track/534050211")
+        )
+    }
+
+    @Test
+    fun testBuildPlayerLaunchIntentSpecUsesCleanNewTaskWithoutClearTopAndBrowsableForHttps() {
+        val tidalSpec = PackageUtils.buildPlayerLaunchIntentSpec(
+            candidateUri = "https://tidal.com/track/40213783",
+            targetPackage = "com.aspiro.tidal"
+        )
+        assertEquals(android.content.Intent.FLAG_ACTIVITY_NEW_TASK, tidalSpec.flags)
+        assertEquals(0, tidalSpec.flags and android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        assertTrue(tidalSpec.includeBrowsableCategory)
+
+        val spotifySpec = PackageUtils.buildPlayerLaunchIntentSpec(
+            candidateUri = "spotify:track:123",
+            targetPackage = "com.spotify.music"
+        )
+        assertEquals(android.content.Intent.FLAG_ACTIVITY_NEW_TASK, spotifySpec.flags)
+        assertFalse(spotifySpec.includeBrowsableCategory)
     }
 }
 

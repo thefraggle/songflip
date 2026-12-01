@@ -472,17 +472,9 @@ class RedirectActivity : ComponentActivity() {
             try {
                 val launchCandidates = PackageUtils.buildPreferredLaunchUris(url, nativeUriString, targetPackage)
                 val resolvedIntent = launchCandidates.firstNotNullOfOrNull { candidateUri ->
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(candidateUri)).apply {
-                        setPackage(targetPackage)
-                        putExtra(EXTRA_FORWARDED_FROM_SONGFLIP, true)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    }
+                    val intent = PackageUtils.buildExplicitPlayerLaunchIntent(candidateUri, targetPackage)
                     if (packageManager.resolveActivity(intent, 0) != null) intent else null
-                } ?: Intent(Intent.ACTION_VIEW, Uri.parse(launchCandidates.first())).apply {
-                    setPackage(targetPackage)
-                    putExtra(EXTRA_FORWARDED_FROM_SONGFLIP, true)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                }
+                } ?: PackageUtils.buildExplicitPlayerLaunchIntent(launchCandidates.first(), targetPackage)
                 startActivity(resolvedIntent)
                 return
             } catch (e: Exception) {
@@ -541,11 +533,7 @@ class RedirectActivity : ComponentActivity() {
             )
             if (targetPackage != null) {
                 try {
-                    val appIntent = Intent(Intent.ACTION_VIEW, Uri.parse(nativeUriString)).apply {
-                        setPackage(targetPackage)
-                        putExtra(EXTRA_FORWARDED_FROM_SONGFLIP, true)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    }
+                    val appIntent = PackageUtils.buildExplicitPlayerLaunchIntent(nativeUriString, targetPackage)
                     startActivity(appIntent)
                     return
                 } catch (e: Exception) {
