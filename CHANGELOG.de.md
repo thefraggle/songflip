@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.15.17] - 2026-12-01
+- **Nahtloser Titelwechsel in Tidal**: Direkte Tidal-Aufrufe nutzen nun kanonische HTTPS-App-Links mit Fenster-Aktualisierung, damit Folgetitel auch bei bereits im Hintergrund laufender Tidal-App zuverlässig öffnen.
+- **Erweiterte Link-Auflösung & Kauf-Wiederherstellung**: Unterstützung für `/song/`-Erkennungslinks mit Metadaten-Prüfung sowie automatische Wiederherstellung bereits erworbener Freischaltungen ergänzt.
+
 ## [1.15.16] - 2026-12-01
 - **Direktes Öffnen in Tidal**: Katalog-Brücke und servergestützte Auflösung für Tidal-Ziele erweitert sowie direkte App-Suche ergänzt, damit Songs direkt in der Tidal-App statt im Browser öffnen.
 - **Kalibrierte Musikerkennung**: Mikrofon-Pegel für leisere Lautsprecher optimiert und Signalprüfung geglättet, sodass ruhige Passagen keine falschen Abstandshinweise auslösen.

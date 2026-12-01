@@ -1,1 +1,2 @@
-- Directe opening van nummers en albums op Tidal: Uitgebreide cross-platformcataloguskoppeling en serverondersteunde resolutie voor Tidal-doelen, met native fallback voor zoeken in de app, zodat herkende en gedeelde nummers rechtstreeks in de Tidal-app worden geopend in plaats van in de webbrowser.
+- Naadloze opeenvolgende Tidal Track Switching: Schakelde directe Tidal-lanceringen over naar canonieke HTTPS-app-koppelingen met venstervernieuwingsvlaggen, zodat opeenvolgende tracks betrouwbaar worden geopend wanneer Tidal al op de achtergrond draait.
+- Uitgebreide muziekdetectielink en aankoopherstel: resolutie toegevoegd voor `/song/` ontdekkings-URL's met metadataverificatie en automatisch aankoopherstel wanneer een item al in bezit is.

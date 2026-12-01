@@ -1,1 +1,2 @@
-- Direkt öppnande av Tidal-låtar och -album: Utökad katalogkoppling mellan plattformar och serverassisterad upplösning för Tidal-mål, med inbyggd sökfallback i appen så att igenkända och delade låtar öppnas direkt i Tidal-appen istället för i webbläsaren.
+- Sömlös konsekutiv tidvattenspårväxling: Växlade direkta Tidal-starter till kanoniska HTTPS-applänkar med fönsteruppdateringsflaggor så att på varandra följande spår öppnas tillförlitligt när Tidal redan körs i bakgrunden.
+- Utökad Music Discovery Link & Purchase Recovery: Upplösning för `/song/` upptäckts-URL:er med metadataverifiering och automatisk återställning av köp när ett föremål redan ägs.

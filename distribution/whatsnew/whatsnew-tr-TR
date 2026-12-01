@@ -1,1 +1,2 @@
-- Tidal Parça ve Albümünün Doğrudan Açılması: Tidal hedefleri için genişletilmiş çapraz platform kataloğu bağlantısı ve sunucu destekli çözünürlük; ayrıca tanınan ve paylaşılan şarkıların web tarayıcısı yerine doğrudan Tidal uygulamasında açılması için yerel uygulama içi arama yedekleme özelliği.
+- Kusursuz Ardışık Gelgit İzi Değiştirme: Doğrudan Tidal başlatmaları, pencere yenileme bayraklarıyla standart HTTPS uygulama bağlantılarına değiştirildi, böylece Tidal arka planda çalışırken ardışık izler güvenilir bir şekilde açılıyor.
+- Genişletilmiş Müzik Keşif Bağlantısı ve Satın Alma Kurtarma: Bir öğeye zaten sahip olunduğunda meta veri doğrulama ve otomatik satın alma restorasyonu ile `/song/` keşif URL'leri için çözünürlük eklendi.

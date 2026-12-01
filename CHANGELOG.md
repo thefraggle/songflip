@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.15.17] - 2026-12-01
+- **Seamless Consecutive Tidal Track Switching**: Switched direct Tidal launches to canonical HTTPS app links with window refresh flags so consecutive tracks open reliably when Tidal is already running in the background.
+- **Expanded Music Discovery Link & Purchase Recovery**: Added resolution for `/song/` discovery URLs with metadata verification and automatic purchase restoration when an item is already owned.
+
 ## [1.15.16] - 2026-12-01
 - **Direct Tidal Track & Album Opening**: Expanded cross-platform catalog bridging and server-assisted resolution for Tidal targets, with native in-app search fallback so recognized and shared songs open directly in the Tidal app instead of the web browser.
 - **Calibrated Acoustic Recognition & Room Sensitivity**: Tuned microphone gain staging for room-level speakers and stabilized signal-quality feedback so quiet musical passages no longer trigger false speaker-distance warnings.

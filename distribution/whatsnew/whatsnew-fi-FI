@@ -1,1 +1,2 @@
-- Tidalin kappaleiden ja albumien suora avaaminen: laajennettu alustojen välinen katalogin yhdistäminen ja palvelimen avustama resoluutio Tidal-kohteille sekä natiivi sovelluksen sisäinen hakuvaihtoehto, jolloin tunnistetut ja jaetut kappaleet avautuvat suoraan Tidal-sovelluksessa verkkoselaimen sijasta.
+- Saumaton peräkkäinen vuorovesiradan vaihto: Vaihdettu suora Tidal käynnistyy kanonisiin HTTPS-sovelluslinkkeihin, joissa on ikkunan päivityslippuja, joten peräkkäiset reitit avautuvat luotettavasti, kun Tidal on jo käynnissä taustalla.
+- Laajennettu musiikin etsintälinkki ja ostosten palautus: Lisätty ratkaisu `/song/`-haku-URL-osoitteisiin metatietojen vahvistuksella ja automaattisella ostosten palautuksella, kun tuote on jo omistettu.

@@ -1,1 +1,1 @@
-- Tidal-számok és -albumok közvetlen megnyitása: Kiterjesztett platformok közötti katalógus-összekapcsolás és szerver által támogatott felbontás a Tidal-célokhoz, natív alkalmazáson belüli keresési tartalékkal, így a felismert és megosztott számok közvetlenül a Tidal alkalmazásban nyílnak meg a webböngésző helyett.
+- Zökkenőmentes, egymást követő árapály-sáv váltás: A Tidal közvetlen indítása kanonikus HTTPS-alkalmazáshivatkozásokra váltott ablakfrissítési jelzőkkel, így az egymást követő sávok megbízhatóan nyílnak meg, amikor a Tidal már fut a háttérben.
