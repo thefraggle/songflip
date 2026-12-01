@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.15.18] - 2026-12-01
+- **Reliable Cold & Consecutive Tidal Playback**: Refined Tidal launch links to direct canonical track, album, and artist URLs without window-reset flags or focus interruptions so songs open on the first tap whether Tidal is starting fresh or already running in the background.
+- **Regional Tidal Stream Verification**: Added country-aware catalog availability checks when resolving Tidal tracks so region-restricted editions are automatically replaced with streamable versions.
+
 ## [1.15.17] - 2026-12-01
 - **Seamless Consecutive Tidal Track Switching**: Switched direct Tidal launches to canonical HTTPS app links with window refresh flags so consecutive tracks open reliably when Tidal is already running in the background.
 - **Expanded Music Discovery Link & Purchase Recovery**: Added resolution for `/song/` discovery URLs with metadata verification and automatic purchase restoration when an item is already owned.

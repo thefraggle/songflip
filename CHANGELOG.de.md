@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.15.18] - 2026-12-01
+- **Zuverlässiger Kaltstart & Folgetitel-Wechsel in Tidal**: Tidal-Aufrufe nutzen nun direkte kanonische Track-, Album- und Künstler-Links ohne Fenster-Reset oder Fokus-Unterbrechung, sodass Songs sowohl beim frischen App-Start als auch bei laufender Wiedergabe sofort beim ersten Tippen öffnen.
+- **Regionale Verfügbarkeitsprüfung für Tidal**: Länderbezogene Katalogprüfung ergänzt, damit regional gesperrte Versionen automatisch durch abspielbare Titel ersetzt werden.
+
 ## [1.15.17] - 2026-12-01
 - **Nahtloser Titelwechsel in Tidal**: Direkte Tidal-Aufrufe nutzen nun kanonische HTTPS-App-Links mit Fenster-Aktualisierung, damit Folgetitel auch bei bereits im Hintergrund laufender Tidal-App zuverlässig öffnen.
 - **Erweiterte Link-Auflösung & Kauf-Wiederherstellung**: Unterstützung für `/song/`-Erkennungslinks mit Metadaten-Prüfung sowie automatische Wiederherstellung bereits erworbener Freischaltungen ergänzt.

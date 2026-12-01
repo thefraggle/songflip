@@ -1,1 +1,1 @@
-- Chuyển đổi theo dõi thủy triều liên tục liền mạch: Chuyển trực tiếp các lần khởi chạy Tidal sang các liên kết ứng dụng HTTPS chuẩn với cờ làm mới cửa sổ để các bản nhạc liên tiếp mở ra một cách đáng tin cậy khi Tidal đang chạy trong nền.
+- Phát lại Tidal ổn định và liên tục: Tính năng khởi chạy Tidal được cải tiến sẽ liên kết đến các URL chính thức của bài hát, album và nghệ sĩ mà không có cờ đặt lại cửa sổ hoặc gián đoạn tiêu điểm, nhờ đó các bài hát sẽ mở ngay khi chạm lần đầu tiên, bất kể Tidal đang khởi chạy mới hay đã chạy ở chế độ nền.

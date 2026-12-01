@@ -1,2 +1,1 @@
-- Kusursuz Ardışık Gelgit İzi Değiştirme: Doğrudan Tidal başlatmaları, pencere yenileme bayraklarıyla standart HTTPS uygulama bağlantılarına değiştirildi, böylece Tidal arka planda çalışırken ardışık izler güvenilir bir şekilde açılıyor.
-- Genişletilmiş Müzik Keşif Bağlantısı ve Satın Alma Kurtarma: Bir öğeye zaten sahip olunduğunda meta veri doğrulama ve otomatik satın alma restorasyonu ile `/song/` keşif URL'leri için çözünürlük eklendi.
+- Güvenilir Soğuk ve Ardışık Tidal Oynatma: Tidal başlatma bağlantıları, pencere sıfırlama işaretleri veya odak kesintileri olmadan doğrudan kanonik parça, albüm ve sanatçı URL'lerine yönlendirilir. Böylece Tidal yeni başlıyor olsa da arka planda zaten çalışıyor olsa da şarkılar ilk dokunuşta açılır.

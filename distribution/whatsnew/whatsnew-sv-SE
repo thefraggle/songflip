@@ -1,2 +1,1 @@
-- Sömlös konsekutiv tidvattenspårväxling: Växlade direkta Tidal-starter till kanoniska HTTPS-applänkar med fönsteruppdateringsflaggor så att på varandra följande spår öppnas tillförlitligt när Tidal redan körs i bakgrunden.
-- Utökad Music Discovery Link & Purchase Recovery: Upplösning för `/song/` upptäckts-URL:er med metadataverifiering och automatisk återställning av köp när ett föremål redan ägs.
+- Tillförlitlig kallstart och konsekutiv Tidal-uppspelning: Förbättrade Tidal-startlänkar till direkta kanoniska webbadresser för låtar, album och artister utan flaggor för fönsteråterställning eller fokusavbrott, så att låtar öppnas vid första trycket oavsett om Tidal startar på nytt eller redan körs i bakgrunden.

@@ -1,2 +1,1 @@
-- Naadloze opeenvolgende Tidal Track Switching: Schakelde directe Tidal-lanceringen over naar canonieke HTTPS-app-koppelingen met venstervernieuwingsvlaggen, zodat opeenvolgende tracks betrouwbaar worden geopend wanneer Tidal al op de achtergrond draait.
-- Uitgebreide muziekdetectielink en aankoopherstel: resolutie toegevoegd voor `/song/` ontdekkings-URL's met metadataverificatie en automatisch aankoopherstel wanneer een item al in bezit is.
+- Betrouwbare cold start en naadloos afspelen van Tidal: Verfijnde Tidal-lancering koppelt direct aan canonieke URL's van nummers, albums en artiesten, zonder window-reset-vlaggen of focusonderbrekingen, zodat nummers bij de eerste tik openen, ongeacht of Tidal net wordt gestart of al op de achtergrond draait.

@@ -1,2 +1,1 @@
-- Plynulé přepínání po sobě jdoucích přílivových stop: Přepnuté přímé spouštění Tidal na kanonické odkazy aplikací HTTPS s příznaky obnovení okna, takže po sobě jdoucí stopy se spolehlivě otevírají, když Tidal již běží na pozadí.
-- Rozšířené obnovení odkazu na vyhledávání hudby a nákupu: Přidáno rozlišení pro adresy URL pro vyhledávání `/song/` s ověřováním metadat a automatickým obnovením nákupu, když je položka již vlastněna.
+- Spolehlivé přehrávání v režimu Cold & Consecutive Tidal: Vylepšené spouštěcí odkazy Tidal směřují na kanonické adresy URL skladeb, alb a umělců bez nutnosti obnovení okna nebo přerušení zaměření, takže se skladby otevírají na první klepnutí, ať už se Tidal spouští od začátku, nebo už běží na pozadí.

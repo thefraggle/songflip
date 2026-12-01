@@ -1,2 +1,1 @@
-- Sømløs påfølgende tidevannssporbytte: Byttet direkte Tidal-lansering til kanoniske HTTPS-appkoblinger med vinduoppdateringsflagg slik at påfølgende spor åpnes pålitelig når Tidal allerede kjører i bakgrunnen.
-- Expanded Music Discovery Link & Purchase Recovery: Lagt til oppløsning for `/song/` oppdagelses-URLer med metadataverifisering og automatisk gjenoppretting av kjøp når en vare allerede er eid.
+- Pålitelig kald og kontinuerlig Tidal-avspilling: Forbedret Tidal-oppstartslenker til direkte URL-er for kanoniske spor, album og artister uten tilbakestillingsflagg eller fokusavbrudd, slik at sanger åpnes ved første trykk, enten Tidal starter på nytt eller allerede kjører i bakgrunnen.

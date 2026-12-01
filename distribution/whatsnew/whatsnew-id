@@ -1,2 +1,1 @@
-- Peralihan Jalur Pasang Surut Berturut-turut yang Mulus: Mengalihkan peluncuran Tidal langsung ke tautan aplikasi HTTPS kanonik dengan tanda penyegaran jendela sehingga trek berturut-turut terbuka dengan andal saat Tidal sudah berjalan di latar belakang.
-- Tautan Penemuan Musik & Pemulihan Pembelian yang Diperluas: Menambahkan resolusi untuk URL penemuan `/song/` dengan verifikasi metadata dan pemulihan pembelian otomatis ketika item sudah dimiliki.
+- Pemutaran Tidal yang Lancar & Berurutan: Tautan peluncuran Tidal yang disempurnakan ke URL trek, album, dan artis kanonis langsung tanpa penanda pengaturan ulang jendela atau gangguan fokus, sehingga lagu terbuka pada ketukan pertama, baik Tidal baru dimulai atau sudah berjalan di latar belakang.
