@@ -366,5 +366,33 @@ class PackageUtilsTest {
         )
         org.junit.Assert.assertNull(directSpec)
     }
+
+    @Test
+    fun testBuildPreferredLaunchUrisPrioritizesHttpsAppLinkForOfficialTidal() {
+        assertEquals(
+            listOf("https://tidal.com/browse/track/40213783", "tidal://track/40213783", "https://listen.tidal.com/track/40213783"),
+            PackageUtils.buildPreferredLaunchUris(
+                targetUrl = "https://listen.tidal.com/track/40213783",
+                effectiveUri = "tidal://track/40213783",
+                targetPackage = "com.aspiro.tidal"
+            )
+        )
+        assertEquals(
+            listOf("debridmusic://play/tidal/40213783", "https://tidal.com/browse/track/40213783"),
+            PackageUtils.buildPreferredLaunchUris(
+                targetUrl = "https://tidal.com/browse/track/40213783",
+                effectiveUri = "debridmusic://play/tidal/40213783",
+                targetPackage = "com.eclipse.android"
+            )
+        )
+        assertEquals(
+            listOf("spotify:track:123", "https://open.spotify.com/track/123"),
+            PackageUtils.buildPreferredLaunchUris(
+                targetUrl = "https://open.spotify.com/track/123",
+                effectiveUri = "spotify:track:123",
+                targetPackage = "com.spotify.music"
+            )
+        )
+    }
 }
 

@@ -820,6 +820,23 @@ class UrlUtilsTest {
         )
         assertTrue(UrlUtils.isPlaylistUrl(wrapped))
     }
+
+    @Test
+    fun testShazamSongUrlNormalizationAndTelemetrySource() {
+        assertEquals(
+            "https://www.shazam.com/song/1836226731/loser",
+            UrlUtils.normalizeUrl("https://www.shazam.com/de-de/song/1836226731/loser?referrer=shazam")
+        )
+        assertEquals(
+            "https://www.shazam.com/song/6768755477",
+            UrlUtils.normalizeUrl("https://www.shazam.com/song/6768755477?u=1")
+        )
+        assertEquals(
+            "https://www.shazam.com/track/5970570",
+            UrlUtils.normalizeUrl("https://www.shazam.com/de/track/5970570?referrer=shazam")
+        )
+        assertEquals("shazam", UrlUtils.detectTelemetrySourceKey("https://www.shazam.com/song/1836226731/loser"))
+    }
 }
 
 

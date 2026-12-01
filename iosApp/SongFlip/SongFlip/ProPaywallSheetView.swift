@@ -135,6 +135,19 @@ struct ProPaywallSheetView: View {
             }
             .onPurchaseFailure { error in
                 let nsError = error as NSError
+                if nsError.domain == RevenueCat.ErrorCode.errorDomain &&
+                    nsError.code == RevenueCat.ErrorCode.productAlreadyPurchasedError.rawValue {
+                    Task {
+                        if let customerInfo = try? await Purchases.shared.restorePurchases() {
+                            proManager.updateFromCustomerInfo(customerInfo)
+                            if customerInfo.entitlements["pro"]?.isActive == true ||
+                                customerInfo.entitlements["songflip_pro"]?.isActive == true {
+                                dismiss()
+                            }
+                        }
+                    }
+                    return
+                }
                 let isRcCancelled = nsError.domain == RevenueCat.ErrorCode.errorDomain &&
                     (nsError.code == RevenueCat.ErrorCode.purchaseCancelledError.rawValue ||
                      nsError.code == RevenueCat.ErrorCode.paymentPendingError.rawValue)

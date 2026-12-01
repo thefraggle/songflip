@@ -447,7 +447,7 @@ class RedirectViewModel : ViewModel() {
                     }
                     else -> {
                         val sourceDomain = UrlUtils.extractDomain(incomingUrl)
-                        val sourcePlatform = UrlUtils.detectPlatform(incomingUrl)?.key ?: "unknown"
+                        val sourcePlatform = UrlUtils.detectTelemetrySourceKey(incomingUrl)
                         val (reason, errorReason) = when {
                             result is ResolutionResult.Error -> result.message to (result.errorReason ?: result.message)
                             result == null -> "timeout" to "timeout"
@@ -486,7 +486,7 @@ class RedirectViewModel : ViewModel() {
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t
             val sourceDomain = UrlUtils.extractDomain(incomingUrl)
-            val sourcePlatform = UrlUtils.detectPlatform(incomingUrl)?.key ?: "unknown"
+            val sourcePlatform = UrlUtils.detectTelemetrySourceKey(incomingUrl)
             // No t::class.simpleName here: R8 renames classes in release builds ("f0", #59).
             val errorReason = when (t) {
                 is java.net.SocketTimeoutException, is java.net.ConnectException -> "socket_timeout"

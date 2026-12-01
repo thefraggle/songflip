@@ -299,6 +299,13 @@ fun ProPaywallBottomSheet(
                 }
 
                 override fun onPurchaseError(error: PurchasesError) {
+                    if (error.code == PurchasesErrorCode.ProductAlreadyPurchasedError) {
+                        ProManager.restorePurchases(
+                            onSuccess = { onDismissRequest() },
+                            onError = { _ -> }
+                        )
+                        return
+                    }
                     if (!shouldTrackPurchaseError(error.code)) return
                     AptabaseClient.trackProPurchaseFailed(
                         error = error.message,
@@ -366,4 +373,5 @@ internal fun resolveNonSandboxPurchaseProductId(
  */
 internal fun shouldTrackPurchaseError(errorCode: PurchasesErrorCode): Boolean =
     errorCode != PurchasesErrorCode.PurchaseCancelledError &&
-        errorCode != PurchasesErrorCode.PaymentPendingError
+        errorCode != PurchasesErrorCode.PaymentPendingError &&
+        errorCode != PurchasesErrorCode.ProductAlreadyPurchasedError

@@ -746,6 +746,31 @@ object PackageUtils {
     }
 
     /**
+     * Orders launch URI candidates for a resolved target app package.
+     * Official Tidal (`com.aspiro.tidal`) handles canonical HTTPS App Links (`https://tidal.com/browse/...`)
+     * reliably even when already running in the background, whereas custom `tidal://` URIs can stall
+     * on consecutive launches. Third-party clients (e.g. Eclipse) keep their custom scheme first.
+     */
+    fun buildPreferredLaunchUris(
+        targetUrl: String,
+        effectiveUri: String,
+        targetPackage: String
+    ): List<String> {
+        if (targetPackage == OFFICIAL_TIDAL_PACKAGE &&
+            targetUrl.contains("tidal.com", ignoreCase = true) &&
+            !de.goork.songflip.core.util.UrlUtils.isSearchUrl(targetUrl)
+        ) {
+            val canonicalHttps = de.goork.songflip.core.util.UrlUtils.normalizeUrl(targetUrl)
+            return listOf(canonicalHttps, effectiveUri, targetUrl)
+                .filter { it.isNotBlank() }
+                .distinct()
+        }
+        return listOf(effectiveUri, targetUrl)
+            .filter { it.isNotBlank() }
+            .distinct()
+    }
+
+    /**
      * Launches native player app if installed; otherwise opens web fallback safely.
      */
     fun launchTargetOrFallback(
@@ -762,32 +787,20 @@ object PackageUtils {
         val (targetPackage, uriStr) = resolveEffectiveLaunchTarget(context, targetUrl, platformKey, nativeAppUri)
         if (targetPackage != null) {
             try {
-                val appIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uriStr)).apply {
-                    flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                    setPackage(targetPackage)
-                    putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
-                }
-                val canResolve = try {
-                    context.packageManager.resolveActivity(appIntent, 0) != null
-                } catch (_: Exception) {
-                    false
-                }
-                if (canResolve) {
-                    context.startActivity(appIntent)
-                    return true
-                } else if (uriStr != targetUrl && targetUrl.startsWith("https://")) {
-                    val httpsIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(targetUrl)).apply {
-                        flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                val launchFlags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                for (candidateUri in buildPreferredLaunchUris(targetUrl, uriStr, targetPackage)) {
+                    val appIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(candidateUri)).apply {
+                        flags = launchFlags
                         setPackage(targetPackage)
                         putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
                     }
-                    val canResolveHttps = try {
-                        context.packageManager.resolveActivity(httpsIntent, 0) != null
+                    val canResolve = try {
+                        context.packageManager.resolveActivity(appIntent, 0) != null
                     } catch (_: Exception) {
                         false
                     }
-                    if (canResolveHttps) {
-                        context.startActivity(httpsIntent)
+                    if (canResolve) {
+                        context.startActivity(appIntent)
                         return true
                     }
                 }
@@ -795,6 +808,7 @@ object PackageUtils {
                 // For search fallbacks (e.g. listen.tidal.com/search?q=...), try native in-app search intents
                 // before falling back to the web browser.
                 for (searchIntent in buildNativeSearchIntents(targetUrl, targetPackage)) {
+                    searchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     val canResolveSearch = try {
                         context.packageManager.resolveActivity(searchIntent, 0) != null
                     } catch (_: Exception) {

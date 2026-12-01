@@ -470,14 +470,20 @@ class RedirectActivity : ComponentActivity() {
         // Stage 1: Explicit target app launch (fastest, zero intent disambiguation)
         if (targetPackage != null) {
             try {
-                val targetUri = Uri.parse(nativeUriString)
-
-                val appIntent = Intent(Intent.ACTION_VIEW, targetUri).apply {
+                val launchCandidates = PackageUtils.buildPreferredLaunchUris(url, nativeUriString, targetPackage)
+                val resolvedIntent = launchCandidates.firstNotNullOfOrNull { candidateUri ->
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(candidateUri)).apply {
+                        setPackage(targetPackage)
+                        putExtra(EXTRA_FORWARDED_FROM_SONGFLIP, true)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
+                    if (packageManager.resolveActivity(intent, 0) != null) intent else null
+                } ?: Intent(Intent.ACTION_VIEW, Uri.parse(launchCandidates.first())).apply {
                     setPackage(targetPackage)
                     putExtra(EXTRA_FORWARDED_FROM_SONGFLIP, true)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }
-                startActivity(appIntent)
+                startActivity(resolvedIntent)
                 return
             } catch (e: Exception) {
                 // Proceed to Stage 2

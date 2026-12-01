@@ -161,6 +161,20 @@ object UrlUtils {
             return "https://tidal.com/browse/$type/$id"
         }
 
+        // 6b. Shazam: shazam.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?track/{id} or song/{id}/{slug}
+        if (isHostOrSubdomain(host, "shazam.com")) {
+            val shazamTrackMatch = Regex("shazam\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/track/([0-9]+)", RegexOption.IGNORE_CASE).find(clean)
+            if (shazamTrackMatch != null) {
+                return "https://www.shazam.com/track/${shazamTrackMatch.groupValues[1]}"
+            }
+            val shazamSongMatch = Regex("shazam\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/song/([0-9]+)(?:/([a-zA-Z0-9_-]+))?", RegexOption.IGNORE_CASE).find(clean)
+            if (shazamSongMatch != null) {
+                val id = shazamSongMatch.groupValues[1]
+                val slug = shazamSongMatch.groupValues[2]
+                return if (slug.isNotEmpty()) "https://www.shazam.com/song/$id/$slug" else "https://www.shazam.com/song/$id"
+            }
+        }
+
         // 7. SoundCloud: soundcloud.com/{artist}/{track} or soundcloud.com/{artist}/sets/{set-slug}
         val soundCloudMatch = Regex("(?:https?://)?(?:www\\.|m\\.)?soundcloud\\.com/([a-zA-Z0-9_-]+)/(sets/[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+)").find(clean)
         if (soundCloudMatch != null &&
@@ -567,6 +581,20 @@ object UrlUtils {
             "shazam.com",
             "last.fm"
         )
+    }
+
+    /**
+     * Resolves a canonical source platform key for telemetry, preserving aggregator sources
+     * like `shazam` and `lastfm` instead of reporting `"unknown"`.
+     */
+    fun detectTelemetrySourceKey(url: String): String {
+        detectPlatform(url)?.key?.let { return it }
+        val host = extractDomain(url)
+        return when {
+            isHostOrSubdomain(host, "shazam.com") -> "shazam"
+            isLastFmUrl(url) -> "lastfm"
+            else -> "unknown"
+        }
     }
 
     data class LastFmMetadata(

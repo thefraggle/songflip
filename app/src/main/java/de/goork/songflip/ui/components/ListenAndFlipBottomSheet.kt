@@ -435,7 +435,7 @@ fun ListenAndFlipBottomSheet(
                     }
                     isResolvingAlternative = false
                     if (res is ResolutionResult.Success) {
-                        openTargetInPlayer(context, res.targetUrl, pickedTarget)
+                        openTargetInPlayer(context, res.targetUrl, pickedTarget, res.nativeAppUri)
                     } else {
                         Toast.makeText(context, context.getString(R.string.redirect_error_toast), Toast.LENGTH_SHORT).show()
                     }

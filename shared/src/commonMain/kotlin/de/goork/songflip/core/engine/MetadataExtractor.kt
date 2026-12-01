@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -232,7 +233,7 @@ class MetadataExtractor(
                     }
                     if (url.contains("shazam.com")) {
                         val trackMatch = Regex("shazam\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?track/([0-9]+)", RegexOption.IGNORE_CASE).find(url)
-                        val trackId = trackMatch?.groupValues?.get(1) ?: url.substringAfter("/track/").substringBefore("/").substringBefore("?").trim().takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } }
+                        val trackId = trackMatch?.groupValues?.get(1) ?: url.substringAfter("/track/", "").substringBefore("/").substringBefore("?").trim().takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } }
                         if (!trackId.isNullOrEmpty()) {
                             val resp = client.get("https://amp.shazam.com/discovery/v5/en-US/US/web/-/track/$trackId") {
                                 header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
@@ -245,6 +246,25 @@ class MetadataExtractor(
                                 if (!title.isNullOrEmpty() && !artist.isNullOrEmpty()) {
                                     return "$artist $title"
                                 }
+                            }
+                        }
+                        val songMatch = Regex("shazam\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?song/([0-9]+)(?:/([a-zA-Z0-9_-]+))?", RegexOption.IGNORE_CASE).find(url)
+                        val songId = songMatch?.groupValues?.get(1) ?: trackId
+                        val songSlug = songMatch?.groupValues?.get(2)?.takeIf { it.isNotBlank() }
+                        if (!songId.isNullOrEmpty()) {
+                            val html = try {
+                                val ssrResp = client.get(url) {
+                                    header("User-Agent", "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)")
+                                    header("Accept", "text/html,application/xhtml+xml")
+                                }
+                                if (ssrResp.status.isSuccess()) ssrResp.bodyAsText() else ""
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                ""
+                            }
+                            val parsed = parseShazamHtmlMetadata(html, songId, songSlug)
+                            if (parsed != null && parsed.title.isNotBlank()) {
+                                return listOf(parsed.artist, parsed.title).filter { it.isNotBlank() }.joinToString(" ")
                             }
                         }
                         null
@@ -409,31 +429,47 @@ class MetadataExtractor(
     suspend fun resolveShazamToAppleMusic(url: String): String? {
         return try {
             val trackMatch = Regex("shazam\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?track/([0-9]+)", RegexOption.IGNORE_CASE).find(url)
-            val trackId = trackMatch?.groupValues?.get(1) ?: url.substringAfter("/track/").substringBefore("/").substringBefore("?").trim().takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } }
-            if (trackId.isNullOrEmpty()) return null
-
-            val resp = client.get("https://amp.shazam.com/discovery/v5/en-US/US/web/-/track/$trackId") {
-                header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
-            }
-            if (resp.status.isSuccess()) {
-                val body = resp.bodyAsText()
-                val root = json.parseToJsonElement(body).jsonObject
-                val hub = root["hub"]?.jsonObject
-                val actions = hub?.get("actions")?.jsonArray
-                if (actions != null) {
-                    for (actEl in actions) {
-                        val act = actEl.jsonObject
-                        if (act["name"]?.jsonPrimitive?.content == "apple" && act["type"]?.jsonPrimitive?.content == "applemusicplay") {
-                            val appleId = act["id"]?.jsonPrimitive?.content
-                            if (!appleId.isNullOrBlank()) {
-                                return "https://music.apple.com/song/$appleId"
+            val trackId = trackMatch?.groupValues?.get(1) ?: url.substringAfter("/track/", "").substringBefore("/").substringBefore("?").trim().takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } }
+            if (!trackId.isNullOrEmpty()) {
+                val resp = client.get("https://amp.shazam.com/discovery/v5/en-US/US/web/-/track/$trackId") {
+                    header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
+                }
+                if (resp.status.isSuccess()) {
+                    val body = resp.bodyAsText()
+                    val root = json.parseToJsonElement(body).jsonObject
+                    val hub = root["hub"]?.jsonObject
+                    val actions = hub?.get("actions")?.jsonArray
+                    if (actions != null) {
+                        for (actEl in actions) {
+                            val act = actEl.jsonObject
+                            if (act["name"]?.jsonPrimitive?.content == "apple" && act["type"]?.jsonPrimitive?.content == "applemusicplay") {
+                                val appleId = act["id"]?.jsonPrimitive?.content
+                                if (!appleId.isNullOrBlank()) {
+                                    return "https://music.apple.com/song/$appleId"
+                                }
                             }
                         }
                     }
+                    val fallbackId = root["trackadamid"]?.jsonPrimitive?.content
+                    if (!fallbackId.isNullOrBlank()) {
+                        return "https://music.apple.com/song/$fallbackId"
+                    }
                 }
-                val fallbackId = root["trackadamid"]?.jsonPrimitive?.content
-                if (!fallbackId.isNullOrBlank()) {
-                    return "https://music.apple.com/song/$fallbackId"
+            }
+
+            val songMatch = Regex("shazam\\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?song/([0-9]+)(?:/([a-zA-Z0-9_-]+))?", RegexOption.IGNORE_CASE).find(url)
+            val songId = songMatch?.groupValues?.get(1) ?: trackId
+            val songSlug = songMatch?.groupValues?.get(2)?.takeIf { it.isNotBlank() }
+            if (!songId.isNullOrEmpty()) {
+                val ssrResp = client.get(url) {
+                    header("User-Agent", "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)")
+                    header("Accept", "text/html,application/xhtml+xml")
+                }
+                if (ssrResp.status.isSuccess()) {
+                    val parsed = parseShazamHtmlMetadata(ssrResp.bodyAsText(), songId, songSlug)
+                    if (!parsed?.verifiedAppleId.isNullOrBlank()) {
+                        return "https://music.apple.com/song/${parsed!!.verifiedAppleId}"
+                    }
                 }
             }
             null
@@ -441,5 +477,85 @@ class MetadataExtractor(
             if (e is CancellationException) throw e
             null
         }
+    }
+
+    private data class ShazamParsedMeta(
+        val title: String,
+        val artist: String,
+        val verifiedAppleId: String? = null
+    )
+
+    private fun decodeShazamEntities(raw: String): String =
+        raw.replace("&amp;", "&", ignoreCase = true)
+            .replace("&#x27;", "'", ignoreCase = true)
+            .replace("&#39;", "'")
+            .replace("&quot;", "\"", ignoreCase = true)
+            .replace("&lt;", "<", ignoreCase = true)
+            .replace("&gt;", ">", ignoreCase = true)
+
+    private fun parseShazamHtmlMetadata(html: String, urlId: String?, slug: String?): ShazamParsedMeta? {
+        var title = ""
+        var artist = ""
+        var verifiedAppleId: String? = null
+
+        if (html.isNotBlank()) {
+            val ldRegex = Regex("<script[^>]+type=[\"']application/ld\\+json[\"'][^>]*>([\\s\\S]*?)</script>", RegexOption.IGNORE_CASE)
+            for (match in ldRegex.findAll(html)) {
+                val rawJson = match.groupValues[1].trim()
+                if (rawJson.isEmpty()) continue
+                try {
+                    val elem = json.parseToJsonElement(rawJson)
+                    val obj = (elem as? JsonObject) ?: continue
+                    val typeStr = obj["@type"]?.jsonPrimitive?.content ?: ""
+                    if (typeStr == "MusicRecording") {
+                        title = decodeShazamEntities(obj["name"]?.jsonPrimitive?.content.orEmpty()).trim()
+                        val byArtistEl = obj["byArtist"]
+                        artist = when (byArtistEl) {
+                            is JsonObject -> decodeShazamEntities(byArtistEl["name"]?.jsonPrimitive?.content.orEmpty()).trim()
+                            else -> decodeShazamEntities(byArtistEl?.jsonPrimitive?.content.orEmpty()).trim()
+                        }
+                        val targetUrl = obj["potentialAction"]?.jsonObject?.get("target")?.jsonObject?.get("url")?.jsonPrimitive?.content
+                            ?: obj["url"]?.jsonPrimitive?.content
+                            ?: ""
+                        if (!urlId.isNullOrBlank() &&
+                            !targetUrl.contains("/song/undefined") &&
+                            targetUrl.contains("/song/$urlId")
+                        ) {
+                            verifiedAppleId = urlId
+                        }
+                        break
+                    }
+                } catch (_: Exception) {
+                    // Ignore malformed JSON-LD block
+                }
+            }
+
+            if (title.isEmpty() || artist.isEmpty()) {
+                val ogTitle = Regex("<meta\\s+(?:property|name)=[\"']og:title[\"']\\s+content=[\"']([^\"']+)[\"']", RegexOption.IGNORE_CASE)
+                    .find(html)?.groupValues?.get(1)
+                    ?: Regex("<meta\\s+content=[\"']([^\"']+)[\"']\\s+(?:property|name)=[\"']og:title[\"']", RegexOption.IGNORE_CASE)
+                        .find(html)?.groupValues?.get(1)
+                if (!ogTitle.isNullOrBlank()) {
+                    val cleaned = decodeShazamEntities(ogTitle)
+                        .replace(Regex(":\\s*Song Lyrics.*$", RegexOption.IGNORE_CASE), "")
+                        .replace(Regex("\\s*\\|\\s*Shazam.*$", RegexOption.IGNORE_CASE), "")
+                        .trim()
+                    val sepIdx = cleaned.lastIndexOf(" - ")
+                    if (sepIdx > 0) {
+                        if (title.isEmpty()) title = cleaned.substring(0, sepIdx).trim()
+                        if (artist.isEmpty()) artist = cleaned.substring(sepIdx + 3).trim()
+                    } else if (title.isEmpty() && cleaned.isNotEmpty() && !cleaned.equals("Shazam", ignoreCase = true)) {
+                        title = cleaned
+                    }
+                }
+            }
+        }
+
+        if (title.isEmpty() && !slug.isNullOrBlank()) {
+            title = slug.replace('-', ' ').replace('_', ' ').trim()
+        }
+
+        if (title.isEmpty()) return null
+        return ShazamParsedMeta(title = title, artist = artist, verifiedAppleId = verifiedAppleId)
     }
 }

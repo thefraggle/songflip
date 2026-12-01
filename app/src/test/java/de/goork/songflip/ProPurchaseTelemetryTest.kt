@@ -89,4 +89,9 @@ class ProPurchaseTelemetryTest {
             content.contains("override fun onPurchaseStarted(") && content.contains("DisposableEffect(Unit)")
         )
     }
+
+    @Test
+    fun ignoresProductAlreadyPurchasedErrorInTelemetry() {
+        assertEquals(false, shouldTrackPurchaseError(PurchasesErrorCode.ProductAlreadyPurchasedError))
+    }
 }

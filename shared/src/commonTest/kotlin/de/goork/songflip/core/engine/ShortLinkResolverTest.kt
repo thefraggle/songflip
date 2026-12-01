@@ -173,4 +173,62 @@ class ShortLinkResolverTest {
         assertEquals(shortUrl, result)
         assertNull(resolver.getCachedUrl(shortUrl), "Unresolved shortlink after HTTP 404 must not poison cache")
     }
+
+    @Test
+    fun testShazamSongResolvesVerifiedAppleIdAndRejectsUndefinedAppleId() = runTest {
+        val mockEngine = MockEngine { request ->
+            val u = request.url.toString()
+            when {
+                u.contains("shazam.com/song/1836226731") -> respond(
+                    content = """
+                        <html><head>
+                        <script type="application/ld+json">
+                        {"@type":"MusicRecording","name":"Loser","byArtist":"Tame Impala","potentialAction":{"target":{"url":"https://www.shazam.com/song/1836226731/loser"}}}
+                        </script>
+                        </head></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK
+                )
+                u.contains("shazam.com/song/6768755477") -> respond(
+                    content = """
+                        <html><head>
+                        <script type="application/ld+json">
+                        {"@type":"MusicRecording","name":"To The Sun (Deep House)","byArtist":"fluffysnaff","potentialAction":{"target":{"url":"https://www.shazam.com/song/undefined/to-the-sun-deep-house"}}}
+                        </script>
+                        </head></html>
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK
+                )
+                else -> respond("", status = HttpStatusCode.NotFound)
+            }
+        }
+        val client = HttpClient(mockEngine)
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val extractor = MetadataExtractor(
+            client = client,
+            json = json,
+            appleMusicResolver = de.goork.songflip.core.engine.resolvers.AppleMusicResolver(client, json),
+            deezerResolver = de.goork.songflip.core.engine.resolvers.DeezerResolver(client, json),
+            youTubeMusicResolver = de.goork.songflip.core.engine.resolvers.YouTubeMusicResolver(client),
+            spotifyResolver = de.goork.songflip.core.engine.resolvers.SpotifyResolver(client, json),
+            qobuzResolver = de.goork.songflip.core.engine.resolvers.QobuzResolver(client, json)
+        )
+        val resolver = ShortLinkResolver(client) { url -> extractor.resolveShazamToAppleMusic(url) }
+
+        // Verified Apple Music ID resolves to music.apple.com/song/<id>
+        assertEquals(
+            "https://music.apple.com/song/1836226731",
+            resolver.resolveCanonicalUrl("https://www.shazam.com/song/1836226731/loser")
+        )
+
+        // Shazam-only track with /song/undefined/ must NOT collide into music.apple.com/song/<id>
+        assertEquals(
+            "https://www.shazam.com/song/6768755477/to-the-sun-deep-house",
+            resolver.resolveCanonicalUrl("https://www.shazam.com/song/6768755477/to-the-sun-deep-house")
+        )
+        assertEquals(
+            "fluffysnaff To The Sun (Deep House)",
+            extractor.extractTrackInfo("https://www.shazam.com/song/6768755477/to-the-sun-deep-house")
+        )
+    }
 }
