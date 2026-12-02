@@ -42,3 +42,5 @@ val StateSetupCyanLight = Color(0xFF0891B2) // Dunkler für Light-Mode
 
 val StateErrorRed    = Color(0xFFEF4444)
 val StateErrorRedLight = Color(0xFFB91C1C)
+
+val StateFavoriteGold = Color(0xFFFFB800)

@@ -1,6 +1,7 @@
 package de.goork.songflip.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.goork.songflip.R
+import de.goork.songflip.ui.theme.StateActiveGreen
+import de.goork.songflip.ui.theme.StateActiveGreenLight
+import de.goork.songflip.ui.theme.StatePausedAmber
+import de.goork.songflip.ui.theme.StatePausedAmberLight
+import de.goork.songflip.ui.theme.StateSetupCyan
+import de.goork.songflip.ui.theme.StateSetupCyanLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,12 +87,17 @@ fun FirstLaunchGuideBottomSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            val isDark = isSystemInDarkTheme()
+            val step1Color = if (isDark) StateSetupCyan else StateSetupCyanLight
+            val step2Color = if (isDark) StateActiveGreen else StateActiveGreenLight
+            val step3Color = if (isDark) StatePausedAmber else StatePausedAmberLight
+
             // Step 1: Share Sheet
             GuideStepCard(
                 stepNumber = 1,
                 icon = Icons.Outlined.Share,
-                iconTint = Color(0xFF2196F3), // Material Blue
-                iconBg = Color(0xFF2196F3).copy(alpha = 0.14f),
+                iconTint = step1Color,
+                iconBg = step1Color.copy(alpha = 0.14f),
                 title = stringResource(R.string.first_launch_step1_title),
                 description = stringResource(R.string.first_launch_step1_desc)
             )
@@ -94,8 +106,8 @@ fun FirstLaunchGuideBottomSheet(
             GuideStepCard(
                 stepNumber = 2,
                 icon = Icons.Outlined.Search,
-                iconTint = Color(0xFF00C853), // Material Green
-                iconBg = Color(0xFF00C853).copy(alpha = 0.14f),
+                iconTint = step2Color,
+                iconBg = step2Color.copy(alpha = 0.14f),
                 title = stringResource(R.string.first_launch_step2_title),
                 description = stringResource(R.string.first_launch_step2_desc)
             )
@@ -104,8 +116,8 @@ fun FirstLaunchGuideBottomSheet(
             GuideStepCard(
                 stepNumber = 3,
                 icon = Icons.Outlined.Bolt,
-                iconTint = Color(0xFFFF9100), // Material Orange/Amber
-                iconBg = Color(0xFFFF9100).copy(alpha = 0.14f),
+                iconTint = step3Color,
+                iconBg = step3Color.copy(alpha = 0.14f),
                 title = stringResource(R.string.first_launch_step3_title),
                 description = stringResource(R.string.first_launch_step3_desc)
             )

@@ -68,6 +68,7 @@ import de.goork.songflip.data.AcousticRecognizer
 import de.goork.songflip.data.PackageUtils
 import de.goork.songflip.data.ProManager
 import de.goork.songflip.ui.theme.BrandSpotify
+import de.goork.songflip.ui.theme.StateFavoriteGold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -808,7 +809,7 @@ private fun MatchedResultContent(
                 Icon(
                     imageVector = if (isFavorited) Icons.Filled.Star else Icons.Outlined.StarBorder,
                     contentDescription = null,
-                    tint = if (isFavorited) Color(0xFFFFB800) else MaterialTheme.colorScheme.onSurface,
+                    tint = if (isFavorited) StateFavoriteGold else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))

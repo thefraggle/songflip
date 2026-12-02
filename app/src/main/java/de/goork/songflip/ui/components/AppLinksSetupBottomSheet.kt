@@ -1,6 +1,7 @@
 package de.goork.songflip.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -20,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -34,6 +34,9 @@ import de.goork.songflip.data.PackageUtils
 import de.goork.songflip.data.PlatformDiagnosis
 import de.goork.songflip.data.PlatformLinkState
 import de.goork.songflip.ui.theme.StateActiveGreen
+import de.goork.songflip.ui.theme.StateActiveGreenLight
+import de.goork.songflip.ui.theme.StatePausedAmber
+import de.goork.songflip.ui.theme.StatePausedAmberLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -289,6 +292,10 @@ private fun DiagnosisAppItem(
     item: PlatformDiagnosis,
     onOpenAppSettings: () -> Unit
 ) {
+    val isDark = isSystemInDarkTheme()
+    val activeColor = if (isDark) StateActiveGreen else StateActiveGreenLight
+    val blockedColor = if (isDark) StatePausedAmber else StatePausedAmberLight
+
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -315,8 +322,8 @@ private fun DiagnosisAppItem(
                     }
                     val statusTint = when (item.state) {
                         PlatformLinkState.CAPTURED_BY_SONGFLIP,
-                        PlatformLinkState.CAPTURED_BY_TARGET_APP -> StateActiveGreen
-                        PlatformLinkState.BLOCKED_BY_THIRD_PARTY -> Color(0xFFFF9800)
+                        PlatformLinkState.CAPTURED_BY_TARGET_APP -> activeColor
+                        PlatformLinkState.BLOCKED_BY_THIRD_PARTY -> blockedColor
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
 
@@ -344,8 +351,8 @@ private fun DiagnosisAppItem(
                     style = MaterialTheme.typography.labelSmall,
                     color = when (item.state) {
                         PlatformLinkState.CAPTURED_BY_SONGFLIP,
-                        PlatformLinkState.CAPTURED_BY_TARGET_APP -> StateActiveGreen
-                        PlatformLinkState.BLOCKED_BY_THIRD_PARTY -> Color(0xFFFF9800)
+                        PlatformLinkState.CAPTURED_BY_TARGET_APP -> activeColor
+                        PlatformLinkState.BLOCKED_BY_THIRD_PARTY -> blockedColor
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                 )
