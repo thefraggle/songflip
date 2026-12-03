@@ -55,6 +55,9 @@ enum ProStateStorage {
 
 @MainActor
 final class ProManager: NSObject, ObservableObject {
+    // shortcut: free-first App Store launch without IAPs; set true for 1.15.20 once 1.15.19 is approved
+    static let purchasesEnabled: Bool = false
+
     static let shared = ProManager()
     private static let logger = Logger(subsystem: "de.goork.songflip", category: "ProManager")
 
@@ -243,6 +246,7 @@ final class ProManager: NSObject, ObservableObject {
 
     func configure(isDebug: Bool = false, isAutomatedTest: Bool = false) {
         self.isAutomatedTest = isAutomatedTest
+        guard Self.purchasesEnabled else { return }
         let key = Self.apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty, !key.contains("your_revenuecat_key") else {
             Self.logger.warning("[ProManager] Skipping RevenueCat configure: empty/placeholder API key")

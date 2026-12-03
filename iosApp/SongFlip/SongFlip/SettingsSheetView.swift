@@ -40,29 +40,31 @@ struct SettingsSheetView: View {
         NavigationStack {
             List {
                 // 0. SongFlip PRO Card
-                Section {
-                    Button(action: {
-                        AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "settings_card"])
-                        showingPaywallSheet = true
-                    }) {
-                        HStack(spacing: 14) {
-                            Text("💎")
-                                .font(.title2)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(proManager.isPro ? LocalizationManager.string(for: "pro_active_status", lang: lang) : LocalizationManager.string(for: "pro_title", lang: lang))
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
+                if ProManager.purchasesEnabled || proManager.isPro {
+                    Section {
+                        Button(action: {
+                            AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "settings_card"])
+                            showingPaywallSheet = true
+                        }) {
+                            HStack(spacing: 14) {
+                                Text("💎")
+                                    .font(.title2)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(proManager.isPro ? LocalizationManager.string(for: "pro_active_status", lang: lang) : LocalizationManager.string(for: "pro_title", lang: lang))
+                                        .font(.headline)
+                                        .foregroundColor(.primary)
 
-                                Text(proSubtitle)
+                                    Text(proSubtitle)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
                     }
                 }
 
@@ -106,29 +108,31 @@ struct SettingsSheetView: View {
                     }
                     .tint(.green)
 
-                    Toggle(isOn: Binding(
-                        get: { proManager.isPro && settings.audiophileMode },
-                        set: { newValue in
-                            if proManager.isPro {
-                                settings.audiophileMode = newValue
-                            } else {
-                                AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "settings_audiophile_mode"])
-                                showingPaywallSheet = true
+                    if ProManager.purchasesEnabled || proManager.isPro {
+                        Toggle(isOn: Binding(
+                            get: { proManager.isPro && settings.audiophileMode },
+                            set: { newValue in
+                                if proManager.isPro {
+                                    settings.audiophileMode = newValue
+                                } else {
+                                    AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "settings_audiophile_mode"])
+                                    showingPaywallSheet = true
+                                }
                             }
-                        }
-                    )) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Label(LocalizationManager.string(for: "settings_audiophile_title", lang: lang), systemImage: "slider.horizontal.3")
-                                Text("💎")
+                        )) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Label(LocalizationManager.string(for: "settings_audiophile_title", lang: lang), systemImage: "slider.horizontal.3")
+                                    Text("💎")
+                                        .font(.caption)
+                                }
+                                Text(LocalizationManager.string(for: "settings_audiophile_subtitle", lang: lang))
                                     .font(.caption)
+                                    .foregroundColor(.secondary)
                             }
-                            Text(LocalizationManager.string(for: "settings_audiophile_subtitle", lang: lang))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
                         }
+                        .tint(.green)
                     }
-                    .tint(.green)
 
                     ForEach(["youtubeMusic", "appleMusic"], id: \.self) { multiPlatformKey in
                         let altPlayers = settings.installedAlternativePlayers(for: multiPlatformKey)

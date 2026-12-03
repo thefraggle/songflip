@@ -453,7 +453,7 @@ struct SearchSheetView: View {
                         ShareLink(item: validShareUrl, message: Text(track.title)) {
                             Label(LocalizationManager.string(for: "share_universal_link", lang: lang), systemImage: "square.and.arrow.up")
                         }
-                    } else {
+                    } else if ProManager.purchasesEnabled {
                         Button {
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                             AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "search_universal_share"])

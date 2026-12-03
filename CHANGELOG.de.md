@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.15.19] - 2026-12-03
+- **Stabilität & Oberflächen-Feinschliff**: Hinweise bei Nutzungslimits verfeinert, Einstellungen und Verlaufsmenüs gestrafft sowie allgemeine Stabilitätsverbesserungen umgesetzt.
+
 ## [1.15.18] - 2026-12-01
 - **Zuverlässiger Kaltstart & Folgetitel-Wechsel in Tidal**: Tidal-Aufrufe nutzen nun direkte kanonische Track-, Album- und Künstler-Links ohne Fenster-Reset oder Fokus-Unterbrechung, sodass Songs sowohl beim frischen App-Start als auch bei laufender Wiedergabe sofort beim ersten Tippen öffnen.
 - **Regionale Verfügbarkeitsprüfung für Tidal**: Länderbezogene Katalogprüfung ergänzt, damit regional gesperrte Versionen automatisch durch abspielbare Titel ersetzt werden.

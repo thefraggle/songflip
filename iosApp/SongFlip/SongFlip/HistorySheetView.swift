@@ -201,7 +201,7 @@ struct HistorySheetView: View {
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 Spacer()
-                                if !proManager.isPro {
+                                if ProManager.purchasesEnabled && !proManager.isPro {
                                     Button(action: {
                                         AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "history_header"])
                                         showingPaywallSheet = true
@@ -413,7 +413,7 @@ struct HistorySheetView: View {
                                             ShareLink(item: shareUrl, message: Text(item.title)) {
                                                 Label(LocalizationManager.string(for: "share_universal_link", lang: lang), systemImage: "square.and.arrow.up")
                                             }
-                                        } else {
+                                        } else if ProManager.purchasesEnabled {
                                             Button {
                                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                                 AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "history_universal_share"])
@@ -460,7 +460,7 @@ struct HistorySheetView: View {
                                         }
 
                                         // 6. Disambiguate (if Pro)
-                                        if !isPlaylist {
+                                        if !isPlaylist && (proManager.isPro || ProManager.purchasesEnabled) {
                                             Button {
                                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                                 if proManager.isPro {
@@ -595,7 +595,7 @@ struct HistorySheetView: View {
                                     Label(LocalizationManager.string(for: "action_refresh_link", lang: lang), systemImage: "arrow.clockwise")
                                 }
 
-                                if !isPlaylist {
+                                if !isPlaylist && (proManager.isPro || ProManager.purchasesEnabled) {
                                     Button {
                                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                         if proManager.isPro {
@@ -620,7 +620,7 @@ struct HistorySheetView: View {
                             }
                         }
 
-                        if !proManager.isPro && (history.items.count >= 10 || history.totalHistoryCount > 10) {
+                        if ProManager.purchasesEnabled && !proManager.isPro && (history.items.count >= 10 || history.totalHistoryCount > 10) {
                             Button(action: {
                                 AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "history_teaser_bottom"])
                                 showingPaywallSheet = true
@@ -692,13 +692,17 @@ struct HistorySheetView: View {
                 Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
             }
             .alert(
-                "💎 SongFlip PRO",
+                ProManager.purchasesEnabled ? "💎 SongFlip PRO" : "SongFlip",
                 isPresented: $showingFavoriteLimitAlert
             ) {
-                Button(LocalizationManager.string(for: "history_btn_upgrade", lang: lang)) {
-                    showingPaywallSheet = true
+                if ProManager.purchasesEnabled {
+                    Button(LocalizationManager.string(for: "history_btn_upgrade", lang: lang)) {
+                        showingPaywallSheet = true
+                    }
+                    Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
+                } else {
+                    Button(LocalizationManager.string(for: "btn_close", lang: lang), role: .cancel) {}
                 }
-                Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
             } message: {
                 Text(LocalizationManager.string(for: "favorite_limit_reached", lang: lang))
             }

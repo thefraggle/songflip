@@ -73,17 +73,21 @@ struct ListenAndFlipSheetView: View {
                 }
             }
             .alert(
-                LocalizationManager.string(for: "pro_title", lang: lang),
+                ProManager.purchasesEnabled ? LocalizationManager.string(for: "pro_title", lang: lang) : "SongFlip",
                 isPresented: $showingFavoriteLimitAlert
             ) {
-                Button(LocalizationManager.string(for: "listen_unlock_pro", lang: lang)) {
-                    recognizer.stopListening()
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        onOpenPaywall()
+                if ProManager.purchasesEnabled {
+                    Button(LocalizationManager.string(for: "listen_unlock_pro", lang: lang)) {
+                        recognizer.stopListening()
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            onOpenPaywall()
+                        }
                     }
+                    Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
+                } else {
+                    Button(LocalizationManager.string(for: "btn_close", lang: lang), role: .cancel) {}
                 }
-                Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
             } message: {
                 Text(LocalizationManager.string(for: "favorite_limit_reached", lang: lang))
             }
@@ -700,25 +704,38 @@ struct ListenAndFlipSheetView: View {
             .foregroundColor(.secondary)
             .multilineTextAlignment(.center)
 
-            Button(action: {
-                AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "listen_quota_reached"])
-                dismiss()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    onOpenPaywall()
+            if ProManager.purchasesEnabled {
+                Button(action: {
+                    AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "listen_quota_reached"])
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        onOpenPaywall()
+                    }
+                }) {
+                    HStack(spacing: 8) {
+                        Text("💎")
+                        Text(LocalizationManager.string(for: "listen_unlock_pro", lang: lang))
+                            .fontWeight(.bold)
+                    }
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+                    .background(Color.green)
+                    .cornerRadius(14)
                 }
-            }) {
-                HStack(spacing: 8) {
-                    Text("💎")
-                    Text(LocalizationManager.string(for: "listen_unlock_pro", lang: lang))
+                .buttonStyle(.plain)
+            } else {
+                Button(action: { dismiss() }) {
+                    Text(LocalizationManager.string(for: "btn_close", lang: lang))
                         .fontWeight(.bold)
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 48)
+                        .background(Color.green)
+                        .cornerRadius(14)
                 }
-                .foregroundColor(.black)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 48)
-                .background(Color.green)
-                .cornerRadius(14)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(.vertical, 12)
     }
@@ -741,7 +758,7 @@ struct ListenAndFlipSheetView: View {
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
 
-            if messageKey == "listen_error_offline" && !proManager.isPro {
+            if ProManager.purchasesEnabled && messageKey == "listen_error_offline" && !proManager.isPro {
                 Button(action: {
                     AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "listen_offline_club_mode"])
                     dismiss()

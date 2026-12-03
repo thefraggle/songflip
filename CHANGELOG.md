@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.19] - 2026-12-03
+- **Stability & UI Polish**: Refined limit notifications, streamlined settings and history menus, and general stability improvements.
+
 ## [1.15.18] - 2026-12-01
 - **Reliable Cold & Consecutive Tidal Playback**: Refined Tidal launch links to direct canonical track, album, and artist URLs without window-reset flags or focus interruptions so songs open on the first tap whether Tidal is starting fresh or already running in the background.
 - **Regional Tidal Stream Verification**: Added country-aware catalog availability checks when resolving Tidal tracks so region-restricted editions are automatically replaced with streamable versions.

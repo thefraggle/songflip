@@ -38,7 +38,7 @@ struct QuickTargetPickerSheetView: View {
                 // List of Target Services
                 ScrollView {
                     VStack(spacing: 10) {
-                        if let onShareUniversalLink = onShareUniversalLink {
+                        if let onShareUniversalLink = onShareUniversalLink, (isPro || ProManager.purchasesEnabled) {
                             Button(action: {
                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 if isPro {

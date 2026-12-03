@@ -594,20 +594,24 @@ struct PlaylistConverterView: View {
                             .foregroundColor(.secondary)
                     }
 
-                    Spacer()
+                    if ProManager.purchasesEnabled {
+                        Spacer()
 
-                    Button(action: {
-                        AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "playlist_limit_gate"])
-                        onOpenPaywall()
-                    }) {
-                        Text(LocalizationManager.string(for: "playlist_btn_unlock_pro", lang: lang))
-                            .font(.caption)
-                            .fontWeight(.bold)
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.green)
-                            .cornerRadius(8)
+                        Button(action: {
+                            AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "playlist_limit_gate"])
+                            onOpenPaywall()
+                        }) {
+                            Text(LocalizationManager.string(for: "playlist_btn_unlock_pro", lang: lang))
+                                .font(.caption)
+                                .fontWeight(.bold)
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.green)
+                                .cornerRadius(8)
+                        }
+                    } else {
+                        Spacer()
                     }
                 }
                 .padding(12)

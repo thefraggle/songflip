@@ -101,18 +101,18 @@ struct ContentView: View {
                                         convertLink(urlToConvert: url)
                                     }
                                 },
-                                onShareUniversalLink: { url in
+                                onShareUniversalLink: (ProManager.purchasesEnabled || proManager.isPro) ? { url in
                                     if proManager.isPro {
                                         shareUniversalLink(for: url)
                                     } else {
                                         AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "clipboard_universal_share"])
                                         showingPaywallSheet = true
                                     }
-                                }
+                                } : nil
                             )
                         }
 
-                        if promoBannerManager.isBannerVisible(isPro: proManager.isPro) {
+                        if ProManager.purchasesEnabled && promoBannerManager.isBannerVisible(isPro: proManager.isPro) {
                             PromoBannerCardView(
                                 config: promoBannerManager.config,
                                 lang: lang,
@@ -134,7 +134,7 @@ struct ContentView: View {
                         }
 
                         // PRO Upgrade Milestone Nudge Banner
-                        if !proManager.isPro && activeMilestone > 0 {
+                        if ProManager.purchasesEnabled && !proManager.isPro && activeMilestone > 0 {
                             ProNudgeBannerCardView(
                                 milestone: activeMilestone,
                                 lang: lang,
@@ -216,7 +216,9 @@ struct ContentView: View {
             .sheet(isPresented: $showingListenSheet) {
                 ListenAndFlipSheetView(
                     onOpenPaywall: {
-                        showingPaywallSheet = true
+                        if ProManager.purchasesEnabled {
+                            showingPaywallSheet = true
+                        }
                     }
                 )
                 .environmentObject(settings)
@@ -267,7 +269,9 @@ struct ContentView: View {
                         onOpenPaywall: {
                             showingPlaylistNotice = false
                             importedPlaylistFileUrl = nil
-                            showingPaywallSheet = true
+                            if ProManager.purchasesEnabled {
+                                showingPaywallSheet = true
+                            }
                         },
                         importedFileUrl: importedPlaylistFileUrl
                     )
@@ -303,9 +307,11 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showingPaywallSheet) {
-                ProPaywallSheetView()
-                    .environmentObject(settings)
-                    .preferredColorScheme(settings.colorScheme)
+                if ProManager.purchasesEnabled {
+                    ProPaywallSheetView()
+                        .environmentObject(settings)
+                        .preferredColorScheme(settings.colorScheme)
+                }
             }
             .sheet(isPresented: $showingQuickPicker) {
                 if let pUrl = quickPickerUrl ?? detectedClipboardUrl {
@@ -320,6 +326,7 @@ struct ContentView: View {
                             shareUniversalLink(for: shareUrl)
                         },
                         onOpenPaywall: {
+                            guard ProManager.purchasesEnabled else { return }
                             AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "quick_picker_universal_share"])
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                                 showingPaywallSheet = true
@@ -423,32 +430,34 @@ struct ContentView: View {
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.primary)
 
-                Button(action: {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    if !proManager.isPro {
-                        AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "header_pro_badge"])
-                    }
-                    showingPaywallSheet = true
-                }) {
-                    HStack(spacing: 3) {
+                if ProManager.purchasesEnabled || proManager.isPro {
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         if !proManager.isPro {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 9, weight: .semibold))
+                            AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "header_pro_badge"])
                         }
-                        Text("PRO")
-                            .font(.system(size: 11, weight: proManager.isPro ? .black : .semibold))
+                        showingPaywallSheet = true
+                    }) {
+                        HStack(spacing: 3) {
+                            if !proManager.isPro {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 9, weight: .semibold))
+                            }
+                            Text("PRO")
+                                .font(.system(size: 11, weight: proManager.isPro ? .black : .semibold))
+                        }
+                        .foregroundColor(proManager.isPro ? .green : Color.secondary.opacity(0.6))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(proManager.isPro ? Color.green.opacity(0.18) : Color.secondary.opacity(0.08))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(proManager.isPro ? Color.green.opacity(0.6) : Color.secondary.opacity(0.22), lineWidth: 1)
+                        )
+                        .cornerRadius(6)
                     }
-                    .foregroundColor(proManager.isPro ? .green : Color.secondary.opacity(0.6))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(proManager.isPro ? Color.green.opacity(0.18) : Color.secondary.opacity(0.08))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(proManager.isPro ? Color.green.opacity(0.6) : Color.secondary.opacity(0.22), lineWidth: 1)
-                    )
-                    .cornerRadius(6)
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
 
             Text(LocalizationManager.string(for: "app_tagline", lang: lang))
@@ -741,7 +750,9 @@ struct ContentView: View {
         let defaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? UserDefaults.standard
         if force || defaults.bool(forKey: "pending_open_paywall") {
             defaults.set(false, forKey: "pending_open_paywall")
-            showingPaywallSheet = true
+            if ProManager.purchasesEnabled {
+                showingPaywallSheet = true
+            }
         }
     }
 
