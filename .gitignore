@@ -102,3 +102,4 @@ extension/dist/
 
 # Closed-Source Backend Service (Separate Private Repo)
 /functions/
+preflight.yml

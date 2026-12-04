@@ -64,7 +64,7 @@
 ## [1.15.5] - 2026-11-19
 - **Link-Sicherheit & Weiterleitungsprüfung**: Host- und Weiterleitungsprüfungen für geteilte Musik-, Podcast-, Hörbuch- und Share-Extension-Links verschärft, sodass ausschließlich verifizierte HTTPS-Streaming-Ziele geöffnet werden.
 - **Abo-Status & Cache-Integrität**: Plattformübergreifende Pro-Status-Auswertung im gemeinsamen Kern vereinheitlicht sowie serverseitige Prüfungen für Link-Auflösung, Playlist-Konvertierung und Cache-Endpunkte gehärtet.
-- **Plattform-Zuverlässigkeit**: iOS-Flip-Orchestrierung und Metadaten-Extraktion gebündelt, um ein konsistentes Verhalten über Haupt-App, Share Extension und Kurzbefehle sicherzustellen.
+- **Plattform-Zuverlässigkeit**: Mobile Flip-Orchestrierung und Metadaten-Extraktion gebündelt, um ein konsistentes Verhalten über Haupt-App, Share Extension und Kurzbefehle sicherzustellen.
 
 ## [1.15.4] - 2026-11-18
 - **Schnellzugriff-Kacheln & Kurzbefehle**: Neue Schnellzugriffs-Kachel, App-Kurzbefehle und Deep-Links (`songflip://listen`, `songflip://clipboard`) für sofortiges Auflösen von Zwischenablage-Links und direkter Musikerkennung ergänzt.
@@ -403,7 +403,7 @@
 - **Verbesserter Playlist-Zwischenspeicher**: Zuverlässigere Speicherung bereits umgewandelter Titel über alle unterstützten Musikdienste hinweg.
 
 ## [1.9.3] - 2026-10-18
-- **Bessere Erkennung für Qobuz, Beatport & Shazam**: Kopierte und geteilte Links von Qobuz, Beatport und Shazam werden beim Öffnen der App und im Teilen-Menü jetzt sofort erkannt.
+- **Bessere Erkennung für Qobuz, Beatport & Musikerkennung**: Kopierte und geteilte Links von Qobuz, Beatport und Musikerkennungsdiensten werden beim Öffnen der App und im Teilen-Menü jetzt sofort erkannt.
 - **Präzisere Song-Auswahl & Suche**: Die manuelle Auswahl alternativer Song-Versionen sowie das Teilen universeller Links aus der Suche funktionieren jetzt zuverlässig für alle Musikdienste.
 - **Verlässlicher Verlauf & Favoriten**: Dein Song-Verlauf und deine Favoriten bleiben bei Updates sowie beim Aktualisieren einzelner Links dauerhaft erhalten.
 - **Vollständige Übersetzungen & Feinschliff**: Fehlende Texte in allen unterstützten Sprachen wurden ergänzt und das Umschalten des Erscheinungsbilds verbessert.
@@ -595,7 +595,7 @@
 - **Feinschliff & Stabilität**: Visuelle Anpassungen und optimierte Zuverlässigkeit im Alltag.
 
 ## [1.6.3] - 2026-10-01
-- **Glasklares Link-Setup**: Präzisere Anleitung zur Android-Einrichtung – transparente Erklärung, warum dein installierter Wunsch-Player (z. B. Spotify) in den Systemeinstellungen ausgegraut ist und nicht angewählt werden muss.
+- **Glasklares Link-Setup**: Präzisere Anleitung zur System-Einrichtung – transparente Erklärung, warum dein installierter Wunsch-Player (z. B. Spotify) in den Systemeinstellungen ausgegraut ist und nicht angewählt werden muss.
 - **Transparente Playlist-Hilfe**: Verständliche Erklärung, warum algorithmische Feeds (z. B. Daily Mix) durch SongFlips konsequenten Datenschutz ohne Login nicht umgewandelt werden können, inklusive 5-Sekunden-Tipp.
 - **Feinschliff & Stabilität**: Visuelle Anpassungen und optimierte Zuverlässigkeit in allen 31 Sprachen.
 
@@ -662,7 +662,7 @@
 - **Erweiterte Test-Abdeckung & Datenmodell-Sicherheit**: Umfassende Test-Suites zur Absicherung von Einstellungen, Verlaufshistorie und automatischer Zeitstempel-Korrektur in allen 24 Sprachen.
 
 ## [1.4.14] - 2026-09-22
-- **Barrierefreiheit & Screenreader-Optimierungen (WCAG AA)**: Vollständige Beschreibungen für alle interaktiven Icons, verbesserte Semantik für PRO-Tarifkarten sowie vergrößerte Klickflächen für eine komfortable Bedienung.
+- **Barrierefreiheit & Screenreader-Optimierungen (WCAG AA)**: Vollständige Beschreibungen für alle interaktiven Icons, verbesserte Semantik für Supporter-Tarifkarten sowie vergrößerte Klickflächen für eine komfortable Bedienung.
 - **Moderne Build- & Dependency-Basis**: Aktualisierung der zentralen Entwicklungsbibliotheken sowie gehärtete Versions- und Build-Prüfungen.
 - **Architektur & Entwickler-Dokumentation**: Dokumentation von Latenz- & Timeout-Budgets sowie erweiterter Setup-Leitfaden im Projekt.
 
@@ -675,13 +675,13 @@
 - **Verbesserte Zuverlässigkeit**: Optimierte interne Zustandsverwaltung für eine noch schnellere und stabilere Nutzung.
 
 ## [1.4.11] - 2026-09-22
-- **Transparente Preis- und Rabattanzeige**: Verbesserte Darstellung von Aktionspreisen und befristeten Angeboten für SongFlip PRO.
+- **Transparente Preis- und Rabattanzeige**: Verbesserte Darstellung von Aktionspreisen und befristeten Angeboten für SongFlip Supporter.
 - **Optimierte Upgrade-Ansicht**: Zuverlässigere Anzeige regionaler Währungsformate und durchgestrichener Vorher-Preise.
 - **Feinschliff & Detailverbesserungen**: Allgemeine Stabilitäts- und Darstellungsoptimierungen.
 
 ## [1.4.7] - 2026-09-21
-- **Einheitliche Multiplatform-Engine**: Vollständige Umstellung der Android-Linkkonvertierung und des Cache-Systems auf den gemeinsamen Kotlin-Multiplatform-Core für identische und blitzschnelle Erkennung.
-- **Transparente Lifetime-Preise**: Die Lifetime-PRO-Preisdarstellung zeigt nun auch bei Sonder- und Einführungsangeboten immer den exakten, aktuellen Betrag.
+- **Einheitliche Multiplatform-Engine**: Vollständige Umstellung der Linkkonvertierung und des Cache-Systems auf den gemeinsamen Kotlin-Multiplatform-Core für identische und blitzschnelle Erkennung.
+- **Transparente Lifetime-Preise**: Die Lifetime-Supporter-Preisdarstellung zeigt nun auch bei Sonder- und Einführungsangeboten immer den exakten, aktuellen Betrag.
 - **Schlankere Codebasis & Stabilität**: Entfernung redundanter Altlasten für geringeren Speicherbedarf und höhere Zuverlässigkeit bei Weiterleitungen.
 
 ## [1.4.6] - 2026-09-21
@@ -783,7 +783,7 @@
 
 ## [1.3.0] - 2026-09-13
 - **SoundCloud & Bandcamp**: Volle Unterstützung für neue Musikdienste neben deinen bevorzugten Streaming-Playern.
-- **Sofortige Shazam-Links**: Erkannte Songs öffnen sich direkt und zuverlässig in deinem Musikplayer.
+- **Sofortige Musikerkennungs-Links**: Erkannte Songs öffnen sich direkt und zuverlässig in deinem Musikplayer.
 - **Flexible Player-Wahl**: Mit „Jedes Mal fragen“ spontan bei jedem Song die gewünschte Musik-App wählen.
 - **Intelligentes Teilen**: Erstellt universelle Smart-Links für Freunde statt den Player im Kreis zu öffnen.
 - **Mühelose Gutscheineingabe**: Kopierte Codes werden direkt aus Chat-Nachrichten erkannt.
@@ -796,5 +796,5 @@
 
 ## [1.2.29] - 2026-09-12
 - **Musik-App flexibel wählen**: Neue optionale Einstellung „Jedes Mal fragen“, mit der du bei jedem Musik-Link direkt auswählen kannst, in welchem Player der Song abgespielt werden soll.
-- **Zuverlässige Shazam-Links**: Mit Shazam erkannte Songs öffnen sich jetzt sofort und reibungslos in deinem bevorzugten Musik-Player.
+- **Zuverlässige Musikerkennungs-Links**: Per Musikerkennung identifizierte Songs öffnen sich jetzt sofort und reibungslos in deinem bevorzugten Musik-Player.
 - **Vollständige Übersetzung**: Die neue Schnellauswahl ist in allen 24 unterstützten Sprachen verfügbar.

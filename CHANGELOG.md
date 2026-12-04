@@ -64,7 +64,7 @@
 ## [1.15.5] - 2026-11-19
 - **Link Safety & Redirect Validation**: Tightened host and redirect validation across shared music, podcast, audiobook, and share-extension link flows so only verified HTTPS streaming destinations are opened.
 - **Entitlement & Cache Integrity**: Unified cross-platform Pro entitlement evaluation in the shared core and strengthened server-side verification across link resolution, playlist conversion, and cache endpoints.
-- **Platform Reliability**: Consolidated iOS flip orchestration and metadata extraction pipelines for more consistent behavior across the main app, Share Extension, and Shortcuts.
+- **Platform Reliability**: Consolidated mobile flip orchestration and metadata extraction pipelines for more consistent behavior across the main app, Share Extension, and Shortcuts.
 
 ## [1.15.4] - 2026-11-18
 - **Quick-Access Shortcuts & Tiles**: Added a dedicated Flip Clipboard quick-settings tile, app shortcuts, and deep-link actions (`songflip://listen`, `songflip://clipboard`) for instant zero-friction link flipping and music recognition.
@@ -406,7 +406,7 @@
 - **Improved Playlist Cache**: More consistent caching for converted playlists across all supported streaming services.
 
 ## [1.9.3] - 2026-10-18
-- **Smarter Clipboard & Share Detection**: Copied and shared links from Qobuz, Beatport, and Shazam are now recognized immediately when opening the app or sharing from other apps.
+- **Smarter Clipboard & Share Detection**: Copied and shared links from Qobuz, Beatport, and music recognition services are now recognized immediately when opening the app or sharing from other apps.
 - **Improved Song Selection & Search**: Choosing alternative song versions or sharing universal links from in-app search now works seamlessly across all supported music services.
 - **Reliable History & Favorites**: Saved songs and history entries are preserved cleanly across updates and when refreshing links.
 - **Complete Translations & Polish**: Completed missing translations across all supported languages and refined theme switching and playback reliability.
@@ -598,7 +598,7 @@
 - **Everyday Polish & Stability**: Visual adjustments and stability enhancements for everyday use.
 
 ## [1.6.3] - 2026-10-01
-- **Crystal-Clear Link Setup**: Clarified Android setup instructions for link routing — explained why installed players (like Spotify) are intentionally greyed out in system settings.
+- **Crystal-Clear Link Setup**: Clarified system setup instructions for link routing — explained why installed players (like Spotify) are intentionally greyed out in system settings.
 - **Transparent Playlist Guidance**: Added clear explanations for why personalized mixes (e.g. Daily Mix) require a public playlist due to SongFlip's strict no-login privacy model.
 - **Everyday Polish & Stability**: Visual adjustments and stability enhancements across all 31 languages.
 
@@ -665,7 +665,7 @@
 - **Comprehensive Quality & Data Model Verification**: Expanded automated test coverage for settings persistence, historical conversion tracking, and resilient timestamp recovery across all supported languages.
 
 ## [1.4.14] - 2026-09-22
-- **Accessibility & Screen Reader Enhancements (WCAG AA)**: Added comprehensive descriptions across all interactive icons, upgraded PRO tier selector cards with clear selection semantics, and enlarged touch targets for effortless navigation.
+- **Accessibility & Screen Reader Enhancements (WCAG AA)**: Added comprehensive descriptions across all interactive icons, upgraded supporter tier selector cards with clear selection semantics, and enlarged touch targets for effortless navigation.
 - **Build & Dependency Modernization**: Updated core libraries and internal toolchains with hardened version verification and build guards.
 - **Architecture & Developer Documentation**: Documented pipeline latency guarantees, timeout budgets, and expanded developer setup guidance in repository documentation.
 
@@ -678,18 +678,18 @@
 - **Enhanced Performance**: Streamlined state management for a faster, more reliable user experience.
 
 ## [1.4.11] - 2026-09-22
-- **Clearer Pricing & Promo Display**: Improved visibility for special promotions and limited-time deals on SongFlip PRO.
+- **Clearer Pricing & Promo Display**: Improved visibility for special promotions and limited-time deals on SongFlip Supporter.
 - **Refined Upgrade Experience**: Smarter calculation and display of regional currencies and regular comparison prices.
 - **General Polish & Improvements**: Minor visual and stability enhancements across the app.
 
 ## [1.4.10] - 2026-09-22
 - **Core Architecture & God-Class Decoupling**: Refactored `SongLinkEngine` to a modular strategy pattern with dedicated platform resolvers for Apple Music, Deezer, Tidal, YouTube Music, Spotify, and SongLink API.
-- **Pure Multiplatform URL Utilities**: Pure KMP multi-byte UTF-8 percent decoding and hardened regex-based album detection across iOS and Android without platform dependencies.
-- **Android Architecture & ViewModel Layer**: Introduced `MainViewModel` and `MainUiState` with unidirectional data flow, debounced clipboard inspection, thread-safe package cache, and asynchronous link diagnosis.
+- **Pure Multiplatform URL Utilities**: Pure KMP multi-byte UTF-8 percent decoding and hardened regex-based album detection across mobile platforms without platform dependencies.
+- **Mobile Architecture & ViewModel Layer**: Introduced `MainViewModel` and `MainUiState` with unidirectional data flow, debounced clipboard inspection, thread-safe package cache, and asynchronous link diagnosis.
 - **Backend Modularization**: Extracted Firebase Cloud Functions into focused domain modules (`security.ts`, `utils.ts`, `resolvers.ts`, `webshare.ts`, `proVerification.ts`) maintaining full backward compatibility.
 
-- **Backend Security & Entitlement Hardening**: Strict server-side verification of PRO entitlements, secure HMAC coupon generation, and hardened Firestore rules.
-- **Paywall & Purchase Flow Polish**: Instant automatic sheet dismissal upon coupon redemption, clear error and retry states when loading subscription options, localized error handling across all 31 languages, and synchronized purchase callback handling.
+- **Backend Security & Entitlement Hardening**: Strict server-side verification of supporter entitlements, secure HMAC coupon generation, and hardened Firestore rules.
+- **Supporter & Purchase Flow Polish**: Instant automatic sheet dismissal upon coupon redemption, clear error and retry states when loading subscription options, localized error handling across all 31 languages, and synchronized purchase callback handling.
 - **App Lifecycle & Privacy**: Smoother intent routing for incoming shared links without UI restarts, and privacy-preserving GDPR-compliant telemetry hashing for promo codes.
 - **Stability & Performance**: Cleaned up release logging, structured warning diagnostics, and optimized client engine token configurations.
 
@@ -699,8 +699,8 @@
 - **Under-the-Hood Improvements**: Stability optimizations and diagnostic refinements to keep link handling fast and dependable.
 
 ## [1.4.7] - 2026-09-21
-- **Unified Multiplatform Engine**: Migrated Android link conversion and caching to the shared Kotlin Multiplatform core for identical, lightning-fast resolving on Android and iOS.
-- **Lifetime Offer Pricing Clarity**: Fixed Lifetime PRO pricing display to always show exact introductory discounts and localized pricing clearly.
+- **Unified Multiplatform Engine**: Migrated link conversion and caching to the shared Kotlin Multiplatform core for identical, lightning-fast resolving across mobile platforms.
+- **Lifetime Offer Pricing Clarity**: Fixed Lifetime Supporter pricing display to always show exact introductory discounts and localized pricing clearly.
 - **Under-the-Hood Optimizations**: Streamlined cache storage and removed legacy networking layers for higher stability and smaller app footprint.
 
 ## [1.4.6] - 2026-09-21
@@ -794,7 +794,7 @@
 
 ## [1.3.0] - 2026-09-13
 - **SoundCloud & Bandcamp**: Full support for more music services alongside your favorite streaming players.
-- **Instant Shazam Links**: Identified songs open directly and reliably in your preferred music player.
+- **Instant Music Recognition Links**: Identified songs open directly and reliably in your preferred music player.
 - **Choose Your Music App**: Pick your player on the fly with the optional "Ask every time" setting.
 - **Smarter Sharing**: Sharing a song creates a universal smart link for friends instead of looping back.
 - **Effortless Voucher Input**: Pasted codes are recognized automatically even from chat messages.
@@ -807,7 +807,7 @@
 
 ## [1.2.29] - 2026-09-12
 - **Choose Your Music App**: Added an optional "Ask every time" setting for anyone using multiple music services, letting you pick where to play each song with a single tap.
-- **Seamless Shazam Links**: Songs identified with Shazam now open instantly and reliably in your favorite music player without interruptions.
+- **Seamless Music Recognition Links**: Songs identified via music recognition now open instantly and reliably in your favorite music player without interruptions.
 - **Global Polish**: Quick player selection is fully translated across all 24 supported languages.
 
 ## [1.2.28] - 2026-09-12
@@ -817,7 +817,7 @@
 
 ## [1.2.27] - 2026-09-12
 - **Dynamic Theming**: Fixed the monochrome app icon on modern devices to adapt beautifully and crisply to your home screen theme.
-- **Enhanced Link Interception**: Added support for Shazam links, allowing you to open identified songs directly in your preferred music player.
+- **Enhanced Link Interception**: Added support for music recognition links, allowing you to open identified songs directly in your preferred music player.
 - **Smarter Promo Code Input**: Redeeming promo codes is now more flexible and forgiving with automatic formatting, cleaner error handling, and helpful rate-limit feedback.
 - **Player Compatibility**: Improved launch detection and player compatibility across custom setups and community packages.
 
@@ -851,11 +851,11 @@
 
 ## [1.2.20] - 2026-09-07
 - **Streamlined Preferences & Dashboard**: Removed the redundant manual link tester in favor of the automatic Clipboard Smart-Banner.
-- **Automated Store Release Notes**: Resolved tag parsing to ensure localized Play Store and TestFlight release notes always dynamically match the latest version changes.
+- **Automated Store Release Notes**: Resolved tag parsing to ensure localized store release notes always dynamically match the latest version changes.
 - **Enhanced UX**: Refined dashboard layout on both platforms with a clean, distraction-free view focusing on prominent 1-tap playback and song history.
 
 ## [1.2.19] - 2026-09-07
-- **Focused Clipboard Actions**: Streamlined the Clipboard Smart-Banner to prioritize prominent 1-tap playback, ensuring clean action button separation between free playback and PRO smart-link generation.
+- **Focused Clipboard Actions**: Streamlined the Clipboard Smart-Banner to prioritize prominent 1-tap playback, ensuring clean action button separation between free playback and smart-link generation.
 - **Web-Share Landing Page Resolution**: Fixed server-side preset routing to prevent cross-song metadata collisions and ensure 100% accurate track details on universal smart links.
 - **Playback Reliability**: Enhanced touch target sizing and immediate visual responsiveness when launching target players directly from copied clipboard links.
 
@@ -938,14 +938,14 @@
 - **Performance & Reliability**: Enhanced link matching and faster fallback handling across all supported streaming services.
 
 ## [1.2.4] - 2026-08-25
-- **Universal Album Sharing (PRO)**: Full support for sharing full music albums with high-resolution artwork and direct player buttons.
+- **Universal Album Sharing**: Full support for sharing full music albums with high-resolution artwork and direct player buttons.
 - **Instant Cloud Sync**: Shared songs and albums automatically sync to the high-speed global cache upon sharing.
 - **Rolling Cache Renewal**: Shared links now automatically extend their 90-day active window every time someone opens them.
 - **Accurate URL Matching**: Enhanced normalization and link hashing across all streaming platforms.
 - **Branded Link Experience**: Refined dark-mode landing page and informative status pages for shared music links.
 
 ## [1.2.3] - 2026-08-25
-- **Universal Web Links (PRO)**: Generate universal share links so friends on any music player can listen instantly.
+- **Universal Web Links**: Generate universal share links so friends on any music player can listen instantly.
 - **Direct System Sharing**: Share music links from any app to instantly copy a universal link.
 - **History Sharing**: Share universal links directly from your song history with a single tap.
 - **Fast Track Detection**: Enhanced recognition and faster matching across all music services.
@@ -962,7 +962,7 @@
 - **Improved Purchase Reliability**: Smoother activation and instant restoration for subscriptions.
 
 ## [1.2.0] - 2026-08-24
-- **Ultra-Fast Level 2 Server Cache**: Songs resolve in milliseconds for PRO users using our new anonymous high-speed cache.
+- **Ultra-Fast Level 2 Server Cache**: Songs resolve in milliseconds for supporters using our new anonymous high-speed cache.
 - **Smoother Subscription Experience**: Improved purchase flow and instant restore capabilities.
 - **Optimized Link Handling**: Enhanced reliability across all supported streaming services.
 - **Self-Refreshing Cache**: Intelligent 90-day automatic metadata refresh for always-accurate links.
