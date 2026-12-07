@@ -1,13 +1,13 @@
-Một người bạn gửi cho bạn liên kết bài hát hoặc liên kết podcast trên Spotify nhưng bạn lại nghe trên YouTube Music, Apple Podcasts hay Deezer?
+Một người bạn gửi cho bạn liên kết bài hát hoặc podcast trên Spotify nhưng bạn lại nghe trên YouTube Music, Apple Podcasts hay Deezer?
 
-SongFlip là công cụ chuyển hướng liên kết bài hát và liên kết bài hát liền mạch, không cần nhấp chuột dành cho Android. Sau khi được bật, các liên kết nhạc đến và liên kết podcast sẽ tự động chuyển đổi ở chế độ nền và mở trực tiếp trong trình phát yêu thích của bạn—không cần tìm kiếm thủ công, không có quảng cáo, không phải đi đường vòng trên trình duyệt.
+SongFlip là công cụ chuyển hướng liên kết nhạc và trình chuyển đổi liền mạch, không cần nhấp chuột dành cho Android. Sau khi được bật, các liên kết nhạc và podcast đến sẽ tự động chuyển đổi ở chế độ nền và mở trực tiếp trong trình phát yêu thích của bạn—không cần tìm kiếm thủ công, không có quảng cáo, không phải đi đường vòng trên trình duyệt.
 
 Cho dù chuyển Spotify sang YouTube Music, Apple Podcasts sang Pocket Casts, Spotify sang Apple Music hay mở các bản nhạc từ Shazam, SongFlip vẫn hoạt động như một công cụ chuyển hướng liên kết và chuyển đổi nhạc phổ biến của bạn để mở các liên kết Spotify và luồng âm thanh ngay lập tức.
 
 🚀 TÍNH NĂNG CHÍNH:
 
 • 14 Nền tảng phát trực tuyến, Podcast & Shazam:
-Chuyển đổi liền mạch và chuyển hướng các liên kết bài hát và podcast trên Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp và Anghami. Bao gồm hỗ trợ chuyển đổi liên kết nhạc tức thì cho các liên kết Shazam & Last.fm được chia sẻ!
+Chuyển đổi liền mạch và chuyển hướng các liên kết bài hát và podcast trên Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp và Anghami. Bao gồm hỗ trợ chuyển đổi liên kết nhạc tức thì cho nội dung Shazam & Last.fm được chia sẻ!
 
 • Listen & Flip (Nhận diện nhạc):
 Nhận diện nhạc đang phát xung quanh bạn ngay trong SongFlip và lưu vào lịch sử. Không có mạng? Lưu dấu vân tay âm thanh offline để tự động nhận diện khi có mạng trở lại.
@@ -28,7 +28,7 @@ Chuyển đổi và chuyển danh sách phát giữa Spotify, Apple Music, YouTu
 Ưu tiên bản thu phòng thu, 24-bit Hi-Res, Lossless & Dolby Atmos hơn bản radio edit và tuyển tập. Ghim bài hát yêu thích chỉ bằng 1 chạm.
 
 • Trình chọn người chơi nhanh:
-Chọn trình phát âm thanh mục tiêu của bạn một cách nhanh chóng bất cứ khi nào bạn mở liên kết bài hát được chia sẻ hoặc liên kết podcast.
+Chọn trình phát âm thanh mục tiêu của bạn một cách nhanh chóng bất cứ khi nào bạn mở bài hát hoặc podcast được chia sẻ.
 
 • Trợ lý chuyển hướng liên kết thông minh (Android 12+):
 Dễ dàng xác minh và định cấu hình Android Open by Default App Links bằng trợ lý thiết lập chuyển hướng liên kết 1 lần nhấn tương tác của chúng tôi.
@@ -40,7 +40,7 @@ Chuyển đổi và mở nó ngay lập tức thông qua biểu ngữ bảng đi
 Tạo các liên kết web trung lập bằng trình phát được nhúng để bạn bè có thể nghe trên bất kỳ trình duyệt nào.
 
 • Cài đặt nhanh & Phím tắt:
-Tạm dừng chuyển hướng liên kết trong 15 phút, 1 giờ hoặc cho đến ngày mai thông qua Cài đặt nhanh.
+Tạm dừng chuyển hướng trong 15 phút, 1 giờ hoặc cho đến ngày mai thông qua Cài đặt nhanh.
 
 • Material You & Chế độ tối AMOLED:
 Tuân theo màu sắc động của hệ thống với chế độ tối hoàn toàn AMOLED và biểu tượng theo chủ đề.
@@ -54,4 +54,4 @@ Tuân theo màu sắc động của hệ thống với chế độ tối hoàn t
 • Hoàn toàn không có quảng cáo
 • Không theo dõi thói quen nghe nhạc
 
-Tương thích với các giao thức liên kết âm nhạc phổ biến bao gồm Songlink/Odesli. Tải xuống SongFlip ngay bây giờ—chuyển hướng liên kết nhạc tự động và trình chuyển đổi liên kết bài hát của bạn để kết nối các bài hát và podcast trên tất cả các dịch vụ phát trực tuyến một cách dễ dàng!
+Tương thích với các giao thức liên kết âm nhạc phổ biến bao gồm Songlink/Odesli. Tải xuống SongFlip ngay bây giờ—công cụ chuyển hướng và chuyển đổi nhạc tự động của bạn để kết nối các bài hát và podcast trên tất cả các dịch vụ phát trực tuyến một cách dễ dàng!
