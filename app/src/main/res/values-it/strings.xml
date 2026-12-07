@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Appunti</string>
     <string name="shortcut_flip_clipboard_long">Apri link musicale dagli appunti</string>
     <string name="clipboard_empty_toast">Nessun link musicale negli appunti.</string>
+    <string name="listen_search_manually">Cerca per titolo o testo</string>
+    <string name="playlist_btn_import_file">Importa file playlist (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Suggerimento: Esporta la playlist come file .m3u8 o .csv e importala direttamente in SongFlip.</string>
 </resources>

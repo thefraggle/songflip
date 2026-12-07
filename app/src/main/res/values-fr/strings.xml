@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Presse-papiers</string>
     <string name="shortcut_flip_clipboard_long">Ouvrir le lien musical du presse-papiers</string>
     <string name="clipboard_empty_toast">Aucun lien musical dans le presse-papiers.</string>
+    <string name="listen_search_manually">Rechercher par titre ou paroles</string>
+    <string name="playlist_btn_import_file">Importer un fichier de playlist (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Astuce : Exportez la playlist au format .m3u8 ou .csv et importez-la directement dans SongFlip.</string>
 </resources>

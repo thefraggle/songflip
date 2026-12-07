@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.CloudQueue
@@ -79,7 +80,8 @@ fun ListenAndFlipBottomSheet(
     targetPlatformKey: String,
     isPro: Boolean,
     onDismissRequest: () -> Unit,
-    onOpenProPaywall: (String) -> Unit
+    onOpenProPaywall: (String) -> Unit,
+    onOpenSearch: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -380,6 +382,12 @@ fun ListenAndFlipBottomSheet(
                                 onRetry = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     triggerScan()
+                                },
+                                onOpenSearch = onOpenSearch?.let { openSearch ->
+                                    {
+                                        AcousticRecognizer.resetState()
+                                        openSearch()
+                                    }
                                 }
                             )
                         }
@@ -912,7 +920,10 @@ private fun OfflineQueuedContent(
 }
 
 @Composable
-private fun NoMatchContent(onRetry: () -> Unit) {
+private fun NoMatchContent(
+    onRetry: () -> Unit,
+    onOpenSearch: (() -> Unit)? = null
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -956,6 +967,19 @@ private fun NoMatchContent(onRetry: () -> Unit) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.listen_try_again), fontWeight = FontWeight.Bold)
+        }
+        if (onOpenSearch != null) {
+            OutlinedButton(
+                onClick = onOpenSearch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 46.dp),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.listen_search_manually), fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

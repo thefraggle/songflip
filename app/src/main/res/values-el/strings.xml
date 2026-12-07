@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Flip Clipboard</string>
     <string name="shortcut_flip_clipboard_long">Flip music link from clipboard</string>
     <string name="clipboard_empty_toast">No music link found in clipboard.</string>
+    <string name="listen_search_manually">Αναζήτηση με τίτλο ή στίχους</string>
+    <string name="playlist_btn_import_file">Εισαγωγή αρχείου λίστας αναπαραγωγής (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Συμβουλή: Εξαγάγετε τη λίστα αναπαραγωγής ως αρχείο .m3u8 ή .csv και εισαγάγετέ την απευθείας στο SongFlip.</string>
 </resources>

@@ -73,6 +73,18 @@ class ListenAndFlipActivity : AppCompatActivity() {
                         onOpenProPaywall = { source ->
                             paywallSource = source
                             showPaywall = true
+                        },
+                        onOpenSearch = {
+                            startActivity(
+                                android.content.Intent(this@ListenAndFlipActivity, MainActivity::class.java).apply {
+                                    putExtra("open_search", true)
+                                    addFlags(
+                                        android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                            android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                    )
+                                }
+                            )
+                            finishQuietly()
                         }
                     )
                 }

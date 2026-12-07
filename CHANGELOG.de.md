@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.15.20] - 2026-12-07
+- **Hilfreiche Ausweichwege bei Fehlern**: Direkte Titel-/Lyrics-Suche nach erfolgloser Musikerkennung, direkter Datei-Import-Hinweis bei nicht unterstützten Playlist-Links sowie Such-Fallback, falls ein Link nicht direkt geöffnet werden kann.
+
 ## [1.15.19] - 2026-12-03
 - **Stabilität & Oberflächen-Feinschliff**: Hinweise bei Nutzungslimits verfeinert, Einstellungen und Verlaufsmenüs gestrafft sowie allgemeine Stabilitätsverbesserungen umgesetzt.
 

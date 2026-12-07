@@ -464,4 +464,7 @@
     <string name="shortcut_flip_clipboard_short">Буфер обмена</string>
     <string name="shortcut_flip_clipboard_long">Открыть музыкальную ссылку из буфера</string>
     <string name="clipboard_empty_toast">В буфере обмена нет музыкальной ссылки.</string>
+    <string name="listen_search_manually">Поиск по названию или тексту</string>
+    <string name="playlist_btn_import_file">Импортировать файл плейлиста (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Совет: экспортируйте плейлист в файл .m3u8 или .csv и импортируйте его напрямую в SongFlip.</string>
 </resources>

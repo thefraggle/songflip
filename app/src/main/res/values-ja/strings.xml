@@ -443,4 +443,7 @@
     <string name="shortcut_flip_clipboard_short">クリップボード</string>
     <string name="shortcut_flip_clipboard_long">クリップボードの音楽リンクを開く</string>
     <string name="clipboard_empty_toast">クリップボードに音楽リンクがありません。</string>
+    <string name="listen_search_manually">タイトルまたは歌詞で検索</string>
+    <string name="playlist_btn_import_file">プレイリストファイルを読み込む (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">ヒント: プレイリストを .m3u8 または .csv ファイルとして書き出し、SongFlip に直接読み込んでください。</string>
 </resources>

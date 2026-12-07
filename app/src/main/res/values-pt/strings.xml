@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Área de transf.</string>
     <string name="shortcut_flip_clipboard_long">Abrir link de música da área de transferência</string>
     <string name="clipboard_empty_toast">Nenhum link de música na área de transferência.</string>
+    <string name="listen_search_manually">Pesquisar por título ou letra</string>
+    <string name="playlist_btn_import_file">Importar arquivo de playlist (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Dica: Exporte a playlist como arquivo .m3u8 ou .csv e importe-a diretamente no SongFlip.</string>
 </resources>

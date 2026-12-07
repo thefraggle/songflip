@@ -464,4 +464,7 @@
     <string name="shortcut_flip_clipboard_short">Flip Clipboard</string>
     <string name="shortcut_flip_clipboard_long">Flip music link from clipboard</string>
     <string name="clipboard_empty_toast">No music link found in clipboard.</string>
+    <string name="listen_search_manually">Пошук за назвою або текстом</string>
+    <string name="playlist_btn_import_file">Імпортувати файл плейлиста (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Порада: експортуйте плейлист як файл .m3u8 або .csv та імпортуйте його безпосередньо в SongFlip.</string>
 </resources>

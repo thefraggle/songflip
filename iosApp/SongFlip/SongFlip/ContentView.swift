@@ -219,6 +219,12 @@ struct ContentView: View {
                         if ProManager.purchasesEnabled {
                             showingPaywallSheet = true
                         }
+                    },
+                    onOpenSearch: {
+                        showingListenSheet = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            showingSearchSheet = true
+                        }
                     }
                 )
                 .environmentObject(settings)
@@ -273,7 +279,14 @@ struct ContentView: View {
                                 showingPaywallSheet = true
                             }
                         },
-                        importedFileUrl: importedPlaylistFileUrl
+                        importedFileUrl: importedPlaylistFileUrl,
+                        onOpenFileImport: {
+                            showingPlaylistNotice = false
+                            importedPlaylistFileUrl = nil
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                                showingPlaylistFileImporter = true
+                            }
+                        }
                     )
                     .environmentObject(settings)
                     .preferredColorScheme(settings.colorScheme)
@@ -958,8 +971,10 @@ struct ContentView: View {
 
                 case .failure:
                     showToast(LocalizationManager.string(for: "redirect_error_toast", lang: lang))
-                    if let original = URL(string: urlToConvert) {
+                    if UrlUtils.shared.isSafeTargetUrl(url: urlToConvert), let original = URL(string: urlToConvert) {
                         UIApplication.shared.open(original)
+                    } else {
+                        showingSearchSheet = true
                     }
                     dismissedClipboardUrl = urlToConvert
                     detectedClipboardUrl = nil

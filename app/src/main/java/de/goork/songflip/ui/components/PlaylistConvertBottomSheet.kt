@@ -76,7 +76,8 @@ fun PlaylistConvertBottomSheet(
     externalConversionState: PlaylistConversionState? = null,
     onRetryConversion: (() -> Unit)? = null,
     importedTracks: List<ParsedImportTrack>? = null,
-    importedPlaylistTitle: String? = null
+    importedPlaylistTitle: String? = null,
+    onOpenFileImport: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -565,31 +566,33 @@ fun PlaylistConvertBottomSheet(
                             textAlign = TextAlign.Center
                         )
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        if (state.errorCode == de.goork.songflip.core.model.PlaylistErrorCode.UNSUPPORTED_PLATFORM) {
+                            Spacer(modifier = Modifier.height(12.dp))
 
-                        Card(
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                            ),
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            Card(
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                ),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Info,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(18.dp).padding(top = 2.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.playlist_error_private_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.size(18.dp).padding(top = 2.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.playlist_error_unsupported_import_hint),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
@@ -608,6 +611,19 @@ fun PlaylistConvertBottomSheet(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(stringResource(R.string.playlist_btn_open_original))
+                        }
+                        if (state.errorCode == de.goork.songflip.core.model.PlaylistErrorCode.UNSUPPORTED_PLATFORM && onOpenFileImport != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    onDismiss()
+                                    onOpenFileImport()
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(stringResource(R.string.playlist_btn_import_file))
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))

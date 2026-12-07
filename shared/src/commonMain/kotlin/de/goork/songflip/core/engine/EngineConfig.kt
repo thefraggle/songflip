@@ -9,7 +9,7 @@ import kotlin.concurrent.Volatile
  * completely locally without calling SongFlip's hosted infrastructure.
  */
 object EngineConfig {
-    const val APP_VERSION = "1.15.19"
+    const val APP_VERSION = "1.15.20"
 
     @Volatile
     var backendCacheBaseUrl: String = ""

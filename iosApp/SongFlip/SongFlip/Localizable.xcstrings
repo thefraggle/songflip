@@ -101772,6 +101772,57 @@
           }
         }
       }
+    },
+    "listen_search_manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by title or lyrics"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Titel oder Lyrics suchen"
+          }
+        }
+      }
+    },
+    "playlist_btn_import_file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import playlist file (M3U8/CSV)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist-Datei importieren (M3U8/CSV)"
+          }
+        }
+      }
+    },
+    "playlist_error_unsupported_import_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Export the playlist as an .m3u8 or .csv file and import it directly into SongFlip."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipp: Exportiere die Playlist als .m3u8- oder .csv-Datei und importiere sie direkt in SongFlip."
+          }
+        }
+      }
     }
   },
   "version": "1.1"

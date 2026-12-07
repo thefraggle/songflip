@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Flip Clipboard</string>
     <string name="shortcut_flip_clipboard_long">Flip music link from clipboard</string>
     <string name="clipboard_empty_toast">No music link found in clipboard.</string>
+    <string name="listen_search_manually">शीर्षक या बोल से खोजें</string>
+    <string name="playlist_btn_import_file">प्लेलिस्ट फ़ाइल आयात करें (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">सुझाव: प्लेलिस्ट को .m3u8 या .csv फ़ाइल के रूप में निर्यात करें और सीधे SongFlip में आयात करें।</string>
 </resources>

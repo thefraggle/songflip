@@ -443,4 +443,7 @@
     <string name="shortcut_flip_clipboard_short">剪貼簿</string>
     <string name="shortcut_flip_clipboard_long">開啟剪貼簿中的音樂連結</string>
     <string name="clipboard_empty_toast">剪貼簿中找不到音樂連結。</string>
+    <string name="listen_search_manually">依歌名或歌詞搜尋</string>
+    <string name="playlist_btn_import_file">匯入播放清單檔案 (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">提示：將播放清單匯出為 .m3u8 或 .csv 檔案，再直接匯入 SongFlip。</string>
 </resources>

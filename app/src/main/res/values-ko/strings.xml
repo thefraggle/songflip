@@ -443,4 +443,7 @@
     <string name="shortcut_flip_clipboard_short">클립보드</string>
     <string name="shortcut_flip_clipboard_long">클립보드의 음악 링크 열기</string>
     <string name="clipboard_empty_toast">클립보드에 음악 링크가 없습니다.</string>
+    <string name="listen_search_manually">제목 또는 가사로 검색</string>
+    <string name="playlist_btn_import_file">재생목록 파일 가져오기 (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">팁: 재생목록을 .m3u8 또는 .csv 파일로 내보낸 뒤 SongFlip으로 바로 가져오세요.</string>
 </resources>

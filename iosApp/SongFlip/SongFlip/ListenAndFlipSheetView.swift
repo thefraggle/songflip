@@ -10,6 +10,7 @@ struct ListenAndFlipSheetView: View {
     @Environment(\.dismiss) var dismiss
 
     var onOpenPaywall: () -> Void
+    var onOpenSearch: (() -> Void)? = nil
 
     @State private var isFavorited = false
     @State private var showingFavoriteLimitAlert = false
@@ -635,6 +636,26 @@ struct ListenAndFlipSheetView: View {
                 .cornerRadius(14)
             }
             .buttonStyle(.plain)
+
+            if let onOpenSearch = onOpenSearch {
+                Button(action: {
+                    recognizer.stopListening()
+                    dismiss()
+                    onOpenSearch()
+                }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                        Text(LocalizationManager.string(for: "listen_search_manually", lang: lang))
+                            .fontWeight(.semibold)
+                    }
+                    .foregroundColor(.primary)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 46)
+                    .background(Color(uiColor: .secondarySystemBackground))
+                    .cornerRadius(14)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.vertical, 12)
     }

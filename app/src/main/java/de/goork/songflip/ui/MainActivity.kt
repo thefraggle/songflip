@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
 
     private var showPauseSheetState = mutableStateOf(false)
     private var showPaywallSheetState = mutableStateOf(false)
+    private var showSearchSheetState = mutableStateOf(false)
     private var flipClipboardRequestedState = mutableStateOf(false)
     private var openPlaylistUrlState = mutableStateOf<String?>(null)
     private val windowFocusState = mutableStateOf(false)
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
         AppCheckHelper.initIfConfigured(this)
         showPauseSheetState.value = intent?.getBooleanExtra("show_pause_sheet", false) == true
         showPaywallSheetState.value = intent?.getBooleanExtra("show_pro_paywall", false) == true
+        showSearchSheetState.value = intent?.getBooleanExtra("open_search", false) == true
         openPlaylistUrlState.value = intent?.getStringExtra("open_playlist_url")
             ?.takeIf { isSupportedMusicUrl(it) }
         handleShortcutIntent(intent)
@@ -150,6 +152,8 @@ class MainActivity : AppCompatActivity() {
                         onPauseSheetDismissed = { showPauseSheetState.value = false },
                         showPaywallOnStart = showPaywallSheetState.value,
                         onPaywallOnStartHandled = { showPaywallSheetState.value = false },
+                        showSearchOnStart = showSearchSheetState.value,
+                        onSearchOnStartHandled = { showSearchSheetState.value = false },
                         flipClipboardRequested = flipClipboardRequestedState.value,
                         onFlipClipboardHandled = { flipClipboardRequestedState.value = false },
                         initialPlaylistUrl = openPlaylistUrlState.value,
@@ -195,11 +199,15 @@ class MainActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("show_pro_paywall", false)) {
             showPaywallSheetState.value = true
         }
+        if (intent.getBooleanExtra("open_search", false)) {
+            showSearchSheetState.value = true
+        }
 
         // Consume intent extras
         intent.removeExtra("open_playlist_url")
         intent.removeExtra("show_pause_sheet")
         intent.removeExtra("show_pro_paywall")
+        intent.removeExtra("open_search")
         if (intent.action == Intent.ACTION_SEND) {
             intent.action = null
             intent.removeExtra(Intent.EXTRA_TEXT)
@@ -268,6 +276,8 @@ fun MainScreen(
     onPauseSheetDismissed: () -> Unit = {},
     showPaywallOnStart: Boolean = false,
     onPaywallOnStartHandled: () -> Unit = {},
+    showSearchOnStart: Boolean = false,
+    onSearchOnStartHandled: () -> Unit = {},
     flipClipboardRequested: Boolean = false,
     onFlipClipboardHandled: () -> Unit = {},
     initialPlaylistUrl: String? = null,
@@ -453,6 +463,13 @@ fun MainScreen(
             proPaywallSource = "quick_picker_universal_share"
             showProPaywall = true
             onPaywallOnStartHandled()
+        }
+    }
+
+    LaunchedEffect(showSearchOnStart) {
+        if (showSearchOnStart) {
+            showSearchBottomSheet = true
+            onSearchOnStartHandled()
         }
     }
 
@@ -781,6 +798,10 @@ fun MainScreen(
                 showListenBottomSheet = false
                 proPaywallSource = source
                 showProPaywall = true
+            },
+            onOpenSearch = {
+                showListenBottomSheet = false
+                showSearchBottomSheet = true
             }
         )
     }
@@ -806,6 +827,9 @@ fun MainScreen(
             onOpenPaywall = {
                 proPaywallSource = "playlist_limit_gate"
                 showProPaywall = true
+            },
+            onOpenFileImport = {
+                playlistFilePickerLauncher.launch("*/*")
             },
             externalConversionState = activePlaylistConversion
                 ?.takeIf { it.playlistUrl == playlistUrl && it.targetPlatformKey == effectiveTargetKey }

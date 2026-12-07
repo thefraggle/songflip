@@ -464,4 +464,7 @@
     <string name="shortcut_flip_clipboard_short">Schowek</string>
     <string name="shortcut_flip_clipboard_long">Otwórz link muzyczny ze schowka</string>
     <string name="clipboard_empty_toast">Brak linku muzycznego w schowku.</string>
+    <string name="listen_search_manually">Szukaj po tytule lub tekście</string>
+    <string name="playlist_btn_import_file">Importuj plik playlisty (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Wskazówka: Wyeksportuj playlistę jako plik .m3u8 lub .csv i zaimportuj ją bezpośrednio w SongFlip.</string>
 </resources>

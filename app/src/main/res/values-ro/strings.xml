@@ -457,4 +457,7 @@
     <string name="shortcut_flip_clipboard_short">Flip Clipboard</string>
     <string name="shortcut_flip_clipboard_long">Flip music link from clipboard</string>
     <string name="clipboard_empty_toast">No music link found in clipboard.</string>
+    <string name="listen_search_manually">Caută după titlu sau versuri</string>
+    <string name="playlist_btn_import_file">Importă fișier playlist (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Sfat: Exportă playlistul ca fișier .m3u8 sau .csv și importă-l direct în SongFlip.</string>
 </resources>

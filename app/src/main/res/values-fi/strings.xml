@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Flip Clipboard</string>
     <string name="shortcut_flip_clipboard_long">Flip music link from clipboard</string>
     <string name="clipboard_empty_toast">No music link found in clipboard.</string>
+    <string name="listen_search_manually">Hae nimellä tai sanoituksilla</string>
+    <string name="playlist_btn_import_file">Tuo soittolistatiedosto (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Vinkki: Vie soittolista .m3u8- tai .csv-tiedostona ja tuo se suoraan SongFlipiin.</string>
 </resources>

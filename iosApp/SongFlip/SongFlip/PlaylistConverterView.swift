@@ -105,6 +105,7 @@ struct PlaylistConverterView: View {
     var dismissAction: () -> Void
     var onOpenPaywall: () -> Void
     var importedFileUrl: URL? = nil
+    var onOpenFileImport: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var settings: SettingsModel
@@ -358,6 +359,23 @@ struct PlaylistConverterView: View {
                         .padding(.vertical, 14)
                         .background(Color.orange)
                         .cornerRadius(12)
+                }
+
+                if type == .unsupportedPlatform, let onOpenFileImport = onOpenFileImport {
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        dismissAction()
+                        dismiss()
+                        onOpenFileImport()
+                    }) {
+                        Text(LocalizationManager.string(for: "playlist_btn_import_file", lang: lang))
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color(uiColor: .secondarySystemBackground))
+                            .cornerRadius(12)
+                    }
                 }
 
                 if type != .privateOrRestricted && type != .unsupportedPlatform && type != .empty && type != .notFound {

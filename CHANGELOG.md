@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.15.20] - 2026-12-07
+- **Helpful Fallbacks & Smoother Recovery**: Added a direct title/lyrics search option when music recognition finds no match, a file-import shortcut for unsupported playlist links, and a search fallback when a link cannot be opened directly.
+
 ## [1.15.19] - 2026-12-03
 - **Stability & UI Polish**: Refined limit notifications, streamlined settings and history menus, and general stability improvements.
 

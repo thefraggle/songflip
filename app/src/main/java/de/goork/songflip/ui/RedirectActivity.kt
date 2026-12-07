@@ -420,7 +420,15 @@ class RedirectActivity : ComponentActivity() {
                                         if (state.isUnsupportedDomain || state.isPrivatePlaylist) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
                                     ).show()
                                 }
-                                forwardOriginalUrl(state.uri)
+                                val forwarded = forwardOriginalUrl(state.uri)
+                                if (!forwarded && state.showErrorToast) {
+                                    startActivity(
+                                        Intent(this@RedirectActivity, MainActivity::class.java).apply {
+                                            putExtra("open_search", true)
+                                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                        }
+                                    )
+                                }
                                 finish()
                                 suppressTransitionAnimation()
                             }
@@ -550,15 +558,16 @@ class RedirectActivity : ComponentActivity() {
     /**
      * Forwards original music URL to web browser when redirect is disabled, paused, or resolution fails.
      */
-    private fun forwardOriginalUrl(uri: Uri) {
-        openInBrowser(uri)
+    private fun forwardOriginalUrl(uri: Uri): Boolean {
+        return openInBrowser(uri)
     }
 
-    private fun openInBrowser(uri: Uri) {
+    private fun openInBrowser(uri: Uri): Boolean {
         val launched = de.goork.songflip.data.PackageUtils.openWebFallback(this, uri.toString())
         if (!launched) {
             android.util.Log.e("RedirectActivity", "Failed to launch web fallback for $uri")
         }
+        return launched
     }
 
     private fun suppressTransitionAnimation() {

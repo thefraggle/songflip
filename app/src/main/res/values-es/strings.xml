@@ -450,4 +450,7 @@
     <string name="shortcut_flip_clipboard_short">Portapapeles</string>
     <string name="shortcut_flip_clipboard_long">Abrir enlace musical del portapapeles</string>
     <string name="clipboard_empty_toast">No hay ningún enlace musical en el portapapeles.</string>
+    <string name="listen_search_manually">Buscar por título o letra</string>
+    <string name="playlist_btn_import_file">Importar archivo de playlist (M3U8/CSV)</string>
+    <string name="playlist_error_unsupported_import_hint">Consejo: Exporta la playlist como archivo .m3u8 o .csv e impórtala directamente en SongFlip.</string>
 </resources>
