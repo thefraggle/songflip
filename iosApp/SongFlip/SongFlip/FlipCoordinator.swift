@@ -26,6 +26,11 @@ enum FlipAction {
         originalUrl: String,
         isAudiobook: Bool
     )
+    case preRelease(
+        targetUrl: String,
+        originalUrl: String,
+        title: String?
+    )
     case unsupportedEntity(
         originalUrl: String,
         entityType: String
@@ -121,6 +126,8 @@ struct FlipExecutionOutcome {
 
 final class FlipCoordinator {
     static let shared = FlipCoordinator()
+    // shortcut: free-first App Store launch without IAPs; set true once 1.15.19 is approved
+    static let purchasesEnabled: Bool = false
 
     private let engine: FlipEnginePort
     private let defaults: UserDefaults
@@ -136,10 +143,26 @@ final class FlipCoordinator {
         self.analytics = analytics
     }
 
+    private static func ensureBackendConfigured() {
+        if !EngineConfig.shared.backendCacheBaseUrl.isEmpty && !EngineConfig.shared.backendWebBaseUrl.isEmpty {
+            return
+        }
+        let info = Bundle.main.infoDictionary
+        let rawCache = (info?["BACKEND_CACHE_BASE_URL"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\\/", with: "/") ?? ""
+        let rawWeb = (info?["BACKEND_WEB_BASE_URL"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\\/", with: "/") ?? ""
+        let cacheUrl = rawCache.hasPrefix("https://") ? rawCache : "https://cache.songflip.link"
+        let webUrl = rawWeb.hasPrefix("https://") ? rawWeb : "https://songflip.link"
+        EngineConfig.shared.configureBackend(cacheBaseUrl: cacheUrl, webBaseUrl: webUrl)
+    }
+
     private static let supportedTargetPlatforms: Set<String> = [
         "youtubeMusic", "appleMusic", "spotify", "deezer", "tidal",
-        "amazonMusic", "soundcloud", "bandcamp", "qobuz", "audiomack",
-        "idagio", "anghami", "pocketCasts", "youtube"
+        "amazonMusic", "soundcloud", "bandcamp", "qobuz", "beatport",
+        "audiomack", "idagio", "anghami", "pocketCasts", "youtube"
     ]
 
     private static func isProActiveInDefaults(_ defaults: UserDefaults) -> Bool {
@@ -157,6 +180,7 @@ final class FlipCoordinator {
     }
 
     func executeFlip(_ request: FlipExecutionRequest) async -> FlipExecutionOutcome {
+        Self.ensureBackendConfigured()
         analytics.ensureInitialized()
 
         let rawTarget = request.targetPlatformOverride ?? defaults.string(forKey: "target_platform") ?? "appleMusic"
@@ -260,6 +284,12 @@ final class FlipCoordinator {
                 originalUrl: podcastOrAudiobook.originalUrl,
                 isAudiobook: podcastOrAudiobook.isAudiobook
             )
+        } else if let preRelease = result as? ResolutionResult.PreRelease {
+            return .preRelease(
+                targetUrl: preRelease.targetSearchUrl,
+                originalUrl: preRelease.originalUrl,
+                title: preRelease.title
+            )
         } else if let unsupported = result as? ResolutionResult.UnsupportedEntity {
             return .unsupportedEntity(
                 originalUrl: unsupported.originalUrl,
@@ -309,6 +339,15 @@ final class FlipCoordinator {
             } else {
                 AptabaseClient.shared.trackPodcastIntercepted(target: targetPlatform)
             }
+
+        case .preRelease:
+            AptabaseClient.shared.trackLinkFlipped(
+                target: targetPlatform,
+                isAlbum: true,
+                isSearch: true,
+                source: srcKey,
+                cacheHit: KotlinBoolean(bool: false)
+            )
 
         case .unsupportedEntity(_, let entityType):
             AptabaseClient.shared.trackUnsupportedEntityIntercepted(

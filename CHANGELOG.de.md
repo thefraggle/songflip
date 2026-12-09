@@ -1,5 +1,10 @@
 # Changelog (Deutsch)
 
+## [1.15.21] - 2026-12-09
+- **Local-First Offline-Cache & Resolver-Härtung**: Offline-Fallback auf den lokalen Cache ergänzt, internationale Diakritika- und Einzelwort-Erkennung verfeinert, Playlist-Dateiimporte vor UTF-8-BOM und Titeltrennungs-Fehlern geschützt sowie parallele Katalogabfragen mit Timeouts abgesichert.
+- **Mobile Barrierefreiheit, UI & Übersetzungen**: Kontrast und „Bewegung reduzieren“-Unterstützung in mobilen Dialogen verbessert, Eingabestatus über Drehungen hinweg erhalten, fehlende Übersetzungen synchronisiert und unerwünschte Kaufhinweise bei deaktivierten Store-Käufen unterbunden.
+- **Browser-Extension (v1.0.3), Backend & Web-Konverter**: Optionale Host-Berechtigungen und regionale Such-Lokalisierung in der Extension erweitert, 30-Tage-TTL im Server-Cache aktiviert, Video-Playlist-Paginierung bis 200 Titel ergänzt sowie Rate-Limit- und Offline-Handling im Web-Konverter gehärtet.
+
 ## [1.15.20] - 2026-12-07
 - **Hilfreiche Ausweichwege bei Fehlern**: Direkte Titel-/Lyrics-Suche nach erfolgloser Musikerkennung, direkter Datei-Import-Hinweis bei nicht unterstützten Playlist-Links sowie Such-Fallback, falls ein Link nicht direkt geöffnet werden kann.
 

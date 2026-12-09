@@ -302,39 +302,41 @@ class ShareViewController: UIViewController {
         uSpacer.isUserInteractionEnabled = false
         uRow.addArrangedSubview(uSpacer)
 
-        if !isProUser {
-            let proBadge = UILabel()
-            proBadge.text = "💎 PRO"
-            proBadge.font = .systemFont(ofSize: 10, weight: .bold)
-            proBadge.textColor = UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)
-            uRow.addArrangedSubview(proBadge)
-        } else {
-            let shareIcon = UIImageView(image: UIImage(systemName: "square.and.arrow.up"))
-            shareIcon.translatesAutoresizingMaskIntoConstraints = false
-            shareIcon.tintColor = UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)
-            shareIcon.contentMode = .scaleAspectFit
-            shareIcon.widthAnchor.constraint(equalToConstant: 16).isActive = true
-            shareIcon.heightAnchor.constraint(equalToConstant: 16).isActive = true
-            uRow.addArrangedSubview(shareIcon)
-        }
-
-        universalBtn.addSubview(uRow)
-        NSLayoutConstraint.activate([
-            uRow.leadingAnchor.constraint(equalTo: universalBtn.leadingAnchor, constant: 12),
-            uRow.trailingAnchor.constraint(equalTo: universalBtn.trailingAnchor, constant: -12),
-            uRow.centerYAnchor.constraint(equalTo: universalBtn.centerYAnchor)
-        ])
-
-        universalBtn.addAction(UIAction { [weak self] _ in
-            guard let self = self else { return }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            if isProUser {
-                self.shareUniversalLinkFromPicker(inputUrl: inputUrl)
+        if isProUser || FlipCoordinator.purchasesEnabled {
+            if !isProUser {
+                let proBadge = UILabel()
+                proBadge.text = "💎 PRO"
+                proBadge.font = .systemFont(ofSize: 10, weight: .bold)
+                proBadge.textColor = UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)
+                uRow.addArrangedSubview(proBadge)
             } else {
-                self.openApp(urlString: "songflip://paywall?source=share_extension_universal")
+                let shareIcon = UIImageView(image: UIImage(systemName: "square.and.arrow.up"))
+                shareIcon.translatesAutoresizingMaskIntoConstraints = false
+                shareIcon.tintColor = UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)
+                shareIcon.contentMode = .scaleAspectFit
+                shareIcon.widthAnchor.constraint(equalToConstant: 16).isActive = true
+                shareIcon.heightAnchor.constraint(equalToConstant: 16).isActive = true
+                uRow.addArrangedSubview(shareIcon)
             }
-        }, for: .touchUpInside)
-        contentStack.addArrangedSubview(universalBtn)
+
+            universalBtn.addSubview(uRow)
+            NSLayoutConstraint.activate([
+                uRow.leadingAnchor.constraint(equalTo: universalBtn.leadingAnchor, constant: 12),
+                uRow.trailingAnchor.constraint(equalTo: universalBtn.trailingAnchor, constant: -12),
+                uRow.centerYAnchor.constraint(equalTo: universalBtn.centerYAnchor)
+            ])
+
+            universalBtn.addAction(UIAction { [weak self] _ in
+                guard let self = self else { return }
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                if isProUser {
+                    self.shareUniversalLinkFromPicker(inputUrl: inputUrl)
+                } else {
+                    self.openApp(urlString: "songflip://paywall?source=share_extension_universal")
+                }
+            }, for: .touchUpInside)
+            contentStack.addArrangedSubview(universalBtn)
+        }
 
         // Scrollable Service Buttons container (prevents overflow on smaller screens / landscape)
         let scrollView = UIScrollView()
@@ -604,8 +606,16 @@ class ShareViewController: UIViewController {
                     self.openApp(urlString: targetUri, fallbackUrlString: fallbackUri)
 
                 case .showPlaylistNotice(let originalUrl):
-                    self.statusLabel.text = self.localizedText(for: "playlist_share_opening", default: "Playlist: Opening original...")
-                    self.openApp(urlString: originalUrl)
+                    self.statusLabel.text = self.localizedText(for: "playlist_share_opening", default: "Playlist: Opening converter...")
+                    if let encoded = originalUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+                        self.openApp(urlString: "songflip://playlist?url=\(encoded)", fallbackUrlString: originalUrl)
+                    } else {
+                        self.openApp(urlString: originalUrl)
+                    }
+
+                case .preRelease(let targetUrl, let originalUrl, _):
+                    self.statusLabel.text = self.localizedText(for: "redirect_search_fallback_toast", default: "Pre-release: Opening search...")
+                    self.openApp(urlString: targetUrl, fallbackUrlString: originalUrl)
 
                 case .showPodcastNotice(let originalUrl, _):
                     self.statusLabel.text = self.localizedText(for: "podcast_share_opening", default: "Podcast: Opening original...")

@@ -138,7 +138,7 @@ struct FeedbackSheetView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(isMessageValid && !isSubmitting ? Color.green : Color.gray.opacity(0.4))
+                        .background(isMessageValid && !isSubmitting ? Color(red: 0.016, green: 0.471, blue: 0.341) : Color.gray.opacity(0.4))
                         .cornerRadius(14)
                     }
                     .disabled(!isMessageValid || isSubmitting)

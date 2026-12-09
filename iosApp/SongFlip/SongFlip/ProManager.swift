@@ -55,8 +55,7 @@ enum ProStateStorage {
 
 @MainActor
 final class ProManager: NSObject, ObservableObject {
-    // shortcut: free-first App Store launch without IAPs; set true for 1.15.20 once 1.15.19 is approved
-    static let purchasesEnabled: Bool = false
+    static var purchasesEnabled: Bool { FlipCoordinator.purchasesEnabled }
 
     static let shared = ProManager()
     private static let logger = Logger(subsystem: "de.goork.songflip", category: "ProManager")
@@ -246,13 +245,13 @@ final class ProManager: NSObject, ObservableObject {
 
     func configure(isDebug: Bool = false, isAutomatedTest: Bool = false) {
         self.isAutomatedTest = isAutomatedTest
+        Task {
+            await migrateStoredCouponTokenIfNeeded()
+        }
         guard Self.purchasesEnabled else { return }
         let key = Self.apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty, !key.contains("your_revenuecat_key") else {
             Self.logger.warning("[ProManager] Skipping RevenueCat configure: empty/placeholder API key")
-            Task {
-                await migrateStoredCouponTokenIfNeeded()
-            }
             return
         }
         Purchases.logLevel = isDebug ? .debug : .warn
@@ -262,7 +261,6 @@ final class ProManager: NSObject, ObservableObject {
         Task {
             await refreshOfferings()
             await refreshCustomerInfo()
-            await migrateStoredCouponTokenIfNeeded()
         }
     }
 

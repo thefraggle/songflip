@@ -652,7 +652,7 @@ struct HistorySheetView: View {
                                         .foregroundColor(.white)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
-                                        .background(Color.green)
+                                        .background(Color(red: 0.016, green: 0.471, blue: 0.341))
                                         .cornerRadius(8)
                                 }
                                 .padding(.vertical, 6)

@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -328,24 +329,24 @@ fun MainScreen(
         }
     }
 
-    var showPauseBottomSheet by remember { mutableStateOf(showPauseSheetOnStart) }
-    var showSettingsBottomSheet by remember { mutableStateOf(false) }
-    var showHistoryBottomSheet by remember { mutableStateOf(false) }
-    var showSearchBottomSheet by remember { mutableStateOf(false) }
-    var showListenBottomSheet by remember { mutableStateOf(false) }
-    var playerPickerPlatformKey by remember { mutableStateOf<String?>(null) }
-    var showAppLinksSetupBottomSheet by remember { mutableStateOf(false) }
-    var openedAppLinksFromSettings by remember { mutableStateOf(false) }
-    var showProPaywall by remember { mutableStateOf(false) }
-    var paywallShownThisSession by remember { mutableStateOf(false) }
-    var proPaywallSource by remember { mutableStateOf("header_pro_badge") }
-    var initialShowPromoInPaywall by remember { mutableStateOf(false) }
-    var showPlaylistConvertSheet by remember { mutableStateOf(initialPlaylistUrl) }
-    var showPlaylistTargetKey by remember { mutableStateOf<String?>(null) }
+    var showPauseBottomSheet by rememberSaveable { mutableStateOf(showPauseSheetOnStart) }
+    var showSettingsBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var showHistoryBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var showSearchBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var showListenBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var playerPickerPlatformKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAppLinksSetupBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var openedAppLinksFromSettings by rememberSaveable { mutableStateOf(false) }
+    var showProPaywall by rememberSaveable { mutableStateOf(false) }
+    var paywallShownThisSession by rememberSaveable { mutableStateOf(false) }
+    var proPaywallSource by rememberSaveable { mutableStateOf("header_pro_badge") }
+    var initialShowPromoInPaywall by rememberSaveable { mutableStateOf(false) }
+    var showPlaylistConvertSheet by rememberSaveable { mutableStateOf(initialPlaylistUrl) }
+    var showPlaylistTargetKey by rememberSaveable { mutableStateOf<String?>(null) }
     var importedPlaylistTracks by remember { mutableStateOf<List<ParsedImportTrack>?>(null) }
-    var importedPlaylistTitle by remember { mutableStateOf<String?>(null) }
-    var showPodcastNoticeSheet by remember { mutableStateOf<String?>(null) }
-    var showFirstLaunchGuide by remember {
+    var importedPlaylistTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var showPodcastNoticeSheet by rememberSaveable { mutableStateOf<String?>(null) }
+    var showFirstLaunchGuide by rememberSaveable {
         mutableStateOf(!settingsRepository.hasSeenFirstLaunchGuide)
     }
     val activePlaylistConversion by viewModel.activePlaylistConversion.collectAsState()
@@ -861,10 +862,16 @@ fun MainScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.systemBars
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
+        ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -1104,6 +1111,7 @@ fun MainScreen(
 
             // 5. App Footer Section
             FooterSection()
+        }
         }
     }
 }

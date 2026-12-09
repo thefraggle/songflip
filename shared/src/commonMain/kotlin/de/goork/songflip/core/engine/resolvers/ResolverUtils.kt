@@ -23,15 +23,38 @@ object ResolverUtils {
         }
     }
 
+    /**
+     * Folds Latin diacritics and special characters (Western, Central/Eastern European, Turkish,
+     * Nordic) to ASCII equivalents for cross-catalog matching.
+     */
+    fun foldDiacritics(text: String): String = buildString(text.length) {
+        for (c in text.lowercase()) {
+            when (c) {
+                'ä', 'æ' -> append("ae")
+                'ö', 'ø' -> append("oe")
+                'ü' -> append("ue")
+                'ß' -> append("ss")
+                'á', 'à', 'â', 'ã', 'å', 'ă', 'ą' -> append('a')
+                'é', 'è', 'ê', 'ë', 'ě', 'ę' -> append('e')
+                'í', 'ì', 'î', 'ï', 'ı' -> append('i')
+                'ó', 'ò', 'ô', 'õ', 'ő' -> append('o')
+                'ú', 'ù', 'û', 'ű', 'ů' -> append('u')
+                'ñ', 'ń' -> append('n')
+                'ç', 'ć', 'č' -> append('c')
+                'ł' -> append('l')
+                'ś', 'š', 'ş' -> append('s')
+                'ź', 'ż', 'ž' -> append('z')
+                'ř' -> append('r')
+                'ğ' -> append('g')
+                'đ' -> append('d')
+                'ý', 'ÿ' -> append('y')
+                else -> append(c)
+            }
+        }
+    }
+
     fun normalizeTokens(text: String): List<String> {
-        val cleaned = text.lowercase()
-            .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
-            .replace("é", "e").replace("è", "e").replace("ê", "e").replace("ë", "e")
-            .replace("á", "a").replace("à", "a").replace("â", "a").replace("ã", "a").replace("å", "a").replace("æ", "ae")
-            .replace("ó", "o").replace("ò", "o").replace("ô", "o").replace("õ", "o").replace("ø", "oe")
-            .replace("í", "i").replace("ì", "i").replace("î", "i").replace("ï", "i")
-            .replace("ú", "u").replace("ù", "u").replace("û", "u")
-            .replace("ñ", "n").replace("ç", "c")
+        val cleaned = foldDiacritics(text)
             .replace("p!nk", "pink").replace("ke\$ha", "kesha")
             .let { replaceNonAlphanumericKeepSpaces(it) }
         return cleaned.split(WHITESPACE_SPLIT_REGEX)
@@ -80,22 +103,25 @@ object ResolverUtils {
             return true
         }
 
+        val allowShortPrefix = queryTokens.size > 1
+        fun tokenMatches(qTok: String, cTok: String): Boolean {
+            if (cTok == qTok) return true
+            val minPrefixLen = if (allowShortPrefix) 4 else 6
+            return qTok.length >= minPrefixLen && (cTok.startsWith(qTok) || qTok.startsWith(cTok))
+        }
+
         // 1. If candidate has a title, require at least one token match with the query
         // to prevent matching an unrelated track from the same artist (#194)
         if (candidateTitleTokens.isNotEmpty()) {
             val hasTitleMatch = candidateTitleTokens.any { cTok ->
-                queryTokens.any { qTok ->
-                    cTok == qTok || (qTok.length >= 4 && (cTok.startsWith(qTok) || qTok.startsWith(cTok)))
-                }
+                queryTokens.any { qTok -> tokenMatches(qTok, cTok) }
             }
             if (!hasTitleMatch) return false
         }
 
         // 2. Token overlap: Ensure at least one query token matches candidate tokens
         return queryTokens.any { qTok ->
-            candidateTokens.any { cTok ->
-                cTok == qTok || (qTok.length >= 4 && (cTok.startsWith(qTok) || qTok.startsWith(cTok)))
-            }
+            candidateTokens.any { cTok -> tokenMatches(qTok, cTok) }
         }
     }
 
@@ -309,8 +335,7 @@ object ResolverUtils {
 
     fun isArtistNameMatch(candidate: String?, target: String?): Boolean {
         fun normalize(str: String): String {
-            val s = str.lowercase().trim()
-                .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+            val s = foldDiacritics(str.trim())
             val stripped = keepUnicodeAlphanumeric(s)
             return stripped.ifEmpty { s }
         }

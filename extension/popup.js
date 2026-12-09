@@ -47,7 +47,42 @@ const elements = {
 };
 
 let currentResolved = null;
+let currentCtaTarget = DEFAULT_SETTINGS.targetPlatform;
 let currentSettings = { ...DEFAULT_SETTINGS };
+
+async function saveSyncedSetting(patch) {
+  await chrome.storage.local.set(patch);
+  try {
+    if (chrome.storage?.sync) {
+      await chrome.storage.sync.set(patch);
+    }
+  } catch {
+    // Fallback to local-only when browser sync is unavailable
+  }
+}
+
+function getEffectiveTargetPlatform(resolved, preferredTarget) {
+  if (!resolved || resolved.sourcePlatform !== preferredTarget) {
+    return preferredTarget;
+  }
+  const links = resolved.links || {};
+  for (const key of Object.keys(TARGET_PLATFORMS)) {
+    if (key !== resolved.sourcePlatform && links[TARGET_PLATFORMS[key].linkKey]) {
+      return key;
+    }
+  }
+  return preferredTarget === 'spotify' ? 'appleMusic' : 'spotify';
+}
+
+function findHistoryMatch(cleanUrl) {
+  if (!cleanUrl || !Array.isArray(currentSettings.recentHistory)) return null;
+  return currentSettings.recentHistory.find((item) => {
+    if (!item) return false;
+    if (item.smartUrl === cleanUrl || item.sourceUrl === cleanUrl) return true;
+    const links = item.links || {};
+    return Object.values(links).some((u) => typeof u === 'string' && u === cleanUrl);
+  }) || null;
+}
 
 function showStatus(text, type = 'info') {
   elements.statusBanner.textContent = text;
@@ -85,19 +120,22 @@ function showAppFunnel(kickerText = 'SongFlip Mobile App') {
   elements.funnelKicker.textContent = kickerText;
   elements.playlistCard.classList.remove('hidden');
   elements.toggleAppsBtn.classList.add('active');
+  elements.toggleAppsBtn.setAttribute('aria-expanded', 'true');
 }
 
 function hideAppFunnel() {
   elements.playlistCard.classList.add('hidden');
   elements.toggleAppsBtn.classList.remove('active');
+  elements.toggleAppsBtn.setAttribute('aria-expanded', 'false');
 }
 
 function renderResolvedTrack(resolved) {
   currentResolved = resolved;
   hideAppFunnel();
 
-  const targetMeta = TARGET_PLATFORMS[currentSettings.targetPlatform] || TARGET_PLATFORMS.spotify;
-  const targetWebUrl = getTargetUrlFromResult(resolved, currentSettings.targetPlatform, false);
+  currentCtaTarget = getEffectiveTargetPlatform(resolved, currentSettings.targetPlatform);
+  const targetMeta = TARGET_PLATFORMS[currentCtaTarget] || TARGET_PLATFORMS.spotify;
+  const targetWebUrl = getTargetUrlFromResult(resolved, currentCtaTarget, false);
   const isFallback = isSearchFallbackUrl(targetWebUrl);
 
   elements.resultCover.src = sanitizeCoverUrl(resolved.coverUrl);
@@ -177,11 +215,15 @@ function renderHistory(items) {
     copyBtn.className = 'history-btn';
     copyBtn.textContent = 'Link';
     copyBtn.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(item.smartUrl);
-      copyBtn.textContent = '✓';
-      setTimeout(() => {
-        copyBtn.textContent = 'Link';
-      }, 1500);
+      try {
+        await navigator.clipboard.writeText(item.smartUrl);
+        copyBtn.textContent = '✓';
+        setTimeout(() => {
+          copyBtn.textContent = 'Link';
+        }, 1500);
+      } catch {
+        showStatus('Clipboard permission denied.', 'error');
+      }
     });
 
     actions.append(openBtn, copyBtn);
@@ -211,6 +253,13 @@ async function resolveAndDisplay(rawUrl) {
     return;
   }
 
+  const cachedMatch = findHistoryMatch(cleanUrl);
+  if (cachedMatch) {
+    hideStatus();
+    renderResolvedTrack(cachedMatch);
+    return;
+  }
+
   setFormBusy(true);
   showStatus('Resolving link across streaming catalogs...', 'loading');
 
@@ -234,6 +283,9 @@ async function resolveAndDisplay(rawUrl) {
       artist: resolved.artist,
       coverUrl: resolved.coverUrl,
       sourcePlatform: resolved.sourcePlatform,
+      sourceUrl: cleanUrl,
+      isAlbum: Boolean(resolved.isAlbum),
+      isPodcast: Boolean(resolved.isPodcast),
       smartUrl: resolved.smartUrl,
       links: resolved.links,
       timestamp: Date.now()
@@ -250,11 +302,38 @@ async function resolveAndDisplay(rawUrl) {
 }
 
 async function init() {
+  let syncStored = {};
+  try {
+    if (chrome.storage?.sync) {
+      syncStored = await chrome.storage.sync.get({
+        targetPlatform: DEFAULT_SETTINGS.targetPlatform,
+        preferDesktopApp: DEFAULT_SETTINGS.preferDesktopApp
+      });
+    }
+  } catch {
+    // Ignore sync read errors
+  }
+
   const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
+  let autoRedirect = Boolean(stored.autoRedirect);
+  if (autoRedirect && chrome.permissions?.contains) {
+    try {
+      const hasPermissions = await chrome.permissions.contains({ origins: OPTIONAL_MUSIC_ORIGINS });
+      if (!hasPermissions) {
+        autoRedirect = false;
+        await chrome.storage.local.set({ autoRedirect: false });
+      }
+    } catch {
+      // Ignore permission query failures
+    }
+  }
+
   currentSettings = {
-    targetPlatform: stored.targetPlatform || DEFAULT_SETTINGS.targetPlatform,
-    preferDesktopApp: Boolean(stored.preferDesktopApp),
-    autoRedirect: Boolean(stored.autoRedirect),
+    targetPlatform: syncStored.targetPlatform || stored.targetPlatform || DEFAULT_SETTINGS.targetPlatform,
+    preferDesktopApp: typeof syncStored.preferDesktopApp === 'boolean'
+      ? syncStored.preferDesktopApp
+      : Boolean(stored.preferDesktopApp),
+    autoRedirect,
     recentHistory: Array.isArray(stored.recentHistory) ? stored.recentHistory : []
   };
 
@@ -271,7 +350,7 @@ async function init() {
 
   elements.targetSelect.addEventListener('change', async () => {
     currentSettings.targetPlatform = elements.targetSelect.value;
-    await chrome.storage.local.set({ targetPlatform: currentSettings.targetPlatform });
+    await saveSyncedSetting({ targetPlatform: currentSettings.targetPlatform });
     if (currentResolved) {
       renderResolvedTrack(currentResolved);
     }
@@ -279,7 +358,7 @@ async function init() {
 
   elements.toggleDesktopApp.addEventListener('change', async () => {
     currentSettings.preferDesktopApp = elements.toggleDesktopApp.checked;
-    await chrome.storage.local.set({ preferDesktopApp: currentSettings.preferDesktopApp });
+    await saveSyncedSetting({ preferDesktopApp: currentSettings.preferDesktopApp });
   });
 
   elements.toggleAutoRedirect.addEventListener('change', async () => {
@@ -328,6 +407,16 @@ async function init() {
     }
   });
 
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !elements.playlistCard.classList.contains('hidden')) {
+      event.preventDefault();
+      hideAppFunnel();
+      if (currentResolved) {
+        elements.resultCard.classList.remove('hidden');
+      }
+    }
+  });
+
   elements.form.addEventListener('submit', async (event) => {
     event.preventDefault();
     await resolveAndDisplay(elements.urlInput.value);
@@ -349,7 +438,7 @@ async function init() {
     if (!currentResolved) return;
     const dest = getTargetUrlFromResult(
       currentResolved,
-      currentSettings.targetPlatform,
+      currentCtaTarget,
       currentSettings.preferDesktopApp
     );
     await chrome.tabs.create({ url: dest });
@@ -357,12 +446,16 @@ async function init() {
 
   elements.copyFlippageBtn.addEventListener('click', async () => {
     if (!currentResolved?.smartUrl) return;
-    await navigator.clipboard.writeText(currentResolved.smartUrl);
-    const original = elements.copyFlippageBtn.textContent;
-    elements.copyFlippageBtn.textContent = 'Copied! ✓';
-    setTimeout(() => {
-      elements.copyFlippageBtn.textContent = original;
-    }, 1800);
+    try {
+      await navigator.clipboard.writeText(currentResolved.smartUrl);
+      const original = elements.copyFlippageBtn.textContent;
+      elements.copyFlippageBtn.textContent = 'Copied! ✓';
+      setTimeout(() => {
+        elements.copyFlippageBtn.textContent = original;
+      }, 1800);
+    } catch {
+      showStatus('Clipboard permission denied.', 'error');
+    }
   });
 
   elements.playStoreBtn.addEventListener('click', async () => {

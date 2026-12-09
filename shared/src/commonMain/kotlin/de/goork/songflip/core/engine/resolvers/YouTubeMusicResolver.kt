@@ -1,6 +1,7 @@
 package de.goork.songflip.core.engine.resolvers
 
 import de.goork.songflip.core.model.MusicPlatform
+import de.goork.songflip.core.util.SongFlipLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -30,6 +31,9 @@ class YouTubeMusicResolver(
 
     private val ytVideoRendererRegex = Regex("\"videoRenderer\":\\s*\\{\"videoId\":\\s*\"([a-zA-Z0-9_-]{11})\"")
     private val ytVideoIdJsonRegex = Regex("\"videoId\":\\s*\"([a-zA-Z0-9_-]{11})\"")
+    private val ytVideoIdWithTitleRegex = Regex(
+        "\"videoId\":\\s*\"([a-zA-Z0-9_-]{11})\"[^{]{0,300}\"title\":\\s*\\{[^}]{0,200}\"(?:text|simpleText)\":\\s*\"([^\"]{2,140})\""
+    )
     private val ytWatchRegex = Regex("/watch\\?v=([a-zA-Z0-9_-]{11})")
     private val ytAlbumPlaylistRegex = Regex("\"playlistId\":\\s*\"(OLAK5uy_[a-zA-Z0-9_-]+)\"")
     private val ytAlbumBrowseRegex = Regex("\"browseId\":\\s*\"(MPREb_[a-zA-Z0-9_-]+)\"")
@@ -87,6 +91,27 @@ class YouTubeMusicResolver(
         }.toString()
     }
 
+    private fun selectBestVideoIdFromBody(body: String, query: String): String? {
+        val candidates = ytVideoIdWithTitleRegex.findAll(body)
+            .take(8)
+            .map { it.groupValues[1] to it.groupValues[2] }
+            .toList()
+        if (candidates.isNotEmpty()) {
+            val best = ResolverUtils.findBestCandidate(
+                candidates = candidates,
+                query = query,
+                getArtist = { "" },
+                getTitle = { it.second }
+            )
+            if (best != null) return best.first
+        }
+        val rendererMatch = ytVideoRendererRegex.find(body)
+        if (rendererMatch != null) return rendererMatch.groupValues[1]
+        val jsonMatch = ytVideoIdJsonRegex.find(body)
+        if (jsonMatch != null) return jsonMatch.groupValues[1]
+        return ytWatchRegex.find(body)?.groupValues?.get(1)
+    }
+
     private suspend fun searchYouTubeMusicInnertube(query: String): String? {
         return try {
             val payload = buildInnertubeSearchPayload(query, "Eg-KAQwIARAAGAAgACgAMABqChAMEAMQBBAFEAo%3D")
@@ -101,14 +126,12 @@ class YouTubeMusicResolver(
 
             if (resp.status.isSuccess()) {
                 val body = resp.bodyAsText()
-                val match = ytVideoIdJsonRegex.find(body)
-                if (match != null) {
-                    return match.groupValues[1]
-                }
+                return selectBestVideoIdFromBody(body, query)
             }
             null
         } catch (t: Throwable) {
             if (t is CancellationException) throw t
+            SongFlipLogger.d("YouTubeMusicResolver", "Innertube search failed for '$query': ${t.message}")
             null
         }
     }
@@ -123,18 +146,12 @@ class YouTubeMusicResolver(
 
             if (resp.status.isSuccess()) {
                 val body = resp.bodyAsText()
-                val rendererMatch = ytVideoRendererRegex.find(body)
-                if (rendererMatch != null) {
-                    return rendererMatch.groupValues[1]
-                }
-                val watchMatch = ytWatchRegex.find(body)
-                if (watchMatch != null) {
-                    return watchMatch.groupValues[1]
-                }
+                return selectBestVideoIdFromBody(body, query)
             }
             null
         } catch (t: Throwable) {
             if (t is CancellationException) throw t
+            SongFlipLogger.d("YouTubeMusicResolver", "YouTube HTML search failed for '$query': ${t.message}")
             null
         }
     }

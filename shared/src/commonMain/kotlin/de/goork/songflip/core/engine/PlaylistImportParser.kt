@@ -24,7 +24,7 @@ object PlaylistImportParser {
      * Parses raw playlist file content based on content or optional file name extension.
      */
     fun parse(content: String, fileNameHint: String? = null): List<ParsedImportTrack> {
-        val trimmed = content.trim()
+        val trimmed = content.removePrefix("\uFEFF").trim()
         if (trimmed.isEmpty()) return emptyList()
 
         val ext = fileNameHint?.substringAfterLast('.', "")?.lowercase() ?: ""
@@ -189,7 +189,11 @@ object PlaylistImportParser {
         if (byMatch != null) {
             val titlePart = byMatch.groupValues[1].trim()
             val artistPart = byMatch.groupValues[2].trim()
-            if (titlePart.isNotBlank() && artistPart.isNotBlank()) {
+            val isCommonPhrase = Regex(
+                "^(?:me|you|us|him|her|them|day|night|side|one|step|little|now|myself|yourself|chance|design|far)$",
+                RegexOption.IGNORE_CASE
+            ).matches(artistPart)
+            if (titlePart.isNotBlank() && artistPart.isNotBlank() && (!isCommonPhrase || clean.contains("(by ", ignoreCase = true))) {
                 return ParsedImportTrack(
                     title = titlePart,
                     artist = artistPart,

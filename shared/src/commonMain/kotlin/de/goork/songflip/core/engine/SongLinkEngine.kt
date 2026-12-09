@@ -73,7 +73,6 @@ class SongLinkEngine(
     private val tidalResolver = TidalResolver(client, json, countryCodeProvider = { getSystemCountryCode() })
     private val youTubeMusicResolver = YouTubeMusicResolver(client)
     private val spotifyResolver = SpotifyResolver(client, json)
-    private val songLinkApiResolver = SongLinkApiResolver(client, json)
     private val qobuzResolver = QobuzResolver(client, json)
     private val soundCloudResolver = SoundCloudResolver(client)
 
@@ -105,6 +104,7 @@ class SongLinkEngine(
 
     private val podcastResolver = PodcastResolver(client, json, cache)
 
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun resolveTargetUrl(
         inputUrl: String,
         targetPlatformKey: String = "youtubeMusic",
@@ -187,6 +187,7 @@ class SongLinkEngine(
         )
     }
 
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun prefetch(
         inputUrl: String,
         targetPlatformKey: String = "youtubeMusic",
@@ -212,6 +213,7 @@ class SongLinkEngine(
             )
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            SongFlipLogger.d("SongLinkEngine", "Prefetch failed for $canonicalUrl: ${e.message}")
         }
     }
 
@@ -229,6 +231,7 @@ class SongLinkEngine(
         countryCode = getSystemCountryCode()
     )
 
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun resolveTargetUrl(
         inputUrl: String,
         targetPlatformKey: String,
@@ -710,6 +713,17 @@ class SongLinkEngine(
                     throw fallbackEx
                 }
                 SongFlipLogger.w("SongLinkEngine", "Fallback resolution failed for $inputUrl: ${fallbackEx.message}", fallbackEx)
+            }
+
+            // Local-first offline fallback: serve retained stale history/cache entry before returning error
+            val staleClean = UrlUtils.extractCleanUrl(inputUrl)
+            if (staleClean != null) {
+                val staleCanonical = UrlUtils.normalizeUrl(staleClean)
+                val staleHit = cache.getStale(staleCanonical, targetPlatformKey)
+                if (staleHit != null) {
+                    SongFlipLogger.i("SongLinkEngine", "Serving stale offline fallback for $staleCanonical")
+                    return staleHit
+                }
             }
 
             val errorReason = if (e is io.ktor.client.plugins.HttpRequestTimeoutException || e is kotlinx.coroutines.TimeoutCancellationException) {

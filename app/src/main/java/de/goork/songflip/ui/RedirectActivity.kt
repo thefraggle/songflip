@@ -266,7 +266,8 @@ class RedirectActivity : ComponentActivity() {
                                                 }
                                                 try {
                                                     startActivity(chooser)
-                                                } catch (_: Exception) {
+                                                } catch (e: Exception) {
+                                                    android.util.Log.d("RedirectActivity", "Share chooser launch failed: ${e.message}")
                                                 }
                                                 finish()
                                                 suppressTransitionAnimation()

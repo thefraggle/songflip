@@ -23,7 +23,14 @@ class SettingsRepository(context: Context) {
     var appLanguage: String
         get() {
             val saved = prefs.getString(KEY_APP_LANGUAGE, null)
-            if (!saved.isNullOrBlank()) return saved
+            if (!saved.isNullOrBlank()) {
+                return when (saved) {
+                    "id" -> "in"
+                    "zh-CN", "zh-Hans" -> "zh"
+                    "no" -> "nb"
+                    else -> saved
+                }
+            }
             val currentAppLocale = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
             val locale = if (!currentAppLocale.isEmpty) currentAppLocale[0] else java.util.Locale.getDefault()
             val lang = locale?.language.orEmpty()
@@ -33,6 +40,7 @@ class SettingsRepository(context: Context) {
                 return "zh-TW"
             }
             if (lang == "no" || lang == "nn") return "nb"
+            if (lang == "id") return "in"
             return if (SUPPORTED_LANGUAGE_CODES.contains(lang)) lang else DEFAULT_LANGUAGE
         }
         set(value) {

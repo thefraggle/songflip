@@ -16,11 +16,26 @@ const MENU_OPEN_FLIPPAGE = 'songflip-open-flippage';
 const ALARM_CLEAR_BADGE = 'songflip-clear-badge';
 const MAX_HISTORY_ITEMS = 5;
 
+let badgeClearTimer = null;
+
 async function getSettings() {
+  let syncStored = {};
+  try {
+    if (chrome.storage?.sync) {
+      syncStored = await chrome.storage.sync.get({
+        targetPlatform: DEFAULT_SETTINGS.targetPlatform,
+        preferDesktopApp: DEFAULT_SETTINGS.preferDesktopApp
+      });
+    }
+  } catch {
+    // Fallback to local storage if sync is unavailable
+  }
   const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
   return {
-    targetPlatform: stored.targetPlatform || DEFAULT_SETTINGS.targetPlatform,
-    preferDesktopApp: Boolean(stored.preferDesktopApp),
+    targetPlatform: syncStored.targetPlatform || stored.targetPlatform || DEFAULT_SETTINGS.targetPlatform,
+    preferDesktopApp: typeof syncStored.preferDesktopApp === 'boolean'
+      ? syncStored.preferDesktopApp
+      : Boolean(stored.preferDesktopApp),
     autoRedirect: Boolean(stored.autoRedirect),
     recentHistory: Array.isArray(stored.recentHistory) ? stored.recentHistory : []
   };
@@ -35,9 +50,17 @@ async function saveHistoryEntry(entry) {
 
 async function flashBadge(text, color = '#10B981') {
   try {
+    if (badgeClearTimer) {
+      clearTimeout(badgeClearTimer);
+      badgeClearTimer = null;
+    }
     await chrome.action.setBadgeBackgroundColor({ color });
     await chrome.action.setBadgeText({ text });
-    await chrome.alarms.create(ALARM_CLEAR_BADGE, { when: Date.now() + 2800 });
+    badgeClearTimer = setTimeout(() => {
+      chrome.action.setBadgeText({ text: '' }).catch(() => {});
+      badgeClearTimer = null;
+    }, 2800);
+    await chrome.alarms.create(ALARM_CLEAR_BADGE, { delayInMinutes: 0.5 });
   } catch {
     // Ignore badge errors on unsupported contexts
   }
@@ -71,7 +94,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.storage.onChanged.addListener(async (changes, areaName) => {
-  if (areaName === 'local' && changes.targetPlatform) {
+  if ((areaName === 'local' || areaName === 'sync') && changes.targetPlatform) {
     await setupContextMenus();
   }
 });
@@ -121,7 +144,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 
   if (isPlaylistUrl(extractedUrl)) {
-    await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/#apps` });
+    await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
     await flashBadge('APP', '#3B82F6');
     return;
   }
@@ -132,7 +155,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const resolved = await resolveMusicUrl(extractedUrl);
 
     if (resolved.isPlaylist) {
-      await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/#apps` });
+      await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
       await flashBadge('APP', '#3B82F6');
       return;
     }
@@ -142,6 +165,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       artist: resolved.artist,
       coverUrl: resolved.coverUrl,
       sourcePlatform: resolved.sourcePlatform,
+      isAlbum: Boolean(resolved.isAlbum),
+      isPodcast: Boolean(resolved.isPodcast),
       smartUrl: resolved.smartUrl,
       links: resolved.links,
       timestamp: Date.now()
@@ -215,11 +240,13 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     const resolved = await resolveMusicUrl(candidateUrl);
     if (resolved.isPlaylist || resolved.isAudiobook) return;
 
-    const destinationUrl = getTargetUrlFromResult(
+    const preferredUrl = getTargetUrlFromResult(
       resolved,
       settings.targetPlatform,
       settings.preferDesktopApp
     );
+    const webFallbackUrl = getTargetUrlFromResult(resolved, settings.targetPlatform, false);
+    const destinationUrl = /^https?:\/\//i.test(preferredUrl) ? preferredUrl : webFallbackUrl;
     if (!destinationUrl || destinationUrl === candidateUrl) return;
 
     await markRecentlyRedirected(destinationUrl);
@@ -228,6 +255,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       artist: resolved.artist,
       coverUrl: resolved.coverUrl,
       sourcePlatform: resolved.sourcePlatform,
+      isAlbum: Boolean(resolved.isAlbum),
+      isPodcast: Boolean(resolved.isPodcast),
       smartUrl: resolved.smartUrl,
       links: resolved.links,
       timestamp: Date.now()

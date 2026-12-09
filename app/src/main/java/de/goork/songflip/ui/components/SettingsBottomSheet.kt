@@ -285,7 +285,13 @@ fun SettingsBottomSheet(
             }
 
             // 2. Language Card (Clean without distracting chevron)
-            val currentLangItem = supportedLanguages.find { it.code == currentLanguageCode }
+            val normalizedLang = when (currentLanguageCode) {
+                "id" -> "in"
+                "zh-CN", "zh-Hans" -> "zh"
+                "no" -> "nb"
+                else -> currentLanguageCode
+            }
+            val currentLangItem = supportedLanguages.find { it.code == normalizedLang }
                 ?: supportedLanguages.first()
 
             Card(

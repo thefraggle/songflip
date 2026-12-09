@@ -34,7 +34,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF059669), // Kräftiges Smaragdgrün
+    primary = Color(0xFF047857), // WCAG AA konform mit weißem Text (5.48:1)
     onPrimary = Color.White,     // Strahlend weißer Text auf Buttons
     primaryContainer = Color(0xFFD1FAE5),
     onPrimaryContainer = Color(0xFF064E3B),

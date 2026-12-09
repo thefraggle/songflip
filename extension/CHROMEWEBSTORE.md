@@ -1,6 +1,6 @@
 # Chrome Web Store & Firefox AMO Listing — SongFlip
 
-> Last Updated: 2026-12-01
+> Last Updated: 2026-12-09 (v1.0.3)
 
 ## Store Listing
 
@@ -63,12 +63,12 @@ English
 
 | Permission | Type | Justification |
 |------------|------|---------------|
-| `storage` | permissions | Stores the user's preferred target music player, Desktop App / Auto-Redirect preferences, and the last 5 converted tracks locally on the device (`chrome.storage.local`). |
+| `storage` | permissions | Syncs the user's preferred target music player and Desktop App preference (`chrome.storage.sync` with `local` fallback), and stores Auto-Redirect and the last 5 converted tracks locally (`chrome.storage.local`). |
 | `activeTab` | permissions | Reads the URL of the currently active tab only when the user explicitly clicks the SongFlip toolbar icon or uses a context menu action, so the user does not have to manually copy and paste the music URL. |
 | `contextMenus` | permissions | Adds two right-click menu entries ("Open in [Player] (SongFlip)" and "Open Universal Flippage") for links, selected text, and music pages. |
 | `alarms` | permissions | Clears the temporary toolbar badge indicator ("✓", "ERR", "APP") after ~3 seconds without keeping the background worker alive continuously. |
 | `https://cache.songflip.link/*` | host_permissions | Sends the music URL selected or pasted by the user to SongFlip's public resolution API (`https://cache.songflip.link/resolve`) to look up matching track/album/podcast links across streaming platforms. |
-| Streaming platform origins | optional_host_permissions | Requested only at runtime if the user explicitly enables the "Auto-Redirect Tabs" toggle, allowing automatic detection and redirection when opening music links from other streaming services. |
+| Streaming, podcast & shortlink origins | optional_host_permissions | Requested only at runtime if the user explicitly enables "0-Click Auto-Redirect", covering supported streaming players, podcast hosts, shortlink domains, and regional Amazon Music storefronts. |
 
 ---
 

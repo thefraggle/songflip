@@ -183,6 +183,7 @@ struct ContentView: View {
                         Image(systemName: "clock.arrow.circlepath")
                             .foregroundColor(.primary)
                     }
+                    .accessibilityLabel(Text(LocalizationManager.string(for: "history_title", lang: lang)))
                 }
 
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -192,6 +193,7 @@ struct ContentView: View {
                         Image(systemName: "gearshape.fill")
                             .foregroundColor(.primary)
                     }
+                    .accessibilityLabel(Text(LocalizationManager.string(for: "settings_title", lang: lang)))
                 }
             }
             .sheet(isPresented: $showingSearchSheet) {
@@ -320,7 +322,7 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showingPaywallSheet) {
-                if ProManager.purchasesEnabled {
+                if ProManager.purchasesEnabled || proManager.isPro {
                     ProPaywallSheetView()
                         .environmentObject(settings)
                         .preferredColorScheme(settings.colorScheme)
@@ -926,9 +928,9 @@ struct ContentView: View {
                         title: title,
                         artist: artist
                     )
-                    settings.incrementSuccessfulFlipCount()
+                    settings.reloadSharedCounters()
                     activeMilestone = settings.getActiveProNudgeMilestone()
-                    if settings.shouldTriggerPostFlipPaywall(isPro: proManager.isPro) && !showingPaywallSheet {
+                    if ProManager.purchasesEnabled && settings.shouldTriggerPostFlipPaywall(isPro: proManager.isPro) && !showingPaywallSheet {
                         settings.hasShownPostFlipPaywall = true
                         paywallShownThisSession = true
                         showingPaywallSheet = true
@@ -947,6 +949,14 @@ struct ContentView: View {
                 case .showPlaylistNotice(let originalUrl):
                     playlistNoticeUrl = originalUrl
                     showingPlaylistNotice = true
+
+                case .preRelease(let targetUrl, _, _):
+                    showToast(LocalizationManager.string(for: "redirect_search_fallback_toast", lang: lang))
+                    if let url = URL(string: targetUrl) {
+                        UIApplication.shared.open(url)
+                    }
+                    dismissedClipboardUrl = urlToConvert
+                    detectedClipboardUrl = nil
 
                 case .showPodcastNotice(let originalUrl, let isAudiobook):
                     podcastNoticeUrl = originalUrl

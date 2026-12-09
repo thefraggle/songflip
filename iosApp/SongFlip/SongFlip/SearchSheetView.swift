@@ -194,7 +194,7 @@ struct SearchSheetView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(isPlaylist ? Color.orange : Color.green)
+                                .background(isPlaylist ? Color.orange : Color(red: 0.016, green: 0.471, blue: 0.341))
                                 .foregroundColor(.white)
                                 .cornerRadius(10)
                             }

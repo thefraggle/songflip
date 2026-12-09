@@ -8,6 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlin.coroutines.cancellation.CancellationException
 
 @Serializable
 data class CacheEntry(
@@ -123,6 +124,7 @@ class LinkCache(
         }
     }
 
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun get(canonicalUrl: String, targetPlatformKey: String, currentTimeMs: Long = getCurrentTimeMillis()): ResolutionResult.Success? = mutex.withLock {
         ensureLoaded(currentTimeMs)
         val key = buildKey(canonicalUrl, targetPlatformKey)
@@ -270,6 +272,38 @@ class LinkCache(
         entries.size
     }
 
+    /**
+     * Returns an existing local entry even if its resolver TTL has expired (used as offline fallback
+     * when network resolution fails so retained history entries still resolve locally).
+     */
+    @Throws(CancellationException::class, Throwable::class)
+    suspend fun getStale(canonicalUrl: String, targetPlatformKey: String): ResolutionResult.Success? = mutex.withLock {
+        val now = getCurrentTimeMillis()
+        ensureLoaded(now)
+        val key = buildKey(canonicalUrl, targetPlatformKey)
+        val entry = entries[key] ?: storage.get(key)?.also { stored ->
+            if (stored.isRetained(now)) {
+                entries[key] = stored
+                evictOverflow()
+            }
+        }
+        if (entry == null || entry.targetUrl.isBlank()) return@withLock null
+        val cleanPlatformKey = targetPlatformKey.substringBefore("_")
+        val rawNativeUri = entry.nativeAppUri ?: UrlUtils.toNativeAppUri(entry.targetUrl, cleanPlatformKey)
+        val healedNativeUri = UrlUtils.toNativeAppUri(rawNativeUri, cleanPlatformKey)
+            .takeIf { it.isNotBlank() && UrlUtils.isSafeNativeAppUri(it) }
+        ResolutionResult.Success(
+            targetUrl = entry.targetUrl,
+            platform = entry.platform,
+            title = entry.title,
+            artist = entry.artist,
+            isAlbum = entry.isAlbum,
+            nativeAppUri = healedNativeUri,
+            thumbnailUrl = entry.thumbnailUrl
+        )
+    }
+
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun syncFromStorage(): Unit = mutex.withLock {
         ensureLoaded(getCurrentTimeMillis())
         syncFromStorage(getCurrentTimeMillis())
@@ -278,6 +312,9 @@ class LinkCache(
     private fun syncFromStorage(currentTimeMs: Long): Map<String, CacheEntry> {
         val allLoaded = storage.loadAll()
         hasEvictedHistoryFromMemory = false
+        if (storage !is NoOpCacheStorage) {
+            entries.keys.retainAll(allLoaded.keys)
+        }
         for ((k, loadedEntry) in allLoaded.entries.sortedBy { it.value.timestamp }) {
             if (loadedEntry.isRetained(currentTimeMs)) {
                 val memEntry = entries[k]
@@ -287,6 +324,7 @@ class LinkCache(
                 }
             }
         }
+        evictOverflow()
         return allLoaded
     }
 

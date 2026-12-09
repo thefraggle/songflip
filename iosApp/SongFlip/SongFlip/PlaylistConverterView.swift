@@ -108,6 +108,7 @@ struct PlaylistConverterView: View {
     var onOpenFileImport: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject var settings: SettingsModel
     @ObservedObject var proManager = ProManager.shared
 
@@ -227,6 +228,9 @@ struct PlaylistConverterView: View {
                 startConversion()
             }
             .onDisappear {
+                if isLoading {
+                    ActivePlaylistModel.shared.clear()
+                }
                 conversionTask?.cancel()
                 conversionTask = nil
                 stepTimer?.invalidate()
@@ -256,8 +260,8 @@ struct PlaylistConverterView: View {
                     .trim(from: 0, to: 0.7)
                     .stroke(Color.green, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .frame(width: 80, height: 80)
-                    .rotationEffect(.degrees(Double(progressStep) * 60))
-                    .animation(.linear(duration: 0.6), value: progressStep)
+                    .rotationEffect(.degrees(reduceMotion ? 0 : Double(progressStep) * 60))
+                    .animation(reduceMotion ? nil : .linear(duration: 0.6), value: progressStep)
 
                 Image(systemName: "music.note.list")
                     .font(.title)
@@ -323,22 +327,24 @@ struct PlaylistConverterView: View {
                         .padding(.horizontal, 24)
                 }
 
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "info.circle.fill")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-                        .padding(.top, 2)
+                if type == .unsupportedPlatform {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "info.circle.fill")
+                            .font(.body)
+                            .foregroundColor(.secondary)
+                            .padding(.top, 2)
 
-                    Text(LocalizationManager.string(for: "playlist_error_private_desc", lang: lang))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        Text(LocalizationManager.string(for: "playlist_error_unsupported_import_hint", lang: lang))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
 
-                    Spacer()
+                        Spacer()
+                    }
+                    .padding(12)
+                    .background(Color(uiColor: .secondarySystemBackground))
+                    .cornerRadius(12)
+                    .padding(.horizontal, 20)
                 }
-                .padding(12)
-                .background(Color(uiColor: .secondarySystemBackground))
-                .cornerRadius(12)
-                .padding(.horizontal, 20)
             }
 
             Spacer()
@@ -482,7 +488,7 @@ struct PlaylistConverterView: View {
                                     .font(.system(size: 13, weight: .semibold))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 6)
-                                    .background(isSelected ? Color.green : Color.secondary.opacity(0.15))
+                                    .background(isSelected ? Color(red: 0.016, green: 0.471, blue: 0.341) : Color.secondary.opacity(0.15))
                                     .foregroundColor(isSelected ? .white : .primary)
                                     .cornerRadius(10)
                             }

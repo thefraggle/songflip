@@ -79,7 +79,8 @@ object ShortcutHelper {
                 // 3. Shortcut: Letzten Song öffnen (nur wenn ein Song im Verlauf vorhanden ist)
                 val lastSong = SongLinkEngine.shared.cache.getHistoryEntries(1).firstOrNull()
                 if (lastSong != null && lastSong.targetUrl.isNotBlank()) {
-                    val songTitle = lastSong.title ?: "Track"
+                    val songTitle = lastSong.title?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.unknown_track)
                     val playIntent = Intent(context, MainActivity::class.java).apply {
                         action = ACTION_PLAY_LAST_SONG
                         putExtra(EXTRA_TARGET_URL, lastSong.targetUrl)
@@ -90,7 +91,7 @@ object ShortcutHelper {
                         .setLongLabel(context.getString(R.string.shortcut_last_song_long, songTitle))
                         .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_play))
                         .setIntent(playIntent)
-                        .setRank(1)
+                        .setRank(3)
                         .build()
                     shortcuts.add(playShortcut)
                 }

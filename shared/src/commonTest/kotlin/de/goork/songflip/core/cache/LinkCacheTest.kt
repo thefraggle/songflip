@@ -505,6 +505,38 @@ class LinkCacheTest {
         assertNotNull(sharedStorage.get(key1), "Primary key must never be deleted from storage during read")
         assertNotNull(sharedStorage.get(key2), "Secondary key must never be deleted from storage during read")
     }
+
+    @Test
+    fun testGetStaleAndSyncFromStorageRemovesDeletedKeys() = runTest {
+        val sharedStorage = object : CacheStorage {
+            val map = mutableMapOf<String, CacheEntry>()
+            override fun get(key: String): CacheEntry? = map[key]
+            override fun put(key: String, entry: CacheEntry) { map[key] = entry }
+            override fun remove(key: String) { map.remove(key) }
+            override fun clear() { map.clear() }
+            override fun loadAll(): Map<String, CacheEntry> = map.toMap()
+        }
+
+        val cache = LinkCache(maxEntries = 10, ttlMs = 1000L, storage = sharedStorage)
+        cache.put(
+            "https://open.spotify.com/track/stale1",
+            "youtubeMusic",
+            ResolutionResult.Success(targetUrl = "https://music.youtube.com/watch?v=stale1", platform = "youtubeMusic"),
+            currentTimeMs = 100L,
+            isHistory = true
+        )
+
+        // Fresh get expires after TTL, but getStale still serves the retained history entry offline
+        assertNull(cache.get("https://open.spotify.com/track/stale1", "youtubeMusic", currentTimeMs = 5000L))
+        val stale = cache.getStale("https://open.spotify.com/track/stale1", "youtubeMusic")
+        assertNotNull(stale)
+        assertEquals("https://music.youtube.com/watch?v=stale1", stale.targetUrl)
+
+        // Simulate deletion in another process and sync
+        sharedStorage.clear()
+        cache.syncFromStorage()
+        assertEquals(0, cache.size())
+    }
 }
 
 

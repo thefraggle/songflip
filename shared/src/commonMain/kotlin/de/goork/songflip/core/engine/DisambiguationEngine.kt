@@ -1,6 +1,9 @@
 package de.goork.songflip.core.engine
 
 import de.goork.songflip.core.engine.resolvers.QobuzResolver
+import de.goork.songflip.core.engine.resolvers.SoundCloudResolver
+import de.goork.songflip.core.engine.resolvers.TidalResolver
+import de.goork.songflip.core.engine.resolvers.YouTubeMusicResolver
 import de.goork.songflip.core.util.UrlUtils
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -34,6 +37,9 @@ class DisambiguationEngine(
     private val json: Json = Json { ignoreUnknownKeys = true; isLenient = true }
 ) {
     private val qobuzResolver = QobuzResolver(client, json)
+    private val youTubeMusicResolver = YouTubeMusicResolver(client)
+    private val tidalResolver = TidalResolver(client, json)
+    private val soundCloudResolver = SoundCloudResolver(client)
 
     companion object {
         val shared: DisambiguationEngine by lazy { DisambiguationEngine() }
@@ -82,6 +88,7 @@ class DisambiguationEngine(
                                         album = item.collectionName,
                                         durationMs = item.trackTimeMillis,
                                         targetUrl = url,
+                                        nativeAppUri = UrlUtils.toNativeAppUri(url, "appleMusic").takeIf { UrlUtils.isSafeNativeAppUri(it) },
                                         coverUrl = highResCover ?: item.artworkUrl100,
                                         previewUrl = item.previewUrl,
                                         isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
@@ -108,6 +115,7 @@ class DisambiguationEngine(
                                         album = item.album?.title,
                                         durationMs = item.duration?.let { it * 1000L },
                                         targetUrl = url,
+                                        nativeAppUri = UrlUtils.toNativeAppUri(url, "deezer").takeIf { UrlUtils.isSafeNativeAppUri(it) },
                                         coverUrl = item.album?.cover_medium,
                                         previewUrl = item.preview,
                                         isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
@@ -122,20 +130,27 @@ class DisambiguationEngine(
                     if (resp.status.isSuccess()) {
                         val parsed = json.decodeFromString<DeezerSearchResponse>(resp.bodyAsText())
                         val resolvedItems = coroutineScope {
-                            parsed.data.map { item ->
+                            parsed.data.mapIndexed { idx, item ->
                                 async {
                                     val tName = item.title?.trim()
                                     val aName = item.artist?.name?.trim()
                                     if (tName.isNullOrEmpty() || aName.isNullOrEmpty()) return@async null
                                     val query = "$aName $tName"
+                                    val resolveDirect = idx < 4
                                     val url = when (targetPlatformKey.lowercase()) {
-                                        "youtubemusic" -> "https://music.youtube.com/search?q=${query.encodeURLParameter()}"
-                                        "spotify" -> "https://open.spotify.com/search/${query.encodeURLParameter()}"
-                                        "tidal" -> "https://listen.tidal.com/search?q=${query.encodeURLParameter()}"
-                                        "qobuz" -> qobuzResolver.resolveTrack(query) ?: UrlUtils.buildSearchUrl(query, "qobuz")
-                                        "amazonmusic", "soundcloud", "bandcamp", "beatport" -> UrlUtils.buildSearchUrl(query, targetPlatformKey)
+                                        "youtubemusic" -> (if (resolveDirect) youTubeMusicResolver.resolveTrack(query) else null)
+                                            ?: UrlUtils.buildSearchUrl(query, "youtubeMusic")
+                                        "spotify" -> UrlUtils.buildSearchUrl(query, "spotify")
+                                        "tidal" -> (if (resolveDirect) tidalResolver.resolveTrack(query) else null)
+                                            ?: UrlUtils.buildSearchUrl(query, "tidal")
+                                        "soundcloud" -> (if (resolveDirect) soundCloudResolver.resolveTrack(query) else null)
+                                            ?: UrlUtils.buildSearchUrl(query, "soundcloud")
+                                        "qobuz" -> (if (resolveDirect) qobuzResolver.resolveTrack(query) else null)
+                                            ?: UrlUtils.buildSearchUrl(query, "qobuz")
                                         else -> UrlUtils.buildSearchUrl(query, targetPlatformKey)
                                     }
+                                    val nativeUri = UrlUtils.toNativeAppUri(url, targetPlatformKey)
+                                        .takeIf { UrlUtils.isSafeNativeAppUri(it) }
                                     DisambiguationCandidate(
                                         id = item.id?.toString() ?: "${aName}_$tName",
                                         title = tName,
@@ -143,6 +158,7 @@ class DisambiguationEngine(
                                         album = item.album?.title,
                                         durationMs = item.duration?.let { it * 1000L },
                                         targetUrl = url,
+                                        nativeAppUri = nativeUri,
                                         coverUrl = item.album?.cover_medium,
                                         previewUrl = item.preview,
                                         isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))

@@ -6,6 +6,9 @@ import de.goork.songflip.core.model.ResolutionResult
 import de.goork.songflip.core.util.SongFlipLogger
 import de.goork.songflip.core.util.UrlUtils
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.pluginOrNull
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -56,20 +59,6 @@ class L2CacheClient(
             try {
                 val jsonPayload = buildJsonObject {
                     put("originalUrl", originalUrl)
-                    put("targetUrl", targetUrl)
-                    put("platform", targetPlatform)
-                    put("title", title.trim())
-                    put("artist", artist.trim())
-                    put("isAlbum", isAlbum)
-                    if (!links.isNullOrEmpty()) {
-                        putJsonObject("links") {
-                            for ((k, v) in links) {
-                                if (k.isNotBlank() && v.isNotBlank() && !UrlUtils.isSearchUrl(v)) {
-                                    put(k, v)
-                                }
-                            }
-                        }
-                    }
                 }.toString()
 
                 client.post("$ingestBase/ingest") {
@@ -112,6 +101,13 @@ class L2CacheClient(
                 val resp = client.get(endpoint) {
                     header("Authorization", "Bearer $authToken")
                     header("Accept", "application/json")
+                    if (client.pluginOrNull(HttpTimeout) != null) {
+                        timeout {
+                            requestTimeoutMillis = 2_500L
+                            connectTimeoutMillis = 2_000L
+                            socketTimeoutMillis = 2_500L
+                        }
+                    }
                 }
                 if (resp.status.isSuccess()) {
                     val body = resp.bodyAsText()
@@ -189,7 +185,7 @@ class L2CacheClient(
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                // Endpoint unreachable or timed out; continue to next fallback
+                SongFlipLogger.w("L2CacheClient", "L2 cache query failed for $endpoint: ${e.message}")
             }
         }
         return null

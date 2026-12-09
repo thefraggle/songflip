@@ -258,4 +258,15 @@ class AcousticQuotaManagerTest {
         val apple = manager.buildFallbackSearchUrl(MusicPlatform.APPLE_MUSIC, title = "Rock & Roll", artist = "AC/DC")
         assertEquals("AC/DC Rock & Roll", UrlUtils.extractSearchQuery(apple))
     }
+
+    @Test
+    fun testObservedServerTimePreventsMonthRollback() {
+        val manager = AcousticQuotaManager(sqlStorage = null)
+        val decMs = 1_796_083_200_000L // Dec 2026
+        val novMs = 1_793_491_200_000L // Nov 2026
+        manager.recordObservedServerTime(decMs)
+        repeat(3) { manager.recordSuccessfulScan(isPro = false, timestampMs = decMs) }
+        assertFalse(manager.canStartScan(isPro = false, timestampMs = decMs))
+        assertFalse(manager.canStartScan(isPro = false, timestampMs = novMs))
+    }
 }

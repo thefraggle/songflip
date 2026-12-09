@@ -97,6 +97,7 @@ class PlaylistConverterEngine(
         }
 
         val maxAllowed = if (isPro) ProLimits.MAX_PRO_PLAYLIST_TRACKS else ProLimits.MAX_FREE_PLAYLIST_TRACKS
+        val wasTruncated = tracks.size > maxAllowed
         val limitedTracks = tracks.take(maxAllowed)
 
         val jsonTracks = kotlinx.serialization.json.buildJsonArray {
@@ -115,6 +116,9 @@ class PlaylistConverterEngine(
             put("tracks", jsonTracks)
             put("targetPlatform", targetPlatformKey)
             put("maxTracks", maxAllowed)
+            if (wasTruncated) {
+                put("originalTotalTracks", tracks.size)
+            }
             playlistTitle?.let { put("title", it) }
         }.toString()
 
@@ -124,7 +128,13 @@ class PlaylistConverterEngine(
             baseTimeout = baseTimeout,
             authToken = authToken,
             defaultErrorMessage = "Failed to convert imported playlist."
-        )
+        ).map { res ->
+            if (wasTruncated && res.totalTracks < tracks.size) {
+                res.copy(totalTracks = tracks.size, isLimited = true)
+            } else {
+                res
+            }
+        }
     }
 
     suspend fun convertPlaylist(

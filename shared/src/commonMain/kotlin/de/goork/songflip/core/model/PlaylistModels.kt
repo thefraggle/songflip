@@ -80,12 +80,10 @@ fun PlaylistConversionResult.deduplicated(): PlaylistConversionResult {
     val seen = mutableSetOf<String>()
     val uniqueTracks = mutableListOf<PlaylistTrackItem>()
     for (t in tracks) {
-        val normTitle = t.title.lowercase().trim()
-            .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+        val normTitle = ResolverUtils.foldDiacritics(t.title.trim())
             .let { ResolverUtils.keepUnicodeAlphanumeric(it) }
             .ifEmpty { t.title.lowercase().trim() }
-        val normArtist = t.artist.lowercase().trim()
-            .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+        val normArtist = ResolverUtils.foldDiacritics(t.artist.trim())
             .let { ResolverUtils.keepUnicodeAlphanumeric(it) }
             .ifEmpty { t.artist.lowercase().trim() }
         val key = "${normArtist}_${normTitle}"

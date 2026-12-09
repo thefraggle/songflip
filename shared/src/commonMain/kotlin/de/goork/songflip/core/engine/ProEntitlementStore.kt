@@ -62,6 +62,7 @@ class ProEntitlementStore(
         if (timestampMs > getLastSeenServerTimeMs()) {
             storage.putString(KEY_LAST_SEEN_SERVER_TIME, timestampMs.toString())
         }
+        AcousticQuotaManager.shared.recordObservedServerTime(timestampMs)
     }
 
     fun verifyStoredCouponOffline(
@@ -226,7 +227,8 @@ class ProEntitlementStore(
             CouponRedeemStatus.SUCCESS_1YEAR,
             CouponRedeemStatus.SUCCESS_3MONTHS,
             CouponRedeemStatus.SUCCESS_1MONTH -> {
-                recordServerTimestamp(outcome.issuedAtTimestamp ?: clockMs())
+                val serverNow = outcome.issuedAtTimestamp ?: clockMs()
+                recordServerTimestamp(serverNow)
                 val type = outcome.type.ifBlank { "1month" }
                 val durationDays = when (type) {
                     "1year", "annual" -> 365L
@@ -236,6 +238,16 @@ class ProEntitlementStore(
                 }
                 val expireTime = outcome.expirationTimestamp
                     ?: (clockMs() + durationDays * 24 * 60 * 60 * 1000L)
+
+                val currentCouponActive = currentState.isPro && currentState.proType.endsWith("_coupon")
+                val existingLifetime = currentCouponActive && currentState.proType == "lifetime_coupon"
+                val existingLonger = currentCouponActive &&
+                    currentState.expirationDateMs != null &&
+                    currentState.expirationDateMs > expireTime
+                if (existingLifetime || existingLonger) {
+                    return RedeemEntitlementOutcome(CouponRedeemStatus.ALREADY_ACTIVE, cleanCode, currentState)
+                }
+
                 storage.putString(KEY_COUPON_TYPE, type)
                 storage.putString(KEY_COUPON_CODE, cleanCode)
                 storage.putString(KEY_COUPON_EXPIRATION, expireTime.toString())

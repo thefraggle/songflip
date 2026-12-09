@@ -84,10 +84,12 @@ class AndroidSharedPreferencesCacheStorage(
                                     try {
                                         super.onUpgrade(db, oldVersion, newVersion)
                                     } catch (t: Throwable) {
-                                        de.goork.songflip.core.util.SongFlipLogger.w(
+                                        de.goork.songflip.core.util.SongFlipLogger.e(
                                             "AndroidCacheStorage",
-                                            "Safe onUpgrade recovery: ${t.message}"
+                                            "Database upgrade $oldVersion -> $newVersion failed: ${t.message}",
+                                            t
                                         )
+                                        throw t
                                     }
                                 }
 

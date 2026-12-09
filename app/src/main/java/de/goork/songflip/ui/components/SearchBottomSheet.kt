@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +79,7 @@ fun SearchBottomSheet(
     val keyboardController = LocalSoftwareKeyboardController.current
     val settingsRepository = remember(context) { de.goork.songflip.data.SettingsRepository(context) }
 
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<SearchTrackResult>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var isResolvingUrl by remember { mutableStateOf(false) }
@@ -167,13 +169,15 @@ fun SearchBottomSheet(
         resolvingTrackId = track.id
         coroutineScope.launch {
             val res = withContext(Dispatchers.IO) {
-                SongLinkEngine.shared.resolveTargetUrl(
-                    inputUrl = sourceUrl,
-                    targetPlatformKey = targetPlatformKey,
-                    isPro = proState.isPro,
-                    authToken = de.goork.songflip.data.ProManager.getAuthToken(),
-                    audiophileMode = proState.isPro && settingsRepository.audiophileMode
-                )
+                withTimeoutOrNull(12_000L) {
+                    SongLinkEngine.shared.resolveTargetUrl(
+                        inputUrl = sourceUrl,
+                        targetPlatformKey = targetPlatformKey,
+                        isPro = proState.isPro,
+                        authToken = de.goork.songflip.data.ProManager.getAuthToken(),
+                        audiophileMode = proState.isPro && settingsRepository.audiophileMode
+                    )
+                }
             }
             resolvingTrackId = null
             when (res) {
@@ -330,7 +334,7 @@ fun SearchBottomSheet(
             if (isDirectMusicUrl) {
                 val isPlaylistUrl = remember(trimmedQuery) { UrlUtils.isPlaylistUrl(trimmedQuery) }
                 val detectedPlatform = remember(trimmedQuery) { UrlUtils.detectPlatform(trimmedQuery) }
-                val detectedPlatformName = detectedPlatform?.name?.replace('_', ' ')?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Music"
+                val detectedPlatformName = detectedPlatform?.let { PackageUtils.getPlatformDisplayName(it.key) } ?: "Music"
 
                 Card(
                     shape = RoundedCornerShape(16.dp),
@@ -394,13 +398,15 @@ fun SearchBottomSheet(
                                     isResolvingUrl = true
                                     coroutineScope.launch {
                                         val res = withContext(Dispatchers.IO) {
-                                            SongLinkEngine.shared.resolveTargetUrl(
-                                                inputUrl = trimmedQuery,
-                                                targetPlatformKey = targetPlatformKey,
-                                                isPro = proState.isPro,
-                                                authToken = de.goork.songflip.data.ProManager.getAuthToken(),
-                                                audiophileMode = proState.isPro && settingsRepository.audiophileMode
-                                            )
+                                            withTimeoutOrNull(12_000L) {
+                                                SongLinkEngine.shared.resolveTargetUrl(
+                                                    inputUrl = trimmedQuery,
+                                                    targetPlatformKey = targetPlatformKey,
+                                                    isPro = proState.isPro,
+                                                    authToken = de.goork.songflip.data.ProManager.getAuthToken(),
+                                                    audiophileMode = proState.isPro && settingsRepository.audiophileMode
+                                                )
+                                            }
                                         }
                                         isResolvingUrl = false
                                         when (res) {
@@ -853,13 +859,15 @@ fun SearchBottomSheet(
                     resolvingTrackId = tr.id
                     coroutineScope.launch {
                         val res = withContext(Dispatchers.IO) {
-                            SongLinkEngine.shared.resolveTargetUrl(
-                                inputUrl = sUrl,
-                                targetPlatformKey = pickedTarget,
-                                isPro = proState.isPro,
-                                authToken = de.goork.songflip.data.ProManager.getAuthToken(),
-                                audiophileMode = proState.isPro && settingsRepository.audiophileMode
-                            )
+                            withTimeoutOrNull(12_000L) {
+                                SongLinkEngine.shared.resolveTargetUrl(
+                                    inputUrl = sUrl,
+                                    targetPlatformKey = pickedTarget,
+                                    isPro = proState.isPro,
+                                    authToken = de.goork.songflip.data.ProManager.getAuthToken(),
+                                    audiophileMode = proState.isPro && settingsRepository.audiophileMode
+                                )
+                            }
                         }
                         resolvingTrackId = null
                         if (res is ResolutionResult.Success) {

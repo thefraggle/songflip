@@ -1,6 +1,7 @@
 package de.goork.songflip.core.engine
 
 import de.goork.songflip.core.engine.resolvers.ResolverUtils
+import de.goork.songflip.core.analytics.getSystemCountryCode
 import de.goork.songflip.core.util.SongFlipLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -155,7 +156,10 @@ class CatalogSearchEngine(
         // 1. Primary: iTunes Search API (fast, metadata-rich, reliable)
         try {
             val encoded = trimmed.encodeURLParameter()
-            val resp = client.get("https://itunes.apple.com/search?term=$encoded&entity=song&limit=$fetchLimit")
+            val country = getSystemCountryCode().trim().uppercase()
+                .takeIf { it.length == 2 && it.all(Char::isLetter) }
+            val countryParam = if (country != null) "&country=$country" else ""
+            val resp = client.get("https://itunes.apple.com/search?term=$encoded&entity=song&limit=$fetchLimit$countryParam")
             if (resp.status.isSuccess()) {
                 val parsed = json.decodeFromString<ITunesSearchResponse>(resp.bodyAsText())
                 val tracks = parsed.results.mapNotNull { item ->
@@ -192,7 +196,12 @@ class CatalogSearchEngine(
             val encoded = trimmed.encodeURLParameter()
             val resp = client.get("https://api.deezer.com/search?q=$encoded&limit=$fetchLimit")
             if (resp.status.isSuccess()) {
-                val parsed = json.decodeFromString<DeezerSearchResponse>(resp.bodyAsText())
+                val rawBody = resp.bodyAsText()
+                if (rawBody.contains("\"error\"")) {
+                    SongFlipLogger.w("CatalogSearchEngine", "Deezer search returned error payload")
+                    return Result.failure(IllegalStateException("Deezer search rate-limited"))
+                }
+                val parsed = json.decodeFromString<DeezerSearchResponse>(rawBody)
                 val tracks = parsed.data.mapNotNull { item ->
                     val title = item.title?.trim()
                     val artist = item.artist?.name?.trim()

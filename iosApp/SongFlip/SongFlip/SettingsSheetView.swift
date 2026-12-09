@@ -27,7 +27,15 @@ struct SettingsSheetView: View {
                     formatter.locale = Locale(identifier: lang)
                     formatter.dateStyle = .medium
                     let dateStr = formatter.string(from: date)
-                    return String(format: LocalizationManager.string(for: "pro_active_annual", lang: lang), dateStr)
+                    let key: String
+                    if type.contains("1month") {
+                        key = "pro_active_1month"
+                    } else if type.contains("3months") {
+                        key = "pro_active_3months"
+                    } else {
+                        key = "pro_active_annual"
+                    }
+                    return String(format: LocalizationManager.string(for: key, lang: lang), dateStr)
                 }
             }
             return LocalizationManager.string(for: "pro_active_lifetime", lang: lang)

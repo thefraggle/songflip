@@ -101787,6 +101787,204 @@
             "state": "translated",
             "value": "Nach Titel oder Lyrics suchen"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث بالعنوان أو كلمات الأغنية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শিরোনাম বা গানের কথা দিয়ে খুঁজুন"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hledat podle názvu nebo textu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Søg efter titel eller sangtekst"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναζήτηση με τίτλο ή στίχους"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por título o letra"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hae nimellä tai sanoituksilla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher par titre ou paroles"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीर्षक या बोल से खोजें"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keresés cím vagy dalszöveg alapján"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari berdasarkan judul atau lirik"
+          }
+        },
+        "in": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari berdasarkan judul atau lirik"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca per titolo o testo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトルまたは歌詞で検索"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제목 또는 가사로 검색"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीर्षक किंवा गाण्याच्या ओळींनुसार शोधा"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Søk etter tittel eller sangtekst"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Søk etter tittel eller sangtekst"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken op titel of songtekst"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szukaj po tytule lub tekście"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar por título ou letra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar por título ou letra"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar por título ou letra"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută după titlu sau versuri"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск по названию или тексту"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök efter titel eller låttext"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาด้วยชื่อเพลงหรือเนื้อเพลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlık veya şarkı sözüyle ara"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук за назвою або текстом"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm theo tên bài hát hoặc lời"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按歌名或歌词搜索"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按歌名或歌词搜索"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依歌名或歌詞搜尋"
+          }
         }
       }
     },
@@ -101804,6 +102002,204 @@
             "state": "translated",
             "value": "Playlist-Datei importieren (M3U8/CSV)"
           }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد ملف قائمة التشغيل (M3U8/CSV)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্লেলিস্ট ফাইল আমদানি করুন (M3U8/CSV)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovat soubor playlistu (M3U8/CSV)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importér playlistefil (M3U8/CSV)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εισαγωγή αρχείου λίστας αναπαραγωγής (M3U8/CSV)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar archivo de playlist (M3U8/CSV)"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuo soittolistatiedosto (M3U8/CSV)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un fichier de playlist (M3U8/CSV)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्लेलिस्ट फ़ाइल आयात करें (M3U8/CSV)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lejátszási lista fájl importálása (M3U8/CSV)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impor file daftar putar (M3U8/CSV)"
+          }
+        },
+        "in": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impor file daftar putar (M3U8/CSV)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa file playlist (M3U8/CSV)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリストファイルを読み込む (M3U8/CSV)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생목록 파일 가져오기 (M3U8/CSV)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्लेलिस्ट फाइल आयात करा (M3U8/CSV)"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer spillelistefil (M3U8/CSV)"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer spillelistefil (M3U8/CSV)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeellijstbestand importeren (M3U8/CSV)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importuj plik playlisty (M3U8/CSV)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar arquivo de playlist (M3U8/CSV)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar arquivo de playlist (M3U8/CSV)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar arquivo de playlist (M3U8/CSV)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importă fișier playlist (M3U8/CSV)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать файл плейлиста (M3U8/CSV)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importera spellistefil (M3U8/CSV)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นำเข้าไฟล์เพลย์ลิสต์ (M3U8/CSV)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalma listesi dosyasını içe aktar (M3U8/CSV)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імпортувати файл плейлиста (M3U8/CSV)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập tệp danh sách phát (M3U8/CSV)"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入播放列表文件 (M3U8/CSV)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入播放列表文件 (M3U8/CSV)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入播放清單檔案 (M3U8/CSV)"
+          }
         }
       }
     },
@@ -101820,6 +102216,204 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipp: Exportiere die Playlist als .m3u8- oder .csv-Datei und importiere sie direkt in SongFlip."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نصيحة: صدّر قائمة التشغيل كملف .m3u8 أو .csv واستوردها مباشرة إلى SongFlip."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিপ: প্লেলিস্টটি .m3u8 বা .csv ফাইল হিসেবে রপ্তানি করে সরাসরি SongFlip-এ আমদানি করুন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Exportujte playlist jako soubor .m3u8 nebo .csv a importujte jej přímo do SongFlip."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Eksportér playlisten som en .m3u8- eller .csv-fil, og importér den direkte i SongFlip."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συμβουλή: Εξαγάγετε τη λίστα αναπαραγωγής ως αρχείο .m3u8 ή .csv και εισαγάγετέ την απευθείας στο SongFlip."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consejo: Exporta la playlist como archivo .m3u8 o .csv e impórtala directamente en SongFlip."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinkki: Vie soittolista .m3u8- tai .csv-tiedostona ja tuo se suoraan SongFlipiin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Astuce : Exportez la playlist au format .m3u8 ou .csv et importez-la directement dans SongFlip."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुझाव: प्लेलिस्ट को .m3u8 या .csv फ़ाइल के रूप में निर्यात करें और सीधे SongFlip में आयात करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipp: Exportálja a lejátszási listát .m3u8 vagy .csv fájlként, és importálja közvetlenül a SongFlipbe."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Ekspor daftar putar sebagai file .m3u8 atau .csv dan impor langsung ke SongFlip."
+          }
+        },
+        "in": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Ekspor daftar putar sebagai file .m3u8 atau .csv dan impor langsung ke SongFlip."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggerimento: Esporta la playlist come file .m3u8 o .csv e importala direttamente in SongFlip."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒント: プレイリストを .m3u8 または .csv ファイルとして書き出し、SongFlip に直接読み込んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "팁: 재생목록을 .m3u8 또는 .csv 파일로 내보낸 뒤 SongFlip으로 바로 가져오세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीप: प्लेलिस्ट .m3u8 किंवा .csv फाइल म्हणून निर्यात करा आणि थेट SongFlip मध्ये आयात करा."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips: Eksporter spillelisten som en .m3u8- eller .csv-fil og importer den direkte i SongFlip."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips: Eksporter spillelisten som en .m3u8- eller .csv-fil og importer den direkte i SongFlip."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip: Exporteer de afspeellijst als .m3u8- of .csv-bestand en importeer deze rechtstreeks in SongFlip."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wskazówka: Wyeksportuj playlistę jako plik .m3u8 lub .csv i zaimportuj ją bezpośrednio w SongFlip."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dica: Exporte a playlist como arquivo .m3u8 ou .csv e importe-a diretamente no SongFlip."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dica: Exporte a playlist como arquivo .m3u8 ou .csv e importe-a diretamente no SongFlip."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dica: Exporte a playlist como arquivo .m3u8 ou .csv e importe-a diretamente no SongFlip."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sfat: Exportă playlistul ca fișier .m3u8 sau .csv și importă-l direct în SongFlip."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Совет: экспортируйте плейлист в файл .m3u8 или .csv и импортируйте его напрямую в SongFlip."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips: Exportera spellistan som en .m3u8- eller .csv-fil och importera den direkt i SongFlip."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เคล็ดลับ: ส่งออกเพลย์ลิสต์เป็นไฟล์ .m3u8 หรือ .csv แล้วนำเข้าสู่ SongFlip โดยตรง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İpucu: Çalma listesini .m3u8 veya .csv dosyası olarak dışa aktarın ve doğrudan SongFlip'e aktarın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порада: експортуйте плейлист як файл .m3u8 або .csv та імпортуйте його безпосередньо в SongFlip."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo: Xuất danh sách phát thành tệp .m3u8 hoặc .csv và nhập trực tiếp vào SongFlip."
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提示：将播放列表导出为 .m3u8 或 .csv 文件，然后直接导入 SongFlip。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提示：将播放列表导出为 .m3u8 或 .csv 文件，然后直接导入 SongFlip。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提示：將播放清單匯出為 .m3u8 或 .csv 檔案，再直接匯入 SongFlip。"
           }
         }
       }

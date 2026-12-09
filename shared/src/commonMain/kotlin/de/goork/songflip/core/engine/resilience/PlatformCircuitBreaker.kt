@@ -39,7 +39,7 @@ class PlatformCircuitBreaker(
 
     fun recordRateLimit(host: String, retryAfterSeconds: Long? = null) {
         val now = clock()
-        val cooldown = if (retryAfterSeconds != null && retryAfterSeconds > 0) {
+        val baseCooldown = if (retryAfterSeconds != null && retryAfterSeconds > 0) {
             retryAfterSeconds * 1000L
         } else {
             defaultCooldownMs
@@ -47,10 +47,11 @@ class PlatformCircuitBreaker(
         lock.withLock {
             val previous = hostStates[host]
             val breaks = (previous?.consecutiveBreaks ?: 0) + 1
+            val multiplier = minOf(4, 1 shl (breaks - 1).coerceAtLeast(0).coerceAtMost(2))
             hostStates[host] = HostState(
                 isOpen = true,
                 openedAtMs = now,
-                cooldownMs = cooldown,
+                cooldownMs = baseCooldown * multiplier,
                 consecutiveBreaks = breaks
             )
         }

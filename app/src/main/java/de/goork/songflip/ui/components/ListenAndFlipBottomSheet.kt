@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -434,13 +435,15 @@ fun ListenAndFlipBottomSheet(
                 isResolvingAlternative = true
                 coroutineScope.launch {
                     val res = withContext(Dispatchers.IO) {
-                        SongLinkEngine.shared.resolveTargetUrl(
-                            inputUrl = sUrl,
-                            targetPlatformKey = pickedTarget,
-                            isPro = isPro,
-                            authToken = de.goork.songflip.data.ProManager.getAuthToken(),
-                            audiophileMode = isPro && settingsRepository.audiophileMode
-                        )
+                        withTimeoutOrNull(12_000L) {
+                            SongLinkEngine.shared.resolveTargetUrl(
+                                inputUrl = sUrl,
+                                targetPlatformKey = pickedTarget,
+                                isPro = isPro,
+                                authToken = de.goork.songflip.data.ProManager.getAuthToken(),
+                                audiophileMode = isPro && settingsRepository.audiophileMode
+                            )
+                        }
                     }
                     isResolvingAlternative = false
                     if (res is ResolutionResult.Success) {
@@ -462,16 +465,18 @@ private fun ListeningPulseContent(
     isListening: Boolean,
     onToggleScan: () -> Unit
 ) {
+    val animatorsEnabled = remember { android.animation.ValueAnimator.areAnimatorsEnabled() }
     val infiniteTransition = rememberInfiniteTransition(label = "listen_pulse")
-    val outerScale by infiniteTransition.animateFloat(
+    val animatedScale by infiniteTransition.animateFloat(
         initialValue = 1.0f,
-        targetValue = if (isListening) (1.28f + amplitude * 0.25f) else 1.05f,
+        targetValue = if (isListening && animatorsEnabled) (1.28f + amplitude * 0.25f) else 1.05f,
         animationSpec = infiniteRepeatable(
             animation = tween(950, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "outer_pulse"
     )
+    val outerScale = if (animatorsEnabled) animatedScale else 1.0f
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -512,7 +517,7 @@ private fun ListeningPulseContent(
                     Icon(
                         imageVector = if (isListening) Icons.Filled.GraphicEq else Icons.Filled.Mic,
                         contentDescription = stringResource(R.string.listen_and_flip_title),
-                        tint = Color.White,
+                        tint = Color(0xFF042F2E),
                         modifier = Modifier.size(38.dp)
                     )
                 }
@@ -764,7 +769,7 @@ private fun MatchedResultContent(
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = BrandSpotify,
-                contentColor = Color.White
+                contentColor = Color(0xFF042F2E)
             )
         ) {
             Icon(

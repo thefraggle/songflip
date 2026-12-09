@@ -82,16 +82,41 @@ struct ConvertSongIntent: AppIntent {
             return .result()
 
         case .openPodcast(let targetUrl, let nativeAppUri, _):
-            let target = nativeAppUri ?? targetUrl
-            if let url = URL(string: target) {
+            var opened = false
+            if let nativeStr = nativeAppUri, let nativeUrl = URL(string: nativeStr) {
+                opened = await UIApplication.shared.open(nativeUrl)
+            }
+            if !opened, let webUrl = URL(string: targetUrl) {
+                await UIApplication.shared.open(webUrl)
+            }
+            _ = try? await AptabaseClient.shared.flush(timeoutMs: 1500)
+            return .result()
+
+        case .showPlaylistNotice(let originalUrl):
+            var opened = false
+            if let encoded = originalUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+               let appUrl = URL(string: "songflip://playlist?url=\(encoded)") {
+                opened = await UIApplication.shared.open(appUrl)
+            }
+            if !opened, UrlUtils.shared.isSafeTargetUrl(url: originalUrl), let url = URL(string: originalUrl) {
                 await UIApplication.shared.open(url)
             }
             _ = try? await AptabaseClient.shared.flush(timeoutMs: 1500)
             return .result()
 
-        case .showPlaylistNotice(let originalUrl),
-             .showPodcastNotice(let originalUrl, _):
+        case .showPodcastNotice(let originalUrl, _):
             if UrlUtils.shared.isSafeTargetUrl(url: originalUrl), let url = URL(string: originalUrl) {
+                await UIApplication.shared.open(url)
+            }
+            _ = try? await AptabaseClient.shared.flush(timeoutMs: 1500)
+            return .result()
+
+        case .preRelease(let targetUrl, let originalUrl, _):
+            var opened = false
+            if let url = URL(string: targetUrl) {
+                opened = await UIApplication.shared.open(url)
+            }
+            if !opened, UrlUtils.shared.isSafeTargetUrl(url: originalUrl), let url = URL(string: originalUrl) {
                 await UIApplication.shared.open(url)
             }
             _ = try? await AptabaseClient.shared.flush(timeoutMs: 1500)

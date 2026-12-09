@@ -36,7 +36,7 @@ data class ActivePlaylistConversion(
 
 data class MainUiState(
     val targetPlatform: String = "youtubeMusic",
-    val appLanguage: String = "de",
+    val appLanguage: String = "en",
     val themeMode: String = "system",
     val isCurrentlyPaused: Boolean = false,
     val pausedUntilTimestamp: Long = 0L,

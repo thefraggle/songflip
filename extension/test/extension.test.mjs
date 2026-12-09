@@ -182,7 +182,7 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
 
   for (const file of ['manifest.json', 'manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
-    assert.equal(manifest.version, '1.0.2');
+    assert.equal(manifest.version, '1.0.3');
     assert.ok(manifest.description.length > 20 && manifest.description.length <= 132);
     assert.equal(bannedBrandPattern.test(manifest.description), false, `${file} description contains brand keyword spam`);
   }
@@ -225,4 +225,89 @@ test('popup.html and popup.js harden cover fallback, Firefox permission gesture,
   assert.match(popupJs, /chrome\.permissions\??\.request/);
   assert.match(popupJs, /history-select-btn/);
   assert.match(popupJs, /renderResolvedTrack\(item\)/);
+});
+
+test('v1.0.3: expanded optional_host_permissions, regional Amazon localization, and timeout guard', () => {
+  const expectedOrigins = [
+    '*://podcasts.apple.com/*',
+    '*://itunes.apple.com/*',
+    '*://*.pocketcasts.com/*',
+    '*://pca.st/*',
+    '*://*.shazam.com/*',
+    '*://youtu.be/*',
+    '*://m.youtube.com/*',
+    '*://spotify.link/*',
+    '*://spoti.fi/*',
+    '*://on.soundcloud.com/*',
+    '*://music.amazon.fr/*',
+    '*://music.amazon.it/*',
+    '*://music.amazon.es/*',
+    '*://music.amazon.co.jp/*',
+    '*://music.amazon.ca/*',
+    '*://music.amazon.in/*',
+    '*://music.amazon.com.br/*',
+    '*://music.amazon.com.mx/*',
+    '*://music.amazon.com.au/*'
+  ];
+
+  for (const origin of expectedOrigins) {
+    assert.ok(OPTIONAL_MUSIC_ORIGINS.includes(origin), `OPTIONAL_MUSIC_ORIGINS missing ${origin}`);
+  }
+
+  for (const file of ['manifest.json', 'manifest.firefox.json']) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
+    assert.deepEqual(manifest.optional_host_permissions, OPTIONAL_MUSIC_ORIGINS, `${file} optional_host_permissions out of sync`);
+  }
+
+  // Regional Amazon domain localization
+  assert.equal(
+    toDesktopNativeUri('amazonMusic', 'https://music.amazon.fr/tracks/B00123'),
+    'amznmp3://music.amazon.fr/tracks/B00123'
+  );
+  assert.equal(
+    buildSearchFallbackUrl('amazonMusic', 'Test', 'Artist', 'fr'),
+    'https://music.amazon.fr/search/Test%20Artist'
+  );
+  assert.equal(
+    buildSearchFallbackUrl('amazonMusic', 'Test', 'Artist', 'de'),
+    'https://music.amazon.de/search/Test%20Artist'
+  );
+  assert.equal(
+    buildSearchFallbackUrl('amazonMusic', 'Test', 'Artist', 'ja'),
+    'https://music.amazon.co.jp/search/Test%20Artist'
+  );
+});
+
+test('v1.0.3: resolveMusicUrl attaches AbortSignal timeout and background/popup stay Pro-free', async () => {
+  let capturedOptions = null;
+  const mockFetch = async (_url, options) => {
+    capturedOptions = options;
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => 'application/json' },
+      json: async () => ({
+        status: 'success',
+        hash: 'abc123',
+        item: {
+          title: 'Track',
+          artist: 'Artist',
+          links: { spotify: 'https://open.spotify.com/track/1' }
+        }
+      })
+    };
+  };
+
+  await resolveMusicUrl('https://open.spotify.com/track/1', mockFetch);
+  assert.ok(capturedOptions?.signal, 'resolveMusicUrl must pass AbortSignal timeout');
+
+  const backgroundJs = fs.readFileSync(path.join(EXT_DIR, 'background.js'), 'utf8');
+  assert.equal(backgroundJs.includes('/#apps'), false, 'broken /#apps anchor must be removed');
+  assert.match(backgroundJs, /converter\.html\?url=/);
+  assert.match(backgroundJs, /isAlbum:\s*Boolean\(resolved\.isAlbum\)/);
+  assert.match(backgroundJs, /isPodcast:\s*Boolean\(resolved\.isPodcast\)/);
+
+  const popupHtml = fs.readFileSync(path.join(EXT_DIR, 'popup.html'), 'utf8');
+  assert.match(popupHtml, /type="text"[\s\S]*?id="url-input"/);
+  assert.match(popupHtml, /id="btn-toggle-apps"[^>]*aria-expanded="false"/);
 });

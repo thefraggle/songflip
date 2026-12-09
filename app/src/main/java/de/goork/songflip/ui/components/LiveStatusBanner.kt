@@ -109,21 +109,11 @@ fun LiveStatusBanner(
                         )
                     }
                     else -> {
-                        val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-                        val pulseAlpha by infiniteTransition.animateFloat(
-                            initialValue = 0.4f,
-                            targetValue = 1.0f,
-                            animationSpec = infiniteRepeatable(
-                                animation = tween(1000, easing = LinearEasing),
-                                repeatMode = RepeatMode.Reverse
-                            ),
-                            label = "pulseAlpha"
-                        )
                         Box(
                             modifier = Modifier
                                 .size(12.dp)
                                 .clip(CircleShape)
-                                .background(activeColor.copy(alpha = pulseAlpha))
+                                .background(activeColor)
                         )
                         Text(
                             text = stringResource(R.string.status_active),

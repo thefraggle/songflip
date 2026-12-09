@@ -8,6 +8,7 @@ struct ListenAndFlipSheetView: View {
     @ObservedObject var proManager = ProManager.shared
     @ObservedObject var history = HistoryModel.shared
     @Environment(\.dismiss) var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var onOpenPaywall: () -> Void
     var onOpenSearch: (() -> Void)? = nil
@@ -245,8 +246,10 @@ struct ListenAndFlipSheetView: View {
             }
             .padding(.vertical, 12)
             .onAppear {
-                withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
-                    pulseScale = 1.12
+                if !reduceMotion {
+                    withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
+                        pulseScale = 1.12
+                    }
                 }
             }
 

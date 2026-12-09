@@ -32,9 +32,15 @@ export const TARGET_PLATFORMS = {
 
 export const OPTIONAL_MUSIC_ORIGINS = [
   '*://open.spotify.com/*',
+  '*://spotify.link/*',
+  '*://spoti.fi/*',
   '*://music.apple.com/*',
+  '*://podcasts.apple.com/*',
+  '*://itunes.apple.com/*',
   '*://music.youtube.com/*',
   '*://www.youtube.com/*',
+  '*://m.youtube.com/*',
+  '*://youtu.be/*',
   '*://listen.tidal.com/*',
   '*://tidal.com/*',
   '*://www.deezer.com/*',
@@ -43,13 +49,26 @@ export const OPTIONAL_MUSIC_ORIGINS = [
   '*://music.amazon.com/*',
   '*://music.amazon.de/*',
   '*://music.amazon.co.uk/*',
+  '*://music.amazon.fr/*',
+  '*://music.amazon.it/*',
+  '*://music.amazon.es/*',
+  '*://music.amazon.co.jp/*',
+  '*://music.amazon.ca/*',
+  '*://music.amazon.in/*',
+  '*://music.amazon.com.br/*',
+  '*://music.amazon.com.mx/*',
+  '*://music.amazon.com.au/*',
   '*://soundcloud.com/*',
+  '*://on.soundcloud.com/*',
   '*://*.bandcamp.com/*',
   '*://www.beatport.com/*',
   '*://audiomack.com/*',
   '*://app.idagio.com/*',
   '*://play.anghami.com/*',
-  '*://www.last.fm/*'
+  '*://www.last.fm/*',
+  '*://*.pocketcasts.com/*',
+  '*://pca.st/*',
+  '*://*.shazam.com/*'
 ];
 
 const SUPPORTED_DOMAIN_PATTERNS = [
@@ -257,7 +276,28 @@ export function isSearchFallbackUrl(url) {
   );
 }
 
-export function buildSearchFallbackUrl(targetKey, title = '', artist = '') {
+function getRegionalAmazonDomain(localeHint) {
+  const raw = (
+    localeHint ||
+    (typeof chrome !== 'undefined' && chrome.i18n?.getUILanguage?.()) ||
+    (typeof navigator !== 'undefined' && navigator.language) ||
+    'en-US'
+  ).toLowerCase();
+  if (raw.startsWith('de') || raw.includes('-de') || raw.includes('-at') || raw.includes('-ch')) return 'music.amazon.de';
+  if (raw.includes('-gb') || raw.includes('-uk')) return 'music.amazon.co.uk';
+  if (raw.startsWith('fr') || raw.includes('-fr')) return 'music.amazon.fr';
+  if (raw.startsWith('it') || raw.includes('-it')) return 'music.amazon.it';
+  if (raw === 'es-mx' || raw.includes('-mx')) return 'music.amazon.com.mx';
+  if (raw.startsWith('es') || raw.includes('-es')) return 'music.amazon.es';
+  if (raw.startsWith('ja') || raw.includes('-jp')) return 'music.amazon.co.jp';
+  if (raw.includes('-ca')) return 'music.amazon.ca';
+  if (raw.startsWith('hi') || raw.includes('-in')) return 'music.amazon.in';
+  if (raw.includes('-br')) return 'music.amazon.com.br';
+  if (raw.includes('-au')) return 'music.amazon.com.au';
+  return 'music.amazon.com';
+}
+
+export function buildSearchFallbackUrl(targetKey, title = '', artist = '', localeHint = '') {
   const q = encodeURIComponent(`${title || ''} ${artist || ''}`.trim() || 'Music');
   switch (targetKey) {
     case 'spotify':
@@ -273,7 +313,7 @@ export function buildSearchFallbackUrl(targetKey, title = '', artist = '') {
     case 'qobuz':
       return `https://play.qobuz.com/search?q=${q}`;
     case 'amazonMusic':
-      return `https://music.amazon.com/search/${q}`;
+      return `https://${getRegionalAmazonDomain(localeHint)}/search/${q}`;
     case 'soundcloud':
       return `https://soundcloud.com/search?q=${q}`;
     case 'audiomack':
@@ -356,7 +396,8 @@ export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
 
   const res = await fetchImpl(`${SONGFLIP_CACHE_BASE}/resolve?url=${encodeURIComponent(cleanUrl)}`, {
     method: 'GET',
-    headers
+    headers,
+    signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined
   }).catch(() => null);
 
   let data = null;

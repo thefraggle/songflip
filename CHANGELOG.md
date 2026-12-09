@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.15.21] - 2026-12-09
+- **Local-First Offline Cache & Resolver Hardening**: Added stale local cache fallback during offline errors, refined international diacritic and single-word matching, guarded playlist file imports against UTF-8 BOM and title false-positives, and capped parallel catalog lookups with per-request timeouts.
+- **Mobile Accessibility, UI & Localization Sync**: Improved contrast and reduced-motion support across mobile sheets, fixed modal state preservation across rotations, synced missing localization keys across all supported languages, and prevented premature Pro upsells when store purchases are disabled.
+- **Browser Extension (v1.0.3), Backend & Web Converter**: Expanded optional host permissions and regional search localization in the extension, enabled 30-day rolling server cache TTL, paginated video playlist API extraction up to 200 tracks, and hardened web converter rate-limit/offline handling.
+
 ## [1.15.20] - 2026-12-07
 - **Helpful Fallbacks & Smoother Recovery**: Added a direct title/lyrics search option when music recognition finds no match, a file-import shortcut for unsupported playlist links, and a search fallback when a link cannot be opened directly.
 

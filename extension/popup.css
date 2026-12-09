@@ -6,8 +6,8 @@
   --text: #f8fafc;
   --text-muted: #94a3b8;
   --accent: #10b981;
-  --accent-hover: #059669;
-  --accent-active: #047857;
+  --accent-hover: #047857;
+  --accent-active: #065f46;
   --accent-text: #042f2e;
   --warning-bg: rgba(245, 158, 11, 0.14);
   --warning-text: #fcd34d;
@@ -135,9 +135,17 @@ body {
 
 .select-input:focus-visible,
 .url-input:focus-visible,
+.toggle-input:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.url-input:disabled,
+.select-input:disabled,
+.toggle-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .toggles-row {

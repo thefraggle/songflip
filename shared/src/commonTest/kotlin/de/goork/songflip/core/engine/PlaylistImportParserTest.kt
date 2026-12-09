@@ -100,4 +100,13 @@ class PlaylistImportParserTest {
         assertEquals("1901", tracks[3].title)
         assertEquals("Phoenix", tracks[3].artist)
     }
+
+    @Test
+    fun testBomStrippedM3uAndStandByMeNotSplit() {
+        val m3u = "\uFEFF#EXTM3U\n#EXTINF:180,Stand by Me\nhttps://open.spotify.com/track/123"
+        val tracks = PlaylistImportParser.parse(m3u)
+        assertEquals(1, tracks.size)
+        assertEquals("Stand by Me", tracks[0].title)
+        assertEquals("", tracks[0].artist)
+    }
 }

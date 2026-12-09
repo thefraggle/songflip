@@ -3,6 +3,9 @@ package de.goork.songflip.core.engine
 import de.goork.songflip.core.util.PlatformLock
 import de.goork.songflip.core.util.UrlUtils
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.pluginOrNull
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.request.head
 import io.ktor.client.request.header
@@ -114,6 +117,7 @@ class ShortLinkResolver(
         data class NextHop(val nextUrl: String) : GetHopOutcome
     }
 
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun resolveCanonicalUrl(url: String): String {
         val cached = shortLinkLock.withLock { shortLinkResolutionCache[url] }
         if (cached != null) return cached
@@ -123,8 +127,10 @@ class ShortLinkResolver(
             if (appleUrl != null) return cacheResolvedShortLink(url, appleUrl)
         }
 
+        val startedAtMs = getCurrentTimeMillis()
         var currentUrl = url
         for (hop in 0 until 5) {
+            if (getCurrentTimeMillis() - startedAtMs > 4_500L) break
             val normalized = UrlUtils.normalizeUrl(currentUrl)
             if (normalized != currentUrl && !UrlUtils.isShortLinkDomain(normalized)) {
                 return cacheResolvedShortLink(url, normalized)
@@ -133,6 +139,13 @@ class ShortLinkResolver(
             try {
                 val resp = client.head(currentUrl) {
                     header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+                    if (client.pluginOrNull(HttpTimeout) != null) {
+                        timeout {
+                            requestTimeoutMillis = 2_500L
+                            connectTimeoutMillis = 2_000L
+                            socketTimeoutMillis = 2_500L
+                        }
+                    }
                 }
                 val finalHeadUrl = resp.request.url.toString()
                 if (finalHeadUrl != currentUrl && !UrlUtils.isShortLinkDomain(finalHeadUrl)) {

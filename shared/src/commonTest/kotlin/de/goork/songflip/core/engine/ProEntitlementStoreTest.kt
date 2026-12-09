@@ -162,4 +162,39 @@ class ProEntitlementStoreTest {
         val zeroExpState = store.hydrateFromCache()
         assertFalse(zeroExpState.isPro, "Zero expiration on non-lifetime RC cache must be treated as expired")
     }
+
+    @Test
+    fun testRedeemShorterCouponDoesNotOverwriteLongerActiveCoupon() = runTest {
+        val nowMs = 1_700_000_000_000L
+        val validAnnualToken =
+            "sct_v2_eyJjIjoiQU5OVUFMMjAyNiIsImkiOiJpbnN0YWxsLTEyMyIsImUiOjIwMDAwMDAwMDAwMDAsInQiOiJ0aW1lX2xpbWl0ZWQiLCJpYXQiOjE3MDAwMDAwMDAwMDB9.rrEMwtIUR1auVbgNq0iXGBnqbuII_rS8L7Hm_6J9vxgJcN19ceTk9wpqsdisDtHKhqJklGgyy22uuOXc1VocAw"
+        val storage = InMemorySecureKeyValuePort()
+        val mockEngine = MockEngine {
+            respond(
+                content = """
+                    {
+                      "status": "success",
+                      "type": "1month",
+                      "token": "$validAnnualToken",
+                      "expirationTimestamp": 2000000000000,
+                      "issuedAtTimestamp": $nowMs
+                    }
+                """.trimIndent(),
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val store = ProEntitlementStore(
+            storage = storage,
+            couponService = CouponService(client = HttpClient(mockEngine)),
+            installIdsProvider = { listOf("install-123") },
+            rcAppUserIdProvider = { "rc_user_123" },
+            clockMs = { nowMs }
+        )
+        val longerExp = 2_500_000_000_000L
+        val active3Months = EntitlementState(isPro = true, proType = "3months_coupon", expirationDateMs = longerExp)
+        val outcome = store.redeemCoupon("ANNUAL2026", active3Months, listOf("https://mock.songflip.link/redeem"))
+        assertEquals(CouponRedeemStatus.ALREADY_ACTIVE, outcome.status)
+        assertEquals(longerExp, outcome.newState.expirationDateMs)
+    }
 }

@@ -106,8 +106,6 @@ class SqlDelightCacheStorage(
 
     @Volatile
     private var database: SongFlipDatabase? = null
-    @Volatile
-    private var initAttempted = false
     private val initLock = PlatformLock()
 
     private fun ensureSchemaUpgrades(driver: SqlDriver) {
@@ -159,7 +157,6 @@ class SqlDelightCacheStorage(
                 ensureSchemaUpgrades(driver)
                 val db = SongFlipDatabase(driver)
                 database = db
-                initAttempted = true
                 onDatabaseReady?.invoke(this, db)
                 db
             } catch (t: Throwable) {
@@ -185,7 +182,7 @@ class SqlDelightCacheStorage(
                         artist = (if (useResolver) resolverRow.artist else historyRow.artist) ?: historyRow.artist,
                         isAlbum = (if (useResolver) resolverRow.is_album else historyRow.is_album) != 0L,
                         nativeAppUri = if (useResolver) resolverRow.native_app_uri else historyRow.native_app_uri,
-                        timestamp = historyRow.timestamp,
+                        timestamp = maxOf(historyRow.timestamp, resolverRow.timestamp),
                         isHistory = true,
                         thumbnailUrl = (if (useResolver) resolverRow.thumbnail_url else historyRow.thumbnail_url) ?: historyRow.thumbnail_url,
                         isFavorite = historyRow.is_favorite != 0L,

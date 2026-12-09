@@ -1,2 +1,3 @@
-- Zuverlässiger Kaltstart & Folgetitel-Wechsel in Tidal: Tidal-Aufrufe nutzen nun direkte kanonische Track-, Album- und Künstler-Links ohne Fenster-Reset oder Fokus-Unterbrechung, sodass Songs sowohl beim frischen App-Start als auch bei laufender Wiedergabe sofort beim ersten Tippen öffnen.
-- Regionale Verfügbarkeitsprüfung für Tidal: Länderbezogene Katalogprüfung ergänzt, damit regional gesperrte Versionen automatisch durch abspielbare Titel ersetzt werden.
+- Local-First Offline-Cache: Greift offline auf gespeicherte Treffer zurück, inklusive präziserem Diakritika-Abgleich und schnellerer paralleler Katalogsuche.
+- Barrierefreiheit & UI-Feinschliff: Verbesserte Kontraste, Unterstützung für reduzierte Bewegung, stabiler Status bei Bildschirmrotation und ergänzte Übersetzungen.
+- Ökosystem-Härtung: Extension v1.0.3 mit erweiterter Link-Erkennung, Video-Playlist-Paginierung bis 200 Titel und robusterem Offline-Handling im Web.

@@ -448,10 +448,6 @@ class CouponService(
                         SongFlipLogger.w("CouponService", "Redeem endpoint $endpoint returned HTTP $statusCode, attempting fallback...")
                         continue
                     }
-                    if (statusCode >= 500) {
-                        SongFlipLogger.w("CouponService", "Server error $statusCode on $endpoint, trying fallback...")
-                        continue
-                    }
                     if (statusCode == 429) {
                         return CouponRedeemOutcome(status = CouponRedeemStatus.RATE_LIMITED)
                     }

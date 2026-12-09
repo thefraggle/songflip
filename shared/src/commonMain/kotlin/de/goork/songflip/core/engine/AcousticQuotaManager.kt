@@ -18,7 +18,10 @@ import kotlinx.coroutines.CancellationException
  * Failed or cancelled recognition attempts NEVER deduct from the user's free monthly allowance.
  */
 class AcousticQuotaManager(
-    private val sqlStorage: SqlDelightCacheStorage? = (createDefaultCacheStorage() as? SqlDelightCacheStorage)
+    private val sqlStorage: SqlDelightCacheStorage? = (createDefaultCacheStorage() as? SqlDelightCacheStorage),
+    private val minFloorTimestampMsProvider: () -> Long = {
+        sqlStorage?.getMetaValue(ProEntitlementStore.KEY_LAST_SEEN_SERVER_TIME)?.toLongOrNull() ?: 0L
+    }
 ) {
     companion object {
         const val MAX_FREE_SCANS_PER_MONTH = ProLimits.FREE_SCAN_QUOTA_PER_MONTH
@@ -76,9 +79,24 @@ class AcousticQuotaManager(
 
     private val quotaLock = PlatformLock()
     private val inMemoryQuotaFallback = mutableMapOf<String, Int>()
+    private var inMemoryServerFloorMs: Long = 0L
 
-    private fun metaKeyForTime(timestampMs: Long): String =
-        "$QUOTA_KEY_PREFIX${computeYearMonthKey(timestampMs)}"
+    fun recordObservedServerTime(serverTimeMs: Long) {
+        if (serverTimeMs <= 0L) return
+        quotaLock.withLock {
+            val persisted = sqlStorage?.getMetaValue(ProEntitlementStore.KEY_LAST_SEEN_SERVER_TIME)?.toLongOrNull() ?: 0L
+            val next = maxOf(serverTimeMs, persisted, inMemoryServerFloorMs)
+            inMemoryServerFloorMs = next
+            if (next > persisted) {
+                sqlStorage?.setMetaValue(ProEntitlementStore.KEY_LAST_SEEN_SERVER_TIME, next.toString())
+            }
+        }
+    }
+
+    private fun metaKeyForTime(timestampMs: Long): String {
+        val floorMs = maxOf(minFloorTimestampMsProvider(), inMemoryServerFloorMs)
+        return "$QUOTA_KEY_PREFIX${computeYearMonthKey(maxOf(timestampMs, floorMs))}"
+    }
 
     fun getUsedScansThisMonth(timestampMs: Long = getCurrentTimeMillis()): Int {
         val key = metaKeyForTime(timestampMs)
@@ -154,6 +172,7 @@ class AcousticQuotaManager(
      * Throws [CancellationException] if the calling coroutine is cancelled during resolution; in that
      * case neither a History entry is written nor a free scan consumed.
      */
+    @Throws(CancellationException::class, Throwable::class)
     suspend fun resolveAndStoreAcousticMatch(
         engine: SongLinkEngine = SongLinkEngine.shared,
         title: String,

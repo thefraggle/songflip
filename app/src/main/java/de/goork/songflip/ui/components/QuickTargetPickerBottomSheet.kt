@@ -310,13 +310,13 @@ fun QuickTargetPickerBottomSheet(
                                         Icon(
                                             imageVector = Icons.Default.Check,
                                             contentDescription = null,
-                                            tint = if (isRowEnabled) StateActiveGreen else StateActiveGreen.copy(alpha = 0.38f),
+                                            tint = if (isRowEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                                             modifier = Modifier.size(12.dp)
                                         )
                                         Text(
                                             text = stringResource(R.string.status_installed),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (isRowEnabled) StateActiveGreen else StateActiveGreen.copy(alpha = 0.38f)
+                                            color = if (isRowEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
                                         )
                                     } else {
                                         Icon(

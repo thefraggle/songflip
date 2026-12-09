@@ -38,8 +38,16 @@ struct ProPaywallSheetView: View {
                                 let formatter = DateFormatter()
                                 formatter.locale = Locale(identifier: lang)
                                 formatter.dateStyle = .medium
+                                let key: String
+                                if proManager.proType?.contains("1month") == true {
+                                    key = "pro_active_1month"
+                                } else if proManager.proType?.contains("3months") == true {
+                                    key = "pro_active_3months"
+                                } else {
+                                    key = "pro_active_annual"
+                                }
                                 return String(
-                                    format: LocalizationManager.string(for: "pro_active_annual", lang: lang),
+                                    format: LocalizationManager.string(for: key, lang: lang),
                                     formatter.string(from: exp)
                                 )
                             } else {
@@ -73,7 +81,7 @@ struct ProPaywallSheetView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(Color.green)
+                            .background(Color(red: 0.016, green: 0.471, blue: 0.341))
                             .cornerRadius(14)
                     }
                     .padding(.horizontal, 24)
@@ -91,6 +99,7 @@ struct ProPaywallSheetView: View {
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundColor(.secondary)
                         }
+                        .accessibilityLabel(LocalizationManager.string(for: "btn_close", lang: lang))
                     }
                 }
             }

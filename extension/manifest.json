@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SongFlip: Music Link Redirector & Converter",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Open shared music, album, and podcast links in your preferred streaming player or copy a universal share link in one click.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -34,9 +34,15 @@
   ],
   "optional_host_permissions": [
     "*://open.spotify.com/*",
+    "*://spotify.link/*",
+    "*://spoti.fi/*",
     "*://music.apple.com/*",
+    "*://podcasts.apple.com/*",
+    "*://itunes.apple.com/*",
     "*://music.youtube.com/*",
     "*://www.youtube.com/*",
+    "*://m.youtube.com/*",
+    "*://youtu.be/*",
     "*://listen.tidal.com/*",
     "*://tidal.com/*",
     "*://www.deezer.com/*",
@@ -45,12 +51,25 @@
     "*://music.amazon.com/*",
     "*://music.amazon.de/*",
     "*://music.amazon.co.uk/*",
+    "*://music.amazon.fr/*",
+    "*://music.amazon.it/*",
+    "*://music.amazon.es/*",
+    "*://music.amazon.co.jp/*",
+    "*://music.amazon.ca/*",
+    "*://music.amazon.in/*",
+    "*://music.amazon.com.br/*",
+    "*://music.amazon.com.mx/*",
+    "*://music.amazon.com.au/*",
     "*://soundcloud.com/*",
+    "*://on.soundcloud.com/*",
     "*://*.bandcamp.com/*",
     "*://www.beatport.com/*",
     "*://audiomack.com/*",
     "*://app.idagio.com/*",
     "*://play.anghami.com/*",
-    "*://www.last.fm/*"
+    "*://www.last.fm/*",
+    "*://*.pocketcasts.com/*",
+    "*://pca.st/*",
+    "*://*.shazam.com/*"
   ]
 }

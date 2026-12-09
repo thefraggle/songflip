@@ -131,13 +131,13 @@ fun TargetSelectorCard(
                                         Icon(
                                             imageVector = Icons.Default.Check,
                                             contentDescription = null,
-                                            tint = StateActiveGreen,
+                                            tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(12.dp)
                                         )
                                         Text(
                                             text = stringResource(R.string.status_installed),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = StateActiveGreen
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     } else {
                                         Icon(

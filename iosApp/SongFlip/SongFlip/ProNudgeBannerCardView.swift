@@ -9,7 +9,7 @@ struct ProNudgeBannerCardView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var accentColor: Color {
-        Color.green
+        Color(red: 0.016, green: 0.471, blue: 0.341)
     }
 
     private var titleText: String {
@@ -85,7 +85,6 @@ struct ProNudgeBannerCardView: View {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(Color.green.opacity(colorScheme == .dark ? 0.35 : 0.25), lineWidth: 1)
         )
-        .padding(.horizontal, 16)
         .padding(.vertical, 4)
     }
 }

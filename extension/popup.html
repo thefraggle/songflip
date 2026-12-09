@@ -16,7 +16,7 @@
           <p class="brand-subtitle">Instant Music Link Switcher</p>
         </div>
       </div>
-      <button type="button" id="btn-toggle-apps" class="icon-pill-btn" title="Mobile Apps &amp; Playlists">
+      <button type="button" id="btn-toggle-apps" class="icon-pill-btn" aria-expanded="false" title="Mobile Apps &amp; Playlists">
         Mobile App
       </button>
     </header>
@@ -55,7 +55,8 @@
       <label for="url-input" class="sr-only">Music link</label>
       <div class="input-group">
         <input
-          type="url"
+          type="text"
+          inputmode="url"
           id="url-input"
           class="url-input"
           placeholder="Paste any music, album, or podcast link..."
