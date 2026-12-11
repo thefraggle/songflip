@@ -446,4 +446,7 @@
     <string name="listen_search_manually">Cari berdasarkan judul atau lirik</string>
     <string name="playlist_btn_import_file">Impor file daftar putar (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Tip: Ekspor daftar putar sebagai file .m3u8 atau .csv dan impor langsung ke SongFlip.</string>
+    <string name="settings_telemetry_title">Diagnostik anonim</string>
+    <string name="settings_telemetry_subtitle">Bagikan statistik penggunaan anonim (tanpa URL lagu, akun, atau ID perangkat)</string>
+    <string name="listen_error_stub_unavailable">Pengenalan audio tidak disertakan dalam build stub sumber terbuka.</string>
 </resources>

@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Hae nimellä tai sanoituksilla</string>
     <string name="playlist_btn_import_file">Tuo soittolistatiedosto (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Vinkki: Vie soittolista .m3u8- tai .csv-tiedostona ja tuo se suoraan SongFlipiin.</string>
+    <string name="settings_telemetry_title">Anonyymi diagnostiikka</string>
+    <string name="settings_telemetry_subtitle">Jaa anonyymejä käyttötilastoja (ei kappaleiden URL-osoitteita, tilejä tai laitetunnuksia)</string>
+    <string name="listen_error_stub_unavailable">Äänentunnistus ei sisälly avoimen lähdekoodin stub-versioihin.</string>
 </resources>

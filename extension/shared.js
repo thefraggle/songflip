@@ -33,8 +33,10 @@ export const TARGET_PLATFORMS = {
 export const OPTIONAL_MUSIC_ORIGINS = [
   '*://open.spotify.com/*',
   '*://spotify.link/*',
+  '*://spotify.app.link/*',
   '*://spoti.fi/*',
   '*://music.apple.com/*',
+  '*://geo.music.apple.com/*',
   '*://podcasts.apple.com/*',
   '*://itunes.apple.com/*',
   '*://music.youtube.com/*',
@@ -43,7 +45,10 @@ export const OPTIONAL_MUSIC_ORIGINS = [
   '*://youtu.be/*',
   '*://listen.tidal.com/*',
   '*://tidal.com/*',
+  '*://tidal.link/*',
   '*://www.deezer.com/*',
+  '*://deezer.page.link/*',
+  '*://link.deezer.com/*',
   '*://open.qobuz.com/*',
   '*://play.qobuz.com/*',
   '*://music.amazon.com/*',
@@ -59,6 +64,7 @@ export const OPTIONAL_MUSIC_ORIGINS = [
   '*://music.amazon.com.mx/*',
   '*://music.amazon.com.au/*',
   '*://soundcloud.com/*',
+  '*://m.soundcloud.com/*',
   '*://on.soundcloud.com/*',
   '*://*.bandcamp.com/*',
   '*://www.beatport.com/*',
@@ -74,18 +80,27 @@ export const OPTIONAL_MUSIC_ORIGINS = [
 const SUPPORTED_DOMAIN_PATTERNS = [
   /(^|\.)spotify\.com$/i,
   /^spotify\.link$/i,
+  /^spotify\.app\.link$/i,
   /^spoti\.fi$/i,
   /^music\.apple\.com$/i,
+  /^geo\.music\.apple\.com$/i,
   /^podcasts\.apple\.com$/i,
   /^itunes\.apple\.com$/i,
+  /^apple\.co$/i,
+  /^itun\.es$/i,
   /^music\.youtube\.com$/i,
   /(^|\.)youtube\.com$/i,
   /^youtu\.be$/i,
   /(^|\.)tidal\.com$/i,
+  /^tidal\.link$/i,
   /(^|\.)deezer\.com$/i,
   /^dzr\.page\.link$/i,
+  /^deezer\.page\.link$/i,
+  /^link\.deezer\.com$/i,
   /^music\.amazon\.[a-z.]+$/i,
   /^amazon\.[a-z.]+\/music/i,
+  /^amzn\.(?:to|eu|asia)$/i,
+  /^a\.co$/i,
   /(^|\.)soundcloud\.com$/i,
   /^on\.soundcloud\.com$/i,
   /(^|\.)bandcamp\.com$/i,
@@ -97,6 +112,8 @@ const SUPPORTED_DOMAIN_PATTERNS = [
   /(^|\.)last\.fm$/i,
   /^pca\.st$/i,
   /(^|\.)pocketcasts\.com$/i,
+  /^castbox\.fm$/i,
+  /^overcast\.fm$/i,
   /(^|\.)shazam\.com$/i,
   /^song\.link$/i,
   /^album\.link$/i,
@@ -160,6 +177,20 @@ export function extractMusicUrl(rawText) {
   }
 }
 
+function hostMatches(host, domain) {
+  return host === domain || host.endsWith('.' + domain);
+}
+
+export function findHistoryMatch(historyList, cleanUrl) {
+  if (!cleanUrl || !Array.isArray(historyList)) return null;
+  return historyList.find((item) => {
+    if (!item) return false;
+    if (item.smartUrl === cleanUrl || item.sourceUrl === cleanUrl) return true;
+    const links = item.links || {};
+    return Object.values(links).some((u) => typeof u === 'string' && u === cleanUrl);
+  }) || null;
+}
+
 export function detectPlatformFromUrl(url) {
   if (!url || typeof url !== 'string') return 'unknown';
   try {
@@ -167,22 +198,23 @@ export function detectPlatformFromUrl(url) {
     const host = parsed.hostname.toLowerCase();
     const path = parsed.pathname.toLowerCase();
 
-    if (host.includes('spotify.com') || host === 'spotify.link' || host === 'spoti.fi') return 'spotify';
-    if (host === 'podcasts.apple.com' || host === 'pca.st' || host.includes('pocketcasts.com')) return 'pocketCasts';
-    if (host.includes('apple.com')) return 'appleMusic';
-    if (host === 'music.youtube.com' || host.includes('youtube.com') || host === 'youtu.be') return 'youtubeMusic';
-    if (host.includes('tidal.com')) return 'tidal';
-    if (host.includes('deezer.com') || host === 'dzr.page.link') return 'deezer';
-    if (host.includes('qobuz.com')) return 'qobuz';
-    if (host.startsWith('music.amazon.') || (host.includes('amazon.') && path.includes('/music'))) return 'amazonMusic';
-    if (host.includes('soundcloud.com')) return 'soundcloud';
-    if (host.endsWith('bandcamp.com')) return 'bandcamp';
-    if (host.includes('beatport.com')) return 'beatport';
-    if (host.includes('audiomack.com')) return 'audiomack';
-    if (host.includes('idagio.com')) return 'idagio';
-    if (host.includes('anghami.com')) return 'anghami';
-    if (host.includes('last.fm')) return 'lastfm';
-    if (host.includes('shazam.com')) return 'shazam';
+    if (hostMatches(host, 'spotify.com') || host === 'spotify.link' || host === 'spotify.app.link' || host === 'spoti.fi') return 'spotify';
+    if (host === 'podcasts.apple.com') return 'applePodcasts';
+    if (host === 'pca.st' || hostMatches(host, 'pocketcasts.com') || host === 'castbox.fm' || host === 'overcast.fm') return 'pocketCasts';
+    if (hostMatches(host, 'apple.com') || host === 'apple.co' || host === 'itun.es') return 'appleMusic';
+    if (hostMatches(host, 'youtube.com') || host === 'youtu.be') return 'youtubeMusic';
+    if (hostMatches(host, 'tidal.com') || host === 'tidal.link') return 'tidal';
+    if (hostMatches(host, 'deezer.com') || host === 'dzr.page.link' || host === 'deezer.page.link' || host === 'link.deezer.com') return 'deezer';
+    if (hostMatches(host, 'qobuz.com')) return 'qobuz';
+    if (host.startsWith('music.amazon.') || (hostMatches(host, 'amazon.com') && path.includes('/music')) || /^amazon\.[a-z.]+$/.test(host) && path.includes('/music') || host === 'amzn.to' || host === 'a.co') return 'amazonMusic';
+    if (hostMatches(host, 'soundcloud.com')) return 'soundcloud';
+    if (hostMatches(host, 'bandcamp.com')) return 'bandcamp';
+    if (hostMatches(host, 'beatport.com')) return 'beatport';
+    if (hostMatches(host, 'audiomack.com')) return 'audiomack';
+    if (hostMatches(host, 'idagio.com')) return 'idagio';
+    if (hostMatches(host, 'anghami.com')) return 'anghami';
+    if (hostMatches(host, 'last.fm')) return 'lastfm';
+    if (hostMatches(host, 'shazam.com')) return 'shazam';
   } catch {
     return 'unknown';
   }
@@ -198,9 +230,9 @@ export function isSupportedMusicUrl(url) {
     if (host === 'songflip.link' || host.endsWith('.songflip.link') || host === 'songflip-web.web.app') {
       return false;
     }
-    if (host.includes('youtube.com')) {
+    if (hostMatches(host, 'youtube.com')) {
       const path = parsed.pathname.toLowerCase();
-      return path.startsWith('/watch') || path.startsWith('/shorts/') || path.startsWith('/playlist') || path.startsWith('/browse/');
+      return path.startsWith('/watch') || path.startsWith('/shorts/') || path.startsWith('/playlist') || path.startsWith('/browse/') || path.startsWith('/@') || path.startsWith('/channel/');
     }
     return SUPPORTED_DOMAIN_PATTERNS.some((pattern) => pattern.test(host));
   } catch {
@@ -319,11 +351,11 @@ export function buildSearchFallbackUrl(targetKey, title = '', artist = '', local
     case 'audiomack':
       return `https://audiomack.com/search?q=${q}`;
     case 'idagio':
-      return `https://app.idagio.com/search/${q}`;
+      return `https://app.idagio.com/search?q=${q}`;
     case 'anghami':
-      return `https://play.anghami.com/search/${q}`;
+      return `https://play.anghami.com/search?query=${q}`;
     case 'pocketCasts':
-      return `https://play.pocketcasts.com/search?q=${q}`;
+      return `https://play.pocketcasts.com/podcasts/search?q=${q}`;
     default:
       return `https://open.spotify.com/search/${q}`;
   }
@@ -371,7 +403,10 @@ export function toDesktopNativeUri(targetKey, webUrl) {
 export function getTargetUrlFromResult(resolved, targetKey, preferDesktopApp = false) {
   const meta = TARGET_PLATFORMS[targetKey] || TARGET_PLATFORMS.spotify;
   const links = resolved?.links || {};
-  const direct = links[meta.linkKey] || links[targetKey];
+  const isPodcast = Boolean(resolved?.isPodcast || resolved?.entityType === 'podcast');
+  const direct = (isPodcast && targetKey === 'appleMusic' && links.applePodcasts)
+    ? links.applePodcasts
+    : (links[meta.linkKey] || links[targetKey]);
   const webUrl = direct || buildSearchFallbackUrl(targetKey, resolved?.title, resolved?.artist);
   if (preferDesktopApp) {
     return toDesktopNativeUri(targetKey, webUrl);

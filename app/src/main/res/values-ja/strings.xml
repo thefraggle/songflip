@@ -446,4 +446,7 @@
     <string name="listen_search_manually">タイトルまたは歌詞で検索</string>
     <string name="playlist_btn_import_file">プレイリストファイルを読み込む (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">ヒント: プレイリストを .m3u8 または .csv ファイルとして書き出し、SongFlip に直接読み込んでください。</string>
+    <string name="settings_telemetry_title">匿名診断データ</string>
+    <string name="settings_telemetry_subtitle">匿名の利用統計を共有（曲のURL・アカウント・端末IDは含みません）</string>
+    <string name="listen_error_stub_unavailable">オープンソースのスタブビルドには音声認識は含まれていません。</string>
 </resources>

@@ -9,11 +9,8 @@ SongFlip uses a Zero-Auth architecture with no account registration, no login wa
 2. App Purpose & Target Audience:
 SongFlip is a universal music & podcast link converter and redirector across 14 streaming and podcast platforms. It solves the friction of receiving shared links from friends who use a different streaming service.
 
-3. In-App Purchases & Subscriptions (4 Attached Items):
-All 4 items are attached to this submission: SongFlip Pro Lifetime (non-consumable), SongFlip Pro Subscriptions (subscription group), SongFlip Pro (Annual), and SongFlip Pro (Monthly).
-- To view the native Paywall: Tap the "PRO" badge next to the "SongFlip" title on the Home Screen, OR open Settings (gear icon) -> "SongFlip PRO", OR toggle "Audiophile Quality Priority" in Settings.
-- All prices and subscription billing periods are loaded dynamically from StoreKit / App Store Connect via RevenueCatUI, and a "Restore Purchases" option is included.
-- Account Login / Demo Credentials: None required (demoAccountRequired = false).
+3. In-App Purchases & Subscriptions:
+All in-app purchase upsells and paywalls are intentionally disabled (`FlipCoordinator.purchasesEnabled = false`) for this free-first release; no StoreKit purchase flows or demo credentials are required (`demoAccountRequired = false`).
 
 4. External Services & Infrastructure Used:
 - Resolution & Playlist API: https://cache.songflip.link / https://songflip.link (Firebase Cloud Functions v2 in europe-west3 + Firestore cache) and public catalog metadata endpoints (iTunes Search, Deezer, Qobuz, TIDAL, SoundCloud, Songlink/Odesli).

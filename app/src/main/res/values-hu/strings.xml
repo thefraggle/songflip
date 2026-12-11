@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Keresés cím vagy dalszöveg alapján</string>
     <string name="playlist_btn_import_file">Lejátszási lista fájl importálása (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Tipp: Exportálja a lejátszási listát .m3u8 vagy .csv fájlként, és importálja közvetlenül a SongFlipbe.</string>
+    <string name="settings_telemetry_title">Névtelen diagnosztika</string>
+    <string name="settings_telemetry_subtitle">Névtelen használati statisztikák megosztása (dal-URL-ek, fiókok és eszközazonosítók nélkül)</string>
+    <string name="listen_error_stub_unavailable">A hangfelismerés nem része a nyílt forráskódú stub buildeknek.</string>
 </resources>

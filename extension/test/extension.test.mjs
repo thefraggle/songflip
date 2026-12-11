@@ -13,6 +13,7 @@ import {
   isPodcastUrl,
   isAudiobookUrl,
   toDesktopNativeUri,
+  getTargetUrlFromResult,
   buildSearchFallbackUrl,
   isSearchFallbackUrl,
   sanitizeCoverUrl,
@@ -310,4 +311,31 @@ test('v1.0.3: resolveMusicUrl attaches AbortSignal timeout and background/popup 
   const popupHtml = fs.readFileSync(path.join(EXT_DIR, 'popup.html'), 'utf8');
   assert.match(popupHtml, /type="text"[\s\S]*?id="url-input"/);
   assert.match(popupHtml, /id="btn-toggle-apps"[^>]*aria-expanded="false"/);
+});
+
+test('Audit Paket C: strict host matching, podcast applePodcasts target, search fallbacks, and audiobook guard', () => {
+  assert.equal(detectPlatformFromUrl('https://evil-spotify.com/track/123'), 'unknown');
+  assert.equal(detectPlatformFromUrl('https://podcasts.apple.com/us/podcast/test/id123'), 'applePodcasts');
+  assert.equal(isSupportedMusicUrl('https://spotify.app.link/abc123'), true);
+  assert.equal(isSupportedMusicUrl('https://www.youtube.com/@daftpunk'), true);
+
+  const podTarget = getTargetUrlFromResult(
+    {
+      isPodcast: true,
+      title: 'Episode',
+      artist: 'Show',
+      links: { applePodcasts: 'https://podcasts.apple.com/us/podcast/id123' }
+    },
+    'appleMusic',
+    false
+  );
+  assert.equal(podTarget, 'https://podcasts.apple.com/us/podcast/id123');
+
+  assert.equal(buildSearchFallbackUrl('idagio', 'Clair de Lune', 'Debussy'), 'https://app.idagio.com/search?q=Clair%20de%20Lune%20Debussy');
+  assert.equal(buildSearchFallbackUrl('anghami', 'Track', 'Artist'), 'https://play.anghami.com/search?query=Track%20Artist');
+  assert.equal(buildSearchFallbackUrl('pocketCasts', 'Show', ''), 'https://play.pocketcasts.com/podcasts/search?q=Show');
+
+  const backgroundJs = fs.readFileSync(path.join(EXT_DIR, 'background.js'), 'utf8');
+  assert.match(backgroundJs, /isAudiobookUrl\(/);
+  assert.match(backgroundJs, /isAudiobook/);
 });

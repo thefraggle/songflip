@@ -467,4 +467,7 @@
     <string name="listen_search_manually">Hledat podle názvu nebo textu</string>
     <string name="playlist_btn_import_file">Importovat soubor playlistu (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Tip: Exportujte playlist jako soubor .m3u8 nebo .csv a importujte jej přímo do SongFlip.</string>
+    <string name="settings_telemetry_title">Anonymní diagnostika</string>
+    <string name="settings_telemetry_subtitle">Sdílet anonymní statistiky používání (žádné URL skladeb, účty ani ID zařízení)</string>
+    <string name="listen_error_stub_unavailable">Rozpoznávání zvuku není součástí open-source stub sestavení.</string>
 </resources>

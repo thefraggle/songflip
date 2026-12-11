@@ -453,4 +453,7 @@
     <string name="listen_search_manually">शीर्षक या बोल से खोजें</string>
     <string name="playlist_btn_import_file">प्लेलिस्ट फ़ाइल आयात करें (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">सुझाव: प्लेलिस्ट को .m3u8 या .csv फ़ाइल के रूप में निर्यात करें और सीधे SongFlip में आयात करें।</string>
+    <string name="settings_telemetry_title">गुमनाम डायग्नोस्टिक्स</string>
+    <string name="settings_telemetry_subtitle">गुमनाम उपयोग आँकड़े साझा करें (कोई गीत URL, खाता या डिवाइस ID नहीं)</string>
+    <string name="listen_error_stub_unavailable">ओपन-सोर्स स्टब बिल्ड में ऑडियो पहचान शामिल नहीं है।</string>
 </resources>

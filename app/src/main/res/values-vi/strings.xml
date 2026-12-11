@@ -446,4 +446,7 @@
     <string name="listen_search_manually">Tìm theo tên bài hát hoặc lời</string>
     <string name="playlist_btn_import_file">Nhập tệp danh sách phát (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Mẹo: Xuất danh sách phát thành tệp .m3u8 hoặc .csv và nhập trực tiếp vào SongFlip.</string>
+    <string name="settings_telemetry_title">Chẩn đoán ẩn danh</string>
+    <string name="settings_telemetry_subtitle">Chia sẻ thống kê sử dụng ẩn danh (không có URL bài hát, tài khoản hay ID thiết bị)</string>
+    <string name="listen_error_stub_unavailable">Nhận dạng âm thanh không có trong bản dựng stub mã nguồn mở.</string>
 </resources>

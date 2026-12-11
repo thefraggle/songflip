@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Zoeken op titel of songtekst</string>
     <string name="playlist_btn_import_file">Afspeellijstbestand importeren (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Tip: Exporteer de afspeellijst als .m3u8- of .csv-bestand en importeer deze rechtstreeks in SongFlip.</string>
+    <string name="settings_telemetry_title">Anonieme diagnostiek</string>
+    <string name="settings_telemetry_subtitle">Anonieme gebruiksstatistieken delen (geen muziek-URL\'s, accounts of apparaat-ID\'s)</string>
+    <string name="listen_error_stub_unavailable">Audioherkenning is niet inbegrepen in open-source stub-builds.</string>
 </resources>

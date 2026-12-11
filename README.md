@@ -23,7 +23,7 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 - **📱 Multi-Player Discovery & Alternative Clients**: Detects installed players (including audiophile/FOSS clients like UAPP, BubbleUPnP, Musify, AntennaPod, Podcast Addict) with an optional "Ask every time" Quick Picker.
 - **🛡️ Smart Safeguards & Emergency Scrapers**: Strips video clutter (`[Official Video]`, `4K`) while protecting original studio versions from unwanted remixes, plus client-side fallback scrapers when third-party APIs rate-limit.
 - **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), and Material You themed icons.
-- **📜 Permanent History, Favorites & 34+ Languages**: Offline history with cover art, 1-tap favorites, WCAG AA accessible controls, 34+ in-app languages, and **100% zero-tracking privacy** (no accounts, no ads, no profiling).
+- **📜 Permanent History, Favorites & 30 Languages**: Offline history with cover art, 1-tap favorites, WCAG AA accessible controls, 30 in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
 
 ---
 
@@ -50,7 +50,9 @@ SongFlip is built as a modern **Kotlin Multiplatform (KMP)** project with a modu
 
 ## 👑 SongFlip PRO & Open Source Philosophy
 
-The **SongFlip client app (Android & iOS) is 100% open source (GPLv3)** and operates completely autonomously on your device. Its core 0-click redirect functionality will **always remain completely free, ad-free, and tracker-free**.
+The **SongFlip client app (Android & iOS) is 100% open source (GPLv3)** and operates autonomously on your device. Its core 0-click redirect functionality will **always remain completely free and ad-free**.
+
+> **Privacy & Diagnostics Transparency:** SongFlip has no user accounts, no ad SDKs, and no listening-habit profiling. Official builds include self-hosted, cookie-free Aptabase diagnostics (aggregate feature/error counters with an in-memory 1-hour random session ID; **no song URLs, titles, or device IDs**), which can be **disabled anytime in app settings** (`Anonymous diagnostics`) and remain completely inactive in unconfigured source builds. When a hosted backend is configured, `GET /resolve` and `POST /ingest` transmit the music URL over HTTPS to build the shared L2 link cache.
 
 For users who want the fastest possible performance, advanced playlist capabilities, or wish to support indie development, **SongFlip PRO** provides:
 
@@ -108,6 +110,7 @@ For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/S
 ```bash
 ./gradlew :shared:assembleSongFlipKitReleaseXCFramework
 ```
+*(Note: `FlipCoordinator.purchasesEnabled` in `iosApp/SongFlip/SongFlip/FlipCoordinator.swift` gates in-app purchase UI during the initial free-first iOS launch and defaults to `false` until IAP review approval.)*
 
 ### 4. Build & Test Commands
 
@@ -143,7 +146,7 @@ For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/S
 If you love SongFlip and want to support its privacy-first, open-source development:
 
 - **[Sponsor @thefraggle on GitHub](https://github.com/sponsors/thefraggle)**
-- Leave a review on Google Play or the App Store!
+- Leave a review on Google Play or join the [iOS TestFlight beta](https://testflight.apple.com/join/c2ceF8ZK)!
 
 ---
 

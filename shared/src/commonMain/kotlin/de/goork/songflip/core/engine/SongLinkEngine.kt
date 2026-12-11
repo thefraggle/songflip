@@ -683,6 +683,12 @@ class SongLinkEngine(
                 return l2SearchFallback
             }
 
+            val staleHit = cache.getStale(canonicalUrl, targetPlatformKey)
+            if (staleHit != null) {
+                SongFlipLogger.i("SongLinkEngine", "Serving stale offline fallback for $canonicalUrl")
+                return staleHit
+            }
+
             return ResolutionResult.Error("Could not resolve music link", errorReason = "no_match_found")
         } catch (e: Exception) {
             if (e is CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) {

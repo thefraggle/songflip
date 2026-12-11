@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Αναζήτηση με τίτλο ή στίχους</string>
     <string name="playlist_btn_import_file">Εισαγωγή αρχείου λίστας αναπαραγωγής (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Συμβουλή: Εξαγάγετε τη λίστα αναπαραγωγής ως αρχείο .m3u8 ή .csv και εισαγάγετέ την απευθείας στο SongFlip.</string>
+    <string name="settings_telemetry_title">Ανώνυμα διαγνωστικά</string>
+    <string name="settings_telemetry_subtitle">Κοινοποίηση ανώνυμων στατιστικών χρήσης (χωρίς URL τραγουδιών, λογαριασμούς ή ID συσκευής)</string>
+    <string name="listen_error_stub_unavailable">Η αναγνώριση ήχου δεν περιλαμβάνεται σε open-source stub builds.</string>
 </resources>

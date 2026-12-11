@@ -498,4 +498,7 @@
     <string name="shortcut_flip_clipboard_short">Flip Clipboard</string>
     <string name="shortcut_flip_clipboard_long">Flip music link from clipboard</string>
     <string name="clipboard_empty_toast">No music link found in clipboard.</string>
+    <string name="settings_telemetry_title">Anonymous diagnostics</string>
+    <string name="settings_telemetry_subtitle">Share anonymous usage stats (no song URLs, accounts, or device IDs)</string>
+    <string name="listen_error_stub_unavailable">Audio recognition is not included in open-source stub builds.</string>
 </resources>

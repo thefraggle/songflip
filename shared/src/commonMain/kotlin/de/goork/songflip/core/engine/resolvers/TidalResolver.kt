@@ -288,6 +288,10 @@ class TidalResolver(
                     lastRateLimitRetryAfter = retryAfter
                     continue
                 }
+                if (resp.status.value == 401 || resp.status.value == 403) {
+                    circuitBreaker.recordRateLimit(host, 300L)
+                    continue
+                }
                 if (resp.status.isSuccess()) {
                     val body = resp.bodyAsText()
                     if (body.isBlank()) continue

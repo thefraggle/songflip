@@ -136,7 +136,7 @@ object PromoBannerManager {
     ): String? = fetchPromoBannerRaw(endpointUrl, getCurrentTimeMillis(), forceRefresh)
 
     suspend fun fetchPromoBannerDirect(
-        endpointUrl: String = "https://songflip-web.web.app/api/promo-banner",
+        endpointUrl: String = "https://cache.songflip.link/promoBanner",
         currentTimeMs: Long = getCurrentTimeMillis(),
         forceRefresh: Boolean = false
     ): PromoBannerConfig? {

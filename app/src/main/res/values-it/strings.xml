@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Cerca per titolo o testo</string>
     <string name="playlist_btn_import_file">Importa file playlist (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Suggerimento: Esporta la playlist come file .m3u8 o .csv e importala direttamente in SongFlip.</string>
+    <string name="settings_telemetry_title">Diagnostica anonima</string>
+    <string name="settings_telemetry_subtitle">Condividi statistiche di utilizzo anonime (nessun URL di brani, account o ID dispositivo)</string>
+    <string name="listen_error_stub_unavailable">Il riconoscimento audio non è incluso nelle build stub open source.</string>
 </resources>

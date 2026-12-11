@@ -94,12 +94,19 @@ fun SearchBottomSheet(
 
     val listState = rememberLazyListState()
 
-    // Read clipboard for supported music URL
+    // Read clipboard for supported music URL only when autoClipboardDetect is enabled
     DisposableEffect(Unit) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-        val clipText = clipboard?.primaryClip?.getItemAt(0)?.text?.toString()?.trim()
-        if (!clipText.isNullOrBlank() && UrlUtils.isSupportedMusicOrAggregatorUrl(clipText)) {
-            clipboardMusicUrl = clipText
+        if (de.goork.songflip.data.SettingsRepository(context).autoClipboardDetect) {
+            try {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                val clip = clipboard?.primaryClip
+                val clipText = if (clip != null && clip.itemCount > 0) clip.getItemAt(0)?.text?.toString()?.trim() else null
+                if (!clipText.isNullOrBlank() && UrlUtils.isSupportedMusicOrAggregatorUrl(clipText)) {
+                    clipboardMusicUrl = clipText
+                }
+            } catch (t: Throwable) {
+                de.goork.songflip.core.util.SongFlipLogger.w("SearchBottomSheet", "Clipboard read skipped", t)
+            }
         }
         onDispose { }
     }

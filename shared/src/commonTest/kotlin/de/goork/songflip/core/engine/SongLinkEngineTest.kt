@@ -923,5 +923,35 @@ class SongLinkEngineTest {
             EngineConfig.configureBackend(cacheBaseUrl = prevBaseUrl, webBaseUrl = prevWebUrl)
         }
     }
+
+    @Test
+    fun `resolveTargetUrl falls back to stale L1 cache when offline or upstream fails`() = runTest {
+        val cache = LinkCache()
+        val canonical = "https://open.spotify.com/track/4u7EnebtmKWzUH433cf5Qv"
+        cache.put(
+            canonicalUrl = canonical,
+            targetPlatformKey = "appleMusic",
+            result = ResolutionResult.Success(
+                targetUrl = "https://music.apple.com/us/album/bohemian-rhapsody/1440806041?i=1440806768",
+                platform = "appleMusic",
+                title = "Bohemian Rhapsody",
+                artist = "Queen"
+            ),
+            currentTimeMs = 100L,
+            isHistory = true
+        )
+
+        val failingClient = HttpClient(MockEngine { _ ->
+            respond("", status = HttpStatusCode.InternalServerError)
+        })
+        val engine = SongLinkEngine(client = failingClient, cache = cache)
+        val result = engine.resolveTargetUrl(
+            inputUrl = canonical,
+            targetPlatformKey = "appleMusic"
+        )
+
+        assertTrue(result is ResolutionResult.Success, "Expected stale L1 hit on upstream failure, got $result")
+        assertEquals("https://music.apple.com/us/album/bohemian-rhapsody/1440806041?i=1440806768", result.targetUrl)
+    }
 }
 

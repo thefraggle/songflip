@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Søk etter tittel eller sangtekst</string>
     <string name="playlist_btn_import_file">Importer spillelistefil (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Tips: Eksporter spillelisten som en .m3u8- eller .csv-fil og importer den direkte i SongFlip.</string>
+    <string name="settings_telemetry_title">Anonym diagnostikk</string>
+    <string name="settings_telemetry_subtitle">Del anonym bruksstatistikk (ingen sang-URL-er, kontoer eller enhets-ID-er)</string>
+    <string name="listen_error_stub_unavailable">Lydgjenkjenning er ikke inkludert i åpen kildekode stub-bygg.</string>
 </resources>

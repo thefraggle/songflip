@@ -497,4 +497,7 @@
     <string name="shortcut_flip_clipboard_short">Zwischenablage</string>
     <string name="shortcut_flip_clipboard_long">Musik-Link aus Zwischenablage öffnen</string>
     <string name="clipboard_empty_toast">Kein Musik-Link in der Zwischenablage.</string>
+    <string name="settings_telemetry_title">Anonyme Diagnosedaten</string>
+    <string name="settings_telemetry_subtitle">Anonyme Nutzungsstatistiken teilen (keine Song-URLs, Konten oder Geräte-IDs)</string>
+    <string name="listen_error_stub_unavailable">Musikerkennung ist in Open-Source-Stub-Builds nicht enthalten.</string>
 </resources>

@@ -108,11 +108,23 @@ function setFormBusy(busy) {
 
 function formatSourceLabel(platformKey) {
   if (!platformKey || platformKey === 'unknown') return 'Music';
+  if (platformKey === 'applePodcasts') return 'Apple Podcasts';
+  if (platformKey === 'pocketCasts') return 'Pocket Casts';
   if (platformKey === 'lastfm') return 'Last.fm';
   if (platformKey === 'bandcamp') return 'Bandcamp';
   if (platformKey === 'beatport') return 'Beatport';
   if (platformKey === 'shazam') return 'Shazam';
   return TARGET_PLATFORMS[platformKey]?.name || platformKey;
+}
+
+async function openTabWithFallback(preferredUrl, webFallbackUrl) {
+  try {
+    await chrome.tabs.create({ url: preferredUrl });
+  } catch {
+    if (webFallbackUrl && webFallbackUrl !== preferredUrl) {
+      await chrome.tabs.create({ url: webFallbackUrl });
+    }
+  }
 }
 
 function showAppFunnel(kickerText = 'SongFlip Mobile App') {
@@ -207,7 +219,8 @@ function renderHistory(items) {
     openBtn.textContent = 'Open';
     openBtn.addEventListener('click', async () => {
       const dest = getTargetUrlFromResult(item, currentSettings.targetPlatform, currentSettings.preferDesktopApp);
-      await chrome.tabs.create({ url: dest });
+      const fallback = getTargetUrlFromResult(item, currentSettings.targetPlatform, false);
+      await openTabWithFallback(dest, fallback);
     });
 
     const copyBtn = document.createElement('button');
@@ -441,7 +454,8 @@ async function init() {
       currentCtaTarget,
       currentSettings.preferDesktopApp
     );
-    await chrome.tabs.create({ url: dest });
+    const fallback = getTargetUrlFromResult(currentResolved, currentCtaTarget, false);
+    await openTabWithFallback(dest, fallback);
   });
 
   elements.copyFlippageBtn.addEventListener('click', async () => {

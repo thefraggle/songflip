@@ -453,4 +453,7 @@
     <string name="listen_search_manually">البحث بالعنوان أو كلمات الأغنية</string>
     <string name="playlist_btn_import_file">استيراد ملف قائمة التشغيل (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">نصيحة: صدّر قائمة التشغيل كملف .m3u8 أو .csv واستوردها مباشرة إلى SongFlip.</string>
+    <string name="settings_telemetry_title">تشخيصات مجهولة المصدر</string>
+    <string name="settings_telemetry_subtitle">مشاركة إحصاءات استخدام مجهولة (بدون روابط أو حسابات أو معرّفات جهاز)</string>
+    <string name="listen_error_stub_unavailable">التعرف الصوتي غير متوفر في إصدارات المصدر المفتوح التجريبية.</string>
 </resources>

@@ -63,7 +63,7 @@ SongFlip uses a **zero-friction dual-mode setup** for Apple ShazamKit on Android
 
 ## 🌍 Adding or Updating Translations
 
-SongFlip supports 34+ languages!
+SongFlip supports 30 in-app languages!
 - **Android**: Add or update strings in `app/src/main/res/values-<lang>/strings.xml`.
 - **iOS**: Add or update entries in `iosApp/SongFlip/SongFlip/Localizable.xcstrings` (and keep `iosApp/SongFlip/SongFlipShareExtension/Localizable.xcstrings` in sync).
 

@@ -90,6 +90,10 @@ struct DefaultFlipAnalyticsAdapter: FlipAnalyticsPort {
             aptabaseHost = rawHost
         }
 
+        let sharedDefaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? .standard
+        let telemetryOptIn = sharedDefaults.object(forKey: "telemetry_enabled") as? Bool ?? true
+        AptabaseClient.shared.setEnabled(enabled: telemetryOptIn)
+
         AptabaseClient.shared.doInit(
             appKey: aptabaseKey,
             host: aptabaseHost,
@@ -144,18 +148,18 @@ final class FlipCoordinator {
     }
 
     private static func ensureBackendConfigured() {
-        if !EngineConfig.shared.backendCacheBaseUrl.isEmpty && !EngineConfig.shared.backendWebBaseUrl.isEmpty {
+        if !EngineConfig.shared.backendCacheBaseUrl.isEmpty || !EngineConfig.shared.backendWebBaseUrl.isEmpty {
             return
         }
         let info = Bundle.main.infoDictionary
-        let rawCache = (info?["BACKEND_CACHE_BASE_URL"] as? String)?
+        let rawCache = (info?["SONGFLIP_BACKEND_CACHE_URL"] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "\\/", with: "/") ?? ""
-        let rawWeb = (info?["BACKEND_WEB_BASE_URL"] as? String)?
+        let rawWeb = (info?["SONGFLIP_BACKEND_WEB_URL"] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "\\/", with: "/") ?? ""
-        let cacheUrl = rawCache.hasPrefix("https://") ? rawCache : "https://cache.songflip.link"
-        let webUrl = rawWeb.hasPrefix("https://") ? rawWeb : "https://songflip.link"
+        let cacheUrl = (rawCache.hasPrefix("https://") || rawCache.hasPrefix("http://")) && !rawCache.hasPrefix("$(") ? rawCache : ""
+        let webUrl = (rawWeb.hasPrefix("https://") || rawWeb.hasPrefix("http://")) && !rawWeb.hasPrefix("$(") ? rawWeb : ""
         EngineConfig.shared.configureBackend(cacheBaseUrl: cacheUrl, webBaseUrl: webUrl)
     }
 

@@ -74,6 +74,9 @@ class SongFlipApp : Application() {
             pInfo?.versionCode?.toString() ?: "10211"
         }
 
+        val settingsRepo = de.goork.songflip.data.SettingsRepository(this)
+        AptabaseClient.shared.setEnabled(settingsRepo.telemetryEnabled)
+
         // Suppress Aptabase telemetry in automated crawler / Firebase Test Lab environments (#134)
         if (!isAutomatedTestBot && BuildConfig.APTABASE_APP_KEY.isNotBlank() && BuildConfig.APTABASE_HOST.isNotBlank()) {
             AptabaseClient.shared.init(

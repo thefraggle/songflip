@@ -181,5 +181,30 @@ class AptabaseClientTest {
         assertEquals("", AptabaseClient.configuredHost)
         assertEquals(false, AptabaseClient.isInitialized)
     }
+
+    @Test
+    fun testTelemetryOptOutBlocksEventDispatch() = kotlinx.coroutines.test.runTest {
+        AptabaseClient.init(
+            appKey = "A-EU-1234567890",
+            host = "http://127.0.0.1:9999",
+            osName = "Android",
+            osVersion = "15",
+            locale = "en_US",
+            appVersion = "1.15.21",
+            appBuildNumber = "11523",
+            isDebug = false
+        )
+        assertTrue(AptabaseClient.isEnabled)
+
+        AptabaseClient.setEnabled(false)
+        assertEquals(false, AptabaseClient.isEnabled)
+        // Disabled telemetry must short-circuit immediately without network dispatch
+        val resultWhenDisabled = AptabaseClient.trackEventAwait("app_launched", mapOf("target" to "spotify"), timeoutMs = 50L)
+        assertEquals(false, resultWhenDisabled)
+
+        // Restore default enabled state for subsequent tests
+        AptabaseClient.setEnabled(true)
+        assertTrue(AptabaseClient.isEnabled)
+    }
 }
 

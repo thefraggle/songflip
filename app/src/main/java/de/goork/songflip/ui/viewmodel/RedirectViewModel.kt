@@ -292,7 +292,11 @@ class RedirectViewModel : ViewModel() {
 
         // Asynchronous cache lookup
         viewModelScope.launch(Dispatchers.IO) {
-            val isCached = SongLinkEngine.shared.cache.get(incomingUrl, targetPlatform) != null
+            val cleanIncoming = UrlUtils.extractCleanUrl(incomingUrl) ?: incomingUrl
+            val normalizedIncoming = UrlUtils.normalizeUrl(cleanIncoming)
+            val cachedEntry = SongLinkEngine.shared.cache.get(normalizedIncoming, targetPlatform)
+                ?: if (!hasNetwork) SongLinkEngine.shared.cache.getStale(normalizedIncoming, targetPlatform) else null
+            val isCached = cachedEntry != null
             if (!hasNetwork && !isCached) {
                 withContext(Dispatchers.Main) {
                     _uiState.value = RedirectUiState.OfflineWaiting(
@@ -354,7 +358,8 @@ class RedirectViewModel : ViewModel() {
                     is ResolutionResult.Success -> {
                         val feedback = formatLaunchFeedbackText(result, targetDisplayName)
                         settingsRepository?.incrementSuccessfulFlips()
-                        SongLinkEngine.shared.cache.markAsHistory(incomingUrl, targetPlatform)
+                        val cleanPodcastUrl = UrlUtils.extractCleanUrl(incomingUrl) ?: incomingUrl
+                        SongLinkEngine.shared.cache.markAsHistory(UrlUtils.normalizeUrl(cleanPodcastUrl), targetPlatform)
                         UrlUtils.extractCleanUrl(incomingUrl)?.let { clean ->
                             SongLinkEngine.shared.cache.markAsHistory(UrlUtils.normalizeUrl(clean), targetPlatform)
                         }
@@ -388,7 +393,8 @@ class RedirectViewModel : ViewModel() {
                             else -> "🎙️ ➔ $targetDisplayName"
                         }
                         settingsRepository?.incrementSuccessfulFlips()
-                        SongLinkEngine.shared.cache.markAsHistory(incomingUrl, targetPlatform)
+                        val cleanPodcastUrl = UrlUtils.extractCleanUrl(incomingUrl) ?: incomingUrl
+                        SongLinkEngine.shared.cache.markAsHistory(UrlUtils.normalizeUrl(cleanPodcastUrl), targetPlatform)
 
                         val sourcePlatformKey = UrlUtils.detectPlatform(incomingUrl)?.key ?: "unknown"
                         de.goork.songflip.core.analytics.AptabaseClient.shared.trackPodcastFlipped(

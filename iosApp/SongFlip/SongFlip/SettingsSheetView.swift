@@ -111,6 +111,16 @@ struct SettingsSheetView: View {
                     }
                     .tint(.green)
 
+                    Toggle(isOn: $settings.telemetryEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label(LocalizationManager.string(for: "settings_telemetry_title", lang: lang), systemImage: "chart.bar")
+                            Text(LocalizationManager.string(for: "settings_telemetry_subtitle", lang: lang))
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .tint(.green)
+
                     Toggle(isOn: $settings.askEveryTime) {
                         Label(LocalizationManager.string(for: "settings_ask_every_time_title", lang: lang), systemImage: "arrow.triangle.branch")
                     }

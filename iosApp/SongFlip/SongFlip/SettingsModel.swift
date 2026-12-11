@@ -200,6 +200,12 @@ class SettingsModel: ObservableObject {
     @Published var autoClipboardDetect: Bool {
         didSet { defaults.set(autoClipboardDetect, forKey: "auto_clipboard_detect") }
     }
+    @Published var telemetryEnabled: Bool {
+        didSet {
+            defaults.set(telemetryEnabled, forKey: "telemetry_enabled")
+            AptabaseClient.shared.setEnabled(enabled: telemetryEnabled)
+        }
+    }
     @Published var askEveryTime: Bool {
         didSet { defaults.set(askEveryTime, forKey: "ask_every_time") }
     }
@@ -240,6 +246,9 @@ class SettingsModel: ObservableObject {
             storage.set(validTarget, forKey: "target_platform")
         }
         self.autoClipboardDetect = storage.object(forKey: "auto_clipboard_detect") as? Bool ?? true
+        let initialTelemetry = storage.object(forKey: "telemetry_enabled") as? Bool ?? true
+        self.telemetryEnabled = initialTelemetry
+        AptabaseClient.shared.setEnabled(enabled: initialTelemetry)
         self.askEveryTime = storage.object(forKey: "ask_every_time") as? Bool ?? false
         self.audiophileMode = storage.object(forKey: "audiophile_mode") as? Bool ?? false
 

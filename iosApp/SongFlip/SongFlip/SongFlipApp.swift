@@ -146,6 +146,10 @@ struct SongFlipApp: App {
         }
         #endif
 
+        let sharedDefaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? .standard
+        let telemetryOptIn = sharedDefaults.object(forKey: "telemetry_enabled") as? Bool ?? true
+        AptabaseClient.shared.setEnabled(enabled: telemetryOptIn)
+
         if !isAutomatedTestBot {
             AptabaseClient.shared.doInit(
                 appKey: aptabaseKey,

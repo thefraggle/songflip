@@ -460,4 +460,7 @@
     <string name="listen_search_manually">Caută după titlu sau versuri</string>
     <string name="playlist_btn_import_file">Importă fișier playlist (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Sfat: Exportă playlistul ca fișier .m3u8 sau .csv și importă-l direct în SongFlip.</string>
+    <string name="settings_telemetry_title">Diagnosticare anonimă</string>
+    <string name="settings_telemetry_subtitle">Partajează statistici anonime de utilizare (fără URL-uri, conturi sau ID dispozitiv)</string>
+    <string name="listen_error_stub_unavailable">Recunoașterea audio nu este inclusă în versiunile stub open-source.</string>
 </resources>

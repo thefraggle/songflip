@@ -446,4 +446,7 @@
     <string name="listen_search_manually">依歌名或歌詞搜尋</string>
     <string name="playlist_btn_import_file">匯入播放清單檔案 (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">提示：將播放清單匯出為 .m3u8 或 .csv 檔案，再直接匯入 SongFlip。</string>
+    <string name="settings_telemetry_title">匿名診斷</string>
+    <string name="settings_telemetry_subtitle">分享匿名使用統計（不包含歌曲連結、帳號或裝置 ID）</string>
+    <string name="listen_error_stub_unavailable">開源 stub 建置中不包含音訊識別功能。</string>
 </resources>

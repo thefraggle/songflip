@@ -59,6 +59,13 @@ object AptabaseClient {
     private var host: String = ""
     @Volatile
     private var systemProps: SystemProps? = null
+    @Volatile
+    var isEnabled: Boolean = true
+        private set
+
+    fun setEnabled(enabled: Boolean) {
+        isEnabled = enabled
+    }
 
     private val sessionMutex = Mutex()
     @Volatile
@@ -124,6 +131,7 @@ object AptabaseClient {
         props: Map<String, String> = emptyMap(),
         timeoutMs: Long = 1500L
     ): Boolean {
+        if (!isEnabled) return false
         val key = appKey
         val h = host
         val sys = systemProps
@@ -167,6 +175,7 @@ object AptabaseClient {
     suspend fun trackEventAwait(eventName: String, props: Map<String, String>): Boolean = trackEventAwait(eventName, props, 1500L)
 
     fun trackEvent(eventName: String, props: Map<String, String> = emptyMap()) {
+        if (!isEnabled) return
         scope.launch {
             trackEventAwait(eventName, props)
         }

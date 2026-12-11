@@ -467,4 +467,7 @@
     <string name="listen_search_manually">Пошук за назвою або текстом</string>
     <string name="playlist_btn_import_file">Імпортувати файл плейлиста (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">Порада: експортуйте плейлист як файл .m3u8 або .csv та імпортуйте його безпосередньо в SongFlip.</string>
+    <string name="settings_telemetry_title">Анонімна діагностика</string>
+    <string name="settings_telemetry_subtitle">Ділитися анонімною статистикою (без URL треків, акаунтів та ID пристрою)</string>
+    <string name="listen_error_stub_unavailable">Розпізнавання музики не включено у open-source stub-збірки.</string>
 </resources>

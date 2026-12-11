@@ -5,7 +5,9 @@ import {
   TARGET_PLATFORMS,
   detectPlatformFromUrl,
   extractMusicUrl,
+  findHistoryMatch,
   getTargetUrlFromResult,
+  isAudiobookUrl,
   isPlaylistUrl,
   isSupportedMusicUrl,
   resolveMusicUrl
@@ -125,14 +127,40 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (message?.type === 'SAVE_HISTORY_ENTRY' && message.entry) {
     (async () => {
-      await saveHistoryEntry(message.entry);
-      sendResponse({ ok: true });
+      try {
+        await saveHistoryEntry(message.entry);
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: err?.message || 'Failed to save history' });
+      }
     })();
     return true;
   }
 
   return false;
 });
+
+async function getHistoryList() {
+  try {
+    const { recentHistory = [] } = await chrome.storage.local.get({ recentHistory: [] });
+    return Array.isArray(recentHistory) ? recentHistory : [];
+  } catch {
+    return [];
+  }
+}
+
+async function openTabWithFallback(preferredUrl, webFallbackUrl, tabId = null) {
+  const openFn = (url) => (tabId !== null ? chrome.tabs.update(tabId, { url }) : chrome.tabs.create({ url }));
+  try {
+    await openFn(preferredUrl);
+  } catch {
+    if (webFallbackUrl && webFallbackUrl !== preferredUrl) {
+      await openFn(webFallbackUrl);
+    }
+  }
+}
+
+const tabAutoRedirectGuard = new Map();
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const rawCandidate = info.linkUrl || info.selectionText || info.pageUrl || tab?.url || '';
@@ -143,7 +171,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     return;
   }
 
-  if (isPlaylistUrl(extractedUrl)) {
+  if (isPlaylistUrl(extractedUrl) || isAudiobookUrl(extractedUrl)) {
     await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
     await flashBadge('APP', '#3B82F6');
     return;
@@ -152,25 +180,29 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
     await flashBadge('...', '#334155');
     const settings = await getSettings();
-    const resolved = await resolveMusicUrl(extractedUrl);
+    const history = await getHistoryList();
+    let resolved = findHistoryMatch(history, extractedUrl);
+    if (!resolved) {
+      resolved = await resolveMusicUrl(extractedUrl);
+      if (resolved.isPlaylist || resolved.isAudiobook || resolved.status === 'audiobook_detected') {
+        await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
+        await flashBadge('APP', '#3B82F6');
+        return;
+      }
 
-    if (resolved.isPlaylist) {
-      await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
-      await flashBadge('APP', '#3B82F6');
-      return;
+      await saveHistoryEntry({
+        title: resolved.title,
+        artist: resolved.artist,
+        coverUrl: resolved.coverUrl,
+        sourcePlatform: resolved.sourcePlatform,
+        sourceUrl: extractedUrl,
+        isAlbum: Boolean(resolved.isAlbum),
+        isPodcast: Boolean(resolved.isPodcast),
+        smartUrl: resolved.smartUrl,
+        links: resolved.links,
+        timestamp: Date.now()
+      });
     }
-
-    await saveHistoryEntry({
-      title: resolved.title,
-      artist: resolved.artist,
-      coverUrl: resolved.coverUrl,
-      sourcePlatform: resolved.sourcePlatform,
-      isAlbum: Boolean(resolved.isAlbum),
-      isPodcast: Boolean(resolved.isPodcast),
-      smartUrl: resolved.smartUrl,
-      links: resolved.links,
-      timestamp: Date.now()
-    });
 
     if (info.menuItemId === MENU_OPEN_FLIPPAGE) {
       await chrome.tabs.create({ url: resolved.smartUrl });
@@ -183,7 +215,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       settings.targetPlatform,
       settings.preferDesktopApp
     );
-    await chrome.tabs.create({ url: destinationUrl });
+    const webFallbackUrl = getTargetUrlFromResult(resolved, settings.targetPlatform, false);
+    await openTabWithFallback(destinationUrl, webFallbackUrl);
     await flashBadge('✓', '#10B981');
   } catch {
     await flashBadge('ERR', '#EF4444');
@@ -234,11 +267,21 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (await wasRecentlyRedirected(candidateUrl)) {
     return;
   }
+  const tabGuard = tabAutoRedirectGuard.get(tabId);
+  if (tabGuard && tabGuard.url === candidateUrl && Date.now() - tabGuard.ts < 5000) {
+    return;
+  }
+  tabAutoRedirectGuard.set(tabId, { url: candidateUrl, ts: Date.now() });
 
   try {
     await markRecentlyRedirected(candidateUrl);
-    const resolved = await resolveMusicUrl(candidateUrl);
-    if (resolved.isPlaylist || resolved.isAudiobook) return;
+    const history = await getHistoryList();
+    let resolved = findHistoryMatch(history, candidateUrl);
+    const fromHistory = Boolean(resolved);
+    if (!resolved) {
+      resolved = await resolveMusicUrl(candidateUrl);
+    }
+    if (resolved.isPlaylist || resolved.isAudiobook || resolved.status === 'audiobook_detected') return;
 
     const preferredUrl = getTargetUrlFromResult(
       resolved,
@@ -246,22 +289,25 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       settings.preferDesktopApp
     );
     const webFallbackUrl = getTargetUrlFromResult(resolved, settings.targetPlatform, false);
-    const destinationUrl = /^https?:\/\//i.test(preferredUrl) ? preferredUrl : webFallbackUrl;
+    const destinationUrl = settings.preferDesktopApp ? preferredUrl : (/^https?:\/\//i.test(preferredUrl) ? preferredUrl : webFallbackUrl);
     if (!destinationUrl || destinationUrl === candidateUrl) return;
 
     await markRecentlyRedirected(destinationUrl);
-    await saveHistoryEntry({
-      title: resolved.title,
-      artist: resolved.artist,
-      coverUrl: resolved.coverUrl,
-      sourcePlatform: resolved.sourcePlatform,
-      isAlbum: Boolean(resolved.isAlbum),
-      isPodcast: Boolean(resolved.isPodcast),
-      smartUrl: resolved.smartUrl,
-      links: resolved.links,
-      timestamp: Date.now()
-    });
-    await chrome.tabs.update(tabId, { url: destinationUrl });
+    if (!fromHistory) {
+      await saveHistoryEntry({
+        title: resolved.title,
+        artist: resolved.artist,
+        coverUrl: resolved.coverUrl,
+        sourcePlatform: resolved.sourcePlatform,
+        sourceUrl: candidateUrl,
+        isAlbum: Boolean(resolved.isAlbum),
+        isPodcast: Boolean(resolved.isPodcast),
+        smartUrl: resolved.smartUrl,
+        links: resolved.links,
+        timestamp: Date.now()
+      });
+    }
+    await openTabWithFallback(destinationUrl, webFallbackUrl, tabId);
     await flashBadge('✓', '#10B981');
   } catch {
     // Keep original tab untouched on transient failure

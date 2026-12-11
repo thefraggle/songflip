@@ -11,6 +11,7 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 @Serializable
 data class SearchTrackResult(
@@ -197,7 +198,8 @@ class CatalogSearchEngine(
             val resp = client.get("https://api.deezer.com/search?q=$encoded&limit=$fetchLimit")
             if (resp.status.isSuccess()) {
                 val rawBody = resp.bodyAsText()
-                if (rawBody.contains("\"error\"")) {
+                val jsonObj = runCatching { json.parseToJsonElement(rawBody).jsonObject }.getOrNull()
+                if (jsonObj?.containsKey("error") == true) {
                     SongFlipLogger.w("CatalogSearchEngine", "Deezer search returned error payload")
                     return Result.failure(IllegalStateException("Deezer search rate-limited"))
                 }

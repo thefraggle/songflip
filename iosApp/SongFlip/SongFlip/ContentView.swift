@@ -856,13 +856,13 @@ struct ContentView: View {
             return
         }
 
-        // Check if pasteboard has web URLs or strings without triggering system paste notification when possible
-        guard UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs else {
+        // Check if pasteboard has a URL before reading string to avoid triggering iOS paste banners on plain text
+        guard UIPasteboard.general.hasURLs else {
             detectedClipboardUrl = nil
             return
         }
 
-        let rawClip = UIPasteboard.general.string ?? UIPasteboard.general.url?.absoluteString
+        let rawClip = UIPasteboard.general.url?.absoluteString ?? UIPasteboard.general.string
         guard let clip = rawClip, !clip.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return
         }

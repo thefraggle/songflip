@@ -584,6 +584,11 @@ object AcousticRecognizer {
         stopListening()
         val appCtx = context.applicationContext
 
+        if (!de.goork.songflip.BuildConfig.SHAZAMKIT_AVAILABLE) {
+            _state.value = AcousticRecognitionState.Error("listen_error_stub_unavailable")
+            return
+        }
+
         if (!NetworkUtils.isNetworkAvailable(appCtx) && !isPro) {
             _state.value = AcousticRecognitionState.Error("listen_error_offline")
             return

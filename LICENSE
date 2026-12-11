@@ -686,6 +686,7 @@ playback recognition, specifically:
 - RevenueCat Purchases SDK and RevenueCatUI
 - Google Play Billing Library (com.android.billingclient:billing)
 - Google Play In-App Review SDK (com.google.android.play:review)
+- Firebase App Check Play Integrity SDK (com.google.firebase:firebase-appcheck-playintegrity, com.google.android.play:integrity, and transitive Google Play Services client libraries)
 
 Permission is further granted to convey and distribute the resulting combined
 executables through digital distribution platforms (including the Google Play Store,

@@ -446,4 +446,7 @@
     <string name="listen_search_manually">ค้นหาด้วยชื่อเพลงหรือเนื้อเพลง</string>
     <string name="playlist_btn_import_file">นำเข้าไฟล์เพลย์ลิสต์ (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">เคล็ดลับ: ส่งออกเพลย์ลิสต์เป็นไฟล์ .m3u8 หรือ .csv แล้วนำเข้าสู่ SongFlip โดยตรง</string>
+    <string name="settings_telemetry_title">การวินิจฉัยแบบไม่ระบุตัวตน</string>
+    <string name="settings_telemetry_subtitle">แชร์สถิติการใช้งานแบบไม่ระบุตัวตน (ไม่มี URL เพลง บัญชี หรือรหัสอุปกรณ์)</string>
+    <string name="listen_error_stub_unavailable">การจดจำเสียงไม่รวมอยู่ในบิลด์แบบโอเพนซอร์ส</string>
 </resources>

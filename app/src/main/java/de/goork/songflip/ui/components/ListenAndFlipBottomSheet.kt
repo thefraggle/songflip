@@ -396,6 +396,7 @@ fun ListenAndFlipBottomSheet(
                             val errMsg = when (st.messageKey) {
                                 "listen_error_offline" -> stringResource(R.string.listen_error_offline)
                                 "listen_error_mic" -> stringResource(R.string.listen_permission_desc)
+                                "listen_error_stub_unavailable" -> stringResource(R.string.listen_error_stub_unavailable)
                                 else -> stringResource(R.string.listen_no_match_subtitle)
                             }
                             ErrorContent(

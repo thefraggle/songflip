@@ -520,8 +520,9 @@ struct SearchSheetView: View {
     @State private var searchTask: Task<Void, Never>? = nil
 
     private func checkClipboard() {
-        if UIPasteboard.general.hasStrings,
-           let clipString = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) {
+        guard settings.autoClipboardDetect else { return }
+        guard UIPasteboard.general.hasURLs else { return }
+        if let clipString = (UIPasteboard.general.url?.absoluteString ?? UIPasteboard.general.string)?.trimmingCharacters(in: .whitespacesAndNewlines) {
             if UrlUtils.shared.isSupportedMusicOrAggregatorUrl(url: clipString) {
                 clipboardMusicUrl = clipString
             }

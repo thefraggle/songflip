@@ -453,4 +453,7 @@
     <string name="listen_search_manually">Başlık veya şarkı sözüyle ara</string>
     <string name="playlist_btn_import_file">Çalma listesi dosyasını içe aktar (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">İpucu: Çalma listesini .m3u8 veya .csv dosyası olarak dışa aktarın ve doğrudan SongFlip\'e aktarın.</string>
+    <string name="settings_telemetry_title">Anonim tanılama</string>
+    <string name="settings_telemetry_subtitle">Anonim kullanım istatistiklerini paylaş (şarkı URL\'si, hesap veya cihaz kimliği yok)</string>
+    <string name="listen_error_stub_unavailable">Ses tanıma açık kaynak stub derlemelerinde yer almaz.</string>
 </resources>

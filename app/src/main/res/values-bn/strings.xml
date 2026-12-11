@@ -453,4 +453,7 @@
     <string name="listen_search_manually">শিরোনাম বা গানের কথা দিয়ে খুঁজুন</string>
     <string name="playlist_btn_import_file">প্লেলিস্ট ফাইল আমদানি করুন (M3U8/CSV)</string>
     <string name="playlist_error_unsupported_import_hint">টিপ: প্লেলিস্টটি .m3u8 বা .csv ফাইল হিসেবে রপ্তানি করে সরাসরি SongFlip-এ আমদানি করুন।</string>
+    <string name="settings_telemetry_title">বেনামী ডায়াগনস্টিক্স</string>
+    <string name="settings_telemetry_subtitle">বেনামী ব্যবহারের পরিসংখ্যান শেয়ার করুন (কোনো গানের URL, অ্যাকাউন্ট বা ডিভাইস ID নেই)</string>
+    <string name="listen_error_stub_unavailable">ওপেন-সোর্স স্টাব বিল্ডে অডিও শনাক্তকরণ অন্তর্ভুক্ত নয়।</string>
 </resources>

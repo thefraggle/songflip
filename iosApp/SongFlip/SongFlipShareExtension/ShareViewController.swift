@@ -520,6 +520,10 @@ class ShareViewController: UIViewController {
         }
         #endif
 
+        let sharedDefaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? .standard
+        let telemetryOptIn = sharedDefaults.object(forKey: "telemetry_enabled") as? Bool ?? true
+        AptabaseClient.shared.setEnabled(enabled: telemetryOptIn)
+
         AptabaseClient.shared.doInit(
             appKey: aptabaseKey,
             host: aptabaseHost,
