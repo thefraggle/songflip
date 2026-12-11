@@ -76,7 +76,7 @@
 
 ## [1.15.5] - 2026-11-19
 - **Link-Sicherheit & Weiterleitungsprüfung**: Host- und Weiterleitungsprüfungen für geteilte Musik-, Podcast-, Hörbuch- und Share-Extension-Links verschärft, sodass ausschließlich verifizierte HTTPS-Streaming-Ziele geöffnet werden.
-- **Abo-Status & Cache-Integrität**: Plattformübergreifende Pro-Status-Auswertung im gemeinsamen Kern vereinheitlicht sowie serverseitige Prüfungen für Link-Auflösung, Playlist-Konvertierung und Cache-Endpunkte gehärtet.
+- **Abo-Status & Cache-Integrität**: Plattformübergreifende Freischaltungs-Auswertung im gemeinsamen Kern vereinheitlicht sowie serverseitige Prüfungen für Link-Auflösung, Playlist-Konvertierung und Cache-Endpunkte gehärtet.
 - **Plattform-Zuverlässigkeit**: Mobile Flip-Orchestrierung und Metadaten-Extraktion gebündelt, um ein konsistentes Verhalten über Haupt-App, Share Extension und Kurzbefehle sicherzustellen.
 
 ## [1.15.4] - 2026-11-18
