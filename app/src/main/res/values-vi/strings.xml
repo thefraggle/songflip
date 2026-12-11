@@ -103,7 +103,7 @@
     <string name="btn_save">Lưu</string>
     <string name="settings_saved">Đã lưu cài đặt</string>
     <string name="share_received_toast">Đang xử lý liên kết âm nhạc được chia sẻ...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Đang chuyển hướng liên kết âm nhạc...</string>
     <string name="redirect_error_toast">Không thể chuyển hướng liên kết. Đang mở liên kết gốc.</string>
     <string name="redirect_search_fallback_toast">🔍 Không có kết quả khớp trực tiếp trên %1$s – đang mở tìm kiếm…</string>

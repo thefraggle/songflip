@@ -103,7 +103,7 @@
     <string name="btn_save">保存</string>
     <string name="settings_saved">設定を保存しました</string>
     <string name="share_received_toast">共有された音楽リンクを処理中...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">音楽リンクをリダイレクト中...</string>
     <string name="redirect_error_toast">リンクをリダイレクトできませんでした。元のリンクを開きます。</string>
     <string name="redirect_search_fallback_toast">🔍 %1$s で直接一致が見つかりません – 検索を開いています…</string>

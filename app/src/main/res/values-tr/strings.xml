@@ -103,7 +103,7 @@
     <string name="btn_save">Kaydet</string>
     <string name="settings_saved">Ayarlar kaydedildi</string>
     <string name="share_received_toast">Paylaşılan müzik bağlantısı işleniyor...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Müzik bağlantısı yönlendiriliyor...</string>
     <string name="redirect_error_toast">Bağlantı yönlendirilemedi. Orijinal bağlantı açılıyor.</string>
     <string name="redirect_search_fallback_toast">🔍 %1$s üzerinde doğrudan eşleşme yok – arama açılıyor…</string>

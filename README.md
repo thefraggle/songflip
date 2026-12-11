@@ -158,4 +158,4 @@ This project's source code is licensed under the **[GNU General Public License v
 - **Copyleft Requirement**: Any distributed modifications or derivative works must also be licensed under the GNU GPLv3 with full source code made available.
 - **Trademarks & Brand Assets**: Pursuant to GPLv3 Section 7(e), the **"SongFlip"** name, logos, app icons, package IDs (`de.goork.songflip`), and promotional store graphics (`docs/assets/store/`) are **not** licensed under the GPLv3 (*All Rights Reserved*). Redistributed forks must be rebranded with their own name and icons — see **[TRADEMARK.md](TRADEMARK.md)** for full details.
 
-© 2026 Daniel Notthoff ([notthoff.org](https://notthoff.org))
+© 2026 Daniel Notthoff ([goork.de](https://goork.de))

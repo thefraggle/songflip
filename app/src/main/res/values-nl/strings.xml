@@ -103,7 +103,7 @@
     <string name="btn_save">Opslaan</string>
     <string name="settings_saved">Instellingen opgeslagen</string>
     <string name="share_received_toast">Gedeelde muzieklink verwerken...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Muzieklink omleiden...</string>
     <string name="redirect_error_toast">Kon link niet omleiden. Oorspronkelijke link wordt geopend.</string>
     <string name="redirect_search_fallback_toast">🔍 Geen directe overeenkomst op %1$s – zoeken openen…</string>

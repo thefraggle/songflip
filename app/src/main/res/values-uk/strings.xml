@@ -103,7 +103,7 @@
     <string name="btn_save">Зберегти</string>
     <string name="settings_saved">Налаштування збережено</string>
     <string name="share_received_toast">Обробка надісланого музичного посилання...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Перенаправлення музичного посилання...</string>
     <string name="redirect_error_toast">Не вдалося перенаправити посилання. Відкриваємо оригінал.</string>
     <string name="redirect_search_fallback_toast">🔍 Прямого збігу на %1$s не знайдено – відкриваємо пошук…</string>

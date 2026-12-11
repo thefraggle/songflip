@@ -103,7 +103,7 @@
     <string name="btn_save">Gem</string>
     <string name="settings_saved">Indstillinger gemt</string>
     <string name="share_received_toast">Behandler delt musiklink...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Omdirigerer musiklink...</string>
     <string name="redirect_error_toast">Kunne ikke omdirigere link. Åbner oprindeligt link.</string>
     <string name="redirect_search_fallback_toast">🔍 Intet direkte match på %1$s – åbner søgning…</string>

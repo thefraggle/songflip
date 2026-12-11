@@ -50,7 +50,7 @@ fun FooterSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
             modifier = Modifier.clickable {
-                LegalLinks.open(context, "https://notthoff.org")
+                LegalLinks.open(context, "https://goork.de")
             }
         )
         Spacer(modifier = Modifier.height(2.dp))

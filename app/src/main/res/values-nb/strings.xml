@@ -103,7 +103,7 @@
     <string name="btn_save">Lagre</string>
     <string name="settings_saved">Innstillinger lagret</string>
     <string name="share_received_toast">Behandler delt musikklenke...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Omdirigerer musikklenke...</string>
     <string name="redirect_error_toast">Kunne ikke omdirigere lenke. Åpner originallenke.</string>
     <string name="redirect_search_fallback_toast">🔍 Ingen direkte treff på %1$s – åpner søk…</string>

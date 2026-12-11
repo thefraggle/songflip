@@ -197,14 +197,16 @@ class AptabaseClientTest {
         assertTrue(AptabaseClient.isEnabled)
 
         AptabaseClient.setEnabled(false)
-        assertEquals(false, AptabaseClient.isEnabled)
-        // Disabled telemetry must short-circuit immediately without network dispatch
-        val resultWhenDisabled = AptabaseClient.trackEventAwait("app_launched", mapOf("target" to "spotify"), timeoutMs = 50L)
-        assertEquals(false, resultWhenDisabled)
-
-        // Restore default enabled state for subsequent tests
-        AptabaseClient.setEnabled(true)
-        assertTrue(AptabaseClient.isEnabled)
+        try {
+            assertEquals(false, AptabaseClient.isEnabled)
+            // Disabled telemetry must short-circuit immediately without network dispatch
+            val resultWhenDisabled = AptabaseClient.trackEventAwait("app_launched", mapOf("target" to "spotify"), timeoutMs = 50L)
+            assertEquals(false, resultWhenDisabled)
+        } finally {
+            // Restore default enabled state for subsequent tests
+            AptabaseClient.setEnabled(true)
+            assertTrue(AptabaseClient.isEnabled)
+        }
     }
 }
 

@@ -103,7 +103,7 @@
     <string name="btn_save">Enregistrer</string>
     <string name="settings_saved">Paramètres enregistrés</string>
     <string name="share_received_toast">Traitement du lien musical partagé...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">Redirection du lien musical...</string>
     <string name="redirect_error_toast">Impossible de rediriger le lien. Ouverture du lien d\'origine.</string>
     <string name="redirect_search_fallback_toast">🔍 Aucune correspondance directe sur %1$s – ouverture de la recherche…</string>

@@ -108,7 +108,7 @@
     <string name="btn_save">บันทึก</string>
     <string name="settings_saved">บันทึกการตั้งค่าแล้ว</string>
     <string name="share_received_toast">กำลังประมวลผลลิงก์เพลงที่แชร์...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="legal_privacy">นโยบายความเป็นส่วนตัว</string>
     <string name="legal_imprint">ข้อมูลทางกฎหมาย</string>
     <string name="legal_terms">ข้อกำหนดการให้บริการ</string>

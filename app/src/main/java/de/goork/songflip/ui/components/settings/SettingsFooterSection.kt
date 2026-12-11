@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import de.goork.songflip.R
 import de.goork.songflip.data.LegalLinks
 
-private const val URL_NOTTHOFF = "https://notthoff.org"
+private const val URL_GOORK = "https://goork.de"
 
 /**
  * Footer section for version, author copyright and legal links (#241).
@@ -54,7 +54,7 @@ fun SettingsFooterSection() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
             modifier = Modifier.clickable {
-                LegalLinks.open(context, URL_NOTTHOFF)
+                LegalLinks.open(context, URL_GOORK)
             }
         )
         Spacer(modifier = Modifier.height(2.dp))

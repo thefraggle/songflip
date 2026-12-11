@@ -103,7 +103,7 @@
     <string name="btn_save">सहेजें</string>
     <string name="settings_saved">सेटिंग्स सहेजी गईं</string>
     <string name="share_received_toast">साझा किए गए संगीत लिंक को प्रोसेस किया जा रहा है...</string>
-    <string name="copyright_text">© 2026 Daniel Notthoff • notthoff.org</string>
+    <string name="copyright_text">© 2026 Daniel Notthoff • goork.de</string>
     <string name="redirecting_toast">संगीत लिंक रीडायरेक्ट किया जा रहा है...</string>
     <string name="redirect_error_toast">लिंक रीडायरेक्ट नहीं किया जा सका। मूल लिंक खोला जा रहा है।</string>
     <string name="redirect_search_fallback_toast">🔍 %1$s पर कोई सीधा मिलान नहीं – खोज खुल रही है…</string>
