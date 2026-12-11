@@ -5,6 +5,7 @@
 REVENUECAT_PUBLIC_KEY = 
 APTABASE_APP_KEY = 
 APTABASE_HOST = https:/$()/api.aptabase.com
+IOS_PURCHASES_ENABLED = YES
 
 OTHER_LDFLAGS = $(inherited) -lsqlite3
 

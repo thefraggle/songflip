@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v[0-9]*'
+      - 'ios-v[0-9]*'
       - '[0-9]*'
   workflow_dispatch:
     inputs:
@@ -23,6 +24,11 @@ on:
         type: string
       cancel_active_review:
         description: 'Cancel active WAITING_FOR_REVIEW submission before syncing version, build & review notes'
+        required: false
+        default: false
+        type: boolean
+      free_first_no_iap:
+        description: 'Disable IAPs, Paywall & Promo Codes (only for free-first App Store Review binaries)'
         required: false
         default: false
         type: boolean
@@ -159,10 +165,15 @@ jobs:
           APTABASE_HOST: ${{ secrets.APTABASE_HOST }}
           SONGFLIP_BACKEND_CACHE_URL: ${{ secrets.SONGFLIP_BACKEND_CACHE_URL }}
           SONGFLIP_BACKEND_WEB_URL: ${{ secrets.SONGFLIP_BACKEND_WEB_URL }}
+          FREE_FIRST_NO_IAP: ${{ inputs.free_first_no_iap && 'true' || 'false' }}
         run: |
           if [ "$HAVE_SIGNING" = "true" ] && [ -z "$REVENUECAT_PUBLIC_KEY" ]; then
             echo "::error::REVENUECAT_PUBLIC_KEY (or REVENUECAT_APPLE_KEY) secret is missing for signed App Store build!"
             exit 1
+          fi
+          PURCHASES_FLAG="YES"
+          if [ "$FREE_FIRST_NO_IAP" = "true" ]; then
+            PURCHASES_FLAG="NO"
           fi
           if [ -n "$REVENUECAT_PUBLIC_KEY" ] || [ -n "$APTABASE_APP_KEY" ] || [ -n "$SONGFLIP_BACKEND_CACHE_URL" ] || [ -n "$SONGFLIP_BACKEND_WEB_URL" ]; then
             echo "Generating iosApp/SongFlip/Config.xcconfig from repository secrets..."
@@ -176,6 +187,12 @@ jobs:
           APTABASE_HOST = ${ESCAPED_HOST}
           SONGFLIP_BACKEND_CACHE_URL = ${ESCAPED_CACHE:-}
           SONGFLIP_BACKEND_WEB_URL = ${ESCAPED_WEB:-}
+          IOS_PURCHASES_ENABLED = ${PURCHASES_FLAG}
+          EOF
+          elif [ "$PURCHASES_FLAG" = "NO" ]; then
+            echo "Generating iosApp/SongFlip/Config.xcconfig with IOS_PURCHASES_ENABLED=NO..."
+            cat << EOF > iosApp/SongFlip/Config.xcconfig
+          IOS_PURCHASES_ENABLED = NO
           EOF
           else
             echo "ℹ️ No production secrets configured; building in open-source stub mode."
@@ -377,8 +394,9 @@ jobs:
             echo "Skipping TestFlight notes: ASC_KEY_ID not configured"
             exit 0
           fi
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          if [ -z "$TAG_VERSION" ]; then
+          RAW_VER="${GITHUB_REF_NAME#ios-}"
+          TAG_VERSION="${RAW_VER#v}"
+          if ! echo "$TAG_VERSION" | grep -qE '^[0-9]+\.[0-9]+'; then
             TAG_VERSION=$(grep -m1 'MARKETING_VERSION =' iosApp/SongFlip/SongFlip.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//;s/ //g')
           fi
           BUILD_NUMBER="${EFFECTIVE_BUILD_NUMBER:-$(grep -m1 'CURRENT_PROJECT_VERSION =' iosApp/SongFlip/SongFlip.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//;s/ //g')}"

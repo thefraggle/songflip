@@ -12,6 +12,8 @@
 	<string>$(SONGFLIP_BACKEND_CACHE_URL)</string>
 	<key>SONGFLIP_BACKEND_WEB_URL</key>
 	<string>$(SONGFLIP_BACKEND_WEB_URL)</string>
+	<key>IOS_PURCHASES_ENABLED</key>
+	<string>$(IOS_PURCHASES_ENABLED)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

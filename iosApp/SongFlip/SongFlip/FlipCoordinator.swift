@@ -130,8 +130,16 @@ struct FlipExecutionOutcome {
 
 final class FlipCoordinator {
     static let shared = FlipCoordinator()
-    // shortcut: free-first App Store launch without IAPs; set true once 1.15.19 is approved
-    static let purchasesEnabled: Bool = false
+    // Controlled via Info.plist / Config.xcconfig (IOS_PURCHASES_ENABLED, default YES; set NO via build-ios.yml free_first_no_iap)
+    static var purchasesEnabled: Bool {
+        let raw = (Bundle.main.infoDictionary?["IOS_PURCHASES_ENABLED"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased() ?? "yes"
+        if raw == "no" || raw == "false" || raw == "0" {
+            return false
+        }
+        return true
+    }
 
     private let engine: FlipEnginePort
     private let defaults: UserDefaults

@@ -155,12 +155,13 @@ def extract_changelog_for_version(version=None, filepath="CHANGELOG.md"):
     content = open(changelog_path, "r", encoding="utf-8").read()
 
     if version and version != "latest":
-        clean_v = version.lstrip('v').strip()
-        pattern = r'## \[' + re.escape(clean_v) + r'\].*?\n(.*?)(?=\n## \[|\Z)'
-        match = re.search(pattern, content, re.DOTALL)
-        if match:
-            return clean_markdown_notes(match.group(1).strip())
-        return None
+        clean_v = re.sub(r'^(?:ios-)?v?', '', version.strip())
+        if re.match(r'^\d+\.\d+', clean_v):
+            pattern = r'## \[' + re.escape(clean_v) + r'\].*?\n(.*?)(?=\n## \[|\Z)'
+            match = re.search(pattern, content, re.DOTALL)
+            if match:
+                return clean_markdown_notes(match.group(1).strip())
+            return None
 
     match = re.search(r"## \[.*?\][^\n]*\n(.*?)(?=\n## \[|\Z)", content, re.DOTALL)
     if match:
