@@ -1,3 +1,3 @@
-- Local-First Offline-Cache: Greift offline auf gespeicherte Treffer zurück, inklusive präziserem Diakritika-Abgleich und schnellerer paralleler Katalogsuche.
-- Barrierefreiheit & UI-Feinschliff: Verbesserte Kontraste, Unterstützung für reduzierte Bewegung, stabiler Status bei Bildschirmrotation und ergänzte Übersetzungen.
-- Ökosystem-Härtung: Extension v1.0.3 mit erweiterter Link-Erkennung, Video-Playlist-Paginierung bis 200 Titel und robusterem Offline-Handling im Web.
+- Offline-Cache & Datenschutz: Bereits konvertierte Links öffnen zuverlässig offline (auch mit Tracking-Parametern), die Zwischenablage-Prüfung beachtet strikt deine Einstellung und anonyme Diagnosedaten lassen sich jederzeit abschalten.
+- Server-Cache & Teilen-Seiten: Direkte Vektor-QR-Codes ohne Drittanbieter-Anfragen sowie robusteres Podcast- und Cache-Handling.
+- Desktop-Erweiterung v1.0.4: Zuverlässiger Protokoll-Fallback, lokaler Verlaufsabgleich und Hörbuch-Schutz.

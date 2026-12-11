@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.15.22] - 2026-12-11
+- **Reliable Offline Cache & Privacy Controls**: Connected retained local cache fallback directly into live link resolution and normalized incoming tracking parameters so previously converted links open offline, gated clipboard detection strictly behind user preferences, and added an in-app opt-out toggle for anonymous diagnostics.
+- **Server Cache Integrity & Inline QR Sharing**: Rendered share-page QR codes as inline vector graphics with zero third-party requests, hardened share-page healing against orphan entries, prevented failed podcast lookups from caching placeholder results, and added subnet hashing and rate limits across share and embed endpoints.
+- **Desktop Browser Extension (v1.0.4) & Open-Source Build Isolation**: Added desktop custom-protocol launch fallbacks, audiobook context-menu guards, local history lookup before network calls, strict domain boundary matching, and isolated unconfigured open-source client builds from hosted cloud endpoints.
+
 ## [1.15.21] - 2026-12-09
 - **Local-First Offline Cache & Resolver Hardening**: Added stale local cache fallback during offline errors, refined international diacritic and single-word matching, guarded playlist file imports against UTF-8 BOM and title false-positives, and capped parallel catalog lookups with per-request timeouts.
 - **Mobile Accessibility, UI & Localization Sync**: Improved contrast and reduced-motion support across mobile sheets, fixed modal state preservation across rotations, synced missing localization keys across all supported languages, and prevented premature Pro upsells when store purchases are disabled.

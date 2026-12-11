@@ -1,2 +1,3 @@
-- Zuverlässiger Kaltstart & Folgetitel-Wechsel in Tidal: Tidal-Aufrufe nutzen nun direkte kanonische Track-, Album- und Künstler-Links ohne Fenster-Reset oder Fokus-Unterbrechung, sodass Songs sowohl beim frischen App-Start als auch bei laufender Wiedergabe sofort beim ersten Tippen öffnen.
-- Regionale Verfügbarkeitsprüfung für Tidal: Länderbezogene Katalogprüfung ergänzt, damit regional gesperrte Versionen automatisch durch abspielbare Titel ersetzt werden.
+- Offline-Cache & Datenschutz: Bereits konvertierte Links öffnen zuverlässig offline (auch mit Tracking-Parametern), die Zwischenablage-Prüfung beachtet strikt deine Einstellung und anonyme Diagnosedaten lassen sich jederzeit abschalten.
+- Server-Cache & Teilen-Seiten: Direkte Vektor-QR-Codes ohne Drittanbieter-Anfragen sowie robusteres Podcast- und Cache-Handling.
+- Desktop-Erweiterung v1.0.4: Zuverlässiger Protokoll-Fallback, lokaler Verlaufsabgleich und Hörbuch-Schutz.

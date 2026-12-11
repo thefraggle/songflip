@@ -1,5 +1,10 @@
 # Changelog (Deutsch)
 
+## [1.15.22] - 2026-12-11
+- **Zuverlässiger Offline-Cache & Datenschutz-Steuerung**: Lokalen Offline-Cache-Fallback direkt in die Live-Auflösung eingebunden und eingehende Tracking-Parameter normalisiert, Zwischenablage-Erkennung strikt an die Nutzereinstellung gekoppelt sowie einen Schalter zum Abschalten anonymer Diagnosedaten ergänzt.
+- **Server-Cache-Integrität & Inline-QR-Codes**: QR-Codes auf Teilen-Seiten als direkte Vektorgrafik ohne Drittanbieter-Anfragen eingebettet, Selbstheilung gegen verwaiste Einträge gehärtet, Platzhalter-Caching bei fehlgeschlagenen Podcast-Abfragen verhindert sowie Subnetz-Hashing und Rate-Limits ergänzt.
+- **Desktop-Browser-Erweiterung (v1.0.4) & Open-Source-Isolation**: Fallback beim Start lokaler Desktop-Protokolle, Hörbuch-Schutz im Kontextmenü, lokalen Verlaufsabgleich vor Netzwerkanfragen, strikte Domain-Prüfung sowie saubere Entkopplung unkonfigurierter Open-Source-Builds ergänzt.
+
 ## [1.15.21] - 2026-12-09
 - **Local-First Offline-Cache & Resolver-Härtung**: Offline-Fallback auf den lokalen Cache ergänzt, internationale Diakritika- und Einzelwort-Erkennung verfeinert, Playlist-Dateiimporte vor UTF-8-BOM und Titeltrennungs-Fehlern geschützt sowie parallele Katalogabfragen mit Timeouts abgesichert.
 - **Mobile Barrierefreiheit, UI & Übersetzungen**: Kontrast und „Bewegung reduzieren“-Unterstützung in mobilen Dialogen verbessert, Eingabestatus über Drehungen hinweg erhalten, fehlende Übersetzungen synchronisiert und unerwünschte Kaufhinweise bei deaktivierten Store-Käufen unterbunden.

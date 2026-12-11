@@ -19,5 +19,5 @@ node --test extension/test/extension.test.mjs
 python3 scripts/build_extension.py
 ```
 Packaged ZIPs are written to `extension/dist/` (gitignored):
-- `extension/dist/songflip-chrome-v1.0.3.zip`
-- `extension/dist/songflip-firefox-v1.0.3.zip`
+- `extension/dist/songflip-chrome-v1.0.4.zip`
+- `extension/dist/songflip-firefox-v1.0.4.zip`

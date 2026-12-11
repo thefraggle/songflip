@@ -183,7 +183,7 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
 
   for (const file of ['manifest.json', 'manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
-    assert.equal(manifest.version, '1.0.3');
+    assert.equal(manifest.version, '1.0.4');
     assert.ok(manifest.description.length > 20 && manifest.description.length <= 132);
     assert.equal(bannedBrandPattern.test(manifest.description), false, `${file} description contains brand keyword spam`);
   }

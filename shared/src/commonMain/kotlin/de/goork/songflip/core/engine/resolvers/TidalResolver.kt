@@ -74,6 +74,7 @@ class TidalResolver(
     private val tokenProvider: () -> String = { DynamicTokenRegistry.getTidalToken() },
     private val bearerTokenProvider: () -> String? = { DynamicTokenRegistry.getTidalBearerToken() }
 ) : PlatformResolver {
+    private val unauthorizedHosts = mutableSetOf<String>()
 
     override val platform: MusicPlatform = MusicPlatform.TIDAL
 
@@ -270,6 +271,7 @@ class TidalResolver(
 
         for (baseUrl in searchBaseUrls) {
             val host = if (baseUrl.contains("listen.tidal.com")) "listen.tidal.com" else "api.tidal.com"
+            if (host in unauthorizedHosts) continue
             if (!circuitBreaker.canExecute(host)) {
                 anyRateLimited = true
                 lastRateLimitRetryAfter = circuitBreaker.getCooldownRemainingSeconds(host)
@@ -289,7 +291,7 @@ class TidalResolver(
                     continue
                 }
                 if (resp.status.value == 401 || resp.status.value == 403) {
-                    circuitBreaker.recordRateLimit(host, 300L)
+                    unauthorizedHosts.add(host)
                     continue
                 }
                 if (resp.status.isSuccess()) {

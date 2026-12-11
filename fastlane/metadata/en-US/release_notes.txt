@@ -1,2 +1,3 @@
-- Reliable Cold & Consecutive Tidal Playback: Refined Tidal launch links to direct canonical track, album, and artist URLs without window-reset flags or focus interruptions so songs open on the first tap whether Tidal is starting fresh or already running in the background.
-- Regional Tidal Stream Verification: Added country-aware catalog availability checks when resolving Tidal tracks so region-restricted editions are automatically replaced with streamable versions.
+- Offline Cache & Privacy Controls: Previously converted links now open reliably offline even with tracking parameters, clipboard checks strictly respect your preference, and anonymous diagnostics can be toggled off anytime in settings.
+- Server Cache & Share Pages: Inline vector QR codes with zero third-party requests and cleaner podcast and cache recovery.
+- Desktop Extension v1.0.4: Desktop protocol launch fallback, local history lookup, and audiobook guards.

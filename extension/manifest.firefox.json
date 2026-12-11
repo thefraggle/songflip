@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SongFlip: Music Link Redirector & Converter",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Open shared music, album, and podcast links in your preferred streaming player or copy a universal share link in one click.",
   "icons": {
     "16": "icons/icon-16.png",

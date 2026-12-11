@@ -1,3 +1,3 @@
-- Local-First Offline Cache: Falls back cleanly to your cached track links when offline, with improved diacritic matching and faster parallel catalog lookups.
-- Mobile Accessibility & UI Polish: Better contrast, reduced-motion support, state preservation on rotation, and synced translations across all languages.
-- Ecosystem Hardening: Extension v1.0.3 with broader link coverage, 200-track video playlist pagination, and stronger web converter offline handling.
+- Offline Cache & Privacy Controls: Previously converted links now open reliably offline even with tracking parameters, clipboard checks strictly respect your preference, and anonymous diagnostics can be toggled off anytime in settings.
+- Server Cache & Share Pages: Inline vector QR codes with zero third-party requests and cleaner podcast and cache recovery.
+- Desktop Extension v1.0.4: Desktop protocol launch fallback, local history lookup, and audiobook guards.
