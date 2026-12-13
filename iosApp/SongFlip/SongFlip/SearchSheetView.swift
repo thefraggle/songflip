@@ -119,8 +119,8 @@ struct SearchSheetView: View {
                                 .fontWeight(.bold)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(Color.green.opacity(0.18))
-                                .foregroundColor(.green)
+                                .background(SongFlipTheme.emerald.opacity(0.18))
+                                .foregroundColor(SongFlipTheme.emerald)
                                 .cornerRadius(6)
                         }
 

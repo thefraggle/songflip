@@ -501,4 +501,6 @@
     <string name="settings_telemetry_title">Anonymous diagnostics</string>
     <string name="settings_telemetry_subtitle">Share anonymous usage stats (no song URLs, accounts, or device IDs)</string>
     <string name="listen_error_stub_unavailable">Audio recognition is not included in open-source stub builds.</string>
+    <string name="recent_songs">RECENT SONGS</string>
+    <string name="show_all">Show all</string>
 </resources>

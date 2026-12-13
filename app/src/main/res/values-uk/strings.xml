@@ -470,4 +470,6 @@
     <string name="settings_telemetry_title">Анонімна діагностика</string>
     <string name="settings_telemetry_subtitle">Ділитися анонімною статистикою (без URL треків, акаунтів та ID пристрою)</string>
     <string name="listen_error_stub_unavailable">Розпізнавання музики не включено у open-source stub-збірки.</string>
+    <string name="recent_songs">НЕЩОДАВНІ ТРЕКИ</string>
+    <string name="show_all">Показати всі</string>
 </resources>

@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">गुमनाम डायग्नोस्टिक्स</string>
     <string name="settings_telemetry_subtitle">गुमनाम उपयोग आँकड़े साझा करें (कोई गीत URL, खाता या डिवाइस ID नहीं)</string>
     <string name="listen_error_stub_unavailable">ओपन-सोर्स स्टब बिल्ड में ऑडियो पहचान शामिल नहीं है।</string>
+    <string name="recent_songs">हाल के गाने</string>
+    <string name="show_all">सभी देखें</string>
 </resources>

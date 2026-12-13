@@ -449,4 +449,6 @@
     <string name="settings_telemetry_title">Chẩn đoán ẩn danh</string>
     <string name="settings_telemetry_subtitle">Chia sẻ thống kê sử dụng ẩn danh (không có URL bài hát, tài khoản hay ID thiết bị)</string>
     <string name="listen_error_stub_unavailable">Nhận dạng âm thanh không có trong bản dựng stub mã nguồn mở.</string>
+    <string name="recent_songs">BÀI HÁT GẦN ĐÂY</string>
+    <string name="show_all">Xem tất cả</string>
 </resources>

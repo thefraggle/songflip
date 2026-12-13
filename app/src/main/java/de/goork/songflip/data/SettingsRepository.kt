@@ -243,7 +243,7 @@ class SettingsRepository(context: Context) {
 
         const val DEFAULT_TARGET = "youtubeMusic"
         const val DEFAULT_LANGUAGE = "en"
-        const val DEFAULT_THEME_MODE = "system"
+        const val DEFAULT_THEME_MODE = "dark"
 
         val SUPPORTED_LANGUAGE_CODES = setOf(
             "de", "en", "da", "nb", "sv", "nl", "fr", "es", "it", "pt", "pl",

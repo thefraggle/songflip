@@ -449,4 +449,6 @@
     <string name="settings_telemetry_title">匿名診断データ</string>
     <string name="settings_telemetry_subtitle">匿名の利用統計を共有（曲のURL・アカウント・端末IDは含みません）</string>
     <string name="listen_error_stub_unavailable">オープンソースのスタブビルドには音声認識は含まれていません。</string>
+    <string name="recent_songs">最近の曲</string>
+    <string name="show_all">すべて表示</string>
 </resources>

@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">تشخيصات مجهولة المصدر</string>
     <string name="settings_telemetry_subtitle">مشاركة إحصاءات استخدام مجهولة (بدون روابط أو حسابات أو معرّفات جهاز)</string>
     <string name="listen_error_stub_unavailable">التعرف الصوتي غير متوفر في إصدارات المصدر المفتوح التجريبية.</string>
+    <string name="recent_songs">RECENT SONGS</string>
+    <string name="show_all">Show all</string>
 </resources>

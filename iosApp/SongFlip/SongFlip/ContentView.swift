@@ -8,6 +8,8 @@ private let logger = Logger(subsystem: "de.goork.songflip", category: "ContentVi
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject var settings: SettingsModel
     @ObservedObject var history = HistoryModel.shared
     @ObservedObject var proManager = ProManager.shared
@@ -37,6 +39,7 @@ struct ContentView: View {
     @State private var paywallShownThisSession: Bool = false
     @State private var showingQuickPicker = false
     @State private var quickPickerUrl: String? = nil
+    @State private var isPlatformGridExpanded = false
 
     var lang: String { settings.selectedLanguage }
     var appVersion: String {
@@ -46,11 +49,10 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color("BackgroundColor")
-                    .ignoresSafeArea()
+                SongFlipBackgroundView()
 
                 ScrollView {
-                    VStack(spacing: 18) {
+                    VStack(spacing: 16) {
                         headerBannerView
 
                         if let activePlaylist = activePlaylistModel.current {
@@ -156,46 +158,26 @@ struct ContentView: View {
 
                         platformPickerSection
 
-                        GuideCardsSectionView(
-                            lang: lang,
-                            onOpenShareGuide: { showingShareGuide = true },
-                            onOpenShortcutsGuide: { showingShortcutsGuide = true }
-                        )
-
                         if !history.items.isEmpty {
                             recentSongsSection
                         }
 
+                        GuideCardsSectionView(
+                            lang: lang,
+                            initiallyCollapsed: !history.items.isEmpty || settings.successfulFlipCount >= 3,
+                            onOpenShareGuide: { showingShareGuide = true },
+                            onOpenShortcutsGuide: { showingShortcutsGuide = true }
+                        )
+
                         footerSection
                     }
                     .padding(.horizontal, 16)
+                    .padding(.top, 10)
                 }
 
                 toastOverlayView
             }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button(action: {
-                        showingHistorySheet = true
-                    }) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundColor(.primary)
-                    }
-                    .accessibilityLabel(Text(LocalizationManager.string(for: "history_title", lang: lang)))
-                }
-
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        showingSettingsSheet = true
-                    }) {
-                        Image(systemName: "gearshape.fill")
-                            .foregroundColor(.primary)
-                    }
-                    .accessibilityLabel(Text(LocalizationManager.string(for: "settings_title", lang: lang)))
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingSearchSheet) {
                 SearchSheetView(
                     onImportPlaylistFile: {
@@ -361,6 +343,7 @@ struct ContentView: View {
                 consumePendingFlipClipboardIfNeeded()
                 consumePendingPaywallIfNeeded()
                 settings.reloadSharedCounters()
+                settings.refreshInstalledPlatforms()
                 history.loadHistory()
                 activeMilestone = settings.getActiveProNudgeMilestone()
                 Task {
@@ -386,6 +369,7 @@ struct ContentView: View {
                     consumePendingFlipClipboardIfNeeded()
                     consumePendingPaywallIfNeeded()
                     settings.reloadSharedCounters()
+                    settings.refreshInstalledPlatforms()
                     history.loadHistory()
                     activeMilestone = settings.getActiveProNudgeMilestone()
                     Task {
@@ -422,62 +406,85 @@ struct ContentView: View {
 
     @ViewBuilder
     private var headerBannerView: some View {
-        VStack(spacing: 6) {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.green.opacity(0.3), Color.blue.opacity(0.15)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 68, height: 68)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        SongFlipLogoBadgeView(size: 34)
 
-                Image(systemName: "music.note.list")
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundColor(.green)
-            }
-            .padding(.top, 8)
+                        Text(LocalizationManager.string(for: "app_name", lang: lang))
+                            .font(.system(size: 24, weight: .heavy))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
 
-            HStack(spacing: 8) {
-                Text(LocalizationManager.string(for: "app_name", lang: lang))
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.primary)
+                        if ProManager.purchasesEnabled || proManager.isPro {
+                            Button(action: {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                if !proManager.isPro {
+                                    AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "header_pro_badge"])
+                                }
+                                showingPaywallSheet = true
+                            }) {
+                                HStack(spacing: 3) {
+                                    if !proManager.isPro {
+                                        Image(systemName: "lock.fill")
+                                            .font(.system(size: 9, weight: .semibold))
+                                    }
+                                    Text("PRO")
+                                        .font(.system(size: 11, weight: proManager.isPro ? .black : .semibold))
+                                }
+                                .foregroundColor(proManager.isPro ? SongFlipTheme.emerald : .secondary)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(proManager.isPro ? SongFlipTheme.emerald.opacity(0.18) : Color.secondary.opacity(0.10))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .stroke(proManager.isPro ? SongFlipTheme.activeBorder(for: colorScheme) : Color.secondary.opacity(0.24), lineWidth: 1)
+                                )
+                                .cornerRadius(6)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
 
-                if ProManager.purchasesEnabled || proManager.isPro {
+                    Text(LocalizationManager.string(for: "app_tagline", lang: lang))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 8) {
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        if !proManager.isPro {
-                            AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "header_pro_badge"])
-                        }
-                        showingPaywallSheet = true
+                        showingHistorySheet = true
                     }) {
-                        HStack(spacing: 3) {
-                            if !proManager.isPro {
-                                Image(systemName: "lock.fill")
-                                    .font(.system(size: 9, weight: .semibold))
-                            }
-                            Text("PRO")
-                                .font(.system(size: 11, weight: proManager.isPro ? .black : .semibold))
-                        }
-                        .foregroundColor(proManager.isPro ? .green : Color.secondary.opacity(0.6))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(proManager.isPro ? Color.green.opacity(0.18) : Color.secondary.opacity(0.08))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(proManager.isPro ? Color.green.opacity(0.6) : Color.secondary.opacity(0.22), lineWidth: 1)
-                        )
-                        .cornerRadius(6)
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .frame(width: 44, height: 44)
+                            .background(SongFlipTheme.elevatedSurface(for: colorScheme))
+                            .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(Text(LocalizationManager.string(for: "history_title", lang: lang)))
+
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        showingSettingsSheet = true
+                    }) {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .frame(width: 44, height: 44)
+                            .background(SongFlipTheme.elevatedSurface(for: colorScheme))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(LocalizationManager.string(for: "settings_title", lang: lang)))
                 }
             }
-
-            Text(LocalizationManager.string(for: "app_tagline", lang: lang))
-                .font(.subheadline)
-                .foregroundColor(.secondary)
 
             // Prominent In-App Search Bar (#77) + Listen & Flip Action Button (#78)
             HStack(spacing: 10) {
@@ -498,9 +505,13 @@ struct ContentView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .background(Color(uiColor: .secondarySystemBackground))
-                    .cornerRadius(12)
+                    .frame(minHeight: 44)
+                    .background(SongFlipTheme.inputSurface(for: colorScheme))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(SongFlipTheme.subtleBorder(for: colorScheme), lineWidth: 1)
+                    )
+                    .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
 
@@ -511,30 +522,56 @@ struct ContentView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "waveform")
                             .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(.green)
+                            .foregroundColor(SongFlipTheme.emerald)
 
                         Text(LocalizationManager.string(for: "listen_and_flip_title", lang: lang))
                             .font(.caption.weight(.bold))
-                            .foregroundColor(.green)
+                            .foregroundColor(SongFlipTheme.emerald)
                     }
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 12)
-                    .background(Color.green.opacity(0.15))
+                    .frame(minHeight: 44)
+                    .background(SongFlipTheme.emerald.opacity(colorScheme == .dark ? 0.16 : 0.12))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.green.opacity(0.35), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(SongFlipTheme.activeBorder(for: colorScheme), lineWidth: 1)
                     )
-                    .cornerRadius(12)
+                    .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.top, 6)
         }
+        .padding(16)
+        .background(SongFlipTheme.cardSurface(for: colorScheme))
+        .cornerRadius(22)
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [SongFlipTheme.activeBorder(for: colorScheme), SongFlipTheme.subtleBorder(for: colorScheme)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+        )
     }
 
     @ViewBuilder
     private var platformPickerSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let selectedChoice = PlatformChoice(rawValue: settings.targetPlatform) ?? .appleMusic
+        let isSelectedInstalled = settings.installedPlatforms.contains(selectedChoice.rawValue)
+        let remainingChoices = PlatformChoice.allCases
+            .filter { $0 != selectedChoice }
+            .sorted { a, b in
+                let aInstalled = settings.installedPlatforms.contains(a.rawValue)
+                let bInstalled = settings.installedPlatforms.contains(b.rawValue)
+                if aInstalled != bInstalled { return aInstalled && !bInstalled }
+                return false
+            }
+        let visibleRemaining = isPlatformGridExpanded ? remainingChoices : Array(remainingChoices.prefix(4))
+        let hiddenCount = max(0, remainingChoices.count - 4)
+
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(LocalizationManager.string(for: "target_service_label", lang: lang).uppercased())
                     .font(.caption)
@@ -545,15 +582,51 @@ struct ContentView: View {
 
                 Text(LocalizationManager.string(for: "one_tap_selection", lang: lang))
                     .font(.caption2)
-                    .foregroundColor(.green)
+                    .fontWeight(.semibold)
+                    .foregroundColor(SongFlipTheme.emerald)
             }
 
+            // Active Target Player (full-width card)
+            HStack(spacing: 12) {
+                PlatformBrandIconView(platformKey: selectedChoice.rawValue, size: 28)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(selectedChoice.displayName)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.primary)
+
+                    HStack(spacing: 4) {
+                        Image(systemName: isSelectedInstalled ? "checkmark" : "globe")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(LocalizationManager.string(for: isSelectedInstalled ? "status_installed" : "status_browser", lang: lang))
+                            .font(.caption2)
+                    }
+                    .foregroundColor(isSelectedInstalled ? SongFlipTheme.emerald : .secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundColor(SongFlipTheme.emerald)
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(SongFlipTheme.emerald.opacity(colorScheme == .dark ? 0.14 : 0.10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(SongFlipTheme.activeBorder(for: colorScheme), lineWidth: 1.5)
+            )
+            .cornerRadius(14)
+
+            // Symmetric 2-column grid of remaining 10 platforms (4 collapsed = 2x2, 10 expanded = 5x2)
             LazyVGrid(
                 columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                 spacing: 10
             ) {
-                ForEach(PlatformChoice.allCases) { platform in
-                    let isSelected = settings.targetPlatform == platform.rawValue
+                ForEach(visibleRemaining) { platform in
+                    let isInstalled = settings.installedPlatforms.contains(platform.rawValue)
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         if settings.targetPlatform != platform.rawValue {
@@ -562,41 +635,69 @@ struct ContentView: View {
                         }
                     }) {
                         HStack(spacing: 10) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(platform.brandColor.opacity(isSelected ? 0.35 : 0.15))
-                                    .frame(width: 32, height: 32)
+                            PlatformBrandIconView(platformKey: platform.rawValue, size: 22)
 
-                                Image(systemName: platform.iconName)
-                                    .font(.system(size: 15))
-                                    .foregroundColor(platform.brandColor)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(platform.displayName)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .foregroundColor(.primary)
+
+                                if isInstalled {
+                                    Text(LocalizationManager.string(for: "status_installed", lang: lang))
+                                        .font(.system(size: 10))
+                                        .foregroundColor(SongFlipTheme.emerald)
+                                        .lineLimit(1)
+                                }
                             }
-
-                            Text(platform.displayName)
-                                .font(.system(size: 13, weight: isSelected ? .bold : .medium))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                                .foregroundColor(.primary)
 
                             Spacer(minLength: 0)
-
-                            if isSelected {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 16))
-                                    .foregroundColor(.green)
-                            }
                         }
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
-                        .background(isSelected ? platform.brandColor.opacity(0.15) : Color(uiColor: .secondarySystemGroupedBackground))
+                        .background(SongFlipTheme.cardSurface(for: colorScheme))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(isSelected ? platform.brandColor : Color(uiColor: .separator).opacity(0.3), lineWidth: isSelected ? 1.5 : 1)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(SongFlipTheme.subtleBorder(for: colorScheme), lineWidth: 1)
                         )
-                        .cornerRadius(12)
+                        .cornerRadius(14)
                     }
+                    .buttonStyle(.plain)
                 }
+            }
+
+            if hiddenCount > 0 {
+                Button(action: {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    if reduceMotion {
+                        isPlatformGridExpanded.toggle()
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isPlatformGridExpanded.toggle()
+                        }
+                    }
+                }) {
+                    HStack(spacing: 6) {
+                        Text(isPlatformGridExpanded
+                             ? LocalizationManager.string(for: "action_more_options", lang: lang)
+                             : "\(LocalizationManager.string(for: "action_more_options", lang: lang)) (+\(hiddenCount))")
+                            .font(.caption.weight(.semibold))
+                        Image(systemName: isPlatformGridExpanded ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundColor(SongFlipTheme.emerald)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(SongFlipTheme.cardSurface(for: colorScheme))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(SongFlipTheme.subtleBorder(for: colorScheme), lineWidth: 1)
+                    )
+                    .cornerRadius(12)
+                }
+                .buttonStyle(.plain)
             }
 
             if settings.targetPlatform == "soundcloud" {
@@ -610,18 +711,11 @@ struct ContentView: View {
                     .cornerRadius(10)
             }
         }
-        .padding(16)
-        .background(Color("CardBackgroundColor"))
-        .cornerRadius(16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(uiColor: .separator).opacity(0.25), lineWidth: 1)
-        )
     }
 
     @ViewBuilder
     private var recentSongsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(LocalizationManager.string(for: "recent_songs", lang: lang))
                     .font(.caption)
@@ -635,9 +729,12 @@ struct ContentView: View {
                         Text(LocalizationManager.string(for: "show_all", lang: lang))
                         Image(systemName: "chevron.right")
                     }
-                    .font(.caption)
-                    .foregroundColor(.green)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(SongFlipTheme.emerald)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
 
             ForEach(history.items.prefix(3)) { item in
@@ -646,6 +743,8 @@ struct ContentView: View {
                     .replacingOccurrences(of: "_search", with: "")
                     .replacingOccurrences(of: "_artist", with: "")
                     .replacingOccurrences(of: "_fallback", with: "")
+                let sourceName = detectSourcePlatformName(url: item.sourceUrl, lang: lang)
+                let targetName = PlatformChoice(rawValue: cleanPlatform)?.displayName ?? cleanPlatform
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if item.targetPlatform.contains("_playlist") {
@@ -663,44 +762,63 @@ struct ContentView: View {
                     }
                 }) {
                     HStack(spacing: 12) {
-                        Image(systemName: platformIcon(for: cleanPlatform))
-                            .font(.system(size: 16))
-                            .foregroundColor(platformColor(for: cleanPlatform))
-                            .frame(width: 28, height: 28)
-                            .background(platformColor(for: cleanPlatform).opacity(0.15))
-                            .cornerRadius(6)
+                        Group {
+                            if let thumbStr = item.thumbnailUrl, let thumbUrl = URL(string: thumbStr) {
+                                AsyncImage(url: thumbUrl) { phase in
+                                    switch phase {
+                                    case .success(let image):
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                    default:
+                                        ZStack {
+                                            SongFlipTheme.elevatedSurface(for: colorScheme)
+                                            PlatformBrandIconView(platformKey: cleanPlatform, size: 22)
+                                        }
+                                    }
+                                }
+                            } else {
+                                ZStack {
+                                    SongFlipTheme.elevatedSurface(for: colorScheme)
+                                    PlatformBrandIconView(platformKey: cleanPlatform, size: 22)
+                                }
+                            }
+                        }
+                        .frame(width: 48, height: 48)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(item.title)
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
 
-                            if let artist = item.artist, !artist.isEmpty {
-                                Text(artist)
-                                    .font(.caption2)
+                            HStack(spacing: 5) {
+                                PlatformBrandIconView(platformKey: cleanPlatform, size: 13)
+                                Text(item.artist?.isEmpty == false ? "\(sourceName) ➔ \(targetName) • \(item.artist!)" : "\(sourceName) ➔ \(targetName)")
+                                    .font(.caption)
                                     .foregroundColor(.secondary)
                                     .lineLimit(1)
                             }
                         }
 
-                        Spacer()
+                        Spacer(minLength: 4)
 
                         Image(systemName: "arrow.up.forward.app")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
-                    .padding(.vertical, 4)
+                    .padding(10)
+                    .background(SongFlipTheme.cardSurface(for: colorScheme))
+                    .cornerRadius(14)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(SongFlipTheme.subtleBorder(for: colorScheme), lineWidth: 1)
+                    )
                 }
+                .buttonStyle(.plain)
             }
         }
-        .padding(16)
-        .background(Color("CardBackgroundColor"))
-        .cornerRadius(16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color(uiColor: .separator).opacity(0.25), lineWidth: 1)
-        )
     }
 
     @ViewBuilder
@@ -1057,7 +1175,7 @@ struct ShortcutsGuideSheet: View {
                         GuideStepCard(
                             stepNumber: "3",
                             iconName: "button.programmable",
-                            iconColor: .green,
+                            iconColor: SongFlipTheme.emerald,
                             title: LocalizationManager.string(for: "shortcuts_step3_title", lang: lang),
                             description: LocalizationManager.string(for: "shortcuts_step3_desc", lang: lang)
                         )
@@ -1150,7 +1268,7 @@ struct ShareGuideSheet: View {
                         GuideStepCard(
                             stepNumber: "3",
                             iconName: "star.fill",
-                            iconColor: .green,
+                            iconColor: SongFlipTheme.emerald,
                             title: LocalizationManager.string(for: "share_step3_title", lang: lang),
                             description: LocalizationManager.string(for: "share_step3_desc", lang: lang)
                         )

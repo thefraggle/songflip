@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">निनावी निदान</string>
     <string name="settings_telemetry_subtitle">निनावी वापर आकडेवारी शेअर करा (गाण्याच्या URL, खाती किंवा डिव्हाइस आयडी नाहीत)</string>
     <string name="listen_error_stub_unavailable">ओपन-सोर्स स्टब बिल्डमध्ये ऑडिओ ओळख समाविष्ट नाही.</string>
+    <string name="recent_songs">अलीकडील गाणी</string>
+    <string name="show_all">सर्व पहा</string>
 </resources>

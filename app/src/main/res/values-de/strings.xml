@@ -500,4 +500,6 @@
     <string name="settings_telemetry_title">Anonyme Diagnosedaten</string>
     <string name="settings_telemetry_subtitle">Anonyme Nutzungsstatistiken teilen (keine Song-URLs, Konten oder Geräte-IDs)</string>
     <string name="listen_error_stub_unavailable">Musikerkennung ist in Open-Source-Stub-Builds nicht enthalten.</string>
+    <string name="recent_songs">LETZTE SONGS</string>
+    <string name="show_all">Alle anzeigen</string>
 </resources>

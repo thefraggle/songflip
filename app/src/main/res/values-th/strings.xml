@@ -449,4 +449,6 @@
     <string name="settings_telemetry_title">การวินิจฉัยแบบไม่ระบุตัวตน</string>
     <string name="settings_telemetry_subtitle">แชร์สถิติการใช้งานแบบไม่ระบุตัวตน (ไม่มี URL เพลง บัญชี หรือรหัสอุปกรณ์)</string>
     <string name="listen_error_stub_unavailable">การจดจำเสียงไม่รวมอยู่ในบิลด์แบบโอเพนซอร์ส</string>
+    <string name="recent_songs">เพลงล่าสุด</string>
+    <string name="show_all">แสดงทั้งหมด</string>
 </resources>

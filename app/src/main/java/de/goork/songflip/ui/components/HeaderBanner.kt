@@ -1,6 +1,5 @@
 package de.goork.songflip.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -44,33 +44,50 @@ fun HeaderBanner(
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    val containerBg = if (isDark) {
+        Brush.horizontalGradient(colors = listOf(NightSlate900, Color(0xFF131D2F)))
+    } else {
+        Brush.horizontalGradient(
+            colors = listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surface)
+        )
+    }
+    val containerBorder = if (isDark) {
+        Brush.horizontalGradient(
+            colors = listOf(
+                StateActiveGreen.copy(alpha = 0.35f),
+                NightSlate700.copy(alpha = 0.55f)
+            )
+        )
+    } else {
+        Brush.horizontalGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                MaterialTheme.colorScheme.outline
+            )
+        )
+    }
+    val primaryAccent = MaterialTheme.colorScheme.primary
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val iconButtonBg = if (isDark) NightSlate700.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceVariant
+    val searchBg = if (isDark) Color(0xFF0B111D) else MaterialTheme.colorScheme.surfaceVariant
+    val searchBorder = if (isDark) NightSlate700.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outline
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                Brush.horizontalGradient(
-                    colors = listOf(NightSlate900, NightSlate800)
-                )
-            )
-            .border(
-                1.dp,
-                Brush.horizontalGradient(
-                    colors = listOf(
-                        BrandSpotify.copy(alpha = 0.4f),
-                        BrandAppleMusic.copy(alpha = 0.4f)
-                    )
-                ),
-                RoundedCornerShape(24.dp)
-            )
-            .padding(18.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(containerBg)
+            .border(1.dp, containerBorder, RoundedCornerShape(22.dp))
+            .padding(16.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Top Row: App Title & Tagline (Left) + Utility Icons (Right)
+            // Top Row: Brand Badge + App Title + Tagline (Left) + Utility Icons (Right)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -79,33 +96,53 @@ fun HeaderBanner(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 12.dp)
+                        .padding(end = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(StateActiveGreen, Color(0xFF059669))
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_qs_tile),
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 26.sp
+                                fontSize = 24.sp
                             ),
-                            color = Color.White,
+                            color = titleColor,
                             maxLines = 1
                         )
+
                         Surface(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onOpenProPaywall()
                             },
                             shape = RoundedCornerShape(6.dp),
-                            color = if (isPro) BrandSpotify.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.05f),
+                            color = if (isPro) primaryAccent.copy(alpha = 0.18f) else titleColor.copy(alpha = 0.06f),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (isPro) BrandSpotify.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.16f)
-                            ),
-                            modifier = Modifier.padding(top = 2.dp)
+                                if (isPro) primaryAccent.copy(alpha = 0.60f) else titleColor.copy(alpha = 0.16f)
+                            )
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -116,7 +153,7 @@ fun HeaderBanner(
                                     Icon(
                                         imageVector = Icons.Outlined.Lock,
                                         contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.45f),
+                                        tint = subtitleColor,
                                         modifier = Modifier.size(10.dp)
                                     )
                                 }
@@ -127,20 +164,21 @@ fun HeaderBanner(
                                         letterSpacing = 0.8.sp,
                                         fontSize = 11.sp
                                     ),
-                                    color = if (isPro) Color.White else Color.White.copy(alpha = 0.45f),
+                                    color = if (isPro) primaryAccent else subtitleColor,
                                     maxLines = 1,
                                     softWrap = false
                                 )
                             }
                         }
                     }
+
                     Text(
                         text = stringResource(R.string.app_tagline),
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontWeight = FontWeight.Medium,
                             lineHeight = 16.sp
                         ),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = subtitleColor,
                         maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
@@ -150,47 +188,45 @@ fun HeaderBanner(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // History Action Button
                     IconButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onOpenHistory()
                         },
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(NightSlate700.copy(alpha = 0.6f))
+                            .background(iconButtonBg)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.History,
                             contentDescription = stringResource(R.string.history_title),
-                            tint = Color.White,
+                            tint = titleColor,
                             modifier = Modifier.size(20.dp)
                         )
                     }
 
-                    // Settings Action Button
                     IconButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onOpenSettings()
                         },
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(NightSlate700.copy(alpha = 0.6f))
+                            .background(iconButtonBg)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
                             contentDescription = stringResource(R.string.nav_settings),
-                            tint = Color.White,
+                            tint = titleColor,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
             }
 
-            // Bottom Row: Prominent In-App Search Bar (#77) + Listen & Flip Action Button (#78)
+            // Bottom Row: Prominent In-App Search Bar + Listen & Flip Action Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -202,21 +238,23 @@ fun HeaderBanner(
                         onOpenSearch()
                     },
                     shape = RoundedCornerShape(14.dp),
-                    color = NightSlate950.copy(alpha = 0.6f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, NightSlate700.copy(alpha = 0.7f)),
-                    modifier = Modifier.weight(1f)
+                    color = searchBg,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, searchBorder),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Search,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.6f),
+                            tint = subtitleColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -225,32 +263,32 @@ fun HeaderBanner(
                                 fontWeight = FontWeight.Normal,
                                 fontSize = 14.sp
                             ),
-                            color = Color.White.copy(alpha = 0.55f),
+                            color = subtitleColor,
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                // Listen & Flip Button (#78)
                 Surface(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onOpenListen()
                     },
                     shape = RoundedCornerShape(14.dp),
-                    color = BrandSpotify.copy(alpha = 0.22f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, BrandSpotify.copy(alpha = 0.55f))
+                    color = primaryAccent.copy(alpha = if (isDark) 0.16f else 0.12f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, primaryAccent.copy(alpha = 0.45f)),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.GraphicEq,
                             contentDescription = stringResource(R.string.listen_and_flip_title),
-                            tint = BrandSpotify,
+                            tint = primaryAccent,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -259,7 +297,7 @@ fun HeaderBanner(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             ),
-                            color = Color.White,
+                            color = primaryAccent,
                             maxLines = 1,
                             softWrap = false
                         )

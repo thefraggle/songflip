@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.goork.songflip.core.analytics.AptabaseClient
+import de.goork.songflip.core.cache.LinkHistoryItem
 import de.goork.songflip.core.engine.PlaylistConverterEngine
 import de.goork.songflip.core.engine.SongLinkEngine
 import de.goork.songflip.core.model.MusicPlatform
@@ -37,12 +38,13 @@ data class ActivePlaylistConversion(
 data class MainUiState(
     val targetPlatform: String = "youtubeMusic",
     val appLanguage: String = "en",
-    val themeMode: String = "system",
+    val themeMode: String = SettingsRepository.DEFAULT_THEME_MODE,
     val isCurrentlyPaused: Boolean = false,
     val pausedUntilTimestamp: Long = 0L,
     val domainStatus: DomainStatusInfo? = null,
     val linksActive: Boolean = false,
-    val diagnosisSummary: DiagnosisSummary? = null
+    val diagnosisSummary: DiagnosisSummary? = null,
+    val recentHistory: List<LinkHistoryItem> = emptyList()
 )
 
 internal fun isFileOrSongFlipPlaylistUrl(playlistUrl: String): Boolean =
@@ -131,6 +133,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val newPausedUntil = app.getSharedPreferences(SettingsRepository.PREFS_NAME, Context.MODE_PRIVATE)
                 .getLong(PauseHelper.PREFS_KEY_PAUSED_UNTIL, 0L)
             val diagnosis = LinkDiagnosisManager.runDiagnosis(app, currentPlatform)
+            val recent = try {
+                SongLinkEngine.shared.cache.getHistoryEntries(limit = 3)
+            } catch (_: Exception) {
+                emptyList()
+            }
 
             _uiState.update { current ->
                 current.copy(
@@ -138,7 +145,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     linksActive = newLinksActive,
                     isCurrentlyPaused = newIsPaused,
                     pausedUntilTimestamp = newPausedUntil,
-                    diagnosisSummary = diagnosis
+                    diagnosisSummary = diagnosis,
+                    recentHistory = recent
                 )
             }
         }
@@ -279,6 +287,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     isSearch = false,
                     source = sourceTelemetryKey
                 )
+                refreshStatus()
             } else {
                 val exception = result.exceptionOrNull()
                 val playlistEx = exception as? PlaylistConversionException

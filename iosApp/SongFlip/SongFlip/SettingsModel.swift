@@ -40,6 +40,38 @@ enum PlatformChoice: String, CaseIterable, Identifiable {
         }
     }
 
+    var iconAssetName: String {
+        switch self {
+        case .youtubeMusic: return "ic_youtube_music"
+        case .appleMusic: return "ic_apple_music"
+        case .spotify: return "ic_spotify"
+        case .tidal: return "ic_tidal"
+        case .deezer: return "ic_deezer"
+        case .amazonMusic: return "ic_amazon_music"
+        case .soundcloud: return "ic_soundcloud"
+        case .qobuz: return "ic_qobuz"
+        case .audiomack: return "ic_audiomack"
+        case .idagio: return "ic_idagio"
+        case .anghami: return "ic_anghami"
+        }
+    }
+
+    var probeScheme: String {
+        switch self {
+        case .youtubeMusic: return "youtubemusic://"
+        case .appleMusic: return "music://"
+        case .spotify: return "spotify://"
+        case .tidal: return "tidal://"
+        case .deezer: return "deezer://"
+        case .amazonMusic: return "amznmp3://"
+        case .soundcloud: return "soundcloud://"
+        case .qobuz: return "qobuz://"
+        case .audiomack: return "audiomack://"
+        case .idagio: return "idagio://"
+        case .anghami: return "anghami://"
+        }
+    }
+
     var iconName: String {
         switch self {
         case .youtubeMusic: return "play.circle.fill"
@@ -109,6 +141,30 @@ func platformColor(for key: String) -> Color {
     case "idagio": return Color(red: 0.106, green: 0.212, blue: 0.365)
     case "anghami": return Color(red: 121/255, green: 36/255, blue: 130/255)
     default: return .green
+    }
+}
+
+func platformIconAsset(for key: String) -> String? {
+    let clean = key.lowercased()
+        .replacingOccurrences(of: "_playlist", with: "")
+        .replacingOccurrences(of: "_search", with: "")
+        .replacingOccurrences(of: "_artist", with: "")
+        .replacingOccurrences(of: "_fallback", with: "")
+    switch clean {
+    case "spotify": return "ic_spotify"
+    case "applemusic", "apple": return "ic_apple_music"
+    case "youtubemusic": return "ic_youtube_music"
+    case "deezer": return "ic_deezer"
+    case "tidal": return "ic_tidal"
+    case "amazonmusic", "amazon": return "ic_amazon_music"
+    case "soundcloud": return "ic_soundcloud"
+    case "bandcamp": return "ic_bandcamp"
+    case "qobuz": return "ic_qobuz"
+    case "beatport": return "ic_beatport"
+    case "audiomack": return "ic_audiomack"
+    case "idagio": return "ic_idagio"
+    case "anghami": return "ic_anghami"
+    default: return nil
     }
 }
 
@@ -226,6 +282,7 @@ class SettingsModel: ObservableObject {
     }
 
     @Published var isResolving: Bool = false
+    @Published var installedPlatforms: Set<String> = []
 
     var colorScheme: ColorScheme? {
         switch themeMode {
@@ -282,7 +339,7 @@ class SettingsModel: ObservableObject {
             self.selectedLanguage = detectedLang
         }
 
-        self.themeMode = storage.string(forKey: "theme_mode") ?? "system"
+        self.themeMode = storage.string(forKey: "theme_mode") ?? "dark"
         self.customApiUrl = storage.string(forKey: "custom_api_url") ?? ""
         self.customApiToken = storage.string(forKey: "custom_api_token") ?? ""
 
@@ -298,6 +355,19 @@ class SettingsModel: ObservableObject {
         }
         self.lastReviewPromptTimestamp = storage.double(forKey: Self.keyLastReviewPromptTimestamp)
         self.hasShownPostFlipPaywall = storage.bool(forKey: Self.keyHasShownPostFlipPaywall)
+        refreshInstalledPlatforms()
+    }
+
+    func refreshInstalledPlatforms() {
+        var detected = Set<String>()
+        for choice in PlatformChoice.allCases {
+            if let url = URL(string: choice.probeScheme), UIApplication.shared.canOpenURL(url) {
+                detected.insert(choice.rawValue)
+            }
+        }
+        if detected != installedPlatforms {
+            installedPlatforms = detected
+        }
     }
 
     static let keySuccessfulFlipCount = "successful_flip_count"

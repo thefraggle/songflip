@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">Diagnostics anonymes</string>
     <string name="settings_telemetry_subtitle">Partager des statistiques anonymes (sans URL de titres, comptes ni identifiants d\'appareil)</string>
     <string name="listen_error_stub_unavailable">La reconnaissance audio n\'est pas incluse dans les builds stub open-source.</string>
+    <string name="recent_songs">MORCEAUX RÉCENTS</string>
+    <string name="show_all">Tout afficher</string>
 </resources>

@@ -21,21 +21,22 @@ class ShareViewController: UIViewController {
         let key: String
         let name: String
         let iconSystemName: String
+        let assetName: String
         let color: UIColor
     }
 
     private let targetPlatforms: [TargetPlatformItem] = [
-        TargetPlatformItem(key: "appleMusic", name: "Apple Music", iconSystemName: "music.note", color: UIColor(red: 0.99, green: 0.24, blue: 0.27, alpha: 1.0)),
-        TargetPlatformItem(key: "spotify", name: "Spotify", iconSystemName: "dot.radiowaves.left.and.right", color: UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)),
-        TargetPlatformItem(key: "youtubeMusic", name: "YouTube Music", iconSystemName: "play.circle.fill", color: UIColor(red: 1.0, green: 0.0, blue: 0.0, alpha: 1.0)),
-        TargetPlatformItem(key: "tidal", name: "Tidal", iconSystemName: "waveform", color: UIColor(red: 0.0, green: 0.85, blue: 0.9, alpha: 1.0)),
-        TargetPlatformItem(key: "deezer", name: "Deezer", iconSystemName: "music.quarternote.3", color: UIColor(red: 0.64, green: 0.22, blue: 1.0, alpha: 1.0)),
-        TargetPlatformItem(key: "amazonMusic", name: "Amazon Music", iconSystemName: "cart.fill", color: UIColor(red: 0.15, green: 0.82, blue: 0.85, alpha: 1.0)),
-        TargetPlatformItem(key: "soundcloud", name: "SoundCloud", iconSystemName: "cloud.fill", color: UIColor(red: 1.0, green: 0.33, blue: 0.0, alpha: 1.0)),
-        TargetPlatformItem(key: "qobuz", name: "Qobuz", iconSystemName: "waveform.badge.magnifyingglass", color: UIColor(red: 0.0, green: 0.45, blue: 0.82, alpha: 1.0)),
-        TargetPlatformItem(key: "audiomack", name: "Audiomack", iconSystemName: "waveform.and.mic", color: UIColor(red: 1.0, green: 0.635, blue: 0.0, alpha: 1.0)),
-        TargetPlatformItem(key: "idagio", name: "Idagio", iconSystemName: "tuningfork", color: UIColor(red: 0.106, green: 0.212, blue: 0.365, alpha: 1.0)),
-        TargetPlatformItem(key: "anghami", name: "Anghami", iconSystemName: "play.circle.fill", color: UIColor(red: 0.58, green: 0.16, blue: 0.83, alpha: 1.0))
+        TargetPlatformItem(key: "appleMusic", name: "Apple Music", iconSystemName: "music.note", assetName: "ic_apple_music", color: UIColor(red: 0.99, green: 0.24, blue: 0.27, alpha: 1.0)),
+        TargetPlatformItem(key: "spotify", name: "Spotify", iconSystemName: "dot.radiowaves.left.and.right", assetName: "ic_spotify", color: UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)),
+        TargetPlatformItem(key: "youtubeMusic", name: "YouTube Music", iconSystemName: "play.circle.fill", assetName: "ic_youtube_music", color: UIColor(red: 1.0, green: 0.0, blue: 0.0, alpha: 1.0)),
+        TargetPlatformItem(key: "tidal", name: "Tidal", iconSystemName: "waveform", assetName: "ic_tidal", color: UIColor(red: 0.0, green: 0.85, blue: 0.9, alpha: 1.0)),
+        TargetPlatformItem(key: "deezer", name: "Deezer", iconSystemName: "music.quarternote.3", assetName: "ic_deezer", color: UIColor(red: 0.64, green: 0.22, blue: 1.0, alpha: 1.0)),
+        TargetPlatformItem(key: "amazonMusic", name: "Amazon Music", iconSystemName: "cart.fill", assetName: "ic_amazon_music", color: UIColor(red: 0.15, green: 0.82, blue: 0.85, alpha: 1.0)),
+        TargetPlatformItem(key: "soundcloud", name: "SoundCloud", iconSystemName: "cloud.fill", assetName: "ic_soundcloud", color: UIColor(red: 1.0, green: 0.33, blue: 0.0, alpha: 1.0)),
+        TargetPlatformItem(key: "qobuz", name: "Qobuz", iconSystemName: "waveform.badge.magnifyingglass", assetName: "ic_qobuz", color: UIColor(red: 0.0, green: 0.45, blue: 0.82, alpha: 1.0)),
+        TargetPlatformItem(key: "audiomack", name: "Audiomack", iconSystemName: "waveform.and.mic", assetName: "ic_audiomack", color: UIColor(red: 1.0, green: 0.635, blue: 0.0, alpha: 1.0)),
+        TargetPlatformItem(key: "idagio", name: "Idagio", iconSystemName: "tuningfork", assetName: "ic_idagio", color: UIColor(red: 0.106, green: 0.212, blue: 0.365, alpha: 1.0)),
+        TargetPlatformItem(key: "anghami", name: "Anghami", iconSystemName: "play.circle.fill", assetName: "ic_anghami", color: UIColor(red: 0.58, green: 0.16, blue: 0.83, alpha: 1.0))
     ]
 
     private func localizedText(for key: String, default defaultText: String) -> String {
@@ -50,7 +51,7 @@ class ShareViewController: UIViewController {
     }
 
     private func setupUI() {
-        view.backgroundColor = UIColor(white: 0.08, alpha: 0.95)
+        view.backgroundColor = UIColor(red: 0.027, green: 0.043, blue: 0.071, alpha: 0.95)
 
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleBackdropTap(_:)))
         tapGesture.cancelsTouchesInView = false
@@ -368,10 +369,10 @@ class ShareViewController: UIViewController {
             let button = UIButton(type: .system)
             button.translatesAutoresizingMaskIntoConstraints = false
             button.heightAnchor.constraint(equalToConstant: 44).isActive = true
-            button.backgroundColor = UIColor(white: 0.20, alpha: 1.0)
+            button.backgroundColor = UIColor(red: 0.118, green: 0.161, blue: 0.231, alpha: 1.0)
             button.layer.cornerRadius = 12
             button.layer.borderWidth = 1
-            button.layer.borderColor = UIColor(white: 1.0, alpha: 0.08).cgColor
+            button.layer.borderColor = UIColor(white: 1.0, alpha: 0.10).cgColor
 
             let rowStack = UIStackView()
             rowStack.translatesAutoresizingMaskIntoConstraints = false
@@ -383,21 +384,26 @@ class ShareViewController: UIViewController {
             // Icon container
             let iconContainer = UIView()
             iconContainer.translatesAutoresizingMaskIntoConstraints = false
-            iconContainer.backgroundColor = platform.color.withAlphaComponent(0.2)
+            iconContainer.backgroundColor = platform.color.withAlphaComponent(0.18)
             iconContainer.layer.cornerRadius = 8
             iconContainer.widthAnchor.constraint(equalToConstant: 32).isActive = true
             iconContainer.heightAnchor.constraint(equalToConstant: 32).isActive = true
 
-            let iconView = UIImageView(image: UIImage(systemName: platform.iconSystemName))
+            let iconView = UIImageView()
+            if let brandImg = UIImage(named: platform.assetName)?.withRenderingMode(.alwaysOriginal) {
+                iconView.image = brandImg
+            } else {
+                iconView.image = UIImage(systemName: platform.iconSystemName)
+                iconView.tintColor = platform.color
+            }
             iconView.translatesAutoresizingMaskIntoConstraints = false
-            iconView.tintColor = platform.color
             iconView.contentMode = .scaleAspectFit
             iconContainer.addSubview(iconView)
             NSLayoutConstraint.activate([
                 iconView.centerXAnchor.constraint(equalTo: iconContainer.centerXAnchor),
                 iconView.centerYAnchor.constraint(equalTo: iconContainer.centerYAnchor),
-                iconView.widthAnchor.constraint(equalToConstant: 18),
-                iconView.heightAnchor.constraint(equalToConstant: 18)
+                iconView.widthAnchor.constraint(equalToConstant: 20),
+                iconView.heightAnchor.constraint(equalToConstant: 20)
             ])
 
             rowStack.addArrangedSubview(iconContainer)

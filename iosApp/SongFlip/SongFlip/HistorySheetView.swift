@@ -209,7 +209,7 @@ struct HistorySheetView: View {
                                         Text("💎 PRO")
                                             .font(.caption2)
                                             .fontWeight(.bold)
-                                            .foregroundColor(.green)
+                                            .foregroundColor(SongFlipTheme.emerald)
                                     }
                                 }
                             }
@@ -224,8 +224,8 @@ struct HistorySheetView: View {
                                             .font(.caption.weight(.semibold))
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 6)
-                                            .background(filterMode == .all ? Color.green.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
-                                            .foregroundColor(filterMode == .all ? .green : .secondary)
+                                            .background(filterMode == .all ? SongFlipTheme.emerald.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
+                                            .foregroundColor(filterMode == .all ? SongFlipTheme.emerald : .secondary)
                                             .cornerRadius(16)
                                     }
                                     .buttonStyle(.plain)
@@ -244,8 +244,8 @@ struct HistorySheetView: View {
                                             }
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 6)
-                                            .background(filterMode == .favorites ? Color.green.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
-                                            .foregroundColor(filterMode == .favorites ? .green : .secondary)
+                                            .background(filterMode == .favorites ? SongFlipTheme.emerald.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
+                                            .foregroundColor(filterMode == .favorites ? SongFlipTheme.emerald : .secondary)
                                             .cornerRadius(16)
                                         }
                                         .buttonStyle(.plain)
@@ -262,8 +262,8 @@ struct HistorySheetView: View {
                                             }
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 6)
-                                            .background(filterMode == .acoustic ? Color.green.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
-                                            .foregroundColor(filterMode == .acoustic ? .green : .secondary)
+                                            .background(filterMode == .acoustic ? SongFlipTheme.emerald.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
+                                            .foregroundColor(filterMode == .acoustic ? SongFlipTheme.emerald : .secondary)
                                             .cornerRadius(16)
                                         }
                                         .buttonStyle(.plain)
@@ -316,27 +316,16 @@ struct HistorySheetView: View {
                                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                         }
 
-                                        // Subtle Play Indicator Badge (1-tap quick playback to player)
-                                        Button(action: {
-                                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                            settings.openResolvedTarget(
-                                                targetUrl: item.targetUrl,
-                                                nativeAppUri: nil,
-                                                platformKey: cleanPlatform,
-                                                title: item.title,
-                                                artist: item.artist
-                                            )
-                                        }) {
-                                            Image(systemName: "play.circle.fill")
-                                                .font(.system(size: 14))
-                                                .foregroundColor(.white)
-                                                .background(Circle().fill(Color.black.opacity(0.4)).frame(width: 14, height: 14))
-                                                .offset(x: 2, y: 2)
-                                        }
-                                        .buttonStyle(.plain)
+                                        // Subtle Play Indicator Badge (visual only; row tap handles playback)
+                                        Image(systemName: "play.circle.fill")
+                                            .font(.system(size: 14))
+                                            .foregroundColor(.white)
+                                            .background(Circle().fill(Color.black.opacity(0.45)).frame(width: 14, height: 14))
+                                            .offset(x: 2, y: 2)
+                                            .allowsHitTesting(false)
                                     }
 
-                                    // 2. Song & Artist Info
+                                    // 2. Song, Transfer Path & Artist Info
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 5) {
                                             if item.isFavorite {
@@ -350,6 +339,16 @@ struct HistorySheetView: View {
                                                 .lineLimit(1)
                                         }
 
+                                        let sourceName = detectSourcePlatformName(url: item.sourceUrl, lang: lang)
+                                        let targetName = PlatformChoice(rawValue: cleanPlatform)?.displayName ?? cleanPlatform
+                                        HStack(spacing: 4) {
+                                            PlatformBrandIconView(platformKey: cleanPlatform, size: 13)
+                                            Text("\(sourceName) ➔ \(targetName)")
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundColor(SongFlipTheme.emerald)
+                                                .lineLimit(1)
+                                        }
+
                                         HStack(spacing: 4) {
                                             if item.isAcoustic {
                                                 HStack(spacing: 3) {
@@ -358,10 +357,10 @@ struct HistorySheetView: View {
                                                     Text(LocalizationManager.string(for: "badge_identified", lang: lang))
                                                         .font(.system(size: 10, weight: .bold))
                                                 }
-                                                .foregroundColor(.green)
+                                                .foregroundColor(SongFlipTheme.emerald)
                                                 .padding(.horizontal, 5)
                                                 .padding(.vertical, 1.5)
-                                                .background(Color.green.opacity(0.16))
+                                                .background(SongFlipTheme.emerald.opacity(0.16))
                                                 .cornerRadius(4)
                                             }
 
@@ -384,14 +383,14 @@ struct HistorySheetView: View {
 
                                     Spacer()
 
-                                    // 3. Favorite Star Toggle Button
+                                    // 3. Favorite Star Toggle Button (44x44pt touch target)
                                     Button(action: {
                                         toggleFavorite(for: item)
                                     }) {
                                         Image(systemName: item.isFavorite ? "star.fill" : "star")
                                             .font(.system(size: 16, weight: .medium))
                                             .foregroundColor(item.isFavorite ? .yellow : .secondary.opacity(0.6))
-                                            .frame(width: 28, height: 28)
+                                            .frame(width: 44, height: 44)
                                             .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
@@ -657,7 +656,7 @@ struct HistorySheetView: View {
                                 }
                                 .padding(.vertical, 6)
                             }
-                            .listRowBackground(Color.green.opacity(0.12))
+                            .listRowBackground(SongFlipTheme.emerald.opacity(0.12))
                         }
                     }
                     .scrollContentBackground(.hidden)
@@ -741,9 +740,13 @@ struct HistorySheetView: View {
                 .fill(platformColor(for: cleanPlatform).opacity(0.18))
                 .frame(width: 48, height: 48)
 
-            Image(systemName: item.isAlbum ? "opticaldisc" : platformIcon(for: cleanPlatform))
-                .font(.system(size: 20))
-                .foregroundColor(platformColor(for: cleanPlatform))
+            if item.isAlbum {
+                Image(systemName: "opticaldisc")
+                    .font(.system(size: 20))
+                    .foregroundColor(platformColor(for: cleanPlatform))
+            } else {
+                PlatformBrandIconView(platformKey: cleanPlatform, size: 22)
+            }
         }
     }
 

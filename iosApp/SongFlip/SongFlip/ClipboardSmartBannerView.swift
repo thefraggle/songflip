@@ -17,6 +17,8 @@ struct ClipboardSmartBannerView: View {
     let onConvert: (String) -> Void
     var onShareUniversalLink: ((String) -> Void)? = nil
 
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         let isPlaylist = UrlUtils.shared.isPlaylistUrl(url: detectedUrl)
         let isPodcast = UrlUtils.shared.isPodcastUrl(url: detectedUrl)
@@ -24,7 +26,7 @@ struct ClipboardSmartBannerView: View {
         let isPodcastOrAudiobook = isPodcast || isAudiobook
 
         let iconName: String = isPlaylist ? "music.note.list" : (isAudiobook ? "book.closed.fill" : (isPodcast ? "mic.fill" : "doc.on.clipboard.fill"))
-        let accentColor: Color = isPlaylist ? Color.orange : (isPodcastOrAudiobook ? Color.purple : Color.green)
+        let accentColor: Color = isPlaylist ? Color.orange : (isPodcastOrAudiobook ? Color.purple : SongFlipTheme.emerald)
         let titleKey: String = isPlaylist ? "playlist_dialog_title" : (isAudiobook ? "audiobook_dialog_title" : (isPodcast ? "podcast_dialog_title" : "clipboard_banner_title"))
 
         VStack(alignment: .leading, spacing: 10) {
@@ -41,10 +43,12 @@ struct ClipboardSmartBannerView: View {
                     onDismiss()
                 }) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundColor(.secondary)
-                        .padding(4)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(Text(LocalizationManager.string(for: "action_close", lang: lang)))
             }
 
@@ -152,11 +156,11 @@ struct ClipboardSmartBannerView: View {
                                 .font(.system(size: 13, weight: .bold))
                                 .lineLimit(1)
                         }
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 10)
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity)
-                        .background(isResolving ? Color.green.opacity(0.6) : Color.green)
-                        .foregroundColor(.black)
+                        .background(isResolving ? SongFlipTheme.emerald.opacity(0.6) : SongFlipTheme.emerald)
+                        .foregroundColor(SongFlipTheme.onEmerald(for: colorScheme))
                         .cornerRadius(10)
                     }
                     .disabled(isResolving)
@@ -174,10 +178,10 @@ struct ClipboardSmartBannerView: View {
                                         .font(.system(size: 11))
                                 }
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 10)
                             .padding(.horizontal, 12)
-                            .background(Color.green.opacity(0.18))
-                            .foregroundColor(.green)
+                            .background(SongFlipTheme.emerald.opacity(0.18))
+                            .foregroundColor(SongFlipTheme.emerald)
                             .cornerRadius(10)
                         }
                         .accessibilityLabel(Text(LocalizationManager.string(for: "share_universal_link", lang: lang)))

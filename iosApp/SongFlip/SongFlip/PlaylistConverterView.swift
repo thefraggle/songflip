@@ -165,8 +165,8 @@ struct PlaylistConverterView: View {
                         .fontWeight(.bold)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color.green.opacity(0.18))
-                        .foregroundColor(.green)
+                        .background(SongFlipTheme.emerald.opacity(0.18))
+                        .foregroundColor(SongFlipTheme.emerald)
                         .cornerRadius(6)
 
                     Spacer()
@@ -258,14 +258,14 @@ struct PlaylistConverterView: View {
 
                 Circle()
                     .trim(from: 0, to: 0.7)
-                    .stroke(Color.green, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(SongFlipTheme.emerald, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .frame(width: 80, height: 80)
                     .rotationEffect(.degrees(reduceMotion ? 0 : Double(progressStep) * 60))
                     .animation(reduceMotion ? nil : .linear(duration: 0.6), value: progressStep)
 
                 Image(systemName: "music.note.list")
                     .font(.title)
-                    .foregroundColor(.green)
+                    .foregroundColor(SongFlipTheme.emerald)
             }
 
             VStack(spacing: 8) {
@@ -521,7 +521,7 @@ struct PlaylistConverterView: View {
 
                         if track.matched {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(.green)
+                                .foregroundColor(SongFlipTheme.emerald)
                                 .font(.subheadline)
                         } else {
                             Image(systemName: "questionmark.circle")
@@ -631,7 +631,7 @@ struct PlaylistConverterView: View {
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Color.green)
+                                .background(SongFlipTheme.emerald)
                                 .cornerRadius(8)
                         }
                     } else {
@@ -639,7 +639,7 @@ struct PlaylistConverterView: View {
                     }
                 }
                 .padding(12)
-                .background(Color.green.opacity(0.12))
+                .background(SongFlipTheme.emerald.opacity(0.12))
                 .cornerRadius(12)
                 .padding(.horizontal, 20)
             }
@@ -693,7 +693,7 @@ struct PlaylistConverterView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(supportsBatchQueue ? Color.green : Color.blue)
+                        .background(supportsBatchQueue ? SongFlipTheme.emerald : Color.blue)
                         .cornerRadius(14)
                     }
                 }

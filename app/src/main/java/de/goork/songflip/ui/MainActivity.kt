@@ -305,6 +305,7 @@ fun MainScreen(
     val domainStatus = uiState.domainStatus
     val linksActive = uiState.linksActive
     val diagnosisSummary = uiState.diagnosisSummary
+    val recentHistory = uiState.recentHistory
 
     fun refreshStatus() {
         viewModel.refreshStatus()
@@ -745,7 +746,10 @@ fun MainScreen(
 
     if (showHistoryBottomSheet) {
         HistoryBottomSheet(
-            onDismissRequest = { showHistoryBottomSheet = false },
+            onDismissRequest = {
+                showHistoryBottomSheet = false
+                refreshStatus()
+            },
             isPro = proState.isPro,
             showProTeaser = !proState.isPro,
             onOpenProPaywall = { source ->
@@ -765,7 +769,10 @@ fun MainScreen(
     if (showSearchBottomSheet) {
         SearchBottomSheet(
             targetPlatformKey = selectedTargetKey,
-            onDismissRequest = { showSearchBottomSheet = false },
+            onDismissRequest = {
+                showSearchBottomSheet = false
+                refreshStatus()
+            },
             onOpenProPaywall = {
                 proPaywallSource = "search_universal_share"
                 showProPaywall = true
@@ -794,7 +801,10 @@ fun MainScreen(
         ListenAndFlipBottomSheet(
             targetPlatformKey = selectedTargetKey,
             isPro = proState.isPro,
-            onDismissRequest = { showListenBottomSheet = false },
+            onDismissRequest = {
+                showListenBottomSheet = false
+                refreshStatus()
+            },
             onOpenProPaywall = { source ->
                 showListenBottomSheet = false
                 proPaywallSource = source
@@ -824,6 +834,7 @@ fun MainScreen(
                 showPlaylistTargetKey = null
                 importedPlaylistTracks = null
                 importedPlaylistTitle = null
+                refreshStatus()
             },
             onOpenPaywall = {
                 proPaywallSource = "playlist_limit_gate"
@@ -898,24 +909,36 @@ fun MainScreen(
             )
 
             val isSetupRequired = !isCurrentlyPaused && (domainStatus?.let { it.enabledHosts == 0 } ?: (linksActive == false))
+            val statusDisplay = resolveHomeStatusDisplay(
+                isCurrentlyPaused = isCurrentlyPaused,
+                enabledHosts = domainStatus?.enabledHosts,
+                linksActive = linksActive,
+                blockedCount = diagnosisSummary?.blockedCount ?: 0
+            )
 
             // 2. Live Status & Quick Pause Card
-            LiveStatusBanner(
-                isCurrentlyPaused = isCurrentlyPaused,
-                pausedUntilTimestamp = pausedUntilTimestamp,
-                isSetupRequired = isSetupRequired,
-                onResumeClick = {
-                    viewModel.cancelPause()
-                    de.goork.songflip.core.analytics.AptabaseClient.shared.trackPauseStateChanged("unpaused")
-                },
-                onPauseClick = {
-                    showPauseBottomSheet = true
-                },
-                onSetupClick = {
-                    de.goork.songflip.core.analytics.AptabaseClient.shared.trackDomainSetupClicked()
-                    showAppLinksSetupBottomSheet = true
-                }
-            )
+            if (statusDisplay.showLiveStatusBanner) {
+                LiveStatusBanner(
+                    isCurrentlyPaused = isCurrentlyPaused,
+                    pausedUntilTimestamp = pausedUntilTimestamp,
+                    isSetupRequired = isSetupRequired,
+                    domainStatus = if (statusDisplay.showDomainCountInLiveBanner) domainStatus else null,
+                    onResumeClick = {
+                        viewModel.cancelPause()
+                        de.goork.songflip.core.analytics.AptabaseClient.shared.trackPauseStateChanged("unpaused")
+                    },
+                    onPauseClick = {
+                        showPauseBottomSheet = true
+                    },
+                    onSetupClick = {
+                        de.goork.songflip.core.analytics.AptabaseClient.shared.trackDomainSetupClicked()
+                        showAppLinksSetupBottomSheet = true
+                    },
+                    onManageDomainsClick = {
+                        showAppLinksSetupBottomSheet = true
+                    }
+                )
+            }
 
             // 2.4 Persistent Active Playlist Banner (Issue #62 / 1.7.6)
             AnimatedVisibility(
@@ -1085,16 +1108,18 @@ fun MainScreen(
                 )
             }
 
-            // 3. Domain Verification Setup Card
-            SetupCard(
-                domainStatus = domainStatus,
-                linksActive = linksActive,
-                diagnosisSummary = diagnosisSummary,
-                onOpenSetupGuide = {
-                    de.goork.songflip.core.analytics.AptabaseClient.shared.trackDomainSetupClicked()
-                    showAppLinksSetupBottomSheet = true
-                }
-            )
+            // 3. Domain Verification Setup Card (hidden when fully active with 0 conflicts)
+            if (statusDisplay.showSetupCard) {
+                SetupCard(
+                    domainStatus = domainStatus,
+                    linksActive = linksActive,
+                    diagnosisSummary = diagnosisSummary,
+                    onOpenSetupGuide = {
+                        de.goork.songflip.core.analytics.AptabaseClient.shared.trackDomainSetupClicked()
+                        showAppLinksSetupBottomSheet = true
+                    }
+                )
+            }
 
             // 4. Preferred Target Music Player Card
             TargetSelectorCard(
@@ -1106,6 +1131,25 @@ fun MainScreen(
                         viewModel.setTargetPlatform(key)
                         de.goork.songflip.core.analytics.AptabaseClient.shared.trackTargetPlatformChanged(key)
                     }
+                }
+            )
+
+            // 4.5 Recent Flips with Cover Artwork
+            RecentFlipsSection(
+                items = recentHistory,
+                targetServices = targetServices,
+                onItemClick = { item ->
+                    if (item.platform.contains("_playlist")) {
+                        val cleanPlatform = item.targetPlatformKey.ifBlank { item.platform }.substringBefore("_")
+                        showPlaylistTargetKey = cleanPlatform
+                        showPlaylistConvertSheet = item.canonicalUrl
+                        viewModel.startPlaylistConversion(item.canonicalUrl, cleanPlatform, proState.isPro, force = false)
+                    } else {
+                        PackageUtils.launchTargetOrFallback(context, item.targetUrl, item.targetPlatformKey)
+                    }
+                },
+                onShowAllClick = {
+                    showHistoryBottomSheet = true
                 }
             )
 

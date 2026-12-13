@@ -1,0 +1,187 @@
+package de.goork.songflip
+
+import androidx.compose.ui.graphics.Color
+import de.goork.songflip.data.SettingsRepository
+import de.goork.songflip.ui.ServiceInfo
+import de.goork.songflip.ui.components.HomeStatusDisplay
+import de.goork.songflip.ui.components.TargetServicePartition
+import de.goork.songflip.ui.components.partitionTargetServices
+import de.goork.songflip.ui.components.resolveHomeStatusDisplay
+import de.goork.songflip.ui.viewmodel.MainUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class UiDesignParityTest {
+
+    private fun resolveRepoFile(relativePath: String): File {
+        val cwd = File(System.getProperty("user.dir") ?: ".")
+        val candidates = listOf(
+            File(cwd, relativePath),
+            File(cwd, "../$relativePath")
+        )
+        return candidates.firstOrNull { it.exists() }
+            ?: error("Could not locate $relativePath from ${cwd.absolutePath}")
+    }
+
+    private fun sampleServices(): List<ServiceInfo> = listOf(
+        "youtubeMusic", "appleMusic", "spotify", "tidal", "deezer",
+        "amazonMusic", "soundcloud", "qobuz", "audiomack", "idagio", "anghami"
+    ).mapIndexed { index, key ->
+        ServiceInfo(key = key, nameResId = index, brandColor = Color.White, iconResId = index)
+    }
+
+    @Test
+    fun defaultThemeMode_isDarkAcrossAndroidAndIos() {
+        assertEquals("dark", SettingsRepository.DEFAULT_THEME_MODE)
+        assertEquals("dark", MainUiState().themeMode)
+
+        val settingsSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/SettingsModel.swift").readText()
+        assertTrue(
+            "iOS SettingsModel should default theme_mode to \"dark\"",
+            settingsSwift.contains("storage.string(forKey: \"theme_mode\") ?? \"dark\"")
+        )
+    }
+
+    @Test
+    fun partitionTargetServices_prioritizesInstalledKeepsSelectedVisibleAndCollapsesRest() {
+        val services = sampleServices()
+
+        // Case A: 2 installed, selectedKey is an uninstalled niche service ("idagio")
+        val partA: TargetServicePartition = partitionTargetServices(
+            services = services,
+            installedKeys = setOf("spotify", "tidal"),
+            selectedKey = "idagio",
+            isExpanded = false,
+            minCollapsedCount = 4
+        )
+        val visibleKeysA = partA.visible.map { it.key }
+        assertTrue(visibleKeysA.contains("spotify"))
+        assertTrue(visibleKeysA.contains("tidal"))
+        assertTrue(visibleKeysA.contains("idagio"))
+        assertTrue(partA.visible.size in 4..5)
+        assertEquals(services.size - partA.visible.size, partA.hiddenCount)
+        assertTrue(partA.hiddenCount > 0)
+        assertEquals(visibleKeysA.distinct().size, visibleKeysA.size)
+
+        // Case B: 6 installed apps -> all 6 installed (+ selected if outside) must be visible immediately
+        val installedSix = setOf("spotify", "appleMusic", "tidal", "deezer", "qobuz", "soundcloud")
+        val partB = partitionTargetServices(
+            services = services,
+            installedKeys = installedSix,
+            selectedKey = "anghami",
+            isExpanded = false,
+            minCollapsedCount = 4
+        )
+        val visibleKeysB = partB.visible.map { it.key }
+        assertTrue(visibleKeysB.containsAll(installedSix))
+        assertTrue(visibleKeysB.contains("anghami"))
+        assertTrue(partB.visible.size >= 6)
+        assertEquals(services.size - partB.visible.size, partB.hiddenCount)
+
+        // Case C: Expanded -> all services visible, 0 hidden
+        val partC = partitionTargetServices(
+            services = services,
+            installedKeys = setOf("spotify"),
+            selectedKey = "spotify",
+            isExpanded = true,
+            minCollapsedCount = 4
+        )
+        assertEquals(services.size, partC.visible.size)
+        assertEquals(0, partC.hiddenCount)
+    }
+
+    @Test
+    fun resolveHomeStatusDisplay_eliminatesRedundantGreenCards() {
+        // Case A: Not configured (0 hosts), not paused -> only SetupCard, no LiveStatusBanner
+        val caseA: HomeStatusDisplay = resolveHomeStatusDisplay(
+            isCurrentlyPaused = false,
+            enabledHosts = 0,
+            linksActive = false,
+            blockedCount = 0
+        )
+        assertFalse(caseA.showLiveStatusBanner)
+        assertTrue(caseA.showSetupCard)
+
+        // Case B: Configured (22 hosts), 0 conflicts, not paused -> single compact LiveStatusBanner
+        val caseB = resolveHomeStatusDisplay(
+            isCurrentlyPaused = false,
+            enabledHosts = 22,
+            linksActive = true,
+            blockedCount = 0
+        )
+        assertTrue(caseB.showLiveStatusBanner)
+        assertTrue(caseB.showDomainCountInLiveBanner)
+        assertFalse(caseB.showSetupCard)
+
+        // Case C: Configured with conflicts -> show both so conflict badge stays visible
+        val caseC = resolveHomeStatusDisplay(
+            isCurrentlyPaused = false,
+            enabledHosts = 20,
+            linksActive = true,
+            blockedCount = 2
+        )
+        assertTrue(caseC.showLiveStatusBanner)
+        assertTrue(caseC.showSetupCard)
+
+        // Case D: Paused with 0 hosts -> show both
+        val caseD = resolveHomeStatusDisplay(
+            isCurrentlyPaused = true,
+            enabledHosts = 0,
+            linksActive = false,
+            blockedCount = 0
+        )
+        assertTrue(caseD.showLiveStatusBanner)
+        assertTrue(caseD.showSetupCard)
+    }
+
+    @Test
+    fun iosBrandIconsAndNightSlateTokens_matchWebAndAndroid() {
+        val platformIcons = listOf(
+            "ic_spotify", "ic_apple_music", "ic_youtube_music", "ic_tidal",
+            "ic_deezer", "ic_amazon_music", "ic_soundcloud", "ic_qobuz",
+            "ic_audiomack", "ic_idagio", "ic_anghami", "ic_bandcamp", "ic_beatport"
+        )
+        val mainIcons = platformIcons + "ic_songflip_mark"
+
+        val vectorPreservedRegex = Regex("\"preserves-vector-representation\"\\s*:\\s*true")
+        mainIcons.forEach { name ->
+            val contents = resolveRepoFile("iosApp/SongFlip/SongFlip/Assets.xcassets/$name.imageset/Contents.json").readText()
+            assertTrue("Missing preserves-vector-representation in $name", vectorPreservedRegex.containsMatchIn(contents))
+            val svg = resolveRepoFile("iosApp/SongFlip/SongFlip/Assets.xcassets/$name.imageset/$name.svg").readText()
+            assertTrue("SVG $name must contain <svg and <path", svg.contains("<svg") && svg.contains("<path"))
+        }
+
+        platformIcons.forEach { name ->
+            val contents = resolveRepoFile("iosApp/SongFlip/SongFlipShareExtension/Assets.xcassets/$name.imageset/Contents.json").readText()
+            assertTrue("ShareExtension missing preserves-vector-representation in $name", vectorPreservedRegex.containsMatchIn(contents))
+            val svg = resolveRepoFile("iosApp/SongFlip/SongFlipShareExtension/Assets.xcassets/$name.imageset/$name.svg").readText()
+            assertTrue("ShareExtension SVG $name must contain <svg and <path", svg.contains("<svg") && svg.contains("<path"))
+        }
+
+        val bgJson = resolveRepoFile("iosApp/SongFlip/SongFlip/Assets.xcassets/BackgroundColor.colorset/Contents.json").readText()
+        assertTrue("BackgroundColor dark must use NightSlate950 #070B12", bgJson.contains("0.027") && bgJson.contains("0.043") && bgJson.contains("0.071"))
+
+        val cardJson = resolveRepoFile("iosApp/SongFlip/SongFlip/Assets.xcassets/CardBackgroundColor.colorset/Contents.json").readText()
+        assertTrue("CardBackgroundColor dark must use NightSlate900 #0F172A", cardJson.contains("0.059") && cardJson.contains("0.090") && cardJson.contains("0.165"))
+
+        val swiftFilesToCheck = listOf(
+            "iosApp/SongFlip/SongFlip/ContentView.swift",
+            "iosApp/SongFlip/SongFlip/HistorySheetView.swift",
+            "iosApp/SongFlip/SongFlip/QuickTargetPickerSheetView.swift",
+            "iosApp/SongFlip/SongFlip/SearchSheetView.swift",
+            "iosApp/SongFlip/SongFlip/ClipboardSmartBannerView.swift",
+            "iosApp/SongFlip/SongFlip/ActivePlaylistBannerView.swift",
+            "iosApp/SongFlip/SongFlip/ProNudgeBannerCardView.swift",
+            "iosApp/SongFlip/SongFlip/GuideCardsSectionView.swift"
+        )
+        swiftFilesToCheck.forEach { path ->
+            val text = resolveRepoFile(path).readText()
+            assertFalse("$path must not use hardcoded Color.green", text.contains("Color.green"))
+            assertFalse("$path must not use hardcoded .foregroundColor(.green)", text.contains(".foregroundColor(.green)"))
+            assertFalse("$path must not use hardcoded .tint(.green)", text.contains(".tint(.green)"))
+        }
+    }
+}

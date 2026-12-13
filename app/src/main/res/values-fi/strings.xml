@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">Anonyymi diagnostiikka</string>
     <string name="settings_telemetry_subtitle">Jaa anonyymejä käyttötilastoja (ei kappaleiden URL-osoitteita, tilejä tai laitetunnuksia)</string>
     <string name="listen_error_stub_unavailable">Äänentunnistus ei sisälly avoimen lähdekoodin stub-versioihin.</string>
+    <string name="recent_songs">VIIMEISIMMÄT KAPPALEET</string>
+    <string name="show_all">Näytä kaikki</string>
 </resources>

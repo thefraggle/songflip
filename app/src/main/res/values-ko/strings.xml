@@ -449,4 +449,6 @@
     <string name="settings_telemetry_title">익명 진단</string>
     <string name="settings_telemetry_subtitle">익명 사용 통계 공유 (곡 URL, 계정, 기기 ID 제외)</string>
     <string name="listen_error_stub_unavailable">오픈소스 스텁 빌드에는 오디오 인식이 포함되어 있지 않습니다.</string>
+    <string name="recent_songs">최근 재생 곡</string>
+    <string name="show_all">모두 보기</string>
 </resources>

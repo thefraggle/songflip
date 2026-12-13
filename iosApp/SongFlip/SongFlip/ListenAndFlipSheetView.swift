@@ -70,7 +70,7 @@ struct ListenAndFlipSheetView: View {
                     }) {
                         Text(LocalizationManager.string(for: "btn_close", lang: lang))
                             .fontWeight(.semibold)
-                            .foregroundColor(.green)
+                            .foregroundColor(SongFlipTheme.emerald)
                     }
                 }
             }
@@ -185,7 +185,7 @@ struct ListenAndFlipSheetView: View {
             HStack(spacing: 8) {
                 Image(systemName: "waveform")
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(.green)
+                    .foregroundColor(SongFlipTheme.emerald)
 
                 Text(LocalizationManager.string(for: "listen_and_flip_title", lang: lang))
                     .font(.title3.weight(.bold))
@@ -218,13 +218,13 @@ struct ListenAndFlipSheetView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Color.green.opacity(0.10))
+                    .fill(Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.10))
                     .frame(width: 170, height: 170)
                     .scaleEffect(pulseScale * CGFloat(1.0 + amplitude * 0.35))
                     .animation(.easeInOut(duration: 0.25), value: amplitude)
 
                 Circle()
-                    .fill(Color.green.opacity(0.18))
+                    .fill(Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.18))
                     .frame(width: 128, height: 128)
                     .scaleEffect(CGFloat(1.0 + amplitude * 0.22))
                     .animation(.easeInOut(duration: 0.2), value: amplitude)
@@ -232,13 +232,13 @@ struct ListenAndFlipSheetView: View {
                 Circle()
                     .fill(
                         LinearGradient(
-                            colors: [Color.green, Color.green.opacity(0.75)],
+                            colors: [Color(red: 0.063, green: 0.725, blue: 0.506), Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.75)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
                     .frame(width: 88, height: 88)
-                    .shadow(color: Color.green.opacity(0.4), radius: 12, x: 0, y: 4)
+                    .shadow(color: Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.4), radius: 12, x: 0, y: 4)
 
                 Image(systemName: "waveform")
                     .font(.system(size: 36, weight: .bold))
@@ -352,14 +352,14 @@ struct ListenAndFlipSheetView: View {
             HStack(spacing: 6) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 14))
-                    .foregroundColor(.green)
+                    .foregroundColor(SongFlipTheme.emerald)
                 Text("🎙️ \(LocalizationManager.string(for: "listen_saved_to_history", lang: lang))")
                     .font(.caption.weight(.bold))
-                    .foregroundColor(.green)
+                    .foregroundColor(SongFlipTheme.emerald)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Color.green.opacity(0.15))
+            .background(Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.15))
             .cornerRadius(20)
 
             // Artwork + Title + Artist Card
@@ -371,10 +371,10 @@ struct ListenAndFlipSheetView: View {
                             image.resizable().scaledToFill()
                         default:
                             ZStack {
-                                Color.green.opacity(0.15)
+                                Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.15)
                                 Image(systemName: "music.note")
                                     .font(.system(size: 36))
-                                    .foregroundColor(.green)
+                                    .foregroundColor(SongFlipTheme.emerald)
                             }
                         }
                     }
@@ -384,11 +384,11 @@ struct ListenAndFlipSheetView: View {
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: 18)
-                            .fill(Color.green.opacity(0.15))
+                            .fill(Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.15))
                             .frame(width: 132, height: 132)
                         Image(systemName: "music.note")
                             .font(.system(size: 40, weight: .bold))
-                            .foregroundColor(.green)
+                            .foregroundColor(SongFlipTheme.emerald)
                     }
                 }
 
@@ -436,7 +436,7 @@ struct ListenAndFlipSheetView: View {
                 .foregroundColor(.black)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 50)
-                .background(Color.green)
+                .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                 .cornerRadius(14)
             }
             .buttonStyle(.plain)
@@ -450,7 +450,7 @@ struct ListenAndFlipSheetView: View {
                 HStack(spacing: 6) {
                     if isResolvingAlternative {
                         ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .green))
+                            .progressViewStyle(CircularProgressViewStyle(tint: SongFlipTheme.emerald))
                             .scaleEffect(0.8)
                     } else {
                         Image(systemName: "arrow.triangle.branch")
@@ -459,7 +459,7 @@ struct ListenAndFlipSheetView: View {
                     Text(LocalizationManager.string(for: "listen_change_target", lang: lang))
                         .font(.subheadline.weight(.semibold))
                 }
-                .foregroundColor(.green)
+                .foregroundColor(SongFlipTheme.emerald)
                 .padding(.vertical, 2)
             }
             .buttonStyle(.plain)
@@ -550,7 +550,7 @@ struct ListenAndFlipSheetView: View {
                     Text(LocalizationManager.string(for: "listen_scan_again", lang: lang))
                         .font(.subheadline.weight(.semibold))
                 }
-                .foregroundColor(.green)
+                .foregroundColor(SongFlipTheme.emerald)
                 .padding(.vertical, 8)
             }
             .buttonStyle(.plain)
@@ -563,11 +563,11 @@ struct ListenAndFlipSheetView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Color.green.opacity(0.15))
+                    .fill(Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.15))
                     .frame(width: 72, height: 72)
                 Image(systemName: "icloud.and.arrow.up.fill")
                     .font(.system(size: 30))
-                    .foregroundColor(.green)
+                    .foregroundColor(SongFlipTheme.emerald)
             }
 
             Text(LocalizationManager.string(for: "listen_offline_saved_title", lang: lang))
@@ -590,7 +590,7 @@ struct ListenAndFlipSheetView: View {
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
-                    .background(Color.green)
+                    .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                     .cornerRadius(14)
             }
             .buttonStyle(.plain)
@@ -635,7 +635,7 @@ struct ListenAndFlipSheetView: View {
                 .foregroundColor(.black)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 48)
-                .background(Color.green)
+                .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                 .cornerRadius(14)
             }
             .buttonStyle(.plain)
@@ -695,7 +695,7 @@ struct ListenAndFlipSheetView: View {
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
-                    .background(Color.green)
+                    .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                     .cornerRadius(14)
             }
             .buttonStyle(.plain)
@@ -709,11 +709,11 @@ struct ListenAndFlipSheetView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(Color.green.opacity(0.15))
+                    .fill(Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.15))
                     .frame(width: 72, height: 72)
                 Image(systemName: "lock.fill")
                     .font(.system(size: 30))
-                    .foregroundColor(.green)
+                    .foregroundColor(SongFlipTheme.emerald)
             }
 
             Text(LocalizationManager.string(for: "listen_quota_reached_title", lang: lang))
@@ -744,7 +744,7 @@ struct ListenAndFlipSheetView: View {
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
-                    .background(Color.green)
+                    .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                     .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
@@ -755,7 +755,7 @@ struct ListenAndFlipSheetView: View {
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 48)
-                        .background(Color.green)
+                        .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                         .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
@@ -798,7 +798,7 @@ struct ListenAndFlipSheetView: View {
                     .foregroundColor(.black)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
-                    .background(Color.green)
+                    .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                     .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
@@ -814,7 +814,7 @@ struct ListenAndFlipSheetView: View {
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 48)
-                        .background(Color.green)
+                        .background(Color(red: 0.063, green: 0.725, blue: 0.506))
                         .cornerRadius(14)
                 }
                 .buttonStyle(.plain)

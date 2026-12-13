@@ -470,4 +470,6 @@
     <string name="settings_telemetry_title">Anonymní diagnostika</string>
     <string name="settings_telemetry_subtitle">Sdílet anonymní statistiky používání (žádné URL skladeb, účty ani ID zařízení)</string>
     <string name="listen_error_stub_unavailable">Rozpoznávání zvuku není součástí open-source stub sestavení.</string>
+    <string name="recent_songs">NEDÁVNÉ SKLADBY</string>
+    <string name="show_all">Zobrazit vše</string>
 </resources>

@@ -109,7 +109,7 @@ struct SettingsSheetView: View {
                     Toggle(isOn: $settings.autoClipboardDetect) {
                         Label(LocalizationManager.string(for: "auto_clipboard", lang: lang), systemImage: "doc.on.clipboard")
                     }
-                    .tint(.green)
+                    .tint(SongFlipTheme.emerald)
 
                     Toggle(isOn: $settings.telemetryEnabled) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -119,12 +119,12 @@ struct SettingsSheetView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
-                    .tint(.green)
+                    .tint(SongFlipTheme.emerald)
 
                     Toggle(isOn: $settings.askEveryTime) {
                         Label(LocalizationManager.string(for: "settings_ask_every_time_title", lang: lang), systemImage: "arrow.triangle.branch")
                     }
-                    .tint(.green)
+                    .tint(SongFlipTheme.emerald)
 
                     if ProManager.purchasesEnabled || proManager.isPro {
                         Toggle(isOn: Binding(
@@ -149,7 +149,7 @@ struct SettingsSheetView: View {
                                     .foregroundColor(.secondary)
                             }
                         }
-                        .tint(.green)
+                        .tint(SongFlipTheme.emerald)
                     }
 
                     ForEach(["youtubeMusic", "appleMusic"], id: \.self) { multiPlatformKey in
@@ -249,7 +249,7 @@ struct SettingsSheetView: View {
                                 Spacer()
                                 if settings.selectedLanguage == item.code {
                                     Image(systemName: "checkmark")
-                                        .foregroundColor(.green)
+                                        .foregroundColor(SongFlipTheme.emerald)
                                         .fontWeight(.bold)
                                 }
                             }

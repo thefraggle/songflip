@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">Anonym diagnostik</string>
     <string name="settings_telemetry_subtitle">Dela anonym användningsstatistik (inga låtlänkar, konton eller enhets-ID)</string>
     <string name="listen_error_stub_unavailable">Ljudigenkänning ingår inte i open source stub-byggen.</string>
+    <string name="recent_songs">SENASTE LÅTAR</string>
+    <string name="show_all">Visa alla</string>
 </resources>

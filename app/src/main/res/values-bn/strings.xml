@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">বেনামী ডায়াগনস্টিক্স</string>
     <string name="settings_telemetry_subtitle">বেনামী ব্যবহারের পরিসংখ্যান শেয়ার করুন (কোনো গানের URL, অ্যাকাউন্ট বা ডিভাইস ID নেই)</string>
     <string name="listen_error_stub_unavailable">ওপেন-সোর্স স্টাব বিল্ডে অডিও শনাক্তকরণ অন্তর্ভুক্ত নয়।</string>
+    <string name="recent_songs">সাম্প্রতিক গান</string>
+    <string name="show_all">সবগুলো দেখুন</string>
 </resources>

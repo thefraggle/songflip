@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">Anonieme diagnostiek</string>
     <string name="settings_telemetry_subtitle">Anonieme gebruiksstatistieken delen (geen muziek-URL\'s, accounts of apparaat-ID\'s)</string>
     <string name="listen_error_stub_unavailable">Audioherkenning is niet inbegrepen in open-source stub-builds.</string>
+    <string name="recent_songs">RECENTE NUMMERS</string>
+    <string name="show_all">Alles tonen</string>
 </resources>

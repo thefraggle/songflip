@@ -40,8 +40,8 @@ struct ActivePlaylistBannerView: View {
                     .fontWeight(.bold)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .background(Color.green.opacity(0.18))
-                    .foregroundColor(.green)
+                    .background(SongFlipTheme.emerald.opacity(0.18))
+                    .foregroundColor(SongFlipTheme.emerald)
                     .cornerRadius(6)
 
                 Spacer()
@@ -51,10 +51,12 @@ struct ActivePlaylistBannerView: View {
                     onDismiss()
                 }) {
                     Image(systemName: "xmark")
-                        .font(.caption)
+                        .font(.caption.weight(.bold))
                         .foregroundColor(.secondary)
-                        .padding(4)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(Text(LocalizationManager.string(for: "action_close", lang: lang)))
             }
 

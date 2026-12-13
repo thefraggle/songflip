@@ -11,6 +11,7 @@ struct QuickTargetPickerSheetView: View {
     var onDismiss: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         NavigationStack {
@@ -52,12 +53,12 @@ struct QuickTargetPickerSheetView: View {
                                 HStack(spacing: 14) {
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 10)
-                                            .fill(Color.green.opacity(0.18))
+                                            .fill(SongFlipTheme.emerald.opacity(0.18))
                                             .frame(width: 44, height: 44)
 
                                         Image(systemName: "globe")
                                             .font(.system(size: 20, weight: .semibold))
-                                            .foregroundColor(.green)
+                                            .foregroundColor(SongFlipTheme.emerald)
                                     }
 
                                     VStack(alignment: .leading, spacing: 2) {
@@ -76,20 +77,20 @@ struct QuickTargetPickerSheetView: View {
                                     if !isPro {
                                         Text("💎 PRO")
                                             .font(.caption2.weight(.bold))
-                                            .foregroundColor(.green)
+                                            .foregroundColor(SongFlipTheme.emerald)
                                     } else {
                                         Image(systemName: "square.and.arrow.up")
                                             .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(.green)
+                                            .foregroundColor(SongFlipTheme.emerald)
                                     }
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 10)
-                                .background(Color.green.opacity(0.10))
+                                .background(SongFlipTheme.emerald.opacity(0.10))
                                 .cornerRadius(14)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .stroke(Color.green.opacity(0.35), lineWidth: 1)
+                                        .stroke(SongFlipTheme.emerald.opacity(0.35), lineWidth: 1)
                                 )
                             }
                             .buttonStyle(PlainButtonStyle())
@@ -107,9 +108,7 @@ struct QuickTargetPickerSheetView: View {
                                             .fill(platform.brandColor.opacity(0.15))
                                             .frame(width: 44, height: 44)
 
-                                        Image(systemName: platform.iconName)
-                                            .font(.system(size: 20, weight: .semibold))
-                                            .foregroundColor(platform.brandColor)
+                                        PlatformBrandIconView(platformKey: platform.rawValue, size: 24)
                                     }
 
                                     VStack(alignment: .leading, spacing: 2) {
@@ -145,7 +144,7 @@ struct QuickTargetPickerSheetView: View {
                     .padding(.bottom, 20)
                 }
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(SongFlipBackgroundView())
             .navigationTitle(LocalizationManager.string(for: "quick_picker_title", lang: lang))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

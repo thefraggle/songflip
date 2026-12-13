@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">Ανώνυμα διαγνωστικά</string>
     <string name="settings_telemetry_subtitle">Κοινοποίηση ανώνυμων στατιστικών χρήσης (χωρίς URL τραγουδιών, λογαριασμούς ή ID συσκευής)</string>
     <string name="listen_error_stub_unavailable">Η αναγνώριση ήχου δεν περιλαμβάνεται σε open-source stub builds.</string>
+    <string name="recent_songs">ΠΡΟΣΦΑΤΑ ΤΡΑΓΟΥΔΙΑ</string>
+    <string name="show_all">Εμφάνιση όλων</string>
 </resources>

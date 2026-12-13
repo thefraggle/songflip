@@ -449,4 +449,6 @@
     <string name="settings_telemetry_title">匿名诊断</string>
     <string name="settings_telemetry_subtitle">共享匿名使用统计（不包含歌曲链接、账号或设备 ID）</string>
     <string name="listen_error_stub_unavailable">开源 stub 构建中不包含音频识别功能。</string>
+    <string name="recent_songs">最近转换</string>
+    <string name="show_all">查看全部</string>
 </resources>

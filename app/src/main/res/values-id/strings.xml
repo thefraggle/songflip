@@ -449,4 +449,6 @@
     <string name="settings_telemetry_title">Diagnostik anonim</string>
     <string name="settings_telemetry_subtitle">Bagikan statistik penggunaan anonim (tanpa URL lagu, akun, atau ID perangkat)</string>
     <string name="listen_error_stub_unavailable">Pengenalan audio tidak disertakan dalam build stub sumber terbuka.</string>
+    <string name="recent_songs">LAGU TERBARU</string>
+    <string name="show_all">Tampilkan semua</string>
 </resources>

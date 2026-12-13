@@ -456,4 +456,6 @@
     <string name="settings_telemetry_title">Diagnósticos anónimos</string>
     <string name="settings_telemetry_subtitle">Compartir estadísticas de uso anónimas (sin URL de canciones, cuentas ni ID de dispositivo)</string>
     <string name="listen_error_stub_unavailable">El reconocimiento de audio no está incluido en compilaciones stub de código abierto.</string>
+    <string name="recent_songs">CANCIONES RECIENTES</string>
+    <string name="show_all">Ver todo</string>
 </resources>

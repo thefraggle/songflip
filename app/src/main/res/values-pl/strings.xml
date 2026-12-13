@@ -470,4 +470,6 @@
     <string name="settings_telemetry_title">Anonimowa diagnostyka</string>
     <string name="settings_telemetry_subtitle">Udostępniaj anonimowe statystyki użycia (bez adresów utworów, kont i ID urządzenia)</string>
     <string name="listen_error_stub_unavailable">Rozpoznawanie dźwięku nie jest dostępne w kompilacjach stub open source.</string>
+    <string name="recent_songs">OSTATNIE UTWORY</string>
+    <string name="show_all">Pokaż wszystko</string>
 </resources>

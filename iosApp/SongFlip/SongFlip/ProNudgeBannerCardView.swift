@@ -45,6 +45,8 @@ struct ProNudgeBannerCardView: View {
                         .padding(6)
                         .background(Color(uiColor: .tertiarySystemFill))
                         .clipShape(Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(LocalizationManager.string(for: "action_close", lang: lang)))
@@ -79,11 +81,11 @@ struct ProNudgeBannerCardView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.green.opacity(colorScheme == .dark ? 0.12 : 0.08))
+                .fill(SongFlipTheme.emerald.opacity(colorScheme == .dark ? 0.12 : 0.08))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.green.opacity(colorScheme == .dark ? 0.35 : 0.25), lineWidth: 1)
+                .stroke(SongFlipTheme.emerald.opacity(colorScheme == .dark ? 0.35 : 0.25), lineWidth: 1)
         )
         .padding(.vertical, 4)
     }

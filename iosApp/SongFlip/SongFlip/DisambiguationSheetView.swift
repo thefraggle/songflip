@@ -142,7 +142,7 @@ struct DisambiguationSheetView: View {
                                 candidateRow(candidate: candidate)
                                     .listRowBackground(
                                         candidate.isCurrentMatch
-                                            ? Color.green.opacity(0.12)
+                                            ? SongFlipTheme.emerald.opacity(0.12)
                                             : Color("CardBackgroundColor")
                                     )
                             }
@@ -184,7 +184,7 @@ struct DisambiguationSheetView: View {
             // Radio / Checkmark Indicator
             Image(systemName: candidate.isCurrentMatch ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 20))
-                .foregroundColor(candidate.isCurrentMatch ? .green : .secondary.opacity(0.6))
+                .foregroundColor(candidate.isCurrentMatch ? SongFlipTheme.emerald : .secondary.opacity(0.6))
 
             // Cover Image with 1-tap Preview Button
             ZStack(alignment: .bottomTrailing) {
@@ -234,8 +234,8 @@ struct DisambiguationSheetView: View {
                             .font(.system(size: 10, weight: .bold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color.green.opacity(0.2))
-                            .foregroundColor(.green)
+                            .background(SongFlipTheme.emerald.opacity(0.2))
+                            .foregroundColor(SongFlipTheme.emerald)
                             .cornerRadius(4)
                     }
                 }
