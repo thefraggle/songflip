@@ -32,6 +32,11 @@ on:
         required: false
         default: false
         type: boolean
+      upload_graphics:
+        description: 'Also sync localized App Store screenshots (replaces existing sets)'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -416,6 +421,43 @@ jobs:
             exit 0
           fi
           node scripts/sync_appstore_metadata.mjs
+
+      - name: Restore App Store Screenshots Bundle (when upload_graphics enabled)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.target_action != 'ipa-only' && inputs.upload_graphics == true }}
+        env:
+          SONGFLIP_API_READ_TOKEN: ${{ secrets.SONGFLIP_API_READ_TOKEN }}
+        run: |
+          if [ -z "$SONGFLIP_API_READ_TOKEN" ]; then
+            echo "Skipping screenshot restore: SONGFLIP_API_READ_TOKEN not configured"
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${SONGFLIP_API_READ_TOKEN}@github.com/thefraggle/songflip-api.git" /tmp/songflip-api
+          if [ -f "/tmp/songflip-api/vendor/ios-screenshots.tar.gz" ]; then
+            mkdir -p distribution/screenshots-ios
+            tar -xzf /tmp/songflip-api/vendor/ios-screenshots.tar.gz -C distribution/screenshots-ios
+            echo "✓ Restored localized App Store screenshots for upload."
+          fi
+          rm -rf /tmp/songflip-api
+
+      - name: Set up Ruby (for Fastlane screenshot upload)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.target_action != 'ipa-only' && inputs.upload_graphics == true && inputs.target_action == 'metadata-only' }}
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Sync App Store Screenshots via Fastlane deliver
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.target_action != 'ipa-only' && inputs.upload_graphics == true }}
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          if [ -z "$APP_STORE_CONNECT_KEY_ID" ] || [ ! -d "distribution/screenshots-ios" ]; then
+            echo "Skipping screenshot upload: credentials or distribution/screenshots-ios missing"
+            exit 0
+          fi
+          bundle exec fastlane upload_screenshots --verbose
 
       - name: Cleanup Private Keys
         if: always()

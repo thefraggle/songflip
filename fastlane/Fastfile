@@ -55,4 +55,30 @@ platform :ios do
       }
     )
   end
+
+  desc "Upload localized App Store screenshots (replaces existing sets)"
+  lane :upload_screenshots do
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"] || ENV["APP_STORE_CONNECT_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"] || ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_content: ENV["ASC_API_KEY_P8"] || ENV["APP_STORE_CONNECT_API_KEY_P8"],
+      is_key_content_base64: false
+    )
+
+    deliver(
+      api_key: api_key,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      force: true,
+      submit_for_review: false,
+      automatic_release: false,
+      screenshots_path: "./distribution/screenshots-ios",
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false,
+      skip_app_version_update: true,
+      ignore_language_directory_validation: true
+    )
+  end
 end
