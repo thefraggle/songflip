@@ -23,7 +23,7 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 - **📱 Multi-Player Discovery & Alternative Clients**: Detects installed players (including audiophile/FOSS clients like UAPP, BubbleUPnP, Musify, AntennaPod, Podcast Addict) with an optional "Ask every time" Quick Picker.
 - **🛡️ Smart Safeguards & Emergency Scrapers**: Strips video clutter (`[Official Video]`, `4K`) while protecting original studio versions from unwanted remixes, plus client-side fallback scrapers when third-party APIs rate-limit.
 - **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), and Material You themed icons.
-- **📜 Permanent History, Favorites & 30 Languages**: Offline history with cover art, 1-tap favorites, WCAG AA accessible controls, 30 in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
+- **📜 Permanent History, Favorites & 34+ Languages**: Start-screen recent flips and offline history with cover art, crisp vector service icons in a unified dark-first night-slate & emerald design system, 1-tap favorites, WCAG AA accessible controls, 34+ in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
 
 ---
 
@@ -110,7 +110,6 @@ For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/S
 ```bash
 ./gradlew :shared:assembleSongFlipKitReleaseXCFramework
 ```
-*(Note: `FlipCoordinator.purchasesEnabled` in `iosApp/SongFlip/SongFlip/FlipCoordinator.swift` gates in-app purchase UI during the initial free-first iOS launch and defaults to `false` until IAP review approval.)*
 
 ### 4. Build & Test Commands
 

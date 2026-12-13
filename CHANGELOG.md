@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.16.0] - 2026-12-13
+- **Unified Dark-First Design & Vector Service Icons**: Defaulted fresh installations to the dark night-slate and emerald color palette for visual consistency with the web experience, and replaced generic placeholder symbols across destination pickers and system share menus with crisp multi-color vector service icons.
+- **Streamlined Homescreen & Cover-Art Recent Flips**: Unified the compact top header card, removed nested card frames, prioritized installed music players with a collapsible service list, merged active routing status indicators, and added cover-art previews with source-to-destination labels for recently converted tracks right on the start screen.
+- **Touch-Target Accessibility & Collapsible Quick Guide**: Enlarged action, favorite, and banner dismiss controls for comfortable single-handed reachability, removed nested tap targets in history rows, and automatically collapsed the onboarding guide once conversion history is present.
+
 ## [1.15.22] - 2026-12-11
 - **Reliable Offline Cache & Privacy Controls**: Connected retained local cache fallback directly into live link resolution and normalized incoming tracking parameters so previously converted links open offline, gated clipboard detection strictly behind user preferences, and added an in-app opt-out toggle for anonymous diagnostics.
 - **Server Cache Integrity & Inline QR Sharing**: Rendered share-page QR codes as inline vector graphics with zero third-party requests, hardened share-page healing against orphan entries, prevented failed podcast lookups from caching placeholder results, and added subnet hashing and rate limits across share and embed endpoints.

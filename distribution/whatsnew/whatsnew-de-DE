@@ -1,3 +1,1 @@
-- Offline-Cache & Datenschutz: Bereits konvertierte Links öffnen zuverlässig offline (auch mit Tracking-Parametern), die Zwischenablage-Prüfung beachtet strikt deine Einstellung und anonyme Diagnosedaten lassen sich jederzeit abschalten.
-- Server-Cache & Teilen-Seiten: Direkte Vektor-QR-Codes ohne Drittanbieter-Anfragen sowie robusteres Podcast- und Cache-Handling.
-- Desktop-Erweiterung v1.0.4: Zuverlässiger Protokoll-Fallback, lokaler Verlaufsabgleich und Hörbuch-Schutz.
+- Einheitliches Dark-First-Design & Vektor-Dienstsymbole: Neuinstallationen starten nun standardmäßig im dunklen Night-Slate- und Smaragd-Farbschema passend zum Web-Auftritt; generische Platzhalter-Symbole in der Ziel-Auswahl und im Teilen-Menü wurden durch gestochen scharfe, mehrfarbige Vektor-Icons ersetzt.

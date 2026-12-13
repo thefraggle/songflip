@@ -1,5 +1,10 @@
 # Changelog (Deutsch)
 
+## [1.16.0] - 2026-12-13
+- **Einheitliches Dark-First-Design & Vektor-Dienstsymbole**: Neuinstallationen starten nun standardmäßig im dunklen Night-Slate- und Smaragd-Farbschema passend zum Web-Auftritt; generische Platzhalter-Symbole in der Ziel-Auswahl und im Teilen-Menü wurden durch gestochen scharfe, mehrfarbige Vektor-Icons ersetzt.
+- **Aufgeräumter Startbildschirm & letzte Songs mit Cover**: Kompakte Kopfzeile vereinheitlicht, verschachtelte Kartenrahmen entfernt, installierte Musik-Player mit ausklappbarer Dienstliste nach oben sortiert, aktive Statusanzeigen zusammengeführt und zuletzt umgewandelte Titel direkt auf dem Startbildschirm mit Album-Cover und Quell-zu-Ziel-Pfad ergänzt.
+- **Größere Tippflächen & einklappbare Kurzanleitung**: Bedien-, Favoriten- und Schließen-Schaltflächen für komfortable Einhandbedienung vergrößert, verschachtelte Klickflächen im Verlauf bereinigt und die Kurzanleitung bei vorhandenem Verlauf automatisch eingeklappt.
+
 ## [1.15.22] - 2026-12-11
 - **Zuverlässiger Offline-Cache & Datenschutz-Steuerung**: Lokalen Offline-Cache-Fallback direkt in die Live-Auflösung eingebunden und eingehende Tracking-Parameter normalisiert, Zwischenablage-Erkennung strikt an die Nutzereinstellung gekoppelt sowie einen Schalter zum Abschalten anonymer Diagnosedaten ergänzt.
 - **Server-Cache-Integrität & Inline-QR-Codes**: QR-Codes auf Teilen-Seiten als direkte Vektorgrafik ohne Drittanbieter-Anfragen eingebettet, Selbstheilung gegen verwaiste Einträge gehärtet, Platzhalter-Caching bei fehlgeschlagenen Podcast-Abfragen verhindert sowie Subnetz-Hashing und Rate-Limits ergänzt.

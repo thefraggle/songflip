@@ -9,7 +9,7 @@ Thank you for your interest in contributing to SongFlip! Whether you are reporti
 SongFlip is built as a Kotlin Multiplatform (KMP) project:
 - **`app/`**: Native Android app (Jetpack Compose, MVVM architecture, Material 3, Quick Settings Tiles, Android 13+ Themed Icons).
 - **`iosApp/`**: Native iOS app (SwiftUI, Share Extension, App Intents for Siri Shortcuts & Action Button).
-- **`extension/`**: Desktop browser extension (Chrome/Firefox Manifest V3) for desktop link conversion & universal share pages.
+- **`extension/`**: Desktop browser extension (Chrome, Firefox & Edge Manifest V3) for desktop link conversion & universal share pages.
 - **`shared/`**: Shared KMP core engine (`SongLinkEngine`, platform resolvers, `UrlUtils`, SQLDelight `LinkCache`, `AptabaseClient`).
 - **`functions/`** *(Private / Closed Source)*: Proprietary hosted cloud backend (Firebase Cloud Functions by Daniel Notthoff) powering token verification, SSR web-share landing pages, playlist batch scrapers, and global L2 link caching. The client applications (Android, iOS & shared KMP core) are 100% autonomous and compile/run completely without this backend.
 
@@ -63,7 +63,7 @@ SongFlip uses a **zero-friction dual-mode setup** for Apple ShazamKit on Android
 
 ## 🌍 Adding or Updating Translations
 
-SongFlip supports 30 in-app languages!
+SongFlip supports 34+ in-app languages!
 - **Android**: Add or update strings in `app/src/main/res/values-<lang>/strings.xml`.
 - **iOS**: Add or update entries in `iosApp/SongFlip/SongFlip/Localizable.xcstrings` (and keep `iosApp/SongFlip/SongFlipShareExtension/Localizable.xcstrings` in sync).
 

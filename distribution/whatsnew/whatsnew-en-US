@@ -1,3 +1,1 @@
-- Offline Cache & Privacy Controls: Previously converted links now open reliably offline even with tracking parameters, clipboard checks strictly respect your preference, and anonymous diagnostics can be toggled off anytime in settings.
-- Server Cache & Share Pages: Inline vector QR codes with zero third-party requests and cleaner podcast and cache recovery.
-- Desktop Extension v1.0.4: Desktop protocol launch fallback, local history lookup, and audiobook guards.
+- Unified Dark-First Design & Vector Service Icons: Defaulted fresh installations to the dark night-slate and emerald color palette for visual consistency with the web experience, and replaced generic placeholder symbols across destination pickers and system share menus with crisp multi-color vector service icons.
