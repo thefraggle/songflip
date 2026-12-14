@@ -1,6 +1,9 @@
 package de.goork.songflip
 
+import de.goork.songflip.data.NativeSearchSpec
+import de.goork.songflip.data.OrderedLaunchStep
 import de.goork.songflip.data.PackageUtils
+import de.goork.songflip.data.PlayerLaunchIntentSpec
 import de.goork.songflip.ui.components.isSupportedMusicUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -439,6 +442,97 @@ class PackageUtilsTest {
         )
         assertEquals(android.content.Intent.FLAG_ACTIVITY_NEW_TASK, spotifySpec.flags)
         assertFalse(spotifySpec.includeBrowsableCategory)
+    }
+
+    @Test
+    fun testAmazonMusicAndroidHandoffDirectHttpsAndSearchFallbacksAndGalaxyPackage() {
+        // 1. Samsung Galaxy Store Amazon Music package must be registered alongside Play Store package (#306)
+        val amazonFallbacks = PackageUtils.fallbackPackages["amazonMusic"].orEmpty()
+        assertTrue(amazonFallbacks.contains("com.amazon.mp3"))
+        assertTrue(amazonFallbacks.contains("com.amazon.mp3.galaxy"))
+
+        // 2. PackageUtils.toNativeAppUri delegates amazonMusic search & direct links consistently
+        assertEquals(
+            "https://music.amazon.com/search/Kosheen%20Hide%20U",
+            PackageUtils.toNativeAppUri("https://music.amazon.com/search/Kosheen%20Hide%20U", "amazonMusic")
+        )
+        assertEquals(
+            "https://music.amazon.com/search/Kosheen%20Hide%20U",
+            PackageUtils.toNativeAppUri("amznmp3://music.amazon.com/search/Kosheen%20Hide%20U", "amazonMusic")
+        )
+
+        // 3. Direct track/album links prioritize HTTPS App Links (preserving trackAsin) ahead of legacy amznmp3://
+        assertEquals(
+            listOf(
+                "https://music.amazon.de/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                "https://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                "amznmp3://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS"
+            ),
+            PackageUtils.buildPreferredLaunchUris(
+                targetUrl = "https://music.amazon.de/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                effectiveUri = "amznmp3://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                targetPackage = "com.amazon.mp3"
+            )
+        )
+        assertEquals(
+            listOf(
+                "https://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                "amznmp3://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS"
+            ),
+            PackageUtils.buildPreferredLaunchUris(
+                targetUrl = "https://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                effectiveUri = "amznmp3://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+                targetPackage = "com.amazon.mp3.galaxy"
+            )
+        )
+
+        // 4. Amazon Music search fallbacks prioritize MEDIA_PLAY_FROM_SEARCH & ACTION_SEARCH before ACTION_VIEW
+        val amazonSearchSteps = PackageUtils.buildOrderedLaunchSteps(
+            targetUrl = "https://music.amazon.com/search/Kosheen%20Hide%20U",
+            effectiveUri = "https://music.amazon.com/search/Kosheen%20Hide%20U",
+            targetPackage = "com.amazon.mp3"
+        )
+        assertEquals(
+            listOf(
+                OrderedLaunchStep.PlayFromSearch(NativeSearchSpec("com.amazon.mp3", "Kosheen Hide U")),
+                OrderedLaunchStep.InAppSearch(NativeSearchSpec("com.amazon.mp3", "Kosheen Hide U")),
+                OrderedLaunchStep.ViewUri(
+                    PlayerLaunchIntentSpec(
+                        uriString = "https://music.amazon.com/search/Kosheen%20Hide%20U",
+                        targetPackage = "com.amazon.mp3",
+                        flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+                        includeBrowsableCategory = true
+                    )
+                )
+            ),
+            amazonSearchSteps
+        )
+
+        val spotifySearchSteps = PackageUtils.buildOrderedLaunchSteps(
+            targetUrl = "https://open.spotify.com/search/Kosheen",
+            effectiveUri = "spotify:search:Kosheen",
+            targetPackage = "com.spotify.music"
+        )
+        assertTrue(spotifySearchSteps.first() is OrderedLaunchStep.ViewUri)
+
+        // 5. RedirectActivity and PackageUtils.launchTargetOrFallback share buildOrderedPlayerLaunchIntents
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val redirectFile = listOf(
+            java.io.File(cwd, "app/src/main/java/de/goork/songflip/ui/RedirectActivity.kt"),
+            java.io.File(cwd, "src/main/java/de/goork/songflip/ui/RedirectActivity.kt")
+        ).first { it.exists() }
+        assertTrue(redirectFile.readText().contains("PackageUtils.buildOrderedPlayerLaunchIntents"))
+
+        // 6. AndroidManifest.xml <queries> includes Galaxy package + MEDIA_PLAY_FROM_SEARCH + ACTION_SEARCH
+        val manifestFile = listOf(
+            java.io.File(cwd, "app/src/main/AndroidManifest.xml"),
+            java.io.File(cwd, "src/main/AndroidManifest.xml")
+        ).first { it.exists() }
+        val manifestXml = manifestFile.readText()
+        assertTrue(manifestXml.contains("com.amazon.mp3.galaxy"))
+        assertTrue(manifestXml.contains("android.media.action.MEDIA_PLAY_FROM_SEARCH"))
+        assertTrue(manifestXml.contains("android.intent.action.SEARCH"))
+        assertTrue(manifestXml.contains("android:host=\"music.amazon.com\""))
     }
 }
 

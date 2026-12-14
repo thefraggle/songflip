@@ -97,6 +97,17 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" android:host="music.amazon.com" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
             <data android:scheme="music" />
         </intent>
         <intent>
@@ -171,6 +182,7 @@
         <package android:name="com.aspiro.tidal" />
         <package android:name="deezer.android.app" />
         <package android:name="com.amazon.mp3" />
+        <package android:name="com.amazon.mp3.galaxy" />
         <package android:name="com.soundcloud.android" />
         <package android:name="com.bandcamp.android" />
         <package android:name="com.qobuz.music" />

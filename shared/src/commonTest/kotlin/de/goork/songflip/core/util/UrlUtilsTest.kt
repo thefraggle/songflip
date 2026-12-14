@@ -310,10 +310,26 @@ class UrlUtilsTest {
         assertEquals("music://music.apple.com/de/album/test/123", UrlUtils.toNativeAppUri("https://music.apple.com/de/album/test/123", "appleMusic"))
         assertEquals("music://music.apple.com/de/album/test/123", UrlUtils.toNativeAppUri("https://geo.music.apple.com/de/album/test/123", "appleMusic"))
 
-        // Amazon Music
+        // Amazon Music: custom scheme for direct catalog entities; keep HTTPS for search fallbacks & self-heal legacy cached amznmp3:// search URIs (#306)
         assertEquals("amznmp3://music.amazon.com/albums/B004G92QE4", UrlUtils.toNativeAppUri("https://music.amazon.de/albums/B004G92QE4", "amazonMusic"))
         assertEquals("amznmp3://music.amazon.com/albums/B004G92QE4", UrlUtils.toNativeAppUri("https://music.amazon.co.uk/albums/B004G92QE4", "amazonMusic"))
         assertEquals("amznmp3://music.amazon.com/albums/B004G92QE4", UrlUtils.toNativeAppUri("https://music.amazon.ca/albums/B004G92QE4", "amazonMusic"))
+        assertEquals(
+            "amznmp3://music.amazon.com/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS",
+            UrlUtils.toNativeAppUri("https://music.amazon.de/albums/B0DZTQLXGX?trackAsin=B0DZTSF3YS", "amazonMusic")
+        )
+        assertEquals(
+            "https://music.amazon.com/search/Kosheen%20Hide%20U",
+            UrlUtils.toNativeAppUri("https://music.amazon.com/search/Kosheen%20Hide%20U", "amazonMusic")
+        )
+        assertEquals(
+            "https://music.amazon.de/search/Kosheen%20Hide%20U",
+            UrlUtils.toNativeAppUri("https://music.amazon.de/search/Kosheen%20Hide%20U", "amazonMusic")
+        )
+        assertEquals(
+            "https://music.amazon.com/search/Kosheen%20Hide%20U",
+            UrlUtils.toNativeAppUri("amznmp3://music.amazon.com/search/Kosheen%20Hide%20U", "amazonMusic")
+        )
 
         // YouTube Music
         assertEquals("youtubemusic://music.youtube.com/watch?v=dQw4w9WgXcQ", UrlUtils.toNativeAppUri("https://music.youtube.com/watch?v=dQw4w9WgXcQ", "youtubeMusic"))

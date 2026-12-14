@@ -21,6 +21,12 @@ internal data class PlayerLaunchIntentSpec(
     val includeBrowsableCategory: Boolean
 )
 
+internal sealed interface OrderedLaunchStep {
+    data class ViewUri(val spec: PlayerLaunchIntentSpec) : OrderedLaunchStep
+    data class PlayFromSearch(val spec: NativeSearchSpec) : OrderedLaunchStep
+    data class InAppSearch(val spec: NativeSearchSpec) : OrderedLaunchStep
+}
+
 object PackageUtils {
 
     val packageMap = mapOf(
@@ -104,6 +110,10 @@ object PackageUtils {
             "com.badmanners.murglar2",
             "com.github.brahmkshatriya.echo"
         ),
+        "amazonMusic" to listOf(
+            "com.amazon.mp3",
+            "com.amazon.mp3.galaxy"
+        ),
         "qobuz" to listOf(
             "com.qobuz.music",
             "com.extreamsd.usbaudioplayerpro",
@@ -133,6 +143,7 @@ object PackageUtils {
 
     const val ECLIPSE_PACKAGE = "com.eclipse.android"
     const val OFFICIAL_TIDAL_PACKAGE = "com.aspiro.tidal"
+    val OFFICIAL_AMAZON_PACKAGES = setOf("com.amazon.mp3", "com.amazon.mp3.galaxy")
     const val UAPP_PACKAGE = "com.extreamsd.usbaudioplayerpro"
     const val BUBBLEUPNP_PACKAGE = "com.bubblesoft.android.bubbleupnp"
     const val MUSIFY_PACKAGE = "com.github.vicanis.musify"
@@ -382,6 +393,7 @@ object PackageUtils {
             "tidal" -> toNativeTidalUri(url)
             "qobuz" -> de.goork.songflip.core.util.UrlUtils.toNativeQobuzUri(url)
             "soundcloud" -> de.goork.songflip.core.util.UrlUtils.toNativeSoundCloudUri(url)
+            "amazonMusic" -> de.goork.songflip.core.util.UrlUtils.toNativeAmazonMusicUri(url)
             "youtubeMusic" -> normalizeAndroidYouTubeMusicUri(url)
             else -> url
         }
@@ -491,10 +503,12 @@ object PackageUtils {
             }
             return targetPackage to normalizeAndroidYouTubeMusicUri(chosen)
         }
-        val normalizedCandidate = if (cleanKey == "soundcloud" && !candidateNativeUri.isNullOrBlank()) {
-            de.goork.songflip.core.util.UrlUtils.toNativeSoundCloudUri(candidateNativeUri)
-        } else {
-            candidateNativeUri
+        val normalizedCandidate = when {
+            cleanKey == "soundcloud" && !candidateNativeUri.isNullOrBlank() ->
+                de.goork.songflip.core.util.UrlUtils.toNativeSoundCloudUri(candidateNativeUri)
+            cleanKey == "amazonMusic" && !candidateNativeUri.isNullOrBlank() ->
+                de.goork.songflip.core.util.UrlUtils.toNativeAmazonMusicUri(candidateNativeUri)
+            else -> candidateNativeUri
         }
         val effectiveUri = normalizedCandidate ?: toNativeAppUri(url, cleanKey, targetPackage)
         // If the selected client (3rd-party or official) only handles https:// links rather than a custom scheme,
@@ -777,10 +791,30 @@ object PackageUtils {
     }
 
     /**
+     * Normalizes an Amazon Music web URL or custom `amznmp3://` URI into the canonical
+     * `https://music.amazon.com/...` App Link (verified in `music.amazon.com/.well-known/assetlinks.json`
+     * for both `com.amazon.mp3` and `com.amazon.mp3.galaxy`), preserving `?trackAsin=` query parameters (#306).
+     */
+    fun toCanonicalAmazonAppLink(url: String): String {
+        val trimmed = url.trim()
+        if (trimmed.startsWith("amznmp3://", ignoreCase = true)) {
+            val rest = trimmed.substring("amznmp3://".length)
+            val normalizedRest = rest.replaceFirst(Regex("^music\\.amazon\\.[a-z.]+", RegexOption.IGNORE_CASE), "music.amazon.com")
+            return "https://$normalizedRest"
+        }
+        val amazonDomainRegex = Regex("^https?://music\\.amazon\\.[a-z.]+", RegexOption.IGNORE_CASE)
+        return if (amazonDomainRegex.containsMatchIn(trimmed)) {
+            trimmed.replaceFirst(amazonDomainRegex, "https://music.amazon.com")
+        } else {
+            trimmed
+        }
+    }
+
+    /**
      * Orders launch URI candidates for a resolved target app package.
-     * Official Tidal (`com.aspiro.tidal`) handles canonical HTTPS App Links (`https://tidal.com/track/...`)
-     * reliably even when already running in the background, whereas custom `tidal://` URIs can stall
-     * on consecutive launches. Third-party clients (e.g. Eclipse) keep their custom scheme first.
+     * Official Tidal (`com.aspiro.tidal`) and official Amazon Music (`com.amazon.mp3` / `com.amazon.mp3.galaxy`)
+     * handle verified HTTPS App Links reliably (preserving `trackAsin` on Amazon Music), whereas custom
+     * `tidal://` / `amznmp3://` URIs can drop deep-link context or stall on consecutive launches.
      */
     fun buildPreferredLaunchUris(
         targetUrl: String,
@@ -796,9 +830,77 @@ object PackageUtils {
                 .filter { it.isNotBlank() }
                 .distinct()
         }
+        if (targetPackage in OFFICIAL_AMAZON_PACKAGES &&
+            (targetUrl.contains("amazon.", ignoreCase = true) || effectiveUri.startsWith("amznmp3://", ignoreCase = true)) &&
+            !de.goork.songflip.core.util.UrlUtils.isSearchUrl(targetUrl)
+        ) {
+            val regionalHttps = targetUrl.takeIf { it.startsWith("http", ignoreCase = true) }.orEmpty()
+            val canonicalHttps = toCanonicalAmazonAppLink(targetUrl.ifBlank { effectiveUri })
+            return listOf(regionalHttps, canonicalHttps, effectiveUri)
+                .filter { it.isNotBlank() }
+                .distinct()
+        }
         return listOf(effectiveUri, targetUrl)
             .filter { it.isNotBlank() }
             .distinct()
+    }
+
+    /**
+     * Builds the ordered, pure-Kotlin launch sequence for a resolved target player (#306).
+     * Because official Amazon Music packages register generic `https://music.amazon.com` `ACTION_VIEW`
+     * filters that swallow `/search/...` links without starting playback, Amazon Music search fallbacks
+     * prioritize `MEDIA_PLAY_FROM_SEARCH` (auto-play) and `ACTION_SEARCH` ahead of `ACTION_VIEW`.
+     */
+    internal fun buildOrderedLaunchSteps(
+        targetUrl: String,
+        effectiveUri: String,
+        targetPackage: String
+    ): List<OrderedLaunchStep> {
+        val viewSteps = buildPreferredLaunchUris(targetUrl, effectiveUri, targetPackage)
+            .map { OrderedLaunchStep.ViewUri(buildPlayerLaunchIntentSpec(it, targetPackage)) }
+        val searchSteps = extractNativeSearchSpec(targetUrl, targetPackage)
+            ?.let { listOf(OrderedLaunchStep.PlayFromSearch(it), OrderedLaunchStep.InAppSearch(it)) }
+            .orEmpty()
+        return if (targetPackage in OFFICIAL_AMAZON_PACKAGES && searchSteps.isNotEmpty()) {
+            searchSteps + viewSteps
+        } else {
+            viewSteps + searchSteps
+        }
+    }
+
+    internal fun buildOrderedPlayerLaunchIntents(
+        targetUrl: String,
+        effectiveUri: String,
+        targetPackage: String
+    ): List<android.content.Intent> {
+        return buildOrderedLaunchSteps(targetUrl, effectiveUri, targetPackage).map { step ->
+            when (step) {
+                is OrderedLaunchStep.ViewUri ->
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(step.spec.uriString)).apply {
+                        flags = step.spec.flags
+                        if (step.spec.includeBrowsableCategory) {
+                            addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                        }
+                        setPackage(step.spec.targetPackage)
+                        putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
+                    }
+                is OrderedLaunchStep.PlayFromSearch ->
+                    android.content.Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+                        setPackage(step.spec.targetPackage)
+                        putExtra(android.app.SearchManager.QUERY, step.spec.query)
+                        putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+                        putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
+                        flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+                is OrderedLaunchStep.InAppSearch ->
+                    android.content.Intent(android.content.Intent.ACTION_SEARCH).apply {
+                        setPackage(step.spec.targetPackage)
+                        putExtra(android.app.SearchManager.QUERY, step.spec.query)
+                        putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
+                        flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                    }
+            }
+        }
     }
 
     /**
@@ -853,29 +955,14 @@ object PackageUtils {
         val (targetPackage, uriStr) = resolveEffectiveLaunchTarget(context, targetUrl, platformKey, nativeAppUri)
         if (targetPackage != null) {
             try {
-                for (candidateUri in buildPreferredLaunchUris(targetUrl, uriStr, targetPackage)) {
-                    val appIntent = buildExplicitPlayerLaunchIntent(candidateUri, targetPackage)
+                for (candidateIntent in buildOrderedPlayerLaunchIntents(targetUrl, uriStr, targetPackage)) {
                     val canResolve = try {
-                        context.packageManager.resolveActivity(appIntent, 0) != null
+                        context.packageManager.resolveActivity(candidateIntent, 0) != null
                     } catch (_: Exception) {
                         false
                     }
                     if (canResolve) {
-                        context.startActivity(appIntent)
-                        return true
-                    }
-                }
-
-                // For search fallbacks (e.g. listen.tidal.com/search?q=...), try native in-app search intents
-                // before falling back to the web browser.
-                for (searchIntent in buildNativeSearchIntents(targetUrl, targetPackage)) {
-                    val canResolveSearch = try {
-                        context.packageManager.resolveActivity(searchIntent, 0) != null
-                    } catch (_: Exception) {
-                        false
-                    }
-                    if (canResolveSearch) {
-                        context.startActivity(searchIntent)
+                        context.startActivity(candidateIntent)
                         return true
                     }
                 }

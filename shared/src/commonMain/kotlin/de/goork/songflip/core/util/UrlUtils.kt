@@ -1213,12 +1213,23 @@ object UrlUtils {
     }
 
     fun toNativeAmazonMusicUri(url: String): String {
-        if (url.startsWith("amznmp3://")) return url
-        val amazonDomainRegex = Regex("^https?://music\\.amazon\\.[a-z.]+")
-        return if (amazonDomainRegex.containsMatchIn(url)) {
-            url.replaceFirst(amazonDomainRegex, "amznmp3://music.amazon.com")
+        val trimmed = url.trim()
+        // Amazon Music's custom scheme (amznmp3://) does not execute /search/ queries reliably;
+        // normalize to https:// before checking isSearchUrl so cached amznmp3://.../search/... URIs self-heal (#306).
+        val httpsCandidate = if (trimmed.startsWith("amznmp3://", ignoreCase = true)) {
+            "https://" + trimmed.substring("amznmp3://".length)
         } else {
-            url
+            trimmed
+        }
+        if (isSearchUrl(httpsCandidate)) {
+            return httpsCandidate
+        }
+        if (trimmed.startsWith("amznmp3://", ignoreCase = true)) return trimmed
+        val amazonDomainRegex = Regex("^https?://music\\.amazon\\.[a-z.]+", RegexOption.IGNORE_CASE)
+        return if (amazonDomainRegex.containsMatchIn(trimmed)) {
+            trimmed.replaceFirst(amazonDomainRegex, "amznmp3://music.amazon.com")
+        } else {
+            trimmed
         }
     }
 

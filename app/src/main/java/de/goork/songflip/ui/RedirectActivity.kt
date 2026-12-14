@@ -476,18 +476,19 @@ class RedirectActivity : ComponentActivity() {
         de.goork.songflip.data.ShortcutHelper.updateShortcuts(this)
         val (targetPackage, nativeUriString) = PackageUtils.resolveEffectiveLaunchTarget(this, url, targetPlatformKey, candidateNativeUri)
 
-        // Stage 1: Explicit target app launch (fastest, zero intent disambiguation)
+        // Stage 1: Explicit target app launch (fastest, zero intent disambiguation, includes native search/play intents)
         if (targetPackage != null) {
             try {
-                val launchCandidates = PackageUtils.buildPreferredLaunchUris(url, nativeUriString, targetPackage)
-                val resolvedIntent = launchCandidates.firstNotNullOfOrNull { candidateUri ->
-                    val intent = PackageUtils.buildExplicitPlayerLaunchIntent(candidateUri, targetPackage)
-                    if (packageManager.resolveActivity(intent, 0) != null) intent else null
-                } ?: PackageUtils.buildExplicitPlayerLaunchIntent(launchCandidates.first(), targetPackage)
-                startActivity(resolvedIntent)
-                return
+                val orderedIntents = PackageUtils.buildOrderedPlayerLaunchIntents(url, nativeUriString, targetPackage)
+                val resolvedIntent = orderedIntents.firstOrNull { candidateIntent ->
+                    packageManager.resolveActivity(candidateIntent, 0) != null
+                }
+                if (resolvedIntent != null) {
+                    startActivity(resolvedIntent)
+                    return
+                }
             } catch (e: Exception) {
-                // Proceed to Stage 2
+                android.util.Log.d("RedirectActivity", "Ordered target launch failed for $targetPackage: ${e.message}")
             }
         }
 
