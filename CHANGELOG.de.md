@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.1] - 2026-12-14
+- **Automatischer Freischaltungs-Abgleich & klarere Rückmeldungen**: Automatische Synchronisierung des Freischaltungsstatus nach kurzzeitigen Verbindungs- oder Abrechnungsunterbrechungen ergänzt, damit abgeschlossene Käufe sofort aktiv werden, inklusive verständlicher Hinweise bei nicht verfügbarer Store-Abrechnung.
+- **Erweiterte Link- & Kurzlink-Erkennung im Web-Konverter**: Unterstützung für weitere Kurzlinks, Podcast-Dienste und Desktop-URIs im Web-Konverter ergänzt, angehängte Satzzeichen aus Chat-Nachrichten automatisch bereinigt und präzisere Hinweise bei regionalen Diensten oder reinen Suchbegriffen hinzugefügt.
+
 ## [1.16.0] - 2026-12-13
 - **Einheitliches Dark-First-Design & Vektor-Dienstsymbole**: Neuinstallationen starten nun standardmäßig im dunklen Night-Slate- und Smaragd-Farbschema passend zum Web-Auftritt; generische Platzhalter-Symbole in der Ziel-Auswahl und im Teilen-Menü wurden durch gestochen scharfe, mehrfarbige Vektor-Icons ersetzt.
 - **Aufgeräumter Startbildschirm & letzte Songs mit Cover**: Kompakte Kopfzeile vereinheitlicht, verschachtelte Kartenrahmen entfernt, installierte Musik-Player mit ausklappbarer Dienstliste nach oben sortiert, aktive Statusanzeigen zusammengeführt und zuletzt umgewandelte Titel direkt auf dem Startbildschirm mit Album-Cover und Quell-zu-Ziel-Pfad ergänzt.

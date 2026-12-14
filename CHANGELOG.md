@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.1] - 2026-12-14
+- **Automatic Unlock Recovery & Clearer Purchase Feedback**: Added automatic live entitlement synchronization after transient billing or network interruptions so completed unlocks activate immediately without manual retries, alongside clearer localized status messages when store billing is unavailable.
+- **Expanded Web Converter Link & Shortlink Parsing**: Added full shortlink, podcast host, and desktop URI support in the web converter, stripped trailing chat punctuation from shared messages, and improved localized guidance when unsupported regional services or plain search terms are entered.
+
 ## [1.16.0] - 2026-12-13
 - **Unified Dark-First Design & Vector Service Icons**: Defaulted fresh installations to the dark night-slate and emerald color palette for visual consistency with the web experience, and replaced generic placeholder symbols across destination pickers and system share menus with crisp multi-color vector service icons.
 - **Streamlined Homescreen & Cover-Art Recent Flips**: Unified the compact top header card, removed nested card frames, prioritized installed music players with a collapsible service list, merged active routing status indicators, and added cover-art previews with source-to-destination labels for recently converted tracks right on the start screen.

@@ -71,6 +71,7 @@ Purchases are powered by **RevenueCat** with native store backends:
 - **iOS**: StoreKit 2 via RevenueCat iOS SDK v5 (`ProManager.swift`)
 - **Options**: Non-consumable Lifetime purchase (`songflip_pro_lifetime`), Annual subscription (`songflip_pro_annual`), and Monthly subscription (`songflip_pro_monthly`).
 - **Security & Offline Caching**: Asymmetric Ed25519 signature verification (`sct_v3_` / `sct_v2_`), hardware-backed Keystore/Keychain storage, and monotonic `lastSeenServerTime` clock-rollback protection to safeguard offline entitlements across app restarts.
+- **Purchase Recovery & Installer Diagnostics**: Automatic live entitlement resynchronization (`FETCH_CURRENT` + receipt sync) silently activates background-completed purchases after transient store or network errors, while sideloaded or billing-disabled devices surface clear localized availability feedback.
 
 
 ## 🛠️ Building & Development
