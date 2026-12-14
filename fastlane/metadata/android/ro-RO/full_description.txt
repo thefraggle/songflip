@@ -6,8 +6,8 @@ Indiferent dacă comutați Spotify la YouTube Music, Apple Podcasts la Pocket Ca
 
 🚀 CARACTERISTICI PRINCIPALE:
 
-• 14 platforme de streaming, podcasturi și Shazam:
-Convertiți și redirecționați fără probleme link-urile de melodii și podcasturi prin Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp și Anghami. Include suport pentru convertizorul de linkuri de muzică instantanee pentru linkurile Shazam & Last.fm partajate!
+• 14 platforme de streaming, emisiuni și Shazam:
+Convertiți și redirecționați fără probleme link-urile de melodii și emisiuni prin Spotify, YouTube Music, Apple Music, Apple Emisiuni, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp și Anghami. Include suport pentru convertizorul de linkuri de muzică instantanee pentru linkurile Shazam & Last.fm partajate!
 
 • Listen & Flip (Recunoaștere muzicală):
 Identifică muzica din jurul tău direct în SongFlip și salveaz-o în istoric pentru playerul tău preferat. Fără semnal? Salvează amprenta audio offline, iar SongFlip va identifica melodia automat când revii online.
@@ -18,8 +18,8 @@ Căutați melodii și artiști în SongFlip și începeți redarea în playerul 
 • Cod QR Partajare melodie:
 Creează și scanează coduri QR universale pentru melodii și albume prin orice serviciu de streaming.
 
-• Podcast Converter & Podcast Redirect Engine:
-Partajați emisiuni sau episoade podcast complete pe platforme.
+• Emisiuni Converter & Emisiuni Redirect Engine:
+Partajați emisiuni sau episoade emisiuni complete pe platforme.
 
 • Convertor de playlisturi, import fișiere (M3U) și transfer:
 Convertiți și transferați liste de redare între Spotify, Apple Music, YouTube Music, TIDAL și Deezer.
@@ -28,7 +28,7 @@ Convertiți și transferați liste de redare între Spotify, Apple Music, YouTub
 Preferă masterele de studio, 24-bit Hi-Res, Lossless și Dolby Atmos în locul edițiilor radio și compilațiilor. Fixează melodiile preferate cu o atingere.
 
 • Selector rapid de jucător:
-Alegeți playerul audio țintă din mers ori de câte ori deschideți un link pentru cântec sau podcast partajat.
+Alegeți playerul audio țintă din mers ori de câte ori deschideți un link pentru cântec sau emisiuni partajat.
 
 • Smart Link Redirect Assistant (Android 12+):
 Verificați și configurați cu ușurință Android Open by Default App Links cu ajutorul asistentului nostru interactiv de configurare a redirecționării linkului cu o singură atingere.
@@ -54,4 +54,4 @@ Valorificați codurile promoționale din setări pentru a debloca beneficiile PR
 • Complet fără reclame pentru totdeauna
 • Fără urmărire a datelor sau a obiceiurilor de ascultare
 
-Compatibil cu protocoalele universale de legătură muzicală, inclusiv Songlink/Odesli. Descărcați acum SongFlip — redirecționarea automată a linkurilor muzicale și convertorul de linkuri la melodii pentru a conecta melodiile și podcasturile cu toate serviciile de streaming fără efort!
+Compatibil cu protocoalele universale de legătură muzicală, inclusiv Songlink/Odesli. Descărcați acum SongFlip — redirecționarea automată a linkurilor muzicale și convertorul de linkuri la melodii pentru a conecta melodiile și emisiuni cu toate serviciile de streaming fără efort!

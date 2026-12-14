@@ -6,8 +6,8 @@ Uanset om du skifter Spotify til YouTube Music, Apple Podcasts til Pocket Casts,
 
 🚀 NØGLEFUNKTIONER:
 
-• 14 streamingplatforme, podcasts og Shazam:
-Konverter og omdiriger problemfrit sanglinks og podcasts på tværs af Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp og Anghami. Inkluderer øjeblikkelig musiklink-konvertering til delte Shazam & Last.fm-links!
+• 14 streamingplatforme, shows og Shazam:
+Konverter og omdiriger problemfrit sanglinks og shows på tværs af Spotify, YouTube Music, Apple Music, Apple Shows, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp og Anghami. Inkluderer øjeblikkelig musiklink-konvertering til delte Shazam & Last.fm-links!
 
 • Listen & Flip (Musikgenkendelse):
 Genkend musik omkring dig direkte i SongFlip. Sange matches til din foretrukne afspiller og gemmes i historikken. Ingen forbindelse? Gem lydaftrykket offline, så genkender SongFlip sangen automatisk, når du er online igen.
@@ -18,8 +18,8 @@ Søg efter numre og kunstnere direkte inde i SongFlip, og start afspilning med d
 • QR-kode-sangdeling og -scanning:
 Generer og scan universelle QR-koder til sange og album. Del ubesværet musiklinks med venner personligt på tværs af enhver streamingtjeneste.
 
-• Podcast Converter & Podcast Redirect Engine:
-Del hele podcast-shows eller episoder på tværs af platforme. SongFlip løser episodetitler automatisk for at konvertere og åbne podcast-links direkte inde i din yndlingspodcast-afspiller.
+• Shows Converter & Shows Redirect Engine:
+Del hele shows-shows eller episoder på tværs af platforme. SongFlip løser episodetitler automatisk for at konvertere og åbne shows-links direkte inde i din yndlingspodcast-afspiller.
 
 • Playlist Converter, filimport (M3U) og overførsel:
 Konverter og overfør afspilningslister mellem Spotify, Apple Music, YouTube Music, TIDAL og Deezer. Importer lokale sporlister fra .m3u-, .m3u8-, .csv- og tekstfiler direkte til streaming-afspilningslister – med duplikatrensning, op til 200 numre og hurtig caching.
@@ -54,4 +54,4 @@ Indløs rabatkoder direkte i appen for at låse op for PRO-fordele.
 • Fuldstændig fri for reklamer for altid
 • Ingen sporing af lyttevaner eller dataindsamling
 
-Kompatibel med universelle musiklink-protokoller inklusive Songlink / Odesli. Download SongFlip nu - din automatiske omdirigering af musiklink og sanglinkkonverter til at bygge bro mellem sange og podcasts på tværs af alle streamingtjenester uden besvær!
+Kompatibel med universelle musiklink-protokoller inklusive Songlink / Odesli. Download SongFlip nu - din automatiske omdirigering af musiklink og sanglinkkonverter til at bygge bro mellem sange og shows på tværs af alle streamingtjenester uden besvær!

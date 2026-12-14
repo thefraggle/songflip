@@ -6,8 +6,8 @@ Ať už přepínáte Spotify na YouTube Music, Apple Podcasty na Pocket Casts, S
 
 🚀 HLAVNÍ FUNKCE:
 
-• 14 streamovacích platforem, podcastů a Shazam:
-Bezproblémově převádějte a přesměrovávejte odkazy na skladby a podcasty přes Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp a Anghami. Zahrnuje okamžitou podporu převodníku hudebních odkazů pro sdílené odkazy Shazam & Last.fm!
+• 14 streamovacích platforem, pořady a Shazam:
+Bezproblémově převádějte a přesměrovávejte odkazy na skladby a pořady přes Spotify, YouTube Music, Apple Music, Apple Pořady, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp a Anghami. Zahrnuje okamžitou podporu převodníku hudebních odkazů pro sdílené odkazy Shazam & Last.fm!
 
 • Listen & Flip (Rozpoznávání hudby):
 Rozpoznejte hudbu kolem sebe přímo v SongFlipu. Skladby se převedou pro váš přehrávač a uloží do historie. Jste bez signálu? Uložte zvukový otisk offline a SongFlip skladbu rozpozná, jakmile budete opět online.
@@ -18,8 +18,8 @@ Vyhledejte skladby a interprety přímo v aplikaci SongFlip a okamžitě spusťt
 • Sdílení a skenování skladeb QR kódu:
 Generujte a skenujte univerzální QR kódy pro skladby a alba.
 
-• Podcast Converter & Podcast Redirect Engine:
-Sdílejte celé podcastové pořady nebo epizody napříč platformami. SongFlip automaticky vyhodnotí názvy epizod, aby převedl a otevřel odkazy na podcasty přímo ve vašem oblíbeném přehrávači podcastů.
+• Pořady Converter & Pořady Redirect Engine:
+Sdílejte celé pořady pořady nebo epizody napříč platformami. SongFlip automaticky vyhodnotí názvy epizod, aby převedl a otevřel odkazy na pořady přímo ve vašem oblíbeném přehrávači pořady.
 
 • Převodník playlistů, import souborů (M3U) a přenos:
 Převádějte a přenášejte playlisty mezi Spotify, Apple Music, YouTube Music, TIDAL a Deezer.
@@ -28,7 +28,7 @@ Převádějte a přenášejte playlisty mezi Spotify, Apple Music, YouTube Music
 Upřednostněte studiové mastery, 24-bit Hi-Res, Lossless a Dolby Atmos před rádiovými verzemi a kompilacemi. Připněte oblíbené skladby 1 klepnutím.
 
 • Rychlý výběr přehrávače:
-Vyberte si svůj cílový audio přehrávač za chodu, kdykoli otevřete odkaz na sdílenou skladbu nebo odkaz na podcast.
+Vyberte si svůj cílový audio přehrávač za chodu, kdykoli otevřete odkaz na sdílenou skladbu nebo odkaz na pořady.
 
 • Smart Link Redirect Assistant (Android 12+):
 Snadno ověřte a nakonfigurujte Android Open by Default App Links pomocí našeho interaktivního průvodce nastavením přesměrování odkazu jedním klepnutím.
@@ -54,4 +54,4 @@ Uplatněním promo kódů v nastavení odemknete výhody PRO a rozšířenou his
 • Zcela bez reklam — navždy
 • Žádné sledování návyků ani shromažďování dat
 
-Kompatibilní s univerzálními protokoly hudebního propojení včetně Songlink / Odesli. Stáhněte si nyní SongFlip – vaše automatické přesměrování hudebního odkazu a převodník odkazů na skladby pro snadné přemostění skladeb a podcastů napříč všemi streamovacími službami!
+Kompatibilní s univerzálními protokoly hudebního propojení včetně Songlink / Odesli. Stáhněte si nyní SongFlip – vaše automatické přesměrování hudebního odkazu a převodník odkazů na skladby pro snadné přemostění skladeb a pořady napříč všemi streamovacími službami!

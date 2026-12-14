@@ -1,1 +1,1 @@
-Chuyển đổi liên kết nhạc & podcast, chuyển playlist và mở trình phát.
+Đổi liên kết bài hát & podcast, chuyển playlist và mở trong trình phát.

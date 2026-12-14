@@ -6,8 +6,8 @@ Baik mengalihkan Spotify ke YouTube Music, Apple Podcasts ke Pocket Casts, Spoti
 
 🚀 FITUR UTAMA:
 
-• 14 Platform Streaming, Podcast & Shazam:
-Konversikan dan alihkan trek, album, dan podcast dengan lancar di Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, dan Anghami. Termasuk dukungan instan untuk trek Shazam & Last.fm yang dibagikan!
+• 14 Platform Streaming, Acara & Shazam:
+Konversikan dan alihkan trek, album, dan acara dengan lancar di Spotify, YouTube Music, Apple Music, Apple Acara, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, dan Anghami. Termasuk dukungan instan untuk trek Shazam & Last.fm yang dibagikan!
 
 • Listen & Flip (Pengenalan Musik):
 Kenali musik di sekitar Anda langsung di SongFlip. Lagu dicocokkan ke pemutar pilihan Anda dan disimpan ke riwayat. Tanpa sinyal? Simpan sidik jari audio secara offline dan SongFlip akan mengenalinya otomatis saat kembali online.
@@ -18,8 +18,8 @@ Cari lagu dan artis langsung di dalam SongFlip dan luncurkan pemutaran secara in
 • Berbagi & Memindai Lagu Kode QR:
 Hasilkan dan pindai kode QR universal untuk trek dan album.
 
-• Konverter Podcast & Mesin Pengalih Podcast:
-Bagikan acara atau episode podcast lengkap di seluruh platform. SongFlip mencocokkan judul episode secara otomatis untuk mengonversi dan membuka podcast langsung di pemutar favorit Anda.
+• Konverter Acara & Mesin Pengalih Acara:
+Bagikan acara atau episode acara lengkap di seluruh platform. SongFlip mencocokkan judul episode secara otomatis untuk mengonversi dan membuka acara langsung di pemutar favorit Anda.
 
 • Konverter Playlist, Impor Berkas (M3U) & Transfer:
 Konversi, pindah playlist Spotify ke YouTube Music, dan transfer daftar putar antara Spotify, Apple Music, YouTube Music, TIDAL, Qobuz, dan Deezer. Impor daftar lagu dari file .m3u, .m3u8, .csv, dan teks langsung ke playlist streaming — dengan pembersihan duplikat dan hingga 200 trek.
@@ -28,7 +28,7 @@ Konversi, pindah playlist Spotify ke YouTube Music, dan transfer daftar putar an
 Utamakan master studio, 24-bit Hi-Res, Lossless & Dolby Atmos dibanding radio edit dan kompilasi. Pilih versi lagu dan sematkan favorit dengan 1 ketukan.
 
 • Pemilih Pemutar Cepat (Tanya Setiap Saat):
-Aktifkan pemilih cepat untuk memilih pemutar tujuan secara instan setiap kali membuka musik atau podcast.
+Aktifkan pemilih cepat untuk memilih pemutar tujuan secara instan setiap kali membuka musik atau acara.
 
 • Asisten Pengalihan Cerdas (Android 12+):
 Verifikasi dan konfigurasikan Android Open by Default App Links dengan mudah menggunakan asisten penyiapan 1 ketukan interaktif kami.
@@ -54,4 +54,4 @@ Tukarkan kode promo langsung di aplikasi untuk membuka fitur PRO.
 • Sepenuhnya bebas iklan selamanya
 • Tanpa pelacakan atau pengumpulan data
 
-Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter audio untuk menjembatani trek & podcast di semua layanan streaming dengan mudah!
+Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter audio untuk menjembatani trek & acara di semua layanan streaming dengan mudah!

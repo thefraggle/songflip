@@ -6,8 +6,8 @@ Whether switching Spotify to YouTube Music, Apple Podcasts to Pocket Casts, Spot
 
 🚀 KEY FEATURES:
 
-• 14 Streaming Platforms, Podcasts & Shazam:
-Seamlessly convert and redirect song links and podcasts across Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, and Anghami. Instant converter support for shared Shazam & Last.fm links included!
+• 14 Streaming Platforms, Episodes & Shazam:
+Seamlessly convert and redirect song links and episodes across Spotify, YouTube Music, Apple Music, Apple Episodes, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, and Anghami. Instant converter support for shared Shazam & Last.fm links included!
 
 • Listen & Flip – Song Recognizer & Song Identifier (Online & Offline):
 Identify tracks playing around you in clubs, bars, or on the radio with instant audio recognition, save them to your history, and open them in your favorite player. With Offline Mode, capture audio fingerprints even without reception and resolve tracks automatically once you're back online.
@@ -21,14 +21,14 @@ Generate and scan universal QR codes for songs and albums.
 • Universal Playlist Converter, File Import (M3U) & Playlist Transfer App (Free):
 Convert playlists, import liked songs, and transfer playlists track-by-track between Spotify, Apple Music, YouTube Music, TIDAL, Qobuz, and Deezer. Import local tracklists from .m3u, .m3u8, .csv, and plain text files directly into streaming queues—with duplicate cleaning, up to 200 tracks, and fast caching.
 
-• Podcast Converter & Podcast Redirect Engine:
-Share full podcast shows or episodes across platforms. SongFlip resolves episode titles automatically to convert and open podcast links right inside your favorite podcast player.
+• Episodes Converter & Episodes Redirect Engine:
+Share full episodes shows or episodes across platforms. SongFlip resolves episode titles automatically to convert and open episodes links right inside your favorite episodes player.
 
 • Audiophile Quality (Hi-Res & Lossless) & Favorites:
 Prioritize studio masters, 24-bit Hi-Res, Lossless, and Dolby Atmos over radio edits and compilations. Refine live or remaster matches and pin favorites with 1 tap.
 
 • Quick Player Chooser (Ask Every Time):
-Enable the quick player chooser to pick your target player on the fly whenever you open a shared track or podcast episode.
+Enable the quick player chooser to pick your target player on the fly whenever you open a shared track or episodes episode.
 
 • Smart Redirect Assistant (Android 12+):
 Easily verify and configure Android Open by Default App Links with our interactive 1-tap setup assistant.
@@ -51,4 +51,4 @@ Matches system Dynamic Color with AMOLED dark mode, monochrome themed icon, and 
 • Completely ad-free forever
 • Zero tracking, no data harvesting, no listening habits logged
 
-Compatible with universal protocols including Songlink / Odesli. Download SongFlip now—your automatic audio link redirect and song link converter to bridge songs & podcasts across all streaming services effortlessly!
+Compatible with universal protocols including Songlink / Odesli. Download SongFlip now—your automatic music link sharing tool and song link converter to bridge songs & episodes across all streaming services effortlessly!

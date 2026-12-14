@@ -6,8 +6,8 @@ Seja mudando do Spotify para YouTube Music, do Apple Podcasts para Pocket Casts,
 
 🚀 PRINCIPAIS RECURSOS:
 
-• 14 plataformas de streaming, podcasts e Shazam:
-Converta e redirecione facilmente links de músicas e podcasts no Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp e Anghami. Inclui suporte para conversor instantâneo de links de música para links compartilhados do Shazam & Last.fm!
+• 14 plataformas de streaming, episódios e Shazam:
+Converta e redirecione facilmente links de músicas e episódios no Spotify, YouTube Music, Apple Music, Apple Episódios, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp e Anghami. Inclui suporte para conversor instantâneo de links de música para links compartilhados do Shazam & Last.fm!
 
 • Listen & Flip (Reconhecimento musical e identificador de músicas):
 Identifique músicas ao seu redor no SongFlip. As faixas são convertidas para o seu player favorito e salvas no histórico. Sem sinal? Salve a assinatura de áudio offline e o SongFlip identificará a música automaticamente quando você voltar a ficar online.
@@ -18,8 +18,8 @@ Pesquise músicas e artistas no SongFlip e inicie a reprodução no seu player f
 • Compartilhamento de músicas com código QR:
 Crie e digitalize códigos QR universais para músicas e álbuns em qualquer serviço de streaming.
 
-• Conversor de podcast e mecanismo de redirecionamento de podcast:
-Compartilhe programas ou episódios completos de podcast entre plataformas.
+• Conversor de episódios e mecanismo de redirecionamento de episódios:
+Compartilhe programas ou episódios completos de episódios entre plataformas.
 
 • Conversor de playlists, importação de arquivos (M3U) e transferência:
 Converta e transfira playlists ou passe sua playlist do Spotify para YouTube Music, Apple Music, TIDAL, Qobuz e Deezer. Importe canções e listas locais de arquivos .m3u, .m3u8, .csv e texto diretamente para suas playlists de streaming (com limpeza de duplicatas e até 200 faixas).
@@ -28,7 +28,7 @@ Converta e transfira playlists ou passe sua playlist do Spotify para YouTube Mus
 Priorize masters de estúdio, 24-bit Hi-Res, Lossless e Dolby Atmos em vez de edições de rádio e coletâneas. Escolha versões e fixe favoritos com 1 toque.
 
 • Seletor rápido de reprodutores:
-Escolha seu reprodutor de áudio de destino instantaneamente sempre que abrir uma música, canção ou podcast compartilhado.
+Escolha seu reprodutor de áudio de destino instantaneamente sempre que abrir uma música, canção ou episódios compartilhado.
 
 • Assistente de redirecionamento inteligente (Android 12+):
 Verifique e configure facilmente a abertura padrão do Android com nosso assistente interativo de 1 toque.
@@ -54,4 +54,4 @@ Resgate códigos promocionais nas configurações para desbloquear vantagens PRO
 • Totalmente livre de anúncios para sempre
 • Zero rastreamento de dados ou hábitos de escuta
 
-Compatível com protocolos universais de música, incluindo Songlink/Odesli. Baixe o SongFlip agora – seu redirecionamento automático e conversor de música para conectar canções, faixas e podcasts em todos os serviços de streaming sem esforço!
+Compatível com protocolos universais de música, incluindo Songlink/Odesli. Baixe o SongFlip agora – seu redirecionamento automático e conversor de música para conectar canções, faixas e episódios em todos os serviços de streaming sem esforço!

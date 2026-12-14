@@ -6,8 +6,8 @@ Ya sea para pasar playlist de Spotify a YouTube Music, cambiar de Apple Podcasts
 
 🚀 FUNCIONES PRINCIPALES:
 
-• 14 plataformas de streaming, podcasts y Shazam:
-Convierte, abre y redirige sin problemas pistas, álbumes y podcasts en Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp y Anghami. ¡Incluye conversión instantánea para pistas compartidas de Shazam y Last.fm!
+• 14 plataformas de streaming, episodios y Shazam:
+Convierte, abre y redirige sin problemas pistas, álbumes y episodios en Spotify, YouTube Music, Apple Music, Apple Episodios, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp y Anghami. ¡Incluye conversión instantánea para pistas compartidas de Shazam y Last.fm!
 
 • Listen & Flip (Reconocimiento musical e identificador de canciones):
 Identifica canciones y música a tu alrededor en SongFlip. Las canciones se adaptan a tu reproductor favorito y se guardan en el historial. ¿Sin cobertura? Guarda la huella de audio sin conexión y SongFlip identificará la canción automáticamente al volver a conectarte.
@@ -18,8 +18,8 @@ Busque temas y artistas en SongFlip e inicie la reproducción en su reproductor 
 • Compartir temas con código QR:
 Cree y escanee códigos QR universales para temas y álbumes en cualquier servicio de transmisión.
 
-• Convertidor de podcasts y motor de redireccionamiento de podcasts:
-Comparta programas o episodios completos de podcasts en todas las plataformas.
+• Convertidor de episodios y motor de redireccionamiento de episodios:
+Comparta programas o episodios completos de episodios en todas las plataformas.
 
 • Convertidor de listas, importación (M3U) y transferencia:
 Convierte y pasa tu playlist de Spotify a YouTube Music, Apple Music, TIDAL, Qobuz o Deezer pista por pista (pasar playlist de Spotify a YouTube). Importa listas desde archivos .m3u, .m3u8, .csv y texto directamente a tus colas de streaming (con limpieza de duplicados y hasta 200 pistas).
@@ -28,13 +28,13 @@ Convierte y pasa tu playlist de Spotify a YouTube Music, Apple Music, TIDAL, Qob
 Prioriza masters de estudio, 24-bit Hi-Res, Lossless y Dolby Atmos frente a ediciones de radio y recopilatorios. Elige versiones y fija favoritos con 1 toque.
 
 • Selector rápido de reproductores:
-Elige tu reproductor de audio de destino cada vez que abras un tema o podcast compartido.
+Elige tu reproductor de audio de destino cada vez que abras un tema o episodios compartido.
 
 • Asistente de redirección (Android 12+):
 Configura la apertura predeterminada en Android con nuestro asistente interactivo de 1 toque.
 
 • Banner del portapapeles y menú Compartir:
-Convierte y abre cualquier pista desde el banner inteligente o comparte directamente desde WhatsApp, Telegram o Instagram.
+Convierte, transfiere y abre cualquier pista desde el banner inteligente o comparte directamente desde WhatsApp, Telegram o Instagram.
 
 • Páginas Web Inteligentes (songflip.link):
 Crea páginas web universales con reproductor integrado para que tus amigos escuchen en cualquier navegador.
@@ -54,4 +54,4 @@ Canjee códigos promocionales en la configuración para desbloquear ventajas PRO
 • Totalmente libre de publicidad para siempre
 • Cero rastreo, sin recopilación de hábitos de escucha
 
-Compatible con protocolos universales de música, incluidos Songlink/Odesli. Descarga SongFlip ahora: tu herramienta automática que convierte y abre enlaces de música, temas y podcasts en todos los servicios de streaming sin esfuerzo.
+Compatible con protocolos universales de música, incluidos Songlink/Odesli. Descarga SongFlip ahora: tu herramienta automática que convierte y abre enlaces de música, temas y episodios en todos los servicios de streaming sin esfuerzo.

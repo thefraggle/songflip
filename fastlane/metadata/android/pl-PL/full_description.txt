@@ -6,8 +6,8 @@ Niezależnie od tego, czy przełączasz Spotify na YouTube Music, Apple Podcasts
 
 🚀 GŁÓWNE FUNKCJE:
 
-• 14 platform streamingowych, podcastów i Shazam:
-Bezproblemowo konwertuj i przekierowuj linki do utworów i podcastów w Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp i Anghami. Obejmuje natychmiastową obsługę konwertera łączy muzycznych dla udostępnianych łączy Shazam & Last.fm!
+• 14 platform streamingowych, audycje i Shazam:
+Bezproblemowo konwertuj i przekierowuj linki do utworów i audycje w Spotify, YouTube Music, Apple Music, Apple Audycje, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp i Anghami. Obejmuje natychmiastową obsługę konwertera łączy muzycznych dla udostępnianych łączy Shazam & Last.fm!
 
 • Listen & Flip (Rozpoznawanie muzyki):
 Rozpoznawaj muzykę wokół siebie w SongFlip. Utwory są dopasowywane do Twojego odtwarzacza i zapisywane w historii. Brak zasięgu? Zapisz odcisk audio offline, a SongFlip rozpozna utwór automatycznie po powrocie do sieci.
@@ -18,8 +18,8 @@ Wyszukaj utwory i wykonawców w SongFlip i rozpocznij odtwarzanie w swoim ulubio
 • Udostępnianie utworów za pomocą kodu QR:
 Twórz i skanuj uniwersalne kody QR dla utworów i albumów w dowolnej usłudze przesyłania strumieniowego.
 
-• Konwerter podcastów i silnik przekierowywania podcastów:
-Udostępniaj pełne programy lub odcinki podcastów na różnych platformach.
+• Konwerter audycje i silnik przekierowywania audycje:
+Udostępniaj pełne programy lub odcinki audycje na różnych platformach.
 
 • Konwerter list, import plików (M3U) i przesyłanie:
 Konwertuj i przesyłaj playlisty między Spotify, Apple Music, YouTube Music, TIDAL i Deezer.
@@ -28,7 +28,7 @@ Konwertuj i przesyłaj playlisty między Spotify, Apple Music, YouTube Music, TI
 Preferuj wydania studyjne, 24-bit Hi-Res, Lossless i Dolby Atmos zamiast wersji radiowych i składanek. Przypinaj ulubione utwory 1 dotknięciem.
 
 • Szybki wybór gracza:
-Wybierz docelowy odtwarzacz audio na bieżąco, gdy otworzysz łącze do udostępnionego utworu lub link do podcastu.
+Wybierz docelowy odtwarzacz audio na bieżąco, gdy otworzysz łącze do udostępnionego utworu lub link do audycje.
 
 • Asystent przekierowania łącza (Android 12+):
 Skonfiguruj linki do aplikacji otwieranych domyślnie w systemie Android za pomocą naszego asystenta konfiguracji przekierowania linków jednym dotknięciem.
@@ -54,4 +54,4 @@ Zrealizuj kody promocyjne w ustawieniach, aby odblokować korzyści PRO i rozsze
 • Całkowicie bez reklam — na zawsze
 • Zero śledzenia i gromadzenia danych
 
-Kompatybilny z uniwersalnymi protokołami łączy muzycznych, w tym Songlink / Odesli. Pobierz teraz SongFlip — automatyczne przekierowywanie łączy muzycznych i konwerter linków do utworów, aby bez wysiłku łączyć utwory i podcasty ze wszystkimi usługami przesyłania strumieniowego!
+Kompatybilny z uniwersalnymi protokołami łączy muzycznych, w tym Songlink / Odesli. Pobierz teraz SongFlip — automatyczne przekierowywanie łączy muzycznych i konwerter linków do utworów, aby bez wysiłku łączyć utwory i audycje ze wszystkimi usługami przesyłania strumieniowego!

@@ -6,8 +6,8 @@ Spotify'dan YouTube Music'e, Apple Podcast'lerden Pocket Casts'a, Spotify'dan Ap
 
 🚀 ÖNE ÇIKAN ÖZELLİKLER:
 
-• 14 Yayın Platformu, Podcast ve Shazam:
-Şarkı bağlantılarını ve podcast'leri Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp ve Anghami'de sorunsuz bir şekilde dönüştürün ve yönlendirin. Paylaşılan Shazam & Last.fm bağlantıları için anında müzik bağlantısı dönüştürücü desteği içerir!
+• 14 Yayın Platformu, Yayınlar ve Shazam:
+Şarkı bağlantılarını ve yayınlar'leri Spotify, YouTube Music, Apple Music, Apple Yayınlar, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp ve Anghami'de sorunsuz bir şekilde dönüştürün ve yönlendirin. Paylaşılan Shazam & Last.fm bağlantıları için anında müzik bağlantısı dönüştürücü desteği içerir!
 
 • Listen & Flip (Müzik Tanıma):
 Çevrenizde çalan müziği SongFlip içinde tanıyın. Şarkılar favori oynatıcınızla eşleştirilir ve geçmişe kaydedilir. İnternet yok mu? Ses izini çevrimdışı kaydedin, internete bağlandığınızda otomatik tanınsın.
@@ -18,8 +18,8 @@ Spotify'dan YouTube Music'e, Apple Podcast'lerden Pocket Casts'a, Spotify'dan Ap
 • QR Kodlu Şarkı Paylaşımı:
 Herhangi bir yayın hizmetinde şarkılar ve albümler için evrensel QR kodları oluşturun ve tarayın.
 
-• Podcast Dönüştürücü ve Podcast Yönlendirme Motoru:
-Podcast şovlarının veya bölümlerinin tamamını platformlar arasında paylaşın.
+• Yayınlar Dönüştürücü ve Yayınlar Yönlendirme Motoru:
+Yayınlar şovlarının veya bölümlerinin tamamını platformlar arasında paylaşın.
 
 • Çalma Listesi Dönüştürücü, Dosya İçe Aktarma (M3U) ve Aktarım:
 Çalma listelerini Spotify, Apple Music, YouTube Music, TIDAL ve Deezer arasında dönüştürün ve aktarın.
@@ -28,7 +28,7 @@ Podcast şovlarının veya bölümlerinin tamamını platformlar arasında payla
 Radyo düzenlemeleri ve derlemeler yerine stüdyo kayıtlarını, 24-bit Hi-Res, Lossless ve Dolby Atmos sürümlerini tercih edin. Favorileri tek dokunuşla sabitleyin.
 
 • Hızlı Oyuncu Seçici:
-Paylaşılan bir şarkı bağlantısını veya podcast bağlantısını açtığınızda hedef ses oynatıcınızı anında seçin.
+Paylaşılan bir şarkı bağlantısını veya yayınlar bağlantısını açtığınızda hedef ses oynatıcınızı anında seçin.
 
 • Akıllı Bağlantı Yönlendirme Yardımcısı (Android 12+):
 Etkileşimli tek dokunuşla bağlantı yönlendirme kurulum yardımcımızla Android Varsayılan Olarak Açılan Uygulama Bağlantılarını kolayca doğrulayın ve yapılandırın.
@@ -54,4 +54,4 @@ PRO ayrıcalıklarının ve genişletilmiş geçmişin kilidini açmak için aya
 • Sonsuza kadar tamamen reklamsız
 • Sıfır izleme, veri toplama yok
 
-Songlink / Odesli dahil evrensel müzik bağlantısı protokolleriyle uyumludur. Şarkıları ve podcast'leri tüm akış hizmetlerinde zahmetsizce köprülemek için otomatik müzik bağlantısı yönlendirmeniz ve şarkı bağlantısı dönüştürücünüz olan SongFlip'i şimdi indirin!
+Songlink / Odesli dahil evrensel müzik bağlantısı protokolleriyle uyumludur. Şarkıları ve yayınlar'leri tüm akış hizmetlerinde zahmetsizce köprülemek için otomatik müzik bağlantısı yönlendirmeniz ve şarkı bağlantısı dönüştürücünüz olan SongFlip'i şimdi indirin!
