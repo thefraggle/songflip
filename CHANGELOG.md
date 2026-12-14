@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.2] - 2026-12-14
+- **Direct Track Handoff & Instant Search Playback**: Prioritized verified web-to-app deep links for exact track matches so album-embedded track parameters open reliably, and routed search fallbacks through native in-app search-and-play actions instead of landing on player home screens.
+- **Expanded App Edition Detection & Cache Self-Healing**: Added automatic detection for preinstalled manufacturer store player editions and self-healing for previously cached search links.
+
 ## [1.16.1] - 2026-12-14
 - **Automatic Unlock Recovery & Clearer Purchase Feedback**: Added automatic live entitlement synchronization after transient billing or network interruptions so completed unlocks activate immediately without manual retries, alongside clearer localized status messages when store billing is unavailable.
 - **Expanded Web Converter Link & Shortlink Parsing**: Added full shortlink, podcast host, and desktop URI support in the web converter, stripped trailing chat punctuation from shared messages, and improved localized guidance when unsupported regional services or plain search terms are entered.

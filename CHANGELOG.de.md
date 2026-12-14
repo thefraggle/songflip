@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.2] - 2026-12-14
+- **Direkte Song-Übergabe & Sofort-Wiedergabe bei Such-Fallbacks**: Verifizierte Direkt-Links für exakte Song-Treffer inklusive Track-Parametern priorisiert und Such-Fallbacks direkt über die native In-App-Such- und Wiedergabefunktion gestartet, statt auf dem Startbildschirm des Players zu landen.
+- **Erweiterte Player-Erkennung & Cache-Selbstheilung**: Automatische Erkennung vorinstallierter Hersteller-App-Varianten sowie Selbstheilung bereits zwischengespeicherter Such-Links ergänzt.
+
 ## [1.16.1] - 2026-12-14
 - **Automatischer Freischaltungs-Abgleich & klarere Rückmeldungen**: Automatische Synchronisierung des Freischaltungsstatus nach kurzzeitigen Verbindungs- oder Abrechnungsunterbrechungen ergänzt, damit abgeschlossene Käufe sofort aktiv werden, inklusive verständlicher Hinweise bei nicht verfügbarer Store-Abrechnung.
 - **Erweiterte Link- & Kurzlink-Erkennung im Web-Konverter**: Unterstützung für weitere Kurzlinks, Podcast-Dienste und Desktop-URIs im Web-Konverter ergänzt, angehängte Satzzeichen aus Chat-Nachrichten automatisch bereinigt und präzisere Hinweise bei regionalen Diensten oder reinen Suchbegriffen hinzugefügt.
