@@ -423,12 +423,34 @@ object AptabaseClient {
         errorCode: String? = null,
         underlyingError: String? = null
     ) {
+        trackProPurchaseFailed(
+            error = error,
+            errorCode = errorCode,
+            underlyingError = underlyingError,
+            packageId = null,
+            installer = null
+        )
+    }
+
+    fun trackProPurchaseFailed(
+        error: String,
+        errorCode: String?,
+        underlyingError: String?,
+        packageId: String?,
+        installer: String?
+    ) {
         val props = mutableMapOf<String, String>("error" to error)
         if (!errorCode.isNullOrBlank()) {
             props["error_code"] = errorCode
         }
         if (!underlyingError.isNullOrBlank()) {
             props["underlying_error"] = underlyingError
+        }
+        if (!packageId.isNullOrBlank()) {
+            props["package_id"] = packageId
+        }
+        if (!installer.isNullOrBlank()) {
+            props["installer"] = installer
         }
         trackEvent("pro_purchase_failed", props)
     }

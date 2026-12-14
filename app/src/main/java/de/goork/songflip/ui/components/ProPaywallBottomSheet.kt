@@ -299,19 +299,86 @@ fun ProPaywallBottomSheet(
                 }
 
                 override fun onPurchaseError(error: PurchasesError) {
-                    if (error.code == PurchasesErrorCode.ProductAlreadyPurchasedError) {
-                        ProManager.restorePurchases(
-                            onSuccess = { onDismissRequest() },
-                            onError = { _ -> }
-                        )
-                        return
+                    when (val resolution = classifyPurchaseFailure(error.code, error.underlyingErrorMessage)) {
+                        PurchaseFailureResolution.IGNORE -> return
+                        PurchaseFailureResolution.AUTO_RESTORE -> {
+                            ProManager.restorePurchases(
+                                onSuccess = { onDismissRequest() },
+                                onError = { _ -> }
+                            )
+                        }
+                        PurchaseFailureResolution.STORE_UNAVAILABLE -> {
+                            if (shouldTrackPurchaseError(
+                                    errorCode = error.code,
+                                    underlyingErrorMessage = error.underlyingErrorMessage,
+                                    isAutomatedTestEnv = ProManager.isAutomatedTest()
+                                )
+                            ) {
+                                AptabaseClient.trackProPurchaseFailed(
+                                    error = error.message,
+                                    errorCode = error.code.name,
+                                    underlyingError = error.underlyingErrorMessage,
+                                    packageId = startedPackageId,
+                                    installer = ProManager.getInstallerPackage(context)
+                                )
+                            }
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.pro_play_store_unavailable),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        PurchaseFailureResolution.RECOVER_OR_RETRY_NETWORK,
+                        PurchaseFailureResolution.RECOVER_OR_RETRY_STORE -> {
+                            ProManager.recoverEntitlementAfterStoreError(
+                                onRecovered = { recoveredInfo ->
+                                    val activeEntitlement = recoveredInfo.entitlements["pro"]
+                                        ?: recoveredInfo.entitlements["songflip_pro"]
+                                    if (!purchaseTracked) {
+                                        resolveNonSandboxPurchaseProductId(
+                                            isActive = activeEntitlement?.isActive == true,
+                                            isSandbox = activeEntitlement?.isSandbox == true,
+                                            transactionProductIds = emptyList(),
+                                            entitlementProductId = activeEntitlement?.productIdentifier ?: startedPackageId
+                                        )?.let { packageId ->
+                                            purchaseTracked = true
+                                            AptabaseClient.trackProPurchased(
+                                                packageId = packageId,
+                                                isSale = if (initialShowPromo) true else null
+                                            )
+                                        }
+                                    }
+                                    onDismissRequest()
+                                },
+                                onNotRecovered = {
+                                    if (shouldTrackPurchaseError(
+                                            errorCode = error.code,
+                                            underlyingErrorMessage = error.underlyingErrorMessage,
+                                            isAutomatedTestEnv = ProManager.isAutomatedTest()
+                                        )
+                                    ) {
+                                        AptabaseClient.trackProPurchaseFailed(
+                                            error = error.message,
+                                            errorCode = error.code.name,
+                                            underlyingError = error.underlyingErrorMessage,
+                                            packageId = startedPackageId,
+                                            installer = ProManager.getInstallerPackage(context)
+                                        )
+                                    }
+                                    val msgRes = if (resolution == PurchaseFailureResolution.RECOVER_OR_RETRY_NETWORK) {
+                                        R.string.pro_offerings_error
+                                    } else {
+                                        R.string.pro_purchase_failed
+                                    }
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(msgRes),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            )
+                        }
                     }
-                    if (!shouldTrackPurchaseError(error.code)) return
-                    AptabaseClient.trackProPurchaseFailed(
-                        error = error.message,
-                        errorCode = error.code.name,
-                        underlyingError = error.underlyingErrorMessage
-                    )
                 }
 
                 override fun onRestoreCompleted(customerInfo: CustomerInfo) {
@@ -367,11 +434,62 @@ internal fun resolveNonSandboxPurchaseProductId(
         ?: "unknown"
 }
 
+internal enum class PurchaseFailureResolution {
+    IGNORE,
+    AUTO_RESTORE,
+    STORE_UNAVAILABLE,
+    RECOVER_OR_RETRY_NETWORK,
+    RECOVER_OR_RETRY_STORE
+}
+
 /**
- * Filters out intentional user cancellations so only real billing/store errors
- * are reported as `pro_purchase_failed`.
+ * Classifies RevenueCat / Google Play Billing errors into actionable UX & recovery paths
+ * based on production telemetry (`BILLING_UNAVAILABLE`, `DEVELOPER_ERROR` on sideloaded builds,
+ * `ITEM_ALREADY_OWNED`, and transient `StoreProblemError`).
  */
-internal fun shouldTrackPurchaseError(errorCode: PurchasesErrorCode): Boolean =
-    errorCode != PurchasesErrorCode.PurchaseCancelledError &&
-        errorCode != PurchasesErrorCode.PaymentPendingError &&
-        errorCode != PurchasesErrorCode.ProductAlreadyPurchasedError
+internal fun classifyPurchaseFailure(
+    errorCode: PurchasesErrorCode,
+    underlyingErrorMessage: String?
+): PurchaseFailureResolution {
+    val underlying = underlyingErrorMessage.orEmpty()
+    if (errorCode == PurchasesErrorCode.PurchaseCancelledError ||
+        errorCode == PurchasesErrorCode.PaymentPendingError
+    ) {
+        return PurchaseFailureResolution.IGNORE
+    }
+    if (errorCode == PurchasesErrorCode.ProductAlreadyPurchasedError ||
+        underlying.contains("ITEM_ALREADY_OWNED", ignoreCase = true)
+    ) {
+        return PurchaseFailureResolution.AUTO_RESTORE
+    }
+    if (errorCode == PurchasesErrorCode.PurchaseNotAllowedError ||
+        underlying.contains("BILLING_UNAVAILABLE", ignoreCase = true) ||
+        (errorCode == PurchasesErrorCode.PurchaseInvalidError &&
+            (underlying.contains("DEVELOPER_ERROR", ignoreCase = true) ||
+                underlying.contains("signed correctly", ignoreCase = true)))
+    ) {
+        return PurchaseFailureResolution.STORE_UNAVAILABLE
+    }
+    if (errorCode == PurchasesErrorCode.NetworkError ||
+        underlying.contains("offline", ignoreCase = true) ||
+        underlying.contains("unable to resolve host", ignoreCase = true)
+    ) {
+        return PurchaseFailureResolution.RECOVER_OR_RETRY_NETWORK
+    }
+    return PurchaseFailureResolution.RECOVER_OR_RETRY_STORE
+}
+
+/**
+ * Filters out intentional user cancellations, auto-restorable already-owned states, and automated
+ * test crawlers (Play Pre-Launch Reports) so only real billing/store errors fire `pro_purchase_failed`.
+ */
+internal fun shouldTrackPurchaseError(
+    errorCode: PurchasesErrorCode,
+    underlyingErrorMessage: String? = null,
+    isAutomatedTestEnv: Boolean = false
+): Boolean {
+    if (isAutomatedTestEnv) return false
+    val resolution = classifyPurchaseFailure(errorCode, underlyingErrorMessage)
+    return resolution != PurchaseFailureResolution.IGNORE &&
+        resolution != PurchaseFailureResolution.AUTO_RESTORE
+}

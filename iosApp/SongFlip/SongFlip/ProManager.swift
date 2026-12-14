@@ -242,6 +242,7 @@ final class ProManager: NSObject, ObservableObject {
     }
 
     private var isAutomatedTest: Bool = false
+    var isAutomatedTestEnvironment: Bool { isAutomatedTest }
 
     func configure(isDebug: Bool = false, isAutomatedTest: Bool = false) {
         self.isAutomatedTest = isAutomatedTest
@@ -320,6 +321,31 @@ final class ProManager: NSObject, ObservableObject {
         } catch {
             Self.logger.error("[ProManager] Failed to fetch customer info: \(error.localizedDescription)")
         }
+    }
+
+    /// Re-fetches live CustomerInfo and syncs StoreKit transactions after a transient StoreKit/network error
+    /// in case the purchase completed behind the scenes.
+    func recoverEntitlementAfterStoreError() async -> CustomerInfo? {
+        guard Purchases.isConfigured else { return nil }
+        do {
+            let freshInfo = try await Purchases.shared.customerInfo(fetchPolicy: .fetchCurrent)
+            updateFromCustomerInfo(freshInfo)
+            if isPro {
+                return freshInfo
+            }
+        } catch {
+            Self.logger.warning("[ProManager] fetchCurrent recovery check failed: \(error.localizedDescription)")
+        }
+        do {
+            let syncedInfo = try await Purchases.shared.syncPurchases()
+            updateFromCustomerInfo(syncedInfo)
+            if isPro {
+                return syncedInfo
+            }
+        } catch {
+            Self.logger.warning("[ProManager] syncPurchases recovery check failed: \(error.localizedDescription)")
+        }
+        return nil
     }
 
     func updateFromCustomerInfo(_ customerInfo: CustomerInfo) {

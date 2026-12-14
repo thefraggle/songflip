@@ -178,6 +178,86 @@ object ProManager {
         isAutomatedTestEnv = isBot
     }
 
+    internal fun isAutomatedTest(): Boolean = isAutomatedTestEnv
+
+    fun getInstallerPackage(context: Context): String {
+        return try {
+            val pm = context.applicationContext.packageManager
+            val pkg = context.applicationContext.packageName
+            val installer = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                pm.getInstallSourceInfo(pkg).installingPackageName
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getInstallerPackageName(pkg)
+            }
+            installer?.takeIf { it.isNotBlank() } ?: "sideload_or_unknown"
+        } catch (e: Exception) {
+            android.util.Log.w("ProManager", "Could not read installer package: ${e.message}")
+            "sideload_or_unknown"
+        }
+    }
+
+    /**
+     * Re-checks live CustomerInfo and syncs local store receipts after a transient Play Billing
+     * error (e.g. StoreProblemError / ERROR) in case the transaction actually succeeded.
+     */
+    fun recoverEntitlementAfterStoreError(
+        onRecovered: (CustomerInfo) -> Unit,
+        onNotRecovered: () -> Unit
+    ) {
+        try {
+            if (!Purchases.isConfigured) {
+                onNotRecovered()
+                return
+            }
+            Purchases.sharedInstance.getCustomerInfo(
+                CacheFetchPolicy.FETCH_CURRENT,
+                object : ReceiveCustomerInfoCallback {
+                    override fun onReceived(customerInfo: CustomerInfo) {
+                        if (updateFromCustomerInfo(customerInfo).isPro) {
+                            onRecovered(customerInfo)
+                        } else {
+                            syncPurchasesForRecovery(onRecovered, onNotRecovered)
+                        }
+                    }
+
+                    override fun onError(error: PurchasesError) {
+                        android.util.Log.w("ProManager", "FETCH_CURRENT recovery check failed: ${error.message}")
+                        syncPurchasesForRecovery(onRecovered, onNotRecovered)
+                    }
+                }
+            )
+        } catch (e: Exception) {
+            android.util.Log.w("ProManager", "Entitlement recovery threw exception: ${e.message}")
+            onNotRecovered()
+        }
+    }
+
+    private fun syncPurchasesForRecovery(
+        onRecovered: (CustomerInfo) -> Unit,
+        onNotRecovered: () -> Unit
+    ) {
+        try {
+            Purchases.sharedInstance.syncPurchases(object : SyncPurchasesCallback {
+                override fun onSuccess(customerInfo: CustomerInfo) {
+                    if (updateFromCustomerInfo(customerInfo).isPro) {
+                        onRecovered(customerInfo)
+                    } else {
+                        onNotRecovered()
+                    }
+                }
+
+                override fun onError(error: PurchasesError) {
+                    android.util.Log.w("ProManager", "syncPurchases recovery failed: ${error.message}")
+                    onNotRecovered()
+                }
+            })
+        } catch (e: Exception) {
+            android.util.Log.w("ProManager", "syncPurchases recovery threw: ${e.message}")
+            onNotRecovered()
+        }
+    }
+
     // Process-wide scope (ProManager is a singleton); SupervisorJob isolates failing fire-and-forget work
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

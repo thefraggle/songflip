@@ -9,6 +9,7 @@ struct ProPaywallSheetView: View {
     @ObservedObject var proManager = ProManager.shared
 
     @State private var openedAsPro: Bool = ProManager.shared.isPro
+    @State private var purchaseErrorAlertMessage: String? = nil
 
     var offering: Offering? = nil
 
@@ -164,12 +165,47 @@ struct ProPaywallSheetView: View {
                 if isRcCancelled || isSkCancelled {
                     return
                 }
-                let underlying = (nsError.userInfo[NSUnderlyingErrorKey] as? NSError)?.localizedDescription
-                AptabaseClient.shared.trackProPurchaseFailed(
-                    error: nsError.localizedDescription,
-                    errorCode: "\(nsError.domain):\(nsError.code)",
-                    underlyingError: underlying
+                let underlyingNsError = nsError.userInfo[NSUnderlyingErrorKey] as? NSError
+                let underlying = underlyingNsError?.localizedDescription
+                let isNetworkFailure = (nsError.domain == RevenueCat.ErrorCode.errorDomain &&
+                    nsError.code == RevenueCat.ErrorCode.networkError.rawValue) ||
+                    nsError.domain == NSURLErrorDomain ||
+                    underlyingNsError?.domain == NSURLErrorDomain
+                Task {
+                    if let recoveredInfo = await proManager.recoverEntitlementAfterStoreError() {
+                        let activeEntitlement = recoveredInfo.entitlements["pro"] ?? recoveredInfo.entitlements["songflip_pro"]
+                        if activeEntitlement?.isActive == true && activeEntitlement?.isSandbox == false {
+                            let packageId = (activeEntitlement?.productIdentifier).flatMap { $0.isEmpty ? nil : $0 } ?? "unknown"
+                            AptabaseClient.shared.trackProPurchased(packageId: packageId, layout: nil, isSale: nil)
+                        }
+                        dismiss()
+                        return
+                    }
+                    if !proManager.isAutomatedTestEnvironment {
+                        AptabaseClient.shared.trackProPurchaseFailed(
+                            error: nsError.localizedDescription,
+                            errorCode: "\(nsError.domain):\(nsError.code)",
+                            underlyingError: underlying,
+                            packageId: nil,
+                            installer: "app_store"
+                        )
+                    }
+                    let msgKey = isNetworkFailure ? "pro_offerings_error" : "pro_purchase_failed"
+                    purchaseErrorAlertMessage = LocalizationManager.string(for: msgKey, lang: lang)
+                }
+            }
+            .alert(
+                LocalizationManager.string(for: "pro_title", lang: lang),
+                isPresented: Binding(
+                    get: { purchaseErrorAlertMessage != nil },
+                    set: { if !$0 { purchaseErrorAlertMessage = nil } }
                 )
+            ) {
+                Button(LocalizationManager.string(for: "btn_done", lang: lang), role: .cancel) {
+                    purchaseErrorAlertMessage = nil
+                }
+            } message: {
+                Text(purchaseErrorAlertMessage ?? "")
             }
             .onRestoreCompleted { customerInfo in
                 proManager.updateFromCustomerInfo(customerInfo)

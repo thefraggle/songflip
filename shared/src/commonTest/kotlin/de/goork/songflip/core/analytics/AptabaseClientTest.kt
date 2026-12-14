@@ -86,6 +86,13 @@ class AptabaseClientTest {
         AptabaseClient.trackProPurchased("annual_pro", layout = "annual_first", isSale = false)
         AptabaseClient.trackProPurchaseFailed("USER_CANCELLED")
         AptabaseClient.trackProPurchaseFailed("Payment declined", "StoreProblemError", "BillingResponseCode.ITEM_UNAVAILABLE")
+        AptabaseClient.trackProPurchaseFailed(
+            error = "There was a problem with the store.",
+            errorCode = "StoreProblemError",
+            underlyingError = "ErrorCode: ERROR",
+            packageId = "songflip_pro_lifetime",
+            installer = "com.android.vending"
+        )
         AptabaseClient.trackRateAppClicked()
         AptabaseClient.trackShareAppClicked()
         AptabaseClient.trackAcousticScanMatched("spotify", isPro = true, isOfflineQueue = false)

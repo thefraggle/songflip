@@ -1,10 +1,14 @@
 package de.goork.songflip
 
 import com.revenuecat.purchases.PurchasesErrorCode
+import de.goork.songflip.ui.components.PurchaseFailureResolution
+import de.goork.songflip.ui.components.classifyPurchaseFailure
 import de.goork.songflip.ui.components.resolveNonSandboxPurchaseProductId
 import de.goork.songflip.ui.components.shouldTrackPurchaseError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProPurchaseTelemetryTest {
@@ -93,5 +97,76 @@ class ProPurchaseTelemetryTest {
     @Test
     fun ignoresProductAlreadyPurchasedErrorInTelemetry() {
         assertEquals(false, shouldTrackPurchaseError(PurchasesErrorCode.ProductAlreadyPurchasedError))
+    }
+
+    @Test
+    fun suppressesPurchaseErrorTelemetryInAutomatedTestEnvironments() {
+        assertFalse(
+            shouldTrackPurchaseError(
+                errorCode = PurchasesErrorCode.PurchaseNotAllowedError,
+                isAutomatedTestEnv = true
+            )
+        )
+    }
+
+    @Test
+    fun classifiesObservedProductionPurchaseErrorsAccurately() {
+        // 1. User cancellation & pending payment -> silent ignore
+        assertEquals(
+            PurchaseFailureResolution.IGNORE,
+            classifyPurchaseFailure(PurchasesErrorCode.PurchaseCancelledError, null)
+        )
+        assertEquals(
+            PurchaseFailureResolution.IGNORE,
+            classifyPurchaseFailure(PurchasesErrorCode.PaymentPendingError, null)
+        )
+
+        // 2. Already owned (explicit code or underlying Play Billing ITEM_ALREADY_OWNED) -> auto-restore
+        assertEquals(
+            PurchaseFailureResolution.AUTO_RESTORE,
+            classifyPurchaseFailure(PurchasesErrorCode.ProductAlreadyPurchasedError, null)
+        )
+        assertEquals(
+            PurchaseFailureResolution.AUTO_RESTORE,
+            classifyPurchaseFailure(
+                PurchasesErrorCode.StoreProblemError,
+                "Error updating purchases. ErrorCode: ITEM_ALREADY_OWNED."
+            )
+        )
+
+        // 3. Billing unavailable or sideloaded/mismatched APK signature (DEVELOPER_ERROR) -> store unavailable feedback
+        assertEquals(
+            PurchaseFailureResolution.STORE_UNAVAILABLE,
+            classifyPurchaseFailure(
+                PurchasesErrorCode.PurchaseNotAllowedError,
+                "Error updating purchases. DebugMessage: Billing Unavailable. ErrorCode: BILLING_UNAVAILABLE."
+            )
+        )
+        assertEquals(
+            PurchaseFailureResolution.STORE_UNAVAILABLE,
+            classifyPurchaseFailure(
+                PurchasesErrorCode.PurchaseInvalidError,
+                "Error updating purchases. DebugMessage: Please ensure the app is signed correctly.. ErrorCode: DEVELOPER_ERROR."
+            )
+        )
+
+        // 4. Network / offline errors -> sync entitlement first, otherwise show connection error
+        assertEquals(
+            PurchaseFailureResolution.RECOVER_OR_RETRY_NETWORK,
+            classifyPurchaseFailure(PurchasesErrorCode.NetworkError, "Unable to resolve host")
+        )
+        assertEquals(
+            PurchaseFailureResolution.RECOVER_OR_RETRY_NETWORK,
+            classifyPurchaseFailure(PurchasesErrorCode.StoreProblemError, "Device is offline")
+        )
+
+        // 5. Transient Play Billing StoreProblemError ("An internal error occurred.") -> sync entitlement first, then retry toast
+        assertEquals(
+            PurchaseFailureResolution.RECOVER_OR_RETRY_STORE,
+            classifyPurchaseFailure(
+                PurchasesErrorCode.StoreProblemError,
+                "Error updating purchases. DebugMessage: An internal error occurred.. ErrorCode: ERROR."
+            )
+        )
     }
 }
