@@ -37,6 +37,15 @@ on:
         required: false
         default: false
         type: boolean
+      macos_runner:
+        description: 'GitHub-hosted macOS runner image'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-26
+          - macos-15
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -47,7 +56,9 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: ${{ inputs.target_action == 'metadata-only' && 'ubuntu-latest' || 'macos-15' }}
+    runs-on: ${{ inputs.target_action == 'metadata-only' && 'ubuntu-latest' || inputs.macos_runner || 'macos-15-intel' }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout Code
