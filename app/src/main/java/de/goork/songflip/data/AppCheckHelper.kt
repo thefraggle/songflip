@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit
 object AppCheckHelper {
 
     private const val TAG = "AppCheckHelper"
+    const val DEFAULT_TOKEN_TIMEOUT_MS = 4000L
 
     @Volatile
     private var isProviderInstalled = false
@@ -60,7 +61,19 @@ object AppCheckHelper {
         }
     }
 
-    fun getAppCheckTokenOrNull(context: Context, timeoutMs: Long = 2500L): String? {
+    fun warmUpAsync(context: Context) {
+        if (!initIfConfigured(context)) return
+        try {
+            FirebaseAppCheck.getInstance().getAppCheckToken(false)
+                .addOnFailureListener { err ->
+                    Log.d(TAG, "Async App Check warm-up skipped: ${err.message}")
+                }
+        } catch (t: Throwable) {
+            Log.d(TAG, "Async App Check warm-up failed: ${t.message}")
+        }
+    }
+
+    fun getAppCheckTokenOrNull(context: Context, timeoutMs: Long = DEFAULT_TOKEN_TIMEOUT_MS): String? {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             Log.w(TAG, "Skipping blocking App Check fetch on main thread")
             return null

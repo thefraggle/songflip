@@ -1,5 +1,6 @@
 package de.goork.songflip.core.util
 
+import de.goork.songflip.core.model.MusicEntityType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -852,6 +853,14 @@ class UrlUtilsTest {
             UrlUtils.normalizeUrl("https://www.shazam.com/de/track/5970570?referrer=shazam")
         )
         assertEquals("shazam", UrlUtils.detectTelemetrySourceKey("https://www.shazam.com/song/1836226731/loser"))
+    }
+
+    @Test
+    fun testQobuzInterpreterArtistNormalizationAndEntityType() {
+        val url = "https://www.qobuz.com/us-en/interpreter/massive-attack-1/53293?ref=share"
+        assertEquals("https://open.qobuz.com/artist/53293", UrlUtils.normalizeUrl(url))
+        assertEquals(MusicEntityType.ARTIST, UrlUtils.detectEntityType(url))
+        assertEquals(MusicEntityType.ARTIST, UrlUtils.detectEntityType("https://open.qobuz.com/artist/53293"))
     }
 }
 

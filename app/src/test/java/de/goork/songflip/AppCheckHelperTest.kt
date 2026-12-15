@@ -44,4 +44,9 @@ class AppCheckHelperTest {
         )
         assertNull(withBlankToken.header("X-Firebase-AppCheck"))
     }
+
+    @Test
+    fun `default timeout accommodates Play Integrity cold handshake`() {
+        assertTrue(AppCheckHelper.DEFAULT_TOKEN_TIMEOUT_MS >= 4000L)
+    }
 }

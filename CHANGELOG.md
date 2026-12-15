@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.3] - 2026-12-15
+- **Expanded Artist Link Resolution & Input Validation**: Added direct resolution and canonicalization for localized `/interpreter/` artist profile links, rejected non-playable platform download and account settings URLs cleanly before server lookup, and added automatic token-fetch retry resilience for catalog queries.
+- **Reduced Memory Footprint & Faster Startup Verification**: Replaced oversized unscaled adaptive launcher layers with density-matched assets, capped in-memory cover-art caching with automatic cleanup when the app moves to the background, streamlined release code shrinking rules, and warmed up integrity verification asynchronously at launch.
+
 ## [1.16.2] - 2026-12-14
 - **Direct Track Handoff & Instant Search Playback**: Prioritized verified web-to-app deep links for exact track matches so album-embedded track parameters open reliably, and routed search fallbacks through native in-app search-and-play actions instead of landing on player home screens.
 - **Expanded App Edition Detection & Cache Self-Healing**: Added automatic detection for preinstalled manufacturer store player editions and self-healing for previously cached search links.

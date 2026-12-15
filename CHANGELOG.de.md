@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.3] - 2026-12-15
+- **Erweiterte Künstler-Link-Auflösung & Link-Vorprüfung**: Direkte Erkennung und Normalisierung lokalisierter `/interpreter/`-Künstlerprofile ergänzt, nicht abspielbare Download- und Kontoseiten sauber vor der Serverabfrage abgewiesen sowie automatische Wiederholung beim Abruf von Katalog-Zugangstokens hinzugefügt.
+- **Reduzierter Speicherbedarf & schnellerer Integritäts-Warmup**: Überdimensionierte Adaptive-Icon-Ebenen durch dichteoptimierte Grafiken ersetzt, den Arbeitsspeicher-Cache für Album-Cover begrenzt und beim Wechsel in den Hintergrund automatisch geleert, die Release-Code-Optimierung verschlankt sowie die Integritätsprüfung asynchron beim App-Start vorbereitet.
+
 ## [1.16.2] - 2026-12-14
 - **Direkte Song-Übergabe & Sofort-Wiedergabe bei Such-Fallbacks**: Verifizierte Direkt-Links für exakte Song-Treffer inklusive Track-Parametern priorisiert und Such-Fallbacks direkt über die native In-App-Such- und Wiedergabefunktion gestartet, statt auf dem Startbildschirm des Players zu landen.
 - **Erweiterte Player-Erkennung & Cache-Selbstheilung**: Automatische Erkennung vorinstallierter Hersteller-App-Varianten sowie Selbstheilung bereits zwischengespeicherter Such-Links ergänzt.

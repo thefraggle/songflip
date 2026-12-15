@@ -339,3 +339,12 @@ test('Audit Paket C: strict host matching, podcast applePodcasts target, search 
   assert.match(backgroundJs, /isAudiobookUrl\(/);
   assert.match(backgroundJs, /isAudiobook/);
 });
+
+test('v1.16.3: rejects bare roots and non-media catalog paths while keeping user-slug hosts', () => {
+  assert.equal(isSupportedMusicUrl('https://open.spotify.com/download'), false);
+  assert.equal(isSupportedMusicUrl('https://open.spotify.com/intl-de/download'), false);
+  assert.equal(isSupportedMusicUrl('https://open.spotify.com/'), false);
+  assert.equal(isSupportedMusicUrl('https://open.spotify.com/intl-de'), false);
+  assert.equal(isSupportedMusicUrl('https://soundcloud.com/download'), true);
+  assert.equal(isSupportedMusicUrl('https://www.qobuz.com/us-en/interpreter/massive-attack-1/53293'), true);
+});

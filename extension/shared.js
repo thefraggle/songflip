@@ -221,6 +221,33 @@ export function detectPlatformFromUrl(url) {
   return 'unknown';
 }
 
+const TYPED_CATALOG_HOST_PATTERNS = [
+  /^(?:open\.)?spotify\.com$/i,
+  /^(?:(?:geo\.|music\.|itunes\.)?apple\.com)$/i,
+  /^(?:(?:www\.|m\.)?deezer\.com)$/i,
+  /^(?:(?:www\.|listen\.)?tidal\.com)$/i,
+  /^(?:(?:www\.|open\.|play\.)?qobuz\.com)$/i,
+  /^(?:music\.)?amazon\.[a-z.]+$/i,
+  /^(?:(?:www\.|m\.|music\.)?youtube\.com)$/i,
+];
+
+export function isNonMediaCatalogPath(host, pathname, search = '') {
+  if (!TYPED_CATALOG_HOST_PATTERNS.some((p) => p.test(host || ''))) return false;
+  try {
+    const params = new URLSearchParams(search || '');
+    for (const [k] of params) {
+      const kl = k.toLowerCase();
+      if (kl === 'v' || kl === 'list' || kl === 'i' || kl === 'trackasin') return false;
+    }
+  } catch {
+    // ignore
+  }
+  const norm = (pathname || '/').toLowerCase();
+  if (/^\/(?:intl-[a-z]{2}(?:-[a-z0-9]+)?|[a-z]{2}(?:-[a-z]{2})?)\/?$/.test(norm)) return true;
+  if (/^(?:\/(?:intl-[a-z]{2}(?:-[a-z0-9]+)?|[a-z]{2}(?:-[a-z]{2})?))?\/(?:download|downloads|account|preferences|settings|notifications|content-feed|login|signup|premium|plans|legal|privacy|about)\/?$/.test(norm)) return true;
+  return false;
+}
+
 export function isSupportedMusicUrl(url) {
   if (!url || typeof url !== 'string') return false;
   try {
@@ -228,6 +255,12 @@ export function isSupportedMusicUrl(url) {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
     const host = parsed.hostname.toLowerCase();
     if (host === 'songflip.link' || host.endsWith('.songflip.link') || host === 'songflip-web.web.app') {
+      return false;
+    }
+    if ((!parsed.pathname || parsed.pathname === '/' || parsed.pathname.length <= 1) && !parsed.search) {
+      return false;
+    }
+    if (isNonMediaCatalogPath(host, parsed.pathname, parsed.search)) {
       return false;
     }
     if (hostMatches(host, 'youtube.com')) {

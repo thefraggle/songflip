@@ -388,6 +388,8 @@ class MetadataExtractor(
                         }
                     }
                 }
+            } else if (platform == MusicPlatform.QOBUZ && (lower.contains("/artist/") || lower.contains("/interpreter/"))) {
+                return qobuzResolver.extractArtistName(url)
             }
             null
         } catch (e: Exception) {

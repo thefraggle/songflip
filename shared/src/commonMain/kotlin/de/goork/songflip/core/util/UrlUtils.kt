@@ -204,10 +204,11 @@ object UrlUtils {
             return "https://www.beatport.com/$type/$slug/$id"
         }
 
-        // 10. Qobuz: (open|play|www).qobuz.com/(?:[a-z]{2}-[a-z]{2}/)?(track|album|artist|playlist)/([a-zA-Z0-9_-]+/)?(\\d+)
-        val qobuzMatch = Regex("(?:https?://)?(?:open|play|www)\\.qobuz\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/(track|album|artist|playlist)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(clean)
+        // 10. Qobuz: (open|play|www).qobuz.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(track|album|artist|interpreter|playlist)/([a-zA-Z0-9_-]+/)?(\\d+)
+        val qobuzMatch = Regex("(?:https?://)?(?:open|play|www)\\.qobuz\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/(track|album|artist|interpreter|playlist)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(clean)
         if (qobuzMatch != null) {
-            val type = qobuzMatch.groupValues[1]
+            val rawType = qobuzMatch.groupValues[1].lowercase()
+            val type = if (rawType == "interpreter") "artist" else rawType
             val id = qobuzMatch.groupValues[2]
             return "https://open.qobuz.com/$type/$id"
         }
@@ -459,7 +460,7 @@ object UrlUtils {
             isSearchUrl(url) -> MusicEntityType.SEARCH
             isPlaylistUrl(url) -> MusicEntityType.PLAYLIST
             isAlbumUrl(url) -> MusicEntityType.ALBUM
-            clean.contains("/artist/") || clean.contains("/channel/") -> MusicEntityType.ARTIST
+            clean.contains("/artist/") || clean.contains("/artists/") || clean.contains("/channel/") || (isHostOrSubdomain(extractDomain(clean), "qobuz.com") && clean.contains("/interpreter/")) -> MusicEntityType.ARTIST
             clean.contains("/track/") || clean.contains("/song/") || clean.contains("youtu.be/") || clean.contains("watch?v=") || clean.contains("/shorts/") || hasAppleMusicTrackId(clean) || clean.contains("trackasin=") -> MusicEntityType.TRACK
             else -> MusicEntityType.UNKNOWN
         }

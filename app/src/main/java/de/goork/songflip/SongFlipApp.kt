@@ -5,13 +5,19 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.provider.Settings
+import coil.Coil
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.memory.MemoryCache
 import de.goork.songflip.core.analytics.AptabaseClient
 import de.goork.songflip.core.cache.AndroidSharedPreferencesCacheStorage
 import de.goork.songflip.core.util.SongFlipLogger
+import de.goork.songflip.data.AppCheckHelper
 import de.goork.songflip.data.ProManager
+import de.goork.songflip.util.ImageMemoryPolicy
 import java.util.Locale
 
-class SongFlipApp : Application() {
+class SongFlipApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         SongFlipLogger.handler = { level, tag, msg, tr ->
@@ -90,5 +96,33 @@ class SongFlipApp : Application() {
                 isDebug = isDebug
             )
         }
+
+        if (!isAutomatedTestBot) {
+            AppCheckHelper.warmUpAsync(this)
+        }
+    }
+
+    override fun newImageLoader(): ImageLoader {
+        return ImageLoader.Builder(this)
+            .memoryCache {
+                MemoryCache.Builder(this)
+                    .maxSizePercent(ImageMemoryPolicy.MAX_MEMORY_CACHE_PERCENT)
+                    .build()
+            }
+            .allowRgb565(ImageMemoryPolicy.ALLOW_RGB_565)
+            .crossfade(true)
+            .build()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (ImageMemoryPolicy.shouldClearMemoryCacheOnTrim(level)) {
+            runCatching { Coil.imageLoader(this).memoryCache?.clear() }
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        runCatching { Coil.imageLoader(this).memoryCache?.clear() }
     }
 }

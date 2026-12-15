@@ -368,10 +368,47 @@ class QobuzResolver(
                     }
                 }
             }
-            null
+
+            extractArtistName(url)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             null
         }
+    }
+
+    /**
+     * Extracts artist name from a Qobuz /artist/<id> or /interpreter/<slug>/<id> URL.
+     */
+    suspend fun extractArtistName(url: String): String? {
+        val host = "www.qobuz.com"
+        val artistMatch = Regex("(?:artist|interpreter)/(?:([a-zA-Z0-9_-]+)/)?([0-9]+)", RegexOption.IGNORE_CASE).find(url)
+            ?: return null
+        val slug = artistMatch.groupValues[1]
+        val artistId = artistMatch.groupValues[2]
+        if (circuitBreaker.canExecute(host)) {
+            try {
+                val appId = getEffectiveAppId()
+                val apiUrl = "https://$host/api.json/0.2/artist/get?artist_id=$artistId&app_id=$appId"
+                val resp = client.get(apiUrl) {
+                    header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) SongFlip/${EngineConfig.APP_VERSION}")
+                }
+                if (resp.status.value == 429) {
+                    val retryAfter = resp.headers["Retry-After"]?.toLongOrNull() ?: 300L
+                    circuitBreaker.recordRateLimit(host, retryAfter)
+                } else if (resp.status.isSuccess()) {
+                    circuitBreaker.recordSuccess(host)
+                    val root = json.parseToJsonElement(resp.bodyAsText()).jsonObject
+                    val name = root["name"]?.jsonPrimitive?.content?.trim()
+                    if (!name.isNullOrBlank()) return name
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+            }
+        }
+        return slug.takeIf { it.isNotBlank() }
+            ?.replace(Regex("-\\d+$"), "")
+            ?.replace(Regex("[-_]+"), " ")
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
     }
 }

@@ -31,14 +31,17 @@
 -dontwarn org.sqlite.**
 -dontwarn retrofit2.**
 
-# ShazamKit JNI & Gson Model Rules (#78)
+# ShazamKit JNI & Targeted Gson Rules (#78, #311)
 -keepattributes Signature
--keep class com.google.gson.** { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 -keep class com.shazam.sigx.** { *; }
 -keep class com.shazam.jni.** { *; }
 -keep class com.shazam.sig.** { *; }
 -keep class com.shazam.recognition.** { *; }
--keep class com.shazam.shazamkit.** { *; }
+-keep class com.shazam.shazamkit.internal.** { *; }
 -keepclassmembers class com.shazam.shazamkit.MediaItem { *; }
 
 
