@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">নির্বাচিত ফাইলে কোনো প্লেযোগ্য গান পাওয়া যায়নি।</string>
     <string name="playlist_import_source_chip">ফাইল</string>
     <string name="playlist_open_first_track">%1$s এ প্রথম গানটি চালান</string>
-    <string name="playlist_no_batch_queue_desc">%1$s বাহ্যিক প্লেলিস্ট লিঙ্ক সমর্থন করে না। নীচে পৃথকভাবে ট্র্যাকগুলি চালান বা M3U8/CSV হিসাবে প্লেলিস্ট রপ্তানি করুন।</string>
+    <string name="playlist_no_batch_queue_desc">%1$s বাহ্যিক প্লেলিস্ট লিঙ্ক সমর্থন করে না। প্লে করতে উপরে থাকা পৃথক ট্র্যাকগুলিতে ট্যাপ করুন অথবা M3U8/CSV হিসাবে প্লেলিস্ট রপ্তানি করুন।</string>
     <string name="search_hint_unified">গান খুঁজুন বা সঙ্গীত লিঙ্ক পেস্ট করুন…</string>
     <string name="search_link_detected_title">সঙ্গীত লিঙ্ক সনাক্ত হয়েছে</string>
     <string name="search_flip_track_action">%1$s এ চালান</string>

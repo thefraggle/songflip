@@ -420,7 +420,7 @@ struct PlaylistConverterView: View {
     // MARK: - Success View
     @ViewBuilder
     private func successView(result: SwiftPlaylistConversionResult) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             // Cover Artwork (if available)
             if let thumbStr = result.thumbnailUrl, let thumbUrl = URL(string: thumbStr) {
                 AsyncImage(url: thumbUrl) { phase in
@@ -429,14 +429,14 @@ struct PlaylistConverterView: View {
                         image
                             .resizable()
                             .scaledToFill()
-                            .frame(width: 76, height: 76)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .frame(width: 64, height: 64)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
                     default:
                         EmptyView()
                     }
                 }
-                .frame(width: 76, height: 76)
-                .padding(.top, 8)
+                .frame(width: 64, height: 64)
+                .padding(.top, 6)
             }
 
             // Title & Matched Count
@@ -501,7 +501,8 @@ struct PlaylistConverterView: View {
             // Track list
             List {
                 ForEach(Array(displayedTracks.enumerated()), id: \.offset) { index, track in
-                    HStack(spacing: 12) {
+                    let canPlay = track.matched && (track.targetUrl?.isEmpty == false)
+                    let rowContent = HStack(spacing: 12) {
                         Text("\(trackOffset + index + 1)")
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -510,6 +511,7 @@ struct PlaylistConverterView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(track.title)
                                 .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.primary)
                                 .lineLimit(1)
                             Text(track.artist)
                                 .font(.caption)
@@ -519,7 +521,11 @@ struct PlaylistConverterView: View {
 
                         Spacer()
 
-                        if track.matched {
+                        if canPlay {
+                            Image(systemName: "play.circle.fill")
+                                .foregroundColor(SongFlipTheme.emerald)
+                                .font(.title3)
+                        } else if track.matched {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundColor(SongFlipTheme.emerald)
                                 .font(.subheadline)
@@ -529,13 +535,29 @@ struct PlaylistConverterView: View {
                                 .font(.subheadline)
                         }
                     }
+                    .frame(minHeight: 40)
+                    .contentShape(Rectangle())
                     .padding(.vertical, 2)
+
+                    Group {
+                        if canPlay {
+                            Button(action: {
+                                openTrackInTargetPlayer(track)
+                            }) {
+                                rowContent
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            rowContent
+                        }
+                    }
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowBackground(Color.clear)
                 }
             }
             .listStyle(.plain)
-            .frame(maxHeight: 220)
+            .frame(minHeight: 150, maxHeight: .infinity)
+            .layoutPriority(1)
 
             // Ghost & AI Track Filter Notice Banner (#211)
             if result.ghostTracksFiltered > 0 {
@@ -644,8 +666,6 @@ struct PlaylistConverterView: View {
                 .padding(.horizontal, 20)
             }
 
-            Spacer()
-
             // Action Buttons
             VStack(spacing: 10) {
                 let supportsBatchQueue = PlaylistExporter.shared.supportsBatchQueue(targetPlatform: targetPlatformKey)
@@ -660,11 +680,18 @@ struct PlaylistConverterView: View {
                     }
                     return String(format: LocalizationManager.string(for: "playlist_open_import", lang: lang), targetPlatformName)
                 }()
-                let activeZeroUrl = (chunks.count > 1 && currentChunk?.zeroOAuthUrl != nil) ? currentChunk?.zeroOAuthUrl : result.zeroOAuthUrl
+                let firstMatchedTrackUrl = (
+                    displayedTracks.first(where: { $0.matched && ($0.targetUrl?.isEmpty == false) })
+                    ?? result.tracks.first(where: { $0.matched && ($0.targetUrl?.isEmpty == false) })
+                )?.targetUrl
+                let rawZeroUrl = (chunks.count > 1 && (currentChunk?.zeroOAuthUrl?.isEmpty == false))
+                    ? currentChunk?.zeroOAuthUrl
+                    : result.zeroOAuthUrl
+                let activeZeroUrl = (rawZeroUrl?.isEmpty == false) ? rawZeroUrl : firstMatchedTrackUrl
 
                 if !supportsBatchQueue {
                     // Info notice for platforms that don't support direct batch playlist creation via URL
-                    HStack(spacing: 12) {
+                    HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "info.circle.fill")
                             .foregroundColor(.blue)
                             .font(.title3)
@@ -672,6 +699,7 @@ struct PlaylistConverterView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1090,6 +1118,17 @@ struct PlaylistConverterView: View {
                 }
             }
         }
+    }
+
+    private func openTrackInTargetPlayer(_ track: SwiftPlaylistTrackItem) {
+        guard track.matched,
+              let raw = track.targetUrl,
+              UrlUtils.shared.isSafeTargetUrl(url: raw),
+              let url = URL(string: raw) else {
+            return
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        UIApplication.shared.open(url)
     }
 
     private func openInTargetPlayer(result: SwiftPlaylistConversionResult, customZeroUrl: String? = nil) {

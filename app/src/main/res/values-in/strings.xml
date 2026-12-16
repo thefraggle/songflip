@@ -416,7 +416,7 @@
     <string name="playlist_import_empty_error">Tidak ada lagu yang dapat diputar di file yang dipilih.</string>
     <string name="playlist_import_source_chip">File</string>
     <string name="playlist_open_first_track">Putar lagu pertama di %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s tidak mendukung tautan daftar putar eksternal. Putar trek satu per satu di bawah ini atau ekspor daftar putar sebagai M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s tidak mendukung tautan daftar putar eksternal. Ketuk trek individual di atas untuk memutar atau ekspor daftar putar sebagai M3U8/CSV.</string>
     <string name="search_hint_unified">Cari lagu atau tempel tautan musik…</string>
     <string name="search_link_detected_title">Tautan musik terdeteksi</string>
     <string name="search_flip_track_action">Putar di %1$s</string>

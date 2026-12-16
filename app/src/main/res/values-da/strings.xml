@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Ingen afspillelige sange fundet i den valgte fil.</string>
     <string name="playlist_import_source_chip">Fil</string>
     <string name="playlist_open_first_track">Afspil første nummer i %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s understøtter ikke eksterne playlist-links. Afspil numre enkeltvis nedenfor eller eksporter playlisten som M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s understøtter ikke eksterne playlist-links. Tryk på enkelte numre ovenfor for at afspille eller eksporter playlisten som M3U8/CSV.</string>
     <string name="search_hint_unified">Søg efter sang eller indsæt musiklink…</string>
     <string name="search_link_detected_title">Musiklink fundet</string>
     <string name="search_flip_track_action">Afspil i %1$s</string>

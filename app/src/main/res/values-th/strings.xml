@@ -416,7 +416,7 @@
     <string name="playlist_import_empty_error">ไม่พบเพลงที่เล่นได้ในไฟล์ที่เลือก</string>
     <string name="playlist_import_source_chip">ไฟล์</string>
     <string name="playlist_open_first_track">เล่นเพลงแรกใน %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s ไม่รองรับลิงก์เพลย์ลิสต์ภายนอก เล่นแต่ละแทร็กทีละเพลงด้านล่าง หรือส่งออกเพลย์ลิสต์เป็น M3U8/CSV</string>
+    <string name="playlist_no_batch_queue_desc">%1$s ไม่รองรับลิงก์เพลย์ลิสต์ภายนอก แตะแต่ละแทร็กด้านบนเพื่อเล่น หรือส่งออกเพลย์ลิสต์เป็น M3U8/CSV</string>
     <string name="search_hint_unified">ค้นหาเพลงหรือวางลิงก์เพลง…</string>
     <string name="search_link_detected_title">ตรวจพบลิงก์เพลง</string>
     <string name="search_flip_track_action">เล่นใน %1$s</string>

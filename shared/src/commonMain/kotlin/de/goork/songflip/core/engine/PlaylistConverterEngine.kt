@@ -1,5 +1,6 @@
 package de.goork.songflip.core.engine
 
+import de.goork.songflip.core.analytics.getSystemCountryCode
 import de.goork.songflip.core.model.PlaylistConversionException
 import de.goork.songflip.core.model.PlaylistConversionResult
 import de.goork.songflip.core.model.PlaylistErrorCode
@@ -25,12 +26,19 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 class PlaylistConverterEngine(
-    private val client: HttpClient = createPlatformHttpClient()
+    private val client: HttpClient = createPlatformHttpClient(),
+    private val countryCodeProvider: () -> String = { getSystemCountryCode() }
 ) {
-    constructor() : this(createPlatformHttpClient())
+    constructor() : this(createPlatformHttpClient(), { getSystemCountryCode() })
+    constructor(client: HttpClient) : this(client, { getSystemCountryCode() })
 
     companion object {
         val shared: PlaylistConverterEngine by lazy { PlaylistConverterEngine() }
+    }
+
+    private fun normalizedCountryOrNull(): String? {
+        val clean = countryCodeProvider().trim().uppercase()
+        return if (clean.length == 2 && clean.all { it in 'A'..'Z' }) clean else null
     }
 
     private val json = Json {
@@ -119,6 +127,7 @@ class PlaylistConverterEngine(
             if (wasTruncated) {
                 put("originalTotalTracks", tracks.size)
             }
+            normalizedCountryOrNull()?.let { put("country", it) }
             playlistTitle?.let { put("title", it) }
         }.toString()
 
@@ -159,6 +168,7 @@ class PlaylistConverterEngine(
             put("url", url)
             put("targetPlatform", targetPlatformKey)
             put("maxTracks", maxTracks)
+            normalizedCountryOrNull()?.let { put("country", it) }
             if (forceRefresh) {
                 put("forceRefresh", true)
             }

@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Ingen spillbare sanger funnet i den valgte filen.</string>
     <string name="playlist_import_source_chip">Fil</string>
     <string name="playlist_open_first_track">Spill første spor i %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s støtter ikke eksterne spillelistelenker. Spill av spor enkeltvis nedenfor eller eksporter spillelisten som M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s støtter ikke eksterne spillelistelenker. Trykk på enkeltspor ovenfor for å spille av eller eksporter spillelisten som M3U8/CSV.</string>
     <string name="search_hint_unified">Søk etter sang eller lim inn musikklenke…</string>
     <string name="search_link_detected_title">Musikklenke oppdaget</string>
     <string name="search_flip_track_action">Spill i %1$s</string>

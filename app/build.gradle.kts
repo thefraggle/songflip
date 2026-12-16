@@ -8,15 +8,15 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
 }
 
-val appVersionName = "1.16.3"
+val appVersionName = "1.16.4"
 val baseVersionCode = run {
     val cleanVersion = appVersionName.substringBefore("-").substringBefore("+")
     val parts = cleanVersion.split(".").mapNotNull { it.toIntOrNull() }
     val major = parts.getOrElse(0) { 1 }
     val minor = parts.getOrElse(1) { 0 }
     val patch = parts.getOrElse(2) { 0 }
-    // Offset +2 so 1.13.2 uses 11304, resolving Play Console collision
-    (major * 10000) + (minor * 100) + patch + 2
+    // Offset +3 so 1.16.4 uses 11607, resolving Play Console collision
+    (major * 10000) + (minor * 100) + patch + 3
 }
 val computedVersionCode = System.getenv("VERSION_CODE_OVERRIDE")?.trim()?.toIntOrNull()
     ?.takeIf { it > 0 } ?: baseVersionCode

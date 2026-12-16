@@ -416,7 +416,7 @@
     <string name="playlist_import_empty_error">選択したファイルに再生可能な曲が見つかりませんでした。</string>
     <string name="playlist_import_source_chip">ファイル</string>
     <string name="playlist_open_first_track">%1$sで最初の曲を再生</string>
-    <string name="playlist_no_batch_queue_desc">%1$sは外部プレイリストのリンクに対応していません。下のトラックを個別に再生するか、M3U8/CSVとしてエクスポートしてください。</string>
+    <string name="playlist_no_batch_queue_desc">%1$sは外部プレイリストのリンクに対応していません。上のトラックをタップして個別に再生するか、M3U8/CSVとしてエクスポートしてください。</string>
     <string name="search_hint_unified">曲を検索または音楽リンクを貼り付け…</string>
     <string name="search_link_detected_title">音楽リンクを検出</string>
     <string name="search_flip_track_action">%1$sで再生</string>

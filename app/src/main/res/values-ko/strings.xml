@@ -416,7 +416,7 @@
     <string name="playlist_import_empty_error">선택한 파일에서 재생 가능한 곡을 찾을 수 없습니다.</string>
     <string name="playlist_import_source_chip">파일</string>
     <string name="playlist_open_first_track">%1$s에서 첫 번째 곡 재생</string>
-    <string name="playlist_no_batch_queue_desc">%1$s은(는) 외부 재생목록 링크를 지원하지 않습니다. 아래에서 트랙을 개별 재생하거나 M3U8/CSV로 내보내세요.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s은(는) 외부 재생목록 링크를 지원하지 않습니다. 위에서 트랙을 탭해 개별 재생하거나 M3U8/CSV로 내보내세요.</string>
     <string name="search_hint_unified">곡 검색 또는 음악 링크 붙여넣기…</string>
     <string name="search_link_detected_title">음악 링크 감지됨</string>
     <string name="search_flip_track_action">%1$s에서 재생</string>

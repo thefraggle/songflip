@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Δεν βρέθηκαν κομμάτια προς αναπαραγωγή στο επιλεγμένο αρχείο.</string>
     <string name="playlist_import_source_chip">Αρχείο</string>
     <string name="playlist_open_first_track">Αναπαραγωγή πρώτου κομματιού στο %1$s</string>
-    <string name="playlist_no_batch_queue_desc">Το %1$s δεν υποστηρίζει εξωτερικούς συνδέσμους λίστας αναπαραγωγής. Αναπαραγάγετε τα κομμάτια μεμονωμένα παρακάτω ή εξαγάγετε τη λίστα ως M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">Το %1$s δεν υποστηρίζει εξωτερικούς συνδέσμους λίστας αναπαραγωγής. Πατήστε μεμονωμένα κομμάτια παραπάνω για αναπαραγωγή ή εξαγάγετε τη λίστα ως M3U8/CSV.</string>
     <string name="search_hint_unified">Αναζήτηση κομματιού ή επικόλληση συνδέσμου μουσικής…</string>
     <string name="search_link_detected_title">Εντοπίστηκε σύνδεσμος μουσικής</string>
     <string name="search_flip_track_action">Αναπαραγωγή στο %1$s</string>

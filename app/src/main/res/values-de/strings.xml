@@ -472,7 +472,7 @@
     <string name="unknown_track">Unbekannter Song</string>
     <string name="playlist_import_default_title">Importierte Playlist</string>
     <string name="playlist_open_first_track">Ersten Song in %1$s abspielen</string>
-    <string name="playlist_no_batch_queue_desc">%1$s unterstützt keine externen Playlist-Links. Spiele Tracks einzeln unten ab oder exportiere die Playlist als M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s unterstützt keine externen Playlist-Links. Tippe oben auf einzelne Titel zum Abspielen oder exportiere die Playlist als M3U8/CSV.</string>
     <string name="search_hint_unified">Song suchen oder Musik-Link einfügen…</string>
     <string name="search_link_detected_title">Musik-Link erkannt</string>
     <string name="search_flip_track_action">In %1$s abspielen</string>

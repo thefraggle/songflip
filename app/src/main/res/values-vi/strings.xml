@@ -416,7 +416,7 @@
     <string name="playlist_import_empty_error">Không tìm thấy bài hát có thể phát trong tệp đã chọn.</string>
     <string name="playlist_import_source_chip">Tệp</string>
     <string name="playlist_open_first_track">Phát bài hát đầu tiên trong %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s không hỗ trợ liên kết danh sách phát bên ngoài. Phát riêng lẻ từng bài hát bên dưới hoặc xuất danh sách phát dưới dạng M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s không hỗ trợ liên kết danh sách phát bên ngoài. Nhấn vào từng bài hát ở trên để phát hoặc xuất danh sách phát dưới dạng M3U8/CSV.</string>
     <string name="search_hint_unified">Tìm bài hát hoặc dán liên kết nhạc…</string>
     <string name="search_link_detected_title">Đã phát hiện liên kết nhạc</string>
     <string name="search_flip_track_action">Phát trong %1$s</string>

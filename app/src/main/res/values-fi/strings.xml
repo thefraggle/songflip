@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Valitusta tiedostosta ei löytynyt toistettavia kappaleita.</string>
     <string name="playlist_import_source_chip">Tiedosto</string>
     <string name="playlist_open_first_track">Toista ensimmäinen kappale kohteessa %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s ei tue ulkoisia soittolinkkejä. Toista kappaleita erikseen alta tai vie soittolista M3U8/CSV-muodossa.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s ei tue ulkoisia soittolistalinkkejä. Napauta yksittäisiä kappaleita yllä toistaaksesi ne tai vie soittolista M3U8/CSV-muodossa.</string>
     <string name="search_hint_unified">Hae kappaletta tai liitä musiikkilinkki…</string>
     <string name="search_link_detected_title">Musiikkilinkki havaittu</string>
     <string name="search_flip_track_action">Toista kohteessa %1$s</string>

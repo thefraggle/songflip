@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Seçilen dosyada çalınabilir parça bulunamadı.</string>
     <string name="playlist_import_source_chip">Dosya</string>
     <string name="playlist_open_first_track">%1$s içinde ilk parçayı çal</string>
-    <string name="playlist_no_batch_queue_desc">%1$s harici çalma listesi bağlantılarını desteklemiyor. Parçaları aşağıda tek tek çalın veya çalma listesini M3U8/CSV olarak dışa aktarın.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s harici çalma listesi bağlantılarını desteklemiyor. Çalmak için yukarıdaki parçalara tek tek dokunun veya çalma listesini M3U8/CSV olarak dışa aktarın.</string>
     <string name="search_hint_unified">Şarkı ara veya müzik bağlantısı yapıştır…</string>
     <string name="search_link_detected_title">Müzik bağlantısı algılandı</string>
     <string name="search_flip_track_action">%1$s içinde çal</string>

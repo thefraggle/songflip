@@ -760,10 +760,76 @@ fun PlaylistConvertBottomSheet(
                         }
                     }
 
+                    // Primary CTA: Open & Save in Target Player or Web Share Link
+                    val firstMatchedTrackUrl = remember(displayedTracks, res.tracks) {
+                        (displayedTracks.firstOrNull { it.matched && !it.targetUrl.isNullOrBlank() }
+                            ?: res.tracks.firstOrNull { it.matched && !it.targetUrl.isNullOrBlank() })?.targetUrl
+                    }
+                    val zeroOAuthUrl = (if (chunks.size > 1 && !currentChunk?.zeroOAuthUrl.isNullOrBlank()) {
+                        currentChunk?.zeroOAuthUrl
+                    } else {
+                        res.zeroOAuthUrl?.takeIf { it.isNotBlank() }
+                    }) ?: firstMatchedTrackUrl
+                    val webShareUrl = run {
+                        val base = res.webShareUrl ?: "https://songflip.link/p/${res.playlistId}"
+                        if (chunks.size > 1 && currentChunk != null && currentChunk.partIndex > 1) {
+                            if (base.contains("?")) "$base&part=${currentChunk.partIndex}" else "$base?part=${currentChunk.partIndex}"
+                        } else {
+                            base
+                        }
+                    }
+
+                    fun openTrackOrQueueUrl(urlToOpen: String, dismissSheet: Boolean) {
+                        val targetPkg = PackageUtils.getInstalledPackage(context, targetPlatform.key)
+                        var launched = false
+                        if (targetPkg != null) {
+                            try {
+                                val appIntent = Intent(Intent.ACTION_VIEW, Uri.parse(urlToOpen)).apply {
+                                    setPackage(targetPkg)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                }
+                                context.startActivity(appIntent)
+                                launched = true
+                            } catch (e: Exception) {
+                                Log.w("PlaylistConvert", "Failed to launch target app intent: ${e.message}")
+                            }
+                        }
+
+                        if (!launched) {
+                            try {
+                                val fallbackUrl = PackageUtils.toWebFallbackUrl(urlToOpen, targetPlatform.key)
+                                PackageUtils.openWebFallback(context, fallbackUrl)
+                                launched = true
+                            } catch (e: Exception) {
+                                Log.w("PlaylistConvert", "Failed to launch generic intent: ${e.message}")
+                            }
+                        }
+
+                        if (!launched) {
+                            try {
+                                val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(webShareUrl)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(webIntent)
+                                launched = true
+                            } catch (e: Exception) {
+                                Log.w("PlaylistConvert", "Failed to launch web share intent: ${e.message}")
+                            }
+                        }
+                        if (dismissSheet) {
+                            onDismiss()
+                        }
+                    }
+
                     // Track list card
                     PlaylistTrackListCard(
                         displayedTracks = displayedTracks,
-                        trackOffset = trackOffset
+                        trackOffset = trackOffset,
+                        onTrackClick = { track ->
+                            track.targetUrl
+                                ?.takeIf { de.goork.songflip.core.util.UrlUtils.isSafeTargetUrl(it) }
+                                ?.let { openTrackOrQueueUrl(it, dismissSheet = false) }
+                        }
                     )
 
                     // Notice Banners (Large playlist, Spotify limit, Pro gate)
@@ -813,16 +879,6 @@ fun PlaylistConvertBottomSheet(
                         }
                     }
 
-                    // Primary CTA: Open & Save in Target Player or Web Share Link
-                    val zeroOAuthUrl = if (chunks.size > 1 && currentChunk?.zeroOAuthUrl != null) currentChunk.zeroOAuthUrl else res.zeroOAuthUrl
-                    val webShareUrl = run {
-                        val base = res.webShareUrl ?: "https://songflip.link/p/${res.playlistId}"
-                        if (chunks.size > 1 && currentChunk != null && currentChunk.partIndex > 1) {
-                            if (base.contains("?")) "$base&part=${currentChunk.partIndex}" else "$base?part=${currentChunk.partIndex}"
-                        } else {
-                            base
-                        }
-                    }
                     val ctaText = if (!isBatchQueueSupported) {
                         stringResource(R.string.playlist_open_first_track, targetPlatform.displayName)
                     } else if (chunks.size > 1 && currentChunk != null) {
@@ -835,43 +891,7 @@ fun PlaylistConvertBottomSheet(
                         // Queue Launch or First Track Playback
                         Button(
                             onClick = {
-                                val targetPkg = PackageUtils.getInstalledPackage(context, targetPlatform.key)
-                                var launched = false
-                                if (targetPkg != null) {
-                                    try {
-                                        val appIntent = Intent(Intent.ACTION_VIEW, Uri.parse(zeroOAuthUrl)).apply {
-                                            setPackage(targetPkg)
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                        }
-                                        context.startActivity(appIntent)
-                                        launched = true
-                                    } catch (e: Exception) {
-                                        Log.w("PlaylistConvert", "Failed to launch target app intent: ${e.message}")
-                                    }
-                                }
-
-                                if (!launched) {
-                                    try {
-                                        val fallbackUrl = PackageUtils.toWebFallbackUrl(zeroOAuthUrl, targetPlatform.key)
-                                        PackageUtils.openWebFallback(context, fallbackUrl)
-                                        launched = true
-                                    } catch (e: Exception) {
-                                        Log.w("PlaylistConvert", "Failed to launch generic intent: ${e.message}")
-                                    }
-                                }
-
-                                if (!launched) {
-                                    try {
-                                        val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(webShareUrl)).apply {
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        }
-                                        context.startActivity(webIntent)
-                                        launched = true
-                                    } catch (e: Exception) {
-                                        Log.w("PlaylistConvert", "Failed to launch web share intent: ${e.message}")
-                                    }
-                                }
-                                onDismiss()
+                                openTrackOrQueueUrl(zeroOAuthUrl, dismissSheet = true)
                             },
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier

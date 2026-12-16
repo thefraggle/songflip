@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Geen afspeelbare nummers gevonden in het geselecteerde bestand.</string>
     <string name="playlist_import_source_chip">Bestand</string>
     <string name="playlist_open_first_track">Eerste nummer afspelen in %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s ondersteunt geen externe afspeellijstlinks. Speel nummers hieronder afzonderlijk af of exporteer de afspeellijst als M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s ondersteunt geen externe afspeellijstlinks. Tik hierboven op losse nummers om af te spelen of exporteer de afspeellijst als M3U8/CSV.</string>
     <string name="search_hint_unified">Nummer zoeken of muzieklink plakken…</string>
     <string name="search_link_detected_title">Muzieklink gedetecteerd</string>
     <string name="search_flip_track_action">Afspelen in %1$s</string>

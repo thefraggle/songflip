@@ -426,7 +426,7 @@
     <string name="unknown_track">Unknown Song</string>
     <string name="playlist_import_default_title">Imported Playlist</string>
     <string name="playlist_open_first_track">Play First Song in %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s does not support external playlist links. Play tracks individually below or export the playlist as M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">لا يدعم %1$s روابط قوائم التشغيل الخارجية. اضغط على المقاطع الفردية أعلاه للتشغيل أو قم بتصدير قائمة التشغيل كملف M3U8/CSV.</string>
     <string name="search_hint_unified">Search song or paste music link…</string>
     <string name="search_link_detected_title">Music Link Detected</string>
     <string name="search_flip_track_action">Play in %1$s</string>

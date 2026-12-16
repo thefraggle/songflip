@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">निवडलेल्या फाइलमध्ये प्ले करण्यायोग्य गाणी सापडली नाहीत.</string>
     <string name="playlist_import_source_chip">फाइल</string>
     <string name="playlist_open_first_track">%1$s मध्ये पहिले गाणे प्ले करा</string>
-    <string name="playlist_no_batch_queue_desc">%1$s बाह्य प्लेलिस्ट लिंक्सचे समर्थन करत नाही. खाली स्वतंत्रपणे ट्रॅक प्ले करा किंवा M3U8/CSV म्हणून प्लेलिस्ट निर्यात करा.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s बाह्य प्लेलिस्ट लिंक्सचे समर्थन करत नाही. प्ले करण्यासाठी वरील स्वतंत्र ट्रॅकवर टॅप करा किंवा प्लेलिस्ट M3U8/CSV म्हणून निर्यात करा.</string>
     <string name="search_hint_unified">गाणे शोधा किंवा संगीत लिंक पेस्ट करा…</string>
     <string name="search_link_detected_title">संगीत लिंक आढळली</string>
     <string name="search_flip_track_action">%1$s मध्ये प्ले करा</string>

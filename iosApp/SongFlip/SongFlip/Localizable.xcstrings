@@ -96189,211 +96189,211 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ does not support external playlist links. Play tracks individually below or export the playlist as M3U8/CSV."
+            "value": "%@ does not support external playlist links. Tap individual tracks above to play or export the playlist as M3U8/CSV."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ unterstützt keine externen Playlist-Links. Spiele Tracks einzeln unten ab oder exportiere die Playlist als M3U8/CSV."
+            "value": "%@ unterstützt keine externen Playlist-Links. Tippe oben auf einzelne Titel zum Abspielen oder exportiere die Playlist als M3U8/CSV."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ understøtter ikke eksterne playlist-links. Afspil numre enkeltvis nedenfor eller eksporter playlisten som M3U8/CSV."
+            "value": "%@ understøtter ikke eksterne playlist-links. Tryk på enkelte numre ovenfor for at afspille eller eksporter playlisten som M3U8/CSV."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ støtter ikke eksterne spillelistelenker. Spill av spor enkeltvis nedenfor eller eksporter spillelisten som M3U8/CSV."
+            "value": "%@ støtter ikke eksterne spillelistelenker. Trykk på enkeltspor ovenfor for å spille av eller eksporter spillelisten som M3U8/CSV."
           }
         },
         "no": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ støtter ikke eksterne spillelistelenker. Spill av spor enkeltvis nedenfor eller eksporter spillelisten som M3U8/CSV."
+            "value": "%@ støtter ikke eksterne spillelistelenker. Trykk på enkeltspor ovenfor for å spille av eller eksporter spillelisten som M3U8/CSV."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ stöder inte externa spellänkar. Spela låtar enskilt nedan eller exportera spellistan som M3U8/CSV."
+            "value": "%@ stöder inte externa spellänkar. Tryck på enskilda låtar ovan för att spela upp eller exportera spellistan som M3U8/CSV."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ondersteunt geen externe afspeellijstlinks. Speel nummers hieronder afzonderlijk af of exporteer de afspeellijst als M3U8/CSV."
+            "value": "%@ ondersteunt geen externe afspeellijstlinks. Tik hierboven op losse nummers om af te spelen of exporteer de afspeellijst als M3U8/CSV."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ne prend pas en charge les liens de playlists externes. Écoutez les morceaux individuellement ci-dessous ou exportez la playlist au format M3U8/CSV."
+            "value": "%@ ne prend pas en charge les liens de playlists externes. Touchez un titre ci-dessus pour l’écouter ou exportez la playlist au format M3U8/CSV."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ no admite enlaces de listas de reproducción externas. Reproduce canciones individualmente abajo o exporta la lista como M3U8/CSV."
+            "value": "%@ no admite enlaces de listas de reproducción externas. Toca las canciones individuales arriba para reproducirlas o exporta la lista como M3U8/CSV."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ non supporta link a playlist esterne. Riproduci i singoli brani qui sotto o esporta la playlist come M3U8/CSV."
+            "value": "%@ non supporta link a playlist esterne. Tocca i singoli brani sopra per riprodurli o esporta la playlist come M3U8/CSV."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ não oferece suporte a links de playlists externas. Reproduza faixas individualmente abaixo ou exporte a playlist como M3U8/CSV."
+            "value": "%@ não oferece suporte a links de playlists externas. Toque nas faixas individuais acima para reproduzir ou exporte a playlist como M3U8/CSV."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ não oferece suporte a links de playlists externas. Reproduza faixas individualmente abaixo ou exporte a playlist como M3U8/CSV."
+            "value": "%@ não oferece suporte a links de playlists externas. Toque nas faixas individuais acima para reproduzir ou exporte a playlist como M3U8/CSV."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ não oferece suporte a links de playlists externas. Reproduza faixas individualmente abaixo ou exporte a playlist como M3U8/CSV."
+            "value": "%@ não oferece suporte a links de playlists externas. Toque nas faixas individuais acima para reproduzir ou exporte a playlist como M3U8/CSV."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ nie obsługuje zewnętrznych linków do playlist. Odtwarzaj utwory pojedynczo poniżej lub wyeksportuj playlistę jako M3U8/CSV."
+            "value": "%@ nie obsługuje zewnętrznych linków do playlist. Dotknij pojedynczych utworów powyżej, aby odtworzyć lub wyeksportuj playlistę jako M3U8/CSV."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ не поддерживает внешние ссылки на плейлисты. Воспроизводите треки по отдельности ниже или экспортируйте плейлист в формате M3U8/CSV."
+            "value": "%@ не поддерживает внешние ссылки на плейлисты. Нажимайте на треки выше для воспроизведения или экспортируйте плейлист в M3U8/CSV."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ harici çalma listesi bağlantılarını desteklemiyor. Parçaları aşağıda tek tek çalın veya çalma listesini M3U8/CSV olarak dışa aktarın."
+            "value": "%@ harici çalma listesi bağlantılarını desteklemiyor. Çalmak için yukarıdaki parçalara tek tek dokunun veya çalma listesini M3U8/CSV olarak dışa aktarın."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ не підтримує зовнішні посилання на плейлисти. Відтворюйте треки окремо нижче або експортуйте плейлист як M3U8/CSV."
+            "value": "%@ не підтримує зовнішні посилання на плейлисти. Торкніться окремих треків вище для відтворення або експортуйте плейлист як M3U8/CSV."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@は外部プレイリストのリンクに対応していません。下のトラックを個別に再生するか、M3U8/CSVとしてエクスポートしてください。"
+            "value": "%@は外部プレイリストのリンクに対応していません。上のトラックをタップして個別に再生するか、M3U8/CSVとしてエクスポートしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@은(는) 외부 재생목록 링크를 지원하지 않습니다. 아래에서 트랙을 개별 재생하거나 M3U8/CSV로 내보내세요."
+            "value": "%@은(는) 외부 재생목록 링크를 지원하지 않습니다. 위에서 트랙을 탭해 개별 재생하거나 M3U8/CSV로 내보내세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 不支持外部播放列表链接。请在下方单独播放单曲，或导出为 M3U8/CSV。"
+            "value": "%@ 不支持外部播放列表链接。请点击上方单曲进行播放，或导出为 M3U8/CSV。"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 不支持外部播放列表链接。请在下方单独播放单曲，或导出为 M3U8/CSV。"
+            "value": "%@ 不支持外部播放列表链接。请点击上方单曲进行播放，或导出为 M3U8/CSV。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 不支援外部播放清單連結。請在下方單獨播放單曲，或匯出為 M3U8/CSV。"
+            "value": "%@ 不支援外部播放清單連結。請點擊上方單曲進行播放，或匯出為 M3U8/CSV。"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ tidak mendukung tautan daftar putar eksternal. Putar trek satu per satu di bawah ini atau ekspor daftar putar sebagai M3U8/CSV."
+            "value": "%@ tidak mendukung tautan daftar putar eksternal. Ketuk trek individual di atas untuk memutar atau ekspor daftar putar sebagai M3U8/CSV."
           }
         },
         "in": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ tidak mendukung tautan daftar putar eksternal. Putar trek satu per satu di bawah ini atau ekspor daftar putar sebagai M3U8/CSV."
+            "value": "%@ tidak mendukung tautan daftar putar eksternal. Ketuk trek individual di atas untuk memutar atau ekspor daftar putar sebagai M3U8/CSV."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ không hỗ trợ liên kết danh sách phát bên ngoài. Phát riêng lẻ từng bài hát bên dưới hoặc xuất danh sách phát dưới dạng M3U8/CSV."
+            "value": "%@ không hỗ trợ liên kết danh sách phát bên ngoài. Nhấn vào từng bài hát ở trên để phát hoặc xuất danh sách phát dưới dạng M3U8/CSV."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ বাহ্যিক প্লেলিস্ট লিঙ্ক সমর্থন করে না। নীচে পৃথকভাবে ট্র্যাকগুলি চালান বা M3U8/CSV হিসাবে প্লেলিস্ট রপ্তানি করুন।"
+            "value": "%@ বাহ্যিক প্লেলিস্ট লিঙ্ক সমর্থন করে না। প্লে করতে উপরে থাকা পৃথক ট্র্যাকগুলিতে ট্যাপ করুন অথবা M3U8/CSV হিসাবে প্লেলিস্ট রপ্তানি করুন।"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ बाहरी प्लेलिस्ट लिंक का समर्थन नहीं करता है। नीचे अलग-अलग ट्रैक चलाएं या प्लेलिस्ट को M3U8/CSV के रूप में निर्यात करें।"
+            "value": "%@ बाहरी प्लेलिस्ट लिंक का समर्थन नहीं करता है। चलाने के लिए ऊपर दिए गए अलग-अलग ट्रैक पर टैप करें या प्लेलिस्ट को M3U8/CSV के रूप में निर्यात करें।"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ बाह्य प्लेलिस्ट लिंक्सचे समर्थन करत नाही. खाली स्वतंत्रपणे ट्रॅक प्ले करा किंवा M3U8/CSV म्हणून प्लेलिस्ट निर्यात करा."
+            "value": "%@ बाह्य प्लेलिस्ट लिंक्सचे समर्थन करत नाही. प्ले करण्यासाठी वरील स्वतंत्र ट्रॅकवर टॅप करा किंवा प्लेलिस्ट M3U8/CSV म्हणून निर्यात करा."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ nepodporuje externí odkazy na playlisty. Přehrávejte skladby jednotlivě níže nebo exportujte playlist jako M3U8/CSV."
+            "value": "%@ nepodporuje externí odkazy na playlisty. Klepnutím na jednotlivé skladby výše je přehrajte nebo playlist exportujte jako M3U8/CSV."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A(z) %@ nem támogatja a külső lejátszási lista linkeket. Játssza le a dalokat egyenként lent, vagy exportálja a lejátszási listát M3U8/CSV formátumban."
+            "value": "A(z) %@ nem támogatja a külső lejátszási lista linkeket. Koppintson a fenti dalokra az egyenkénti lejátszáshoz, vagy exportálja a listát M3U8/CSV formátumban."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ei tue ulkoisia soittolinkkejä. Toista kappaleita erikseen alta tai vie soittolista M3U8/CSV-muodossa."
+            "value": "%@ ei tue ulkoisia soittolistalinkkejä. Napauta yksittäisiä kappaleita yllä toistaaksesi ne tai vie soittolista M3U8/CSV-muodossa."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το %@ δεν υποστηρίζει εξωτερικούς συνδέσμους λίστας αναπαραγωγής. Αναπαραγάγετε τα κομμάτια μεμονωμένα παρακάτω ή εξαγάγετε τη λίστα ως M3U8/CSV."
+            "value": "Το %@ δεν υποστηρίζει εξωτερικούς συνδέσμους λίστας αναπαραγωγής. Πατήστε μεμονωμένα κομμάτια παραπάνω για αναπαραγωγή ή εξαγάγετε τη λίστα ως M3U8/CSV."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ nu acceptă linkuri către liste de redare externe. Redați melodiile individual mai jos sau exportați lista de redare ca M3U8/CSV."
+            "value": "%@ nu acceptă linkuri către liste de redare externe. Atingeți melodiile individuale de mai sus pentru redare sau exportați lista ca M3U8/CSV."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ไม่รองรับลิงก์เพลย์ลิสต์ภายนอก เล่นแต่ละแทร็กทีละเพลงด้านล่าง หรือส่งออกเพลย์ลิสต์เป็น M3U8/CSV"
+            "value": "%@ ไม่รองรับลิงก์เพลย์ลิสต์ภายนอก แตะแต่ละแทร็กด้านบนเพื่อเล่น หรือส่งออกเพลย์ลิสต์เป็น M3U8/CSV"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ does not support external playlist links. Play tracks individually below or export the playlist as M3U8/CSV."
+            "value": "لا يدعم %@ روابط قوائم التشغيل الخارجية. اضغط على المقاطع الفردية أعلاه للتشغيل أو قم بتصدير قائمة التشغيل كملف M3U8/CSV."
           }
         }
       }

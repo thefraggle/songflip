@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Nessun brano riproducibile trovato nel file selezionato.</string>
     <string name="playlist_import_source_chip">File</string>
     <string name="playlist_open_first_track">Riproduci il primo brano in %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s non supporta link a playlist esterne. Riproduci i singoli brani qui sotto o esporta la playlist come M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s non supporta link a playlist esterne. Tocca i singoli brani sopra per riprodurli o esporta la playlist come M3U8/CSV.</string>
     <string name="search_hint_unified">Cerca brano o incolla link musicale…</string>
     <string name="search_link_detected_title">Link musicale rilevato</string>
     <string name="search_flip_track_action">Riproduci in %1$s</string>

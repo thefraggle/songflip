@@ -184,4 +184,30 @@ class UiDesignParityTest {
             assertFalse("$path must not use hardcoded .tint(.green)", text.contains(".tint(.green)"))
         }
     }
+
+    @Test
+    fun playlistSheet_supportsTrackTapFallbackUrlAndPreventsIosTextTruncation() {
+        val trackCardKt = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/playlist/PlaylistTrackListCard.kt").readText()
+        assertTrue("PlaylistTrackListCard must accept onTrackClick", trackCardKt.contains("onTrackClick"))
+        assertTrue("PlaylistTrackListCard rows must be clickable for matched tracks", trackCardKt.contains("clickable"))
+
+        val sheetKt = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/PlaylistConvertBottomSheet.kt").readText()
+        assertTrue("PlaylistConvertBottomSheet must wire onTrackClick", sheetKt.contains("onTrackClick"))
+        assertTrue("PlaylistConvertBottomSheet must fall back to firstMatchedTrackUrl", sheetKt.contains("firstMatchedTrackUrl"))
+
+        val iosPlaylistSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/PlaylistConverterView.swift").readText()
+        assertTrue("PlaylistConverterView must support openTrackInTargetPlayer", iosPlaylistSwift.contains("openTrackInTargetPlayer"))
+        assertTrue("PlaylistConverterView must prevent truncation on playlist_no_batch_queue_desc", iosPlaylistSwift.contains("fixedSize(horizontal: false, vertical: true)"))
+
+        val iosContentSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/ContentView.swift").readText()
+        assertTrue("ContentView search bar must use Spacer(minLength: 0)", iosContentSwift.contains("Spacer(minLength: 0)"))
+        assertTrue("ContentView Listen & Flip button must fix horizontal size", iosContentSwift.contains("fixedSize(horizontal: true, vertical: false)"))
+
+        val deStrings = resolveRepoFile("app/src/main/res/values-de/strings.xml").readText()
+        val enStrings = resolveRepoFile("app/src/main/res/values/strings.xml").readText()
+        val deLine = deStrings.lines().first { it.contains("playlist_no_batch_queue_desc") }
+        val enLine = enStrings.lines().first { it.contains("playlist_no_batch_queue_desc") }
+        assertFalse("DE playlist_no_batch_queue_desc must not say unten", deLine.contains("unten"))
+        assertFalse("EN playlist_no_batch_queue_desc must not say below", enLine.contains("below"))
+    }
 }

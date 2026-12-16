@@ -416,7 +416,7 @@
     <string name="playlist_import_empty_error">所选文件中未找到可播放的歌曲。</string>
     <string name="playlist_import_source_chip">文件</string>
     <string name="playlist_open_first_track">在 %1$s 中播放第一首歌曲</string>
-    <string name="playlist_no_batch_queue_desc">%1$s 不支持外部播放列表链接。请在下方单独播放单曲，或导出为 M3U8/CSV。</string>
+    <string name="playlist_no_batch_queue_desc">%1$s 不支持外部播放列表链接。请点击上方单曲进行播放，或导出为 M3U8/CSV。</string>
     <string name="search_hint_unified">搜索歌曲或粘贴音乐链接…</string>
     <string name="search_link_detected_title">检测到音乐链接</string>
     <string name="search_flip_track_action">在 %1$s 中播放</string>

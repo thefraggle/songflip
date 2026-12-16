@@ -430,7 +430,7 @@
     <string name="playlist_import_empty_error">Nu s-au găsit melodii redabile în fișierul selectat.</string>
     <string name="playlist_import_source_chip">Fișier</string>
     <string name="playlist_open_first_track">Redă prima piesă în %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s nu acceptă linkuri către liste de redare externe. Redați melodiile individual mai jos sau exportați lista de redare ca M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s nu acceptă linkuri către liste de redare externe. Atingeți melodiile individuale de mai sus pentru redare sau exportați lista ca M3U8/CSV.</string>
     <string name="search_hint_unified">Caută o piesă sau lipește un link muzical…</string>
     <string name="search_link_detected_title">Link muzical detectat</string>
     <string name="search_flip_track_action">Redă în %1$s</string>

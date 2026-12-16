@@ -492,7 +492,7 @@ struct ContentView: View {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     showingSearchSheet = true
                 }) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 15))
                             .foregroundColor(.secondary)
@@ -501,10 +501,11 @@ struct ContentView: View {
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.82)
 
-                        Spacer()
+                        Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 12)
                     .frame(minHeight: 44)
                     .background(SongFlipTheme.inputSurface(for: colorScheme))
                     .overlay(
@@ -514,6 +515,7 @@ struct ContentView: View {
                     .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
+                .layoutPriority(1)
 
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -527,6 +529,8 @@ struct ContentView: View {
                         Text(LocalizationManager.string(for: "listen_and_flip_title", lang: lang))
                             .font(.caption.weight(.bold))
                             .foregroundColor(SongFlipTheme.emerald)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
                     }
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)

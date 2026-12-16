@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">चयनित फ़ाइल में कोई बजाने योग्य गाना नहीं मिला।</string>
     <string name="playlist_import_source_chip">फ़ाइल</string>
     <string name="playlist_open_first_track">%1$s में पहला गाना चलाएं</string>
-    <string name="playlist_no_batch_queue_desc">%1$s बाहरी प्लेलिस्ट लिंक का समर्थन नहीं करता है। नीचे अलग-अलग ट्रैक चलाएं या प्लेलिस्ट को M3U8/CSV के रूप में निर्यात करें।</string>
+    <string name="playlist_no_batch_queue_desc">%1$s बाहरी प्लेलिस्ट लिंक का समर्थन नहीं करता है। चलाने के लिए ऊपर दिए गए अलग-अलग ट्रैक पर टैप करें या प्लेलिस्ट को M3U8/CSV के रूप में निर्यात करें।</string>
     <string name="search_hint_unified">गाना खोजें या संगीत लिंक पेस्ट करें…</string>
     <string name="search_link_detected_title">संगीत लिंक का पता चला</string>
     <string name="search_flip_track_action">%1$s में चलाएं</string>

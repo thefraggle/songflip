@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Aucun morceau lisible trouvé dans le fichier sélectionné.</string>
     <string name="playlist_import_source_chip">Fichier</string>
     <string name="playlist_open_first_track">Lire le premier morceau dans %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s ne prend pas en charge les liens de playlists externes. Écoutez les morceaux individuellement ci-dessous ou exportez la playlist au format M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s ne prend pas en charge les liens de playlists externes. Touchez un titre ci-dessus pour l’écouter ou exportez la playlist au format M3U8/CSV.</string>
     <string name="search_hint_unified">Rechercher un morceau ou coller un lien musical…</string>
     <string name="search_link_detected_title">Lien musical détecté</string>
     <string name="search_flip_track_action">Écouter dans %1$s</string>

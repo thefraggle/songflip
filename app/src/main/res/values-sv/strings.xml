@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">Inga spelbara låtar hittades i den valda filen.</string>
     <string name="playlist_import_source_chip">Fil</string>
     <string name="playlist_open_first_track">Spela första låten i %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s stöder inte externa spellänkar. Spela låtar enskilt nedan eller exportera spellistan som M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s stöder inte externa spellänkar. Tryck på enskilda låtar ovan för att spela upp eller exportera spellistan som M3U8/CSV.</string>
     <string name="search_hint_unified">Sök låt eller klistra in musiklänk…</string>
     <string name="search_link_detected_title">Musiklänk upptäckt</string>
     <string name="search_flip_track_action">Spela i %1$s</string>

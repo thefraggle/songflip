@@ -437,7 +437,7 @@
     <string name="playlist_import_empty_error">Ve vybraném souboru nebyly nalezeny žádné přehratelné skladby.</string>
     <string name="playlist_import_source_chip">Soubor</string>
     <string name="playlist_open_first_track">Přehrát první skladbu v %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s nepodporuje externí odkazy na playlisty. Přehrávejte skladby jednotlivě níže nebo exportujte playlist jako M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s nepodporuje externí odkazy na playlisty. Klepnutím na jednotlivé skladby výše je přehrajte nebo playlist exportujte jako M3U8/CSV.</string>
     <string name="search_hint_unified">Hledat skladbu nebo vložit hudební odkaz…</string>
     <string name="search_link_detected_title">Byl zjištěn hudební odkaz</string>
     <string name="search_flip_track_action">Přehrát v %1$s</string>

@@ -437,7 +437,7 @@
     <string name="playlist_import_empty_error">W wybranym pliku nie znaleziono żadnych utworów do odtworzenia.</string>
     <string name="playlist_import_source_chip">Plik</string>
     <string name="playlist_open_first_track">Odtwórz pierwszy utwór w %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s nie obsługuje zewnętrznych linków do playlist. Odtwarzaj utwory pojedynczo poniżej lub wyeksportuj playlistę jako M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s nie obsługuje zewnętrznych linków do playlist. Dotknij pojedynczych utworów powyżej, aby odtworzyć lub wyeksportuj playlistę jako M3U8/CSV.</string>
     <string name="search_hint_unified">Szukaj utworu lub wklej link muzyczny…</string>
     <string name="search_link_detected_title">Wykryto link muzyczny</string>
     <string name="search_flip_track_action">Odtwórz w %1$s</string>

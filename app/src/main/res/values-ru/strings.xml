@@ -437,7 +437,7 @@
     <string name="playlist_import_empty_error">В выбранном файле не найдено доступных для воспроизведения треков.</string>
     <string name="playlist_import_source_chip">Файл</string>
     <string name="playlist_open_first_track">Слушать первый трек в %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s не поддерживает внешние ссылки на плейлисты. Воспроизводите треки по отдельности ниже или экспортируйте плейлист в формате M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s не поддерживает внешние ссылки на плейлисты. Нажимайте на треки выше для воспроизведения или экспортируйте плейлист в M3U8/CSV.</string>
     <string name="search_hint_unified">Найти трек или вставить ссылку на музыку…</string>
     <string name="search_link_detected_title">Обнаружена ссылка на музыку</string>
     <string name="search_flip_track_action">Слушать в %1$s</string>

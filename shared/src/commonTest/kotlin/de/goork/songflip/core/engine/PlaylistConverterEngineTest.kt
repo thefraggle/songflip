@@ -211,4 +211,51 @@ class PlaylistConverterEngineTest {
         assertEquals(3, deduplicated.convertedTracks)
         assertEquals(2, deduplicated.matchedCount)
     }
+
+    @Test
+    fun testConvertPlaylistIncludesNormalizedCountryCode() = runTest {
+        val capturedBodies = mutableListOf<String>()
+        val mockEngine = MockEngine { request ->
+            val text = (request.body as? io.ktor.http.content.TextContent)?.text ?: ""
+            capturedBodies.add(text)
+            respond(
+                content = """
+                {
+                    "status": "success",
+                    "playlistId": "81cc6d51c646a20e",
+                    "title": "Test",
+                    "sourcePlatform": "spotify",
+                    "targetPlatform": "appleMusic",
+                    "totalTracks": 1,
+                    "convertedTracks": 1,
+                    "matchedCount": 1,
+                    "isLimited": false,
+                    "tracks": [
+                        { "title": "Song", "artist": "Artist", "matched": true, "targetUrl": "https://music.apple.com/de/album/x/1?i=2" }
+                    ]
+                }
+                """.trimIndent(),
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        val engineDe = PlaylistConverterEngine(client = HttpClient(mockEngine), countryCodeProvider = { "de" })
+        val res1 = engineDe.convertPlaylist("https://open.spotify.com/playlist/0ZadDIUj0EIEnuHeo35Rz9", "appleMusic", isPro = true)
+        assertTrue(res1.isSuccess)
+        val res2 = engineDe.convertImportedTracks(
+            tracks = listOf(ParsedImportTrack(title = "Song", artist = "Artist")),
+            targetPlatformKey = "appleMusic",
+            isPro = false
+        )
+        assertTrue(res2.isSuccess)
+        assertEquals(2, capturedBodies.size)
+        assertTrue(capturedBodies[0].contains("\"country\":\"DE\""), "Expected country DE in convertPlaylist payload: ${capturedBodies[0]}")
+        assertTrue(capturedBodies[1].contains("\"country\":\"DE\""), "Expected country DE in convertImportedTracks payload: ${capturedBodies[1]}")
+
+        val engineInvalid = PlaylistConverterEngine(client = HttpClient(mockEngine), countryCodeProvider = { "INVALID" })
+        val res3 = engineInvalid.convertPlaylist("https://open.spotify.com/playlist/0ZadDIUj0EIEnuHeo35Rz9", "appleMusic", isPro = false)
+        assertTrue(res3.isSuccess)
+        assertTrue(!capturedBodies[2].contains("\"country\""), "Invalid country code must be omitted: ${capturedBodies[2]}")
+    }
 }

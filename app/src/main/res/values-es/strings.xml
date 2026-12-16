@@ -423,7 +423,7 @@
     <string name="playlist_import_empty_error">No se encontraron canciones reproducibles en el archivo seleccionado.</string>
     <string name="playlist_import_source_chip">Archivo</string>
     <string name="playlist_open_first_track">Reproducir primera canción en %1$s</string>
-    <string name="playlist_no_batch_queue_desc">%1$s no admite enlaces de listas de reproducción externas. Reproduce canciones individualmente abajo o exporta la lista como M3U8/CSV.</string>
+    <string name="playlist_no_batch_queue_desc">%1$s no admite enlaces de listas de reproducción externas. Toca las canciones individuales arriba para reproducirlas o exporta la lista como M3U8/CSV.</string>
     <string name="search_hint_unified">Buscar canción o pegar enlace de música…</string>
     <string name="search_link_detected_title">Enlace de música detectado</string>
     <string name="search_flip_track_action">Reproducir en %1$s</string>
