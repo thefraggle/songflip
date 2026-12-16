@@ -97,45 +97,113 @@ async function getGoogleAccessToken(serviceAccount) {
   return data.access_token;
 }
 
-async function playApi(token, method, url, { body, contentType, isBinary } = {}) {
+const TRANSIENT_STATUS_CODES = new Set([408, 429, 500, 502, 503, 504]);
+
+function isTransientError(err) {
+  return !err?.status || TRANSIENT_STATUS_CODES.has(err.status);
+}
+
+function computeBackoffMs(attempt, baseDelayMs, retryAfterHeader) {
+  if (retryAfterHeader != null && /^\d+$/.test(String(retryAfterHeader).trim())) {
+    const parsedSec = Number.parseInt(String(retryAfterHeader).trim(), 10);
+    return Math.min(30_000, Math.max(0, parsedSec * 1000));
+  }
+  const exp = baseDelayMs * (2 ** attempt);
+  const jitter = Math.floor(exp * Math.random() * 0.25);
+  return Math.min(30_000, exp + jitter);
+}
+
+function sleep(ms) {
+  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
+
+export async function playApi(
+  token,
+  method,
+  url,
+  { body, contentType, isBinary, maxRetries = 4, baseDelayMs = 1500, fetchImpl = fetch } = {},
+) {
   const headers = { Authorization: `Bearer ${token}` };
   if (contentType) headers['Content-Type'] = contentType;
   else if (body && !isBinary) headers['Content-Type'] = 'application/json';
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: isBinary ? body : body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  if (!res.ok) {
-    const err = new Error(`Google Play API ${method} ${url} failed (${res.status}): ${text}`);
-    err.status = res.status;
-    err.responseText = text;
-    throw err;
+  const payload = isBinary ? body : body ? JSON.stringify(body) : undefined;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    let errToThrow;
+    try {
+      const res = await fetchImpl(url, { method, headers, body: payload });
+      const text = await res.text();
+      if (res.ok) {
+        return text ? JSON.parse(text) : {};
+      }
+      const err = new Error(`Google Play API ${method} ${url} failed (${res.status}): ${text}`);
+      err.status = res.status;
+      err.responseText = text;
+      err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+      errToThrow = err;
+    } catch (fetchErr) {
+      errToThrow = fetchErr;
+    }
+
+    if (isTransientError(errToThrow) && attempt < maxRetries) {
+      const delayMs = computeBackoffMs(attempt, baseDelayMs, errToThrow.retryAfter);
+      console.warn(
+        `Transient error on ${method} ${url} (${errToThrow.status || errToThrow.message}), retry ${attempt + 1}/${maxRetries} in ${delayMs}ms...`,
+      );
+      await sleep(delayMs);
+      continue;
+    }
+    throw errToThrow;
   }
-  return text ? JSON.parse(text) : {};
 }
 
-async function uploadImageGroup(token, baseUrl, editId, locale, imageType, filePaths) {
+export async function uploadImageGroup(
+  token,
+  baseUrl,
+  editId,
+  locale,
+  imageType,
+  filePaths,
+  { maxGroupRetries = 3, baseDelayMs = 2000, fetchImpl = fetch } = {},
+) {
   const existingUrl = `${baseUrl}/edits/${editId}/listings/${locale}/${imageType}`;
-  try {
-    await playApi(token, 'DELETE', existingUrl);
-  } catch (err) {
-    if (err.status !== 404) {
-      console.warn(`Notice: clearing ${locale}/${imageType} returned ${err.message}`);
-    }
-  }
+  const uploadUrl = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${encodeURIComponent(PACKAGE_NAME)}/edits/${editId}/listings/${locale}/${imageType}?uploadType=media`;
 
-  for (const filePath of filePaths) {
-    const buf = fs.readFileSync(filePath);
-    await playApi(
-      token,
-      'POST',
-      `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${encodeURIComponent(PACKAGE_NAME)}/edits/${editId}/listings/${locale}/${imageType}?uploadType=media`,
-      { body: buf, contentType: 'image/png', isBinary: true },
-    );
-    console.log(`Uploaded ${locale} ${imageType}: ${path.basename(filePath)}`);
+  for (let groupAttempt = 0; groupAttempt <= maxGroupRetries; groupAttempt += 1) {
+    try {
+      try {
+        await playApi(token, 'DELETE', existingUrl, { baseDelayMs, fetchImpl });
+      } catch (err) {
+        if (err.status !== 404) {
+          console.warn(`Notice: clearing ${locale}/${imageType} returned ${err.message}`);
+        }
+      }
+
+      for (const filePath of filePaths) {
+        const buf = fs.readFileSync(filePath);
+        await playApi(token, 'POST', uploadUrl, {
+          body: buf,
+          contentType: 'image/png',
+          isBinary: true,
+          maxRetries: 0,
+          baseDelayMs,
+          fetchImpl,
+        });
+        console.log(`Uploaded ${locale} ${imageType}: ${path.basename(filePath)}`);
+      }
+      return;
+    } catch (err) {
+      if (isTransientError(err) && groupAttempt < maxGroupRetries) {
+        const delayMs = computeBackoffMs(groupAttempt, baseDelayMs, err.retryAfter);
+        console.warn(
+          `Transient error uploading ${locale}/${imageType} (${err.status || err.message}), restarting group (${groupAttempt + 1}/${maxGroupRetries}) in ${delayMs}ms...`,
+        );
+        await sleep(delayMs);
+        continue;
+      }
+      throw err;
+    }
   }
 }
 
