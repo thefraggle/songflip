@@ -52,6 +52,6 @@ Løs inn kampanjekoder direkte i appen for å låse opp PRO-fordeler.
 • 100% Åpen kildekode (GPLv3-lisensiert på GitHub)
 • Ingen kontoer, ingen registrering eller innlogging
 • Helt fri for reklame for alltid
-• Ingen sporing av data eller lyttevaner
+• Ingen annonsesporere, ingen personlig profilering av lyttevaner
 
 Kompatibel med universelle musikklinkprotokoller inkludert Songlink / Odesli. Last ned SongFlip nå – din automatiske omdirigering av musikklenker og sangkoblingskonverterer for å bygge bro mellom sanger og episoder på tvers av alle strømmetjenester uten problemer!

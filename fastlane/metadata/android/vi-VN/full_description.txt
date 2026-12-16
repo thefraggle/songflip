@@ -52,6 +52,6 @@ Tuân theo màu sắc động của hệ thống với chế độ tối hoàn t
 • 100% Mã nguồn mở (Giấy phép GPLv3 trên GitHub)
 • Không cần tài khoản hay đăng nhập
 • Hoàn toàn không có quảng cáo
-• Không theo dõi thói quen nghe nhạc
+• Không trình theo dõi quảng cáo, không lập hồ sơ nghe nhạc cá nhân
 
 Tương thích với các giao thức liên kết âm nhạc phổ biến bao gồm Songlink/Odesli. Tải xuống SongFlip ngay bây giờ—công cụ chuyển hướng và chuyển đổi nhạc tự động của bạn để kết nối các bài hát và chương trình trên tất cả các dịch vụ phát trực tuyến một cách dễ dàng!

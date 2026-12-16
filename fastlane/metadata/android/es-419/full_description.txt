@@ -52,6 +52,6 @@ Canjee códigos promocionales en la configuración para desbloquear ventajas PRO
 • 100 % Código Abierto (licencia GPLv3 en GitHub)
 • Sin cuentas, sin registros, sin inicios de sesión
 • Totalmente libre de publicidad para siempre
-• Cero rastreo, sin recopilación de hábitos de escucha
+• Sin rastreadores publicitarios ni perfiles personales de escucha
 
 Compatible con protocolos universales de música, incluidos Songlink/Odesli. Descarga SongFlip ahora: tu herramienta automática que convierte y abre enlaces de música, temas y episodios en todos los servicios de streaming sin esfuerzo.

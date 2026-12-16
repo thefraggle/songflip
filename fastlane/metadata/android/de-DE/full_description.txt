@@ -49,6 +49,6 @@ An dein Android-Farbschema angepasst (Dynamic Color, AMOLED-Dark-Mode, Monochrom
 • 100 % Open Source (GPLv3 auf GitHub)
 • Kein Account, kein Login, keine Registrierung
 • Absolut werbefrei – für immer
-• Kein Tracking, keine Analyse deines Hörverhaltens
+• Keine Werbe-Tracker, kein Musik-Profiling deines Hörverhaltens
 
 Kompatibel mit universellen Streaming-Protokollen wie Songlink / Odesli. Hol dir SongFlip – deinen autonomen Link Converter und Musik-Link Redirect für Android!

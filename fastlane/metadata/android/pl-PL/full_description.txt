@@ -52,6 +52,6 @@ Zrealizuj kody promocyjne w ustawieniach, aby odblokować korzyści PRO i rozsze
 • 100% Open Source (licencja GPLv3 na GitHub)
 • Bez kont, bez logowania i rejestracji
 • Całkowicie bez reklam — na zawsze
-• Zero śledzenia i gromadzenia danych
+• Brak trackerów reklamowych i brak osobistego profilowania
 
 Kompatybilny z uniwersalnymi protokołami łączy muzycznych, w tym Songlink / Odesli. Pobierz teraz SongFlip — automatyczne przekierowywanie łączy muzycznych i konwerter linków do utworów, aby bez wysiłku łączyć utwory i audycje ze wszystkimi usługami przesyłania strumieniowego!

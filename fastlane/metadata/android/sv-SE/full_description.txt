@@ -52,6 +52,6 @@ Lös in rabattkoder direkt i appen för att låsa upp PRO-funktioner.
 • 100% Öppen källkod (GPLv3-licensierad på GitHub)
 • Inga konton, ingen registrering, ingen inloggning
 • Helt reklamfritt för alltid
-• Ingen spårning av data eller lyssningsvanor
+• Inga annonsspårare, ingen personlig profilering av lyssningsvanor
 
 Kompatibel med universella musiklänksprotokoll inklusive Songlink / Odesli. Ladda ner SongFlip nu – din automatiska omdirigering av musiklänk och sånglänksomvandlare för att koppla ihop låtar och program mellan alla streamingtjänster utan ansträngning!

@@ -49,6 +49,6 @@ Matches system Dynamic Color with AMOLED dark mode, monochrome themed icon, and 
 • 100% Open Source (GPLv3 licensed on GitHub)
 • No accounts, no sign-ups, no logins required
 • Completely ad-free forever
-• Zero tracking, no data harvesting, no listening habits logged
+• No ad trackers, no personal profiling, no listening habits logged
 
 Compatible with universal protocols including Songlink / Odesli. Download SongFlip now—your automatic music link sharing tool and song link converter to bridge songs & episodes across all streaming services effortlessly!

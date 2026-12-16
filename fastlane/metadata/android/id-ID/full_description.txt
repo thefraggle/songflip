@@ -52,6 +52,6 @@ Tukarkan kode promo langsung di aplikasi untuk membuka fitur PRO.
 • 100% Sumber Terbuka (lisensi GPLv3 di GitHub)
 • Tanpa akun, tanpa registrasi, tanpa login
 • Sepenuhnya bebas iklan selamanya
-• Tanpa pelacakan atau pengumpulan data
+• Tanpa pelacak iklan, tanpa pembuatan profil kebiasaan mendengar
 
 Kompatibel dengan protokol musik universal termasuk Songlink / Odesli. Unduh SongFlip sekarang—pengalih tautan musik otomatis dan konverter audio untuk menjembatani trek & acara di semua layanan streaming dengan mudah!

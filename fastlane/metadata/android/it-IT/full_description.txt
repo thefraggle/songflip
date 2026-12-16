@@ -52,6 +52,6 @@ Riscatta i codici promozionali nelle impostazioni per sbloccare vantaggi PRO e c
 • 100% Open Source (licenza GPLv3 su GitHub)
 • Nessun account, nessuna registrazione richiesta
 • Completamente senza pubblicità per sempre
-• Zero tracciamento, nessun dato raccolto
+• Nessun tracker pubblicitario, nessuna profilazione personale
 
 Compatibile con i protocolli di link musicali universali tra cui Songlink/Odesli. Scarica subito SongFlip: il reindirizzamento automatico e convertitore per aprire tracce, canzoni e episodi su tutti i servizi de streaming senza sforzo!

@@ -52,6 +52,6 @@ PRO ayrıcalıklarının ve genişletilmiş geçmişin kilidini açmak için aya
 • %100 Açık Kaynak (GitHub'da GPLv3 lisanslı)
 • Hesap, kayıt veya giriş gerekmez
 • Sonsuza kadar tamamen reklamsız
-• Sıfır izleme, veri toplama yok
+• Reklam takipçisi yok, kişisel dinleme profili çıkarılmaz
 
 Songlink / Odesli dahil evrensel müzik bağlantısı protokolleriyle uyumludur. Şarkıları ve yayınlar'leri tüm akış hizmetlerinde zahmetsizce köprülemek için otomatik müzik bağlantısı yönlendirmeniz ve şarkı bağlantısı dönüştürücünüz olan SongFlip'i şimdi indirin!

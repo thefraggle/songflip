@@ -52,6 +52,6 @@ Resgate códigos promocionais nas configurações para desbloquear vantagens PRO
 • 100% Código Aberto (licença GPLv3 no GitHub)
 • Sem contas, sem login, sem cadastros
 • Totalmente livre de anúncios para sempre
-• Zero rastreamento de dados ou hábitos de escuta
+• Sem rastreadores publicitários e sem perfil pessoal de escuta
 
 Compatível com protocolos universais de música, incluindo Songlink/Odesli. Baixe o SongFlip agora – seu redirecionamento automático e conversor de música para conectar canções, faixas e episódios em todos os serviços de streaming sem esforço!

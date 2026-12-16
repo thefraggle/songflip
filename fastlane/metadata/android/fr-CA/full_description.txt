@@ -52,6 +52,6 @@ Utilisez les codes promotionnels dans les paramètres pour débloquer des avanta
 • 100 % Open Source (licence GPLv3 sur GitHub)
 • Aucun compte, aucune inscription requise
 • Entièrement sans publicité, pour toujours
-• Zéro suivi ni collecte de données
+• Aucun traqueur pub ni profilage
 
 Compatible avec les protocoles universels de liaison musicale, notamment Songlink/Odesli. Téléchargez SongFlip maintenant : votre redirection automatique de liens musicaux et votre convertisseur de liens de chansons pour relier les chansons et les émissions sur tous les services de streaming sans effort !

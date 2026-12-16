@@ -52,6 +52,6 @@ Lunasta promokoodeja asetuksissa saadaksesi PRO-etuja ja laajennettua historiaa.
 • 100 % Avointa lähdekoodia (GPLv3-lisensoitu GitHubissa)
 • Ei käyttäjätilejä, rekisteröintiä tai kirjautumista
 • Täysin mainokseton ikuisesti
-• Ei tietojen seurantaa tai kuuntelutottumusten tallentamista
+• Ei mainosseurantaa, ei henkilökohtaista kuunteluprofilointia
 
 Yhteensopiva yleisten musiikkilinkkiprotokollien kanssa, mukaan lukien Songlink / Odesli. Lataa SongFlip nyt – automaattinen musiikkilinkin uudelleenohjaus ja kappalelinkkien muuntaja yhdistämään kappaleita ja ohjelmat kaikissa suoratoistopalveluissa vaivattomasti!

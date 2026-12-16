@@ -52,6 +52,6 @@ Wissel promotiecodes direct in de app in voor PRO-functies.
 • 100% Open Source (GPLv3-licentie op GitHub)
 • Geen account of registratie vereist
 • Volledig advertentievrij voor altijd
-• Geen tracking of gegevensverzameling
+• Geen advertentietrackers, geen persoonlijke profilering
 
 Compatibel met universele muzieklinkprotocollen, waaronder Songlink / Odesli. Download SongFlip nu: uw automatische muzieklink-omleiding en songlink-converter om moeiteloos nummers en shows over alle streamingdiensten te verbinden!

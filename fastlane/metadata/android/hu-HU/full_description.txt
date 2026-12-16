@@ -52,6 +52,6 @@ A PRO-jutalmak és a kiterjesztett előzmények feloldásához váltson be prom�
 • 100% Nyílt forráskód (GPLv3 licenc a GitHubon)
 • Nincs felhasználói fiók vagy regisztráció
 • Teljesen reklámmentes örökre
-• Nulla adatkövetés és szokáselemzés
+• Nincsenek reklámkövetők és személyes zenei profilalkotás
 
 Kompatibilis az univerzális zenei kapcsolati protokollokkal, beleértve a Songlink / Odesli protokollt. Töltse le most a SongFlip-et – az automatikus zenei link-átirányítást és a dallink konvertálót, amellyel könnyedén áthidalhatja a dalokat és műsorok az összes streaming szolgáltatás között!

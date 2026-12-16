@@ -52,6 +52,6 @@ Valorificați codurile promoționale din setări pentru a debloca beneficiile PR
 • 100% Open Source (licență GPLv3 pe GitHub)
 • Fără conturi, fără înregistrare, fără autentificare
 • Complet fără reclame pentru totdeauna
-• Fără urmărire a datelor sau a obiceiurilor de ascultare
+• Fără trackere publicitare și fără profilare personală a ascultării
 
 Compatibil cu protocoalele universale de legătură muzicală, inclusiv Songlink/Odesli. Descărcați acum SongFlip — redirecționarea automată a linkurilor muzicale și convertorul de linkuri la melodii pentru a conecta melodiile și emisiuni cu toate serviciile de streaming fără efort!
