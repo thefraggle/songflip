@@ -611,5 +611,43 @@ class PackageUtilsTest {
             )
         )
     }
+
+    @Test
+    fun redirectActivityDefersFinishUntilOnStopOrSafetyTimeoutAfterExternalPlayerLaunch() {
+        assertFalse(
+            de.goork.songflip.ui.RedirectActivity.shouldFinishOnStopAfterExternalLaunch(
+                hasLaunchedExternalTarget = false,
+                isFinishing = false
+            )
+        )
+        assertTrue(
+            de.goork.songflip.ui.RedirectActivity.shouldFinishOnStopAfterExternalLaunch(
+                hasLaunchedExternalTarget = true,
+                isFinishing = false
+            )
+        )
+        assertFalse(
+            de.goork.songflip.ui.RedirectActivity.shouldFinishOnStopAfterExternalLaunch(
+                hasLaunchedExternalTarget = true,
+                isFinishing = true
+            )
+        )
+        assertTrue(
+            de.goork.songflip.ui.RedirectActivity.EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS in 800L..2000L
+        )
+
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val redirectFile = listOf(
+            java.io.File(cwd, "app/src/main/java/de/goork/songflip/ui/RedirectActivity.kt"),
+            java.io.File(cwd, "src/main/java/de/goork/songflip/ui/RedirectActivity.kt")
+        ).first { it.exists() }
+        val content = redirectFile.readText()
+        assertTrue(content.contains("override fun onStop()"))
+        val launchStart = content.indexOf("is RedirectUiState.LaunchTarget ->")
+        val launchEnd = content.indexOf("is RedirectUiState.OpenPlaylistInMain ->", startIndex = launchStart)
+        assertTrue(launchStart != -1 && launchEnd > launchStart)
+        val launchBlock = content.substring(launchStart, launchEnd)
+        assertTrue(launchBlock.contains("scheduleFinishAfterExternalLaunch()"))
+    }
 }
 

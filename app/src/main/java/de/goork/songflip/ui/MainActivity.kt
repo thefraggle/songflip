@@ -339,6 +339,7 @@ fun MainScreen(
     var showAppLinksSetupBottomSheet by rememberSaveable { mutableStateOf(false) }
     var openedAppLinksFromSettings by rememberSaveable { mutableStateOf(false) }
     var showProPaywall by rememberSaveable { mutableStateOf(false) }
+    var showCouponRedeemDialog by rememberSaveable { mutableStateOf(false) }
     var paywallShownThisSession by rememberSaveable { mutableStateOf(false) }
     var proPaywallSource by rememberSaveable { mutableStateOf("header_pro_badge") }
     var initialShowPromoInPaywall by rememberSaveable { mutableStateOf(false) }
@@ -744,6 +745,20 @@ fun MainScreen(
         )
     }
 
+    if (showCouponRedeemDialog && !proState.isPro) {
+        de.goork.songflip.ui.components.settings.CouponRedeemDialog(
+            onDismissRequest = { showCouponRedeemDialog = false },
+            onCouponRedeemed = {
+                showCouponRedeemDialog = false
+                if (activeMilestone > 0) {
+                    settingsRepository.dismissProNudgeMilestone(activeMilestone)
+                    activeMilestone = 0
+                }
+                refreshStatus()
+            }
+        )
+    }
+
     if (showHistoryBottomSheet) {
         HistoryBottomSheet(
             onDismissRequest = {
@@ -1072,9 +1087,7 @@ fun MainScreen(
                 ProNudgeBanner(
                     milestone = activeMilestone,
                     onRedeemPromo = {
-                        proPaywallSource = "milestone_${activeMilestone}_promo"
-                        initialShowPromoInPaywall = true
-                        showProPaywall = true
+                        showCouponRedeemDialog = true
                     },
                     onLearnMore = {
                         proPaywallSource = "milestone_${activeMilestone}_learn_more"

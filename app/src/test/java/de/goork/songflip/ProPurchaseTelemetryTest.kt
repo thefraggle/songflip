@@ -3,6 +3,7 @@ package de.goork.songflip
 import com.revenuecat.purchases.PurchasesErrorCode
 import de.goork.songflip.ui.components.PurchaseFailureResolution
 import de.goork.songflip.ui.components.classifyPurchaseFailure
+import de.goork.songflip.ui.components.isLifetimePromoEligible
 import de.goork.songflip.ui.components.resolveNonSandboxPurchaseProductId
 import de.goork.songflip.ui.components.shouldTrackPurchaseError
 import org.junit.Assert.assertEquals
@@ -167,6 +168,61 @@ class ProPurchaseTelemetryTest {
                 PurchasesErrorCode.StoreProblemError,
                 "Error updating purchases. DebugMessage: An internal error occurred.. ErrorCode: ERROR."
             )
+        )
+    }
+
+    @Test
+    fun isLifetimePromoEligibleRequiresActiveRemoteCampaignAndDiscountedPrice() {
+        assertFalse(
+            isLifetimePromoEligible(
+                isPromoRequested = false,
+                isRemotePromoBannerValid = true,
+                lifetimeAmountMicros = 9_990_000L,
+                annualAmountMicros = 9_990_000L
+            )
+        )
+        assertFalse(
+            isLifetimePromoEligible(
+                isPromoRequested = true,
+                isRemotePromoBannerValid = false,
+                lifetimeAmountMicros = 9_990_000L,
+                annualAmountMicros = 9_990_000L
+            )
+        )
+        assertFalse(
+            isLifetimePromoEligible(
+                isPromoRequested = true,
+                isRemotePromoBannerValid = true,
+                lifetimeAmountMicros = 19_990_000L,
+                annualAmountMicros = 9_990_000L
+            )
+        )
+        assertTrue(
+            isLifetimePromoEligible(
+                isPromoRequested = true,
+                isRemotePromoBannerValid = true,
+                lifetimeAmountMicros = 9_990_000L,
+                annualAmountMicros = 9_990_000L
+            )
+        )
+    }
+
+    @Test
+    fun milestoneRedeemButtonOpensCouponDialogInsteadOfPromoPaywall() {
+        val mainFile = java.io.File("src/main/java/de/goork/songflip/ui/MainActivity.kt")
+        val resolved = if (mainFile.exists()) mainFile else java.io.File("app/src/main/java/de/goork/songflip/ui/MainActivity.kt")
+        val content = resolved.readText()
+        assertTrue(
+            "MainActivity must render CouponRedeemDialog when triggered from ProNudgeBanner",
+            content.contains("CouponRedeemDialog(") && content.contains("showCouponRedeemDialog = true")
+        )
+        val nudgeStart = content.indexOf("ProNudgeBanner(")
+        val nudgeEnd = content.indexOf("onDismiss =", startIndex = nudgeStart)
+        assertTrue("ProNudgeBanner block must exist in MainActivity.kt", nudgeStart != -1 && nudgeEnd > nudgeStart)
+        val nudgeBlock = content.substring(nudgeStart, nudgeEnd)
+        assertFalse(
+            "ProNudgeBanner onRedeemPromo must not open lifetime_promo_offering via initialShowPromoInPaywall = true",
+            nudgeBlock.contains("initialShowPromoInPaywall = true")
         )
     }
 }

@@ -60,10 +60,18 @@ class RedirectActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_FORWARDED_FROM_SONGFLIP = "de.goork.songflip.FORWARDED_FROM_SONGFLIP"
+        internal const val EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS = 1_200L
+
+        internal fun shouldFinishOnStopAfterExternalLaunch(
+            hasLaunchedExternalTarget: Boolean,
+            isFinishing: Boolean
+        ): Boolean = hasLaunchedExternalTarget && !isFinishing
     }
 
     private val viewModel by viewModels<RedirectViewModel>()
     private var networkRetryJob: Job? = null
+    private var hasLaunchedExternalTarget = false
+    private var externalLaunchFinishJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -115,8 +123,7 @@ class RedirectActivity : ComponentActivity() {
             // 1. Check if SongFlip is currently paused
             if (PauseHelper.isCurrentlyPaused(this)) {
                 forwardPausedUrl(incomingUri)
-                finish()
-                suppressTransitionAnimation()
+                scheduleFinishAfterExternalLaunch()
                 return
             }
 
@@ -143,8 +150,7 @@ class RedirectActivity : ComponentActivity() {
                 if (isSamePlatform) {
                     // Issue #63: Same platform -> Open directly in target player without detour to converter
                     openTargetUrl(incomingUrl, targetPlatform)
-                    finish()
-                    suppressTransitionAnimation()
+                    scheduleFinishAfterExternalLaunch()
                     return
                 }
 
@@ -341,13 +347,11 @@ class RedirectActivity : ComponentActivity() {
                                 onPreSaveSpotify = {
                                     val spotifyUri = state.nativeSpotifyUri ?: state.originalUrl
                                     openTargetUrl(spotifyUri, "spotify")
-                                    finish()
-                                    suppressTransitionAnimation()
+                                    scheduleFinishAfterExternalLaunch()
                                 },
                                 onSearchTarget = {
                                     openTargetUrl(state.targetSearchUrl, state.targetPlatform)
-                                    finish()
-                                    suppressTransitionAnimation()
+                                    scheduleFinishAfterExternalLaunch()
                                 },
                                 onDismiss = {
                                     forwardOriginalUrl(incomingUri)
@@ -368,8 +372,7 @@ class RedirectActivity : ComponentActivity() {
                                     Toast.makeText(applicationContext, it, Toast.LENGTH_SHORT).show()
                                 }
                                 openTargetUrl(state.targetUrl, state.platform, state.nativeAppUri)
-                                finish()
-                                suppressTransitionAnimation()
+                                scheduleFinishAfterExternalLaunch()
                             }
                         }
                         is RedirectUiState.OpenPlaylistInMain -> {
@@ -582,8 +585,37 @@ class RedirectActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Keeps RedirectActivity's foreground window token alive briefly until the external player's
+     * visible UI takes focus (`onStop`), preventing Android 15/16 BAL from blocking async deep-link
+     * trampolines (such as Tidal's `/track/<id>` resolver activity) while passing touches through.
+     */
+    private fun scheduleFinishAfterExternalLaunch() {
+        hasLaunchedExternalTarget = true
+        suppressTransitionAnimation()
+        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        externalLaunchFinishJob?.cancel()
+        externalLaunchFinishJob = lifecycleScope.launch {
+            kotlinx.coroutines.delay(EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS)
+            if (!isFinishing) {
+                finish()
+                suppressTransitionAnimation()
+            }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (shouldFinishOnStopAfterExternalLaunch(hasLaunchedExternalTarget, isFinishing)) {
+            externalLaunchFinishJob?.cancel()
+            finish()
+            suppressTransitionAnimation()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        externalLaunchFinishJob?.cancel()
         networkRetryJob?.cancel()
     }
 }

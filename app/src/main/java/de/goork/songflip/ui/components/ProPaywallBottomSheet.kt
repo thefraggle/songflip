@@ -210,19 +210,22 @@ fun ProPaywallBottomSheet(
         return
     }
 
-    LaunchedEffect(source) {
-        AptabaseClient.trackPaywallViewed(
-            source = source,
-            layout = null,
-            isSale = if (initialShowPromo) true else null
-        )
-        ProManager.trackPaywallImpression()
-    }
-
     var selectedOffering by remember { mutableStateOf<Offering?>(null) }
     var offeringsLoaded by remember { mutableStateOf(!initialShowPromo) }
+    var isEffectivePromoSale by rememberSaveable { mutableStateOf(false) }
     var purchaseTracked by rememberSaveable { mutableStateOf(false) }
     var startedPackageId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(source, offeringsLoaded) {
+        if (offeringsLoaded) {
+            AptabaseClient.trackPaywallViewed(
+                source = source,
+                layout = null,
+                isSale = if (isEffectivePromoSale) true else null
+            )
+            ProManager.trackPaywallImpression()
+        }
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -230,7 +233,7 @@ fun ProPaywallBottomSheet(
                 purchaseTracked = true
                 AptabaseClient.trackProPurchased(
                     packageId = startedPackageId ?: "unknown",
-                    isSale = if (initialShowPromo) true else null
+                    isSale = if (isEffectivePromoSale) true else null
                 )
             }
         }
@@ -238,13 +241,24 @@ fun ProPaywallBottomSheet(
 
     LaunchedEffect(initialShowPromo) {
         if (initialShowPromo) {
+            val remotePromoValid = de.goork.songflip.core.engine.PromoBannerManager.config.value
+                .isValid(System.currentTimeMillis())
             withContext(Dispatchers.IO) {
                 try {
                     ProManager.getOfferings(
                         onSuccess = { offerings ->
-                            selectedOffering = offerings["lifetime_promo_offering"]
+                            val promoCandidate = offerings["lifetime_promo_offering"]
                                 ?: offerings["promo_lifetime_offering"]
-                                ?: offerings.current
+                            val lifetimeMicros = promoCandidate?.lifetime?.product?.price?.amountMicros
+                            val annualMicros = (promoCandidate?.annual ?: offerings.current?.annual)?.product?.price?.amountMicros
+                            val usePromo = promoCandidate != null && isLifetimePromoEligible(
+                                isPromoRequested = initialShowPromo,
+                                isRemotePromoBannerValid = remotePromoValid,
+                                lifetimeAmountMicros = lifetimeMicros,
+                                annualAmountMicros = annualMicros
+                            )
+                            isEffectivePromoSale = usePromo
+                            selectedOffering = if (usePromo) promoCandidate else offerings.current
                             offeringsLoaded = true
                         },
                         onError = {
@@ -290,7 +304,7 @@ fun ProPaywallBottomSheet(
                             purchaseTracked = true
                             AptabaseClient.trackProPurchased(
                                 packageId = packageId,
-                                isSale = if (initialShowPromo) true else null
+                                isSale = if (isEffectivePromoSale) true else null
                             )
                         }
                     }
@@ -344,7 +358,7 @@ fun ProPaywallBottomSheet(
                                             purchaseTracked = true
                                             AptabaseClient.trackProPurchased(
                                                 packageId = packageId,
-                                                isSale = if (initialShowPromo) true else null
+                                                isSale = if (isEffectivePromoSale) true else null
                                             )
                                         }
                                     }
@@ -405,6 +419,23 @@ fun ProPaywallBottomSheet(
 
         PaywallDialog(options)
     }
+}
+
+/**
+ * Guards `lifetime_promo_offering` against rendering stale "50% DEAL" badges when no active
+ * sale campaign is running or when Play Billing still returns the full regular Lifetime price (> 1.5x Annual).
+ */
+internal fun isLifetimePromoEligible(
+    isPromoRequested: Boolean,
+    isRemotePromoBannerValid: Boolean,
+    lifetimeAmountMicros: Long?,
+    annualAmountMicros: Long?
+): Boolean {
+    if (!isPromoRequested || !isRemotePromoBannerValid) return false
+    if (lifetimeAmountMicros != null && annualAmountMicros != null && annualAmountMicros > 0L) {
+        if (lifetimeAmountMicros * 2L > annualAmountMicros * 3L) return false
+    }
+    return true
 }
 
 internal fun Context.findActivity(): Activity? {
