@@ -534,5 +534,82 @@ class PackageUtilsTest {
         assertTrue(manifestXml.contains("android.intent.action.SEARCH"))
         assertTrue(manifestXml.contains("android:host=\"music.amazon.com\""))
     }
+
+    @Test
+    fun `2026 FOSS YT Music and Spotify clients are registered before stock and present in manifest`() {
+        val ytmFallbacks = PackageUtils.fallbackPackages["youtubeMusic"].orEmpty()
+        val stockYtmIdx = ytmFallbacks.indexOf("com.google.android.apps.youtube.music")
+        assertTrue("Stock YTM must be in fallbackPackages", stockYtmIdx > 0)
+
+        val newYtmClients = listOf(
+            "com.prism.music",
+            "com.mochy.mochymusic",
+            "com.mochy.mochymusic.fast",
+            "com.lastwave.app",
+            "com.vivi.vivimusic",
+            "io.github.aedev.flow",
+            "echo.music.iad1tya",
+            "ls.bloomee.musicplayer",
+            "re.muwmix.yumaplayer",
+            "com.nikhil.yt",
+            "com.opentune",
+            "com.maloy.muzza",
+            "it.fast4x.riplay"
+        )
+        for (pkg in newYtmClients) {
+            val idx = ytmFallbacks.indexOf(pkg)
+            assertTrue("Missing $pkg in youtubeMusic fallbackPackages", idx in 0 until stockYtmIdx)
+        }
+
+        val spotifyFallbacks = PackageUtils.fallbackPackages["spotify"].orEmpty()
+        assertTrue(spotifyFallbacks.contains("dev.lelonio.square"))
+        assertTrue(spotifyFallbacks.contains("com.lastwave.app"))
+
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val manifestFile = listOf(
+            java.io.File(cwd, "app/src/main/AndroidManifest.xml"),
+            java.io.File(cwd, "src/main/AndroidManifest.xml")
+        ).first { it.exists() }
+        val manifestXml = manifestFile.readText()
+        for (pkg in newYtmClients + listOf("dev.lelonio.square")) {
+            assertTrue("Missing <package android:name=\"$pkg\" /> in AndroidManifest.xml", manifestXml.contains(pkg))
+        }
+    }
+
+    @Test
+    fun `wildcard host FOSS players are recognized as known player packages`() {
+        assertTrue(PackageUtils.isKnownPlayerPackage("com.lastwave.app"))
+        assertTrue(PackageUtils.isKnownPlayerPackage("ls.bloomee.musicplayer"))
+        assertTrue(PackageUtils.isKnownPlayerPackage("com.music.bitchord"))
+        assertFalse(PackageUtils.isKnownPlayerPackage("com.example.randombrowser"))
+    }
+
+    @Test
+    fun `dynamic non-stock youtubeMusic client is preferred over preinstalled stock YTM`() {
+        assertEquals(
+            "org.example.newfossytm",
+            PackageUtils.selectResolvedPackage(
+                cleanKey = "youtubeMusic",
+                staticMatch = "com.google.android.apps.youtube.music",
+                dynamicMatch = "org.example.newfossytm"
+            )
+        )
+        assertEquals(
+            "com.prism.music",
+            PackageUtils.selectResolvedPackage(
+                cleanKey = "youtubeMusic",
+                staticMatch = "com.prism.music",
+                dynamicMatch = "org.example.newfossytm"
+            )
+        )
+        assertEquals(
+            "com.google.android.apps.youtube.music",
+            PackageUtils.selectResolvedPackage(
+                cleanKey = "youtubeMusic",
+                staticMatch = "com.google.android.apps.youtube.music",
+                dynamicMatch = null
+            )
+        )
+    }
 }
 

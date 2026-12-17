@@ -127,7 +127,11 @@ class ShareViewController: UIViewController {
         let targetPlatform = validTargets.contains(rawTarget) ? rawTarget : "appleMusic"
         let askEveryTime = defaults.bool(forKey: "ask_every_time")
         let customUrl = defaults.string(forKey: "custom_api_url") ?? ""
-        let customToken = defaults.string(forKey: "custom_api_token") ?? ""
+        let customToken = SharedKeychainStore.readOrMigrateString(
+            account: SharedKeychainStore.accountCustomApiToken,
+            legacyDefaults: defaults,
+            legacyKey: "custom_api_token"
+        )
 
         let handleUrl: (String) -> Void = { [weak self] urlString in
             guard let self = self else { return }
@@ -543,17 +547,7 @@ class ShareViewController: UIViewController {
     }
 
     private func isProActive(defaults: UserDefaults) -> Bool {
-        let isPro = defaults.bool(forKey: "is_pro_cached")
-        guard isPro else { return false }
-
-        let expMs = defaults.object(forKey: "pro_cache_exp") as? Int64 ?? (defaults.object(forKey: "pro_cache_exp") as? NSNumber)?.int64Value ?? 0
-        if expMs > 0 {
-            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
-            if nowMs > (expMs + Int64(15 * 60 * 1000)) {
-                return false
-            }
-        }
-        return true
+        return SharedKeychainStore.isProActive(legacyDefaults: defaults)
     }
 
     private func resolveAndOpen(
@@ -699,7 +693,11 @@ class ShareViewController: UIViewController {
                 shareUrlString = "https://songflip.link/s/\(shortId)"
             }
 
-            let authToken = defaults.string(forKey: "pro_auth_token") ?? ""
+            let authToken = SharedKeychainStore.readOrMigrateString(
+                account: SharedKeychainStore.accountProAuthToken,
+                legacyDefaults: defaults,
+                legacyKey: "pro_auth_token"
+            )
             Task.detached(priority: .utility) { [engine] in
                 _ = try? await engine.queryL2ServerCache(
                     canonicalUrl: canonical,

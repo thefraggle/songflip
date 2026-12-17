@@ -451,4 +451,11 @@
     <string name="listen_error_stub_unavailable">การจดจำเสียงไม่รวมอยู่ในบิลด์แบบโอเพนซอร์ส</string>
     <string name="recent_songs">เพลงล่าสุด</string>
     <string name="show_all">แสดงทั้งหมด</string>
+    <string name="backup_title">สำรองข้อมูลพกพา (.songflip)</string>
+    <string name="backup_subtitle">ส่งออกหรือนำเข้าประวัติ รายการโปรด และการตั้งค่าเครื่องเล่น</string>
+    <string name="backup_export">ส่งออก</string>
+    <string name="backup_import">นำเข้า</string>
+    <string name="backup_export_success">ส่งออกข้อมูลสำรองแล้ว</string>
+    <string name="backup_import_success">นำเข้า %1$d รายการแล้ว</string>
+    <string name="backup_error">ไม่สามารถประมวลผลไฟล์ได้</string>
 </resources>

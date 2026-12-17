@@ -84,6 +84,19 @@ object PackageUtils {
             "com.anandnet.harmonymusic",
             "com.jhelum.gyawun",
             "com.github.vicanis.musify",
+            "com.prism.music",
+            "com.mochy.mochymusic",
+            "com.mochy.mochymusic.fast",
+            "com.lastwave.app",
+            "com.vivi.vivimusic",
+            "io.github.aedev.flow",
+            "echo.music.iad1tya",
+            "ls.bloomee.musicplayer",
+            "re.muwmix.yumaplayer",
+            "com.nikhil.yt",
+            "com.opentune",
+            "com.maloy.muzza",
+            "it.fast4x.riplay",
             "com.google.android.apps.youtube.music"
         ),
         "spotify" to listOf(
@@ -91,6 +104,8 @@ object PackageUtils {
             "com.spotify.lite",
             "oss.krtirtho.spotube",
             "com.github.KRTirtho.Spotube",
+            "dev.lelonio.square",
+            "com.lastwave.app",
             "com.github.brahmkshatriya.echo"
         ),
         "appleMusic" to listOf(
@@ -208,13 +223,22 @@ object PackageUtils {
                 lower.contains("firefox")
     }
 
+    private val knownPlayerPackages: Set<String> by lazy {
+        fallbackPackages.values.flatten().toSet() + packageMap.values
+    }
+
+    internal fun isKnownPlayerPackage(packageName: String): Boolean {
+        return packageName in knownPlayerPackages
+    }
+
     /**
      * Checks if a package can handle generic web pages (e.g. google.com).
      * Any app that handles generic HTTPS queries is a web browser or link dispatcher,
-     * and must NEVER be treated as a dedicated music player.
+     * and must NEVER be treated as a dedicated music player (unless explicitly known in fallbackPackages).
      */
     fun isGenericWebHandler(context: Context, packageName: String): Boolean {
         if (isGenericBrowser(packageName)) return true
+        if (isKnownPlayerPackage(packageName)) return false
         return try {
             val googleIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com")).apply {
                 addCategory(android.content.Intent.CATEGORY_BROWSABLE)
@@ -327,6 +351,43 @@ object PackageUtils {
         return result
     }
 
+    internal fun selectResolvedPackage(
+        cleanKey: String,
+        staticMatch: String?,
+        dynamicMatch: String?
+    ): String? {
+        val officialPkg = packageMap[cleanKey]
+        return if (staticMatch != null && staticMatch == officialPkg && dynamicMatch != null && dynamicMatch != officialPkg) {
+            dynamicMatch
+        } else {
+            staticMatch ?: dynamicMatch
+        }
+    }
+
+    private fun discoverDynamicPlayerPackage(context: Context, cleanKey: String): String? {
+        val officialPkg = packageMap[cleanKey]
+        try {
+            var stockFallback: String? = null
+            for (probeUrl in getProbeUrls(cleanKey)) {
+                val browsableIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(probeUrl)).apply {
+                    addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                }
+                val resolveInfos = context.packageManager.queryIntentActivities(browsableIntent, 0)
+                for (info in resolveInfos) {
+                    val pkg = info.activityInfo.packageName
+                    if (pkg != context.packageName && !isGenericWebHandler(context, pkg)) {
+                        if (pkg != officialPkg) return pkg
+                        if (stockFallback == null) stockFallback = pkg
+                    }
+                }
+            }
+            return stockFallback
+        } catch (e: Exception) {
+            android.util.Log.d("PackageUtils", "Dynamic player probe failed: ${e.message}")
+            return null
+        }
+    }
+
     private fun resolveInstalledPackageInternal(context: Context, cleanKey: String): String? {
         val preferred = SettingsRepository(context).getPreferredPlayerPackage(cleanKey)
         if (!preferred.isNullOrBlank()) {
@@ -337,32 +398,22 @@ object PackageUtils {
         }
 
         val candidates = fallbackPackages[cleanKey] ?: listOfNotNull(packageMap[cleanKey])
+        var staticMatch: String? = null
         for (pkg in candidates) {
             try {
                 context.packageManager.getPackageInfo(pkg, 0)
-                return pkg
+                staticMatch = pkg
+                break
             } catch (_: PackageManager.NameNotFoundException) {}
         }
 
-        // Dynamic player detection for custom/modded installations
-        try {
-            for (probeUrl in getProbeUrls(cleanKey)) {
-                val browsableIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(probeUrl)).apply {
-                    addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-                }
-                val resolveInfos = context.packageManager.queryIntentActivities(browsableIntent, 0)
-                for (info in resolveInfos) {
-                    val pkg = info.activityInfo.packageName
-                    if (pkg != context.packageName && !isGenericWebHandler(context, pkg)) {
-                        return pkg
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            android.util.Log.d("PackageUtils", "Dynamic player probe failed: ${e.message}")
+        val officialPkg = packageMap[cleanKey]
+        if (staticMatch != null && staticMatch != officialPkg) {
+            return staticMatch
         }
 
-        return null
+        val dynamicMatch = discoverDynamicPlayerPackage(context, cleanKey)
+        return selectResolvedPackage(cleanKey, staticMatch, dynamicMatch)
     }
 
     fun isAppInstalled(context: Context, platformKey: String): Boolean {

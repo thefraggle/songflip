@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">ओपन-सोर्स स्टब बिल्ड में ऑडियो पहचान शामिल नहीं है।</string>
     <string name="recent_songs">हाल के गाने</string>
     <string name="show_all">सभी देखें</string>
+    <string name="backup_title">पोर्टेबल बैकअप (.songflip)</string>
+    <string name="backup_subtitle">इतिहास, पसंदीदा और प्लेयर सेटिंग्स एक्सपोर्ट या इम्पोर्ट करें</string>
+    <string name="backup_export">एक्सपोर्ट</string>
+    <string name="backup_import">इम्पोर्ट</string>
+    <string name="backup_export_success">बैकअप एक्सपोर्ट हो गया</string>
+    <string name="backup_import_success">%1$d प्रविष्टियाँ इम्पोर्ट हुईं</string>
+    <string name="backup_error">बैकअप फ़ाइल प्रोसेस नहीं हो सकी</string>
 </resources>

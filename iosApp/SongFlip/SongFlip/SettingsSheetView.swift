@@ -1,5 +1,28 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import SongFlipKit
+
+private struct SongFlipBackupDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json, .plainText, .data] }
+    var text: String
+
+    init(text: String = "") {
+        self.text = text
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents,
+              data.count <= Int(PortableBackupCodec.shared.MAX_BACKUP_BYTES),
+              let str = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        self.text = str
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(text.utf8))
+    }
+}
 
 struct SettingsSheetView: View {
     var onImportPlaylistFile: (() -> Void)? = nil
@@ -9,6 +32,10 @@ struct SettingsSheetView: View {
     @State private var showingLanguagePicker = false
     @State private var showingPaywallSheet = false
     @State private var showingFeedbackSheet = false
+    @State private var showingBackupExporter = false
+    @State private var showingBackupImporter = false
+    @State private var backupDocument = SongFlipBackupDocument()
+    @State private var backupAlertMessage: String? = nil
 
     var lang: String { settings.selectedLanguage }
 
@@ -197,6 +224,39 @@ struct SettingsSheetView: View {
                     }
                 }
 
+                Section(header: Text(lang == "de" ? "PORTABLES BACKUP (.SONGFLIP)" : "PORTABLE BACKUP (.SONGFLIP)").font(.caption).fontWeight(.semibold)) {
+                    Button(action: {
+                        Task {
+                            do {
+                                let json = try await PortableBackupCodec.shared.exportToJson(
+                                    cache: SongLinkEngine.shared.cache,
+                                    targetPlatform: settings.targetPlatform,
+                                    preferredPlayers: [:],
+                                    exportedAtMs: Int64(Date().timeIntervalSince1970 * 1000)
+                                )
+                                await MainActor.run {
+                                    backupDocument = SongFlipBackupDocument(text: json)
+                                    showingBackupExporter = true
+                                }
+                            } catch {
+                                await MainActor.run {
+                                    backupAlertMessage = lang == "de" ? "Backup konnte nicht erstellt werden." : "Could not create backup."
+                                }
+                            }
+                        }
+                    }) {
+                        Label(lang == "de" ? "Backup exportieren (.songflip)" : "Export backup (.songflip)", systemImage: "square.and.arrow.up")
+                    }
+                    .foregroundColor(.primary)
+
+                    Button(action: {
+                        showingBackupImporter = true
+                    }) {
+                        Label(lang == "de" ? "Backup importieren (.songflip)" : "Import backup (.songflip)", systemImage: "square.and.arrow.down")
+                    }
+                    .foregroundColor(.primary)
+                }
+
                 Section(header: Text(LocalizationManager.string(for: "settings_feedback_support", lang: lang)).font(.caption).fontWeight(.semibold)) {
                     ShareLink(
                         item: LocalizationManager.string(for: "share_app_message", lang: lang)
@@ -274,6 +334,63 @@ struct SettingsSheetView: View {
                 FeedbackSheetView()
                     .environmentObject(settings)
                     .preferredColorScheme(settings.colorScheme)
+            }
+            .fileExporter(
+                isPresented: $showingBackupExporter,
+                document: backupDocument,
+                contentType: .json,
+                defaultFilename: "songflip-backup.songflip"
+            ) { result in
+                if case .success = result {
+                    backupAlertMessage = lang == "de" ? "Backup erfolgreich exportiert." : "Backup exported successfully."
+                }
+            }
+            .fileImporter(
+                isPresented: $showingBackupImporter,
+                allowedContentTypes: [.json, .plainText, .data],
+                allowsMultipleSelection: false
+            ) { result in
+                guard case .success(let urls) = result, let url = urls.first else { return }
+                Task {
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        guard data.count <= Int(PortableBackupCodec.shared.MAX_BACKUP_BYTES),
+                              let rawJson = String(data: data, encoding: .utf8) else {
+                            throw CocoaError(.fileReadTooLarge)
+                        }
+                        let res = try await PortableBackupCodec.shared.importFromJson(
+                            rawJson: rawJson,
+                            cache: SongLinkEngine.shared.cache,
+                            isPro: proManager.isPro,
+                            maxFreeFavorites: ProLimits.shared.MAX_FREE_FAVORITES,
+                            currentTimeMs: Int64(Date().timeIntervalSince1970 * 1000)
+                        )
+                        await MainActor.run {
+                            if PlatformChoice(rawValue: res.targetPlatform) != nil {
+                                settings.targetPlatform = res.targetPlatform
+                            }
+                            backupAlertMessage = lang == "de"
+                                ? "\(res.importedCount) Einträge importiert."
+                                : "\(res.importedCount) entries imported."
+                        }
+                    } catch {
+                        await MainActor.run {
+                            backupAlertMessage = lang == "de"
+                                ? "Backup-Datei ungültig oder zu groß."
+                                : "Invalid or oversized backup file."
+                        }
+                    }
+                }
+            }
+            .alert(lang == "de" ? "Backup" : "Backup", isPresented: Binding(
+                get: { backupAlertMessage != nil },
+                set: { if !$0 { backupAlertMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { backupAlertMessage = nil }
+            } message: {
+                Text(backupAlertMessage ?? "")
             }
             .preferredColorScheme(settings.colorScheme)
         }

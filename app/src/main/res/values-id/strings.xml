@@ -451,4 +451,11 @@
     <string name="listen_error_stub_unavailable">Pengenalan audio tidak disertakan dalam build stub sumber terbuka.</string>
     <string name="recent_songs">LAGU TERBARU</string>
     <string name="show_all">Tampilkan semua</string>
+    <string name="backup_title">Cadangan portabel (.songflip)</string>
+    <string name="backup_subtitle">Ekspor atau impor riwayat, favorit &amp; pengaturan pemutar</string>
+    <string name="backup_export">Ekspor</string>
+    <string name="backup_import">Impor</string>
+    <string name="backup_export_success">Cadangan diekspor</string>
+    <string name="backup_import_success">%1$d entri diimpor</string>
+    <string name="backup_error">Tidak dapat memproses file cadangan</string>
 </resources>

@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Audioherkenning is niet inbegrepen in open-source stub-builds.</string>
     <string name="recent_songs">RECENTE NUMMERS</string>
     <string name="show_all">Alles tonen</string>
+    <string name="backup_title">Draagbare back-up (.songflip)</string>
+    <string name="backup_subtitle">Exporteer of importeer geschiedenis, favorieten en spelerinstellingen</string>
+    <string name="backup_export">Exporteren</string>
+    <string name="backup_import">Importeren</string>
+    <string name="backup_export_success">Back-up geëxporteerd</string>
+    <string name="backup_import_success">%1$d items geïmporteerd</string>
+    <string name="backup_error">Kan back-upbestand niet verwerken</string>
 </resources>

@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Äänentunnistus ei sisälly avoimen lähdekoodin stub-versioihin.</string>
     <string name="recent_songs">VIIMEISIMMÄT KAPPALEET</string>
     <string name="show_all">Näytä kaikki</string>
+    <string name="backup_title">Siirrettävä varmuuskopio (.songflip)</string>
+    <string name="backup_subtitle">Vie tai tuo historia, suosikit ja soitinasetukset</string>
+    <string name="backup_export">Vie</string>
+    <string name="backup_import">Tuo</string>
+    <string name="backup_export_success">Varmuuskopio viety</string>
+    <string name="backup_import_success">%1$d kohdetta tuotu</string>
+    <string name="backup_error">Varmuuskopiotiedostoa ei voitu käsitellä</string>
 </resources>

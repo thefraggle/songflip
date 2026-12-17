@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Lydgjenkjenning er ikke inkludert i åpen kildekode stub-bygg.</string>
     <string name="recent_songs">NYLIGE SANGER</string>
     <string name="show_all">Vis alle</string>
+    <string name="backup_title">Bærbar sikkerhetskopi (.songflip)</string>
+    <string name="backup_subtitle">Eksporter eller importer historikk, favoritter og spillerinnstillinger</string>
+    <string name="backup_export">Eksporter</string>
+    <string name="backup_import">Importer</string>
+    <string name="backup_export_success">Sikkerhetskopi eksportert</string>
+    <string name="backup_import_success">%1$d oppføringer importert</string>
+    <string name="backup_error">Kunne ikke behandle filen</string>
 </resources>

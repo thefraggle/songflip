@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Η αναγνώριση ήχου δεν περιλαμβάνεται σε open-source stub builds.</string>
     <string name="recent_songs">ΠΡΟΣΦΑΤΑ ΤΡΑΓΟΥΔΙΑ</string>
     <string name="show_all">Εμφάνιση όλων</string>
+    <string name="backup_title">Φορητό αντίγραφο (.songflip)</string>
+    <string name="backup_subtitle">Εξαγωγή ή εισαγωγή ιστορικού, αγαπημένων και ρυθμίσεων</string>
+    <string name="backup_export">Εξαγωγή</string>
+    <string name="backup_import">Εισαγωγή</string>
+    <string name="backup_export_success">Το αντίγραφο εξήχθη</string>
+    <string name="backup_import_success">Εισήχθησαν %1$d εγγραφές</string>
+    <string name="backup_error">Αδυναμία επεξεργασίας αρχείου</string>
 </resources>

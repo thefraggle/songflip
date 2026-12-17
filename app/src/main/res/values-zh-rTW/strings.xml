@@ -451,4 +451,11 @@
     <string name="listen_error_stub_unavailable">開源 stub 建置中不包含音訊識別功能。</string>
     <string name="recent_songs">最近轉換</string>
     <string name="show_all">查看全部</string>
+    <string name="backup_title">可攜式備份 (.songflip)</string>
+    <string name="backup_subtitle">匯出或匯入歷史紀錄、最愛與播放器設定</string>
+    <string name="backup_export">匯出</string>
+    <string name="backup_import">匯入</string>
+    <string name="backup_export_success">已匯出備份</string>
+    <string name="backup_import_success">已匯入 %1$d 筆紀錄</string>
+    <string name="backup_error">無法處理備份檔案</string>
 </resources>

@@ -1,7 +1,13 @@
 package de.goork.songflip.ui.components
 
+import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Tune
@@ -37,10 +45,137 @@ import de.goork.songflip.R
 import de.goork.songflip.core.engine.DisambiguationCandidate
 import de.goork.songflip.core.engine.DisambiguationEngine
 import de.goork.songflip.core.engine.SongLinkEngine
+import de.goork.songflip.core.util.UrlUtils
 import de.goork.songflip.data.PackageUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+internal fun formatTrackDuration(durationMs: Long?): String? {
+    if (durationMs == null || durationMs <= 0L) return null
+    val totalSeconds = durationMs / 1000L
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
+}
+
+internal fun formatCandidateMeta(album: String?, durationMs: Long?): String? {
+    val cleanAlbum = album?.trim()?.takeIf { it.isNotEmpty() }
+    val cleanDuration = formatTrackDuration(durationMs)
+    return listOfNotNull(cleanAlbum, cleanDuration).joinToString(" · ").takeIf { it.isNotEmpty() }
+}
+
+private class DisambiguationPreviewController(
+    private val context: Context,
+    private val onStateChanged: (playingId: String?, preparingId: String?) -> Unit
+) {
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var mediaPlayer: MediaPlayer? = null
+    private var activeId: String? = null
+    private var focusRequest: AudioFocusRequest? = null
+
+    private val focusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        if (focusChange == AudioManager.AUDIOFOCUS_LOSS ||
+            focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+        ) {
+            stop()
+        }
+    }
+
+    fun toggle(candidateId: String, previewUrl: String) {
+        if (activeId == candidateId) {
+            stop()
+            return
+        }
+        stop()
+        if (!UrlUtils.isSafeTargetUrl(previewUrl)) return
+
+        activeId = candidateId
+        onStateChanged(null, candidateId)
+        requestFocus()
+
+        val player = MediaPlayer()
+        mediaPlayer = player
+        try {
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
+            player.setDataSource(previewUrl)
+            player.setOnPreparedListener { mp ->
+                if (activeId == candidateId) {
+                    mp.start()
+                    onStateChanged(candidateId, null)
+                } else {
+                    mp.release()
+                }
+            }
+            player.setOnCompletionListener {
+                stop()
+            }
+            player.setOnErrorListener { _, _, _ ->
+                stop()
+                true
+            }
+            player.prepareAsync()
+        } catch (_: Exception) {
+            stop()
+        }
+    }
+
+    fun stop() {
+        activeId = null
+        onStateChanged(null, null)
+        try {
+            mediaPlayer?.let { mp ->
+                if (mp.isPlaying) mp.stop()
+                mp.reset()
+                mp.release()
+            }
+        } catch (_: Exception) {
+        } finally {
+            mediaPlayer = null
+        }
+        abandonFocus()
+    }
+
+    private fun requestFocus() {
+        val am = audioManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                .setOnAudioFocusChangeListener(focusChangeListener)
+                .build()
+            focusRequest = req
+            am.requestAudioFocus(req)
+        } else {
+            @Suppress("DEPRECATION")
+            am.requestAudioFocus(
+                focusChangeListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+            )
+        }
+    }
+
+    private fun abandonFocus() {
+        val am = audioManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            focusRequest?.let { am.abandonAudioFocusRequest(it) }
+            focusRequest = null
+        } else {
+            @Suppress("DEPRECATION")
+            am.abandonAudioFocus(focusChangeListener)
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,6 +196,19 @@ fun DisambiguationBottomSheet(
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var applyingCandidateId by remember { mutableStateOf<String?>(null) }
+    var playingCandidateId by remember { mutableStateOf<String?>(null) }
+    var preparingCandidateId by remember { mutableStateOf<String?>(null) }
+
+    val previewController = remember(context) {
+        DisambiguationPreviewController(context) { playingId, preparingId ->
+            playingCandidateId = playingId
+            preparingCandidateId = preparingId
+        }
+    }
+
+    DisposableEffect(previewController) {
+        onDispose { previewController.stop() }
+    }
 
     val targetDisplayName = remember(targetPlatformKey) {
         PackageUtils.getPlatformDisplayName(targetPlatformKey)
@@ -296,15 +444,42 @@ fun DisambiguationBottomSheet(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    val albumText = candidate.album?.takeIf { it.isNotBlank() }
-                                    if (albumText != null) {
+                                    val metaText = formatCandidateMeta(candidate.album, candidate.durationMs)
+                                    if (metaText != null) {
                                         Text(
-                                            text = albumText,
+                                            text = metaText,
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
+                                    }
+                                }
+
+                                val previewUrl = candidate.previewUrl?.takeIf { UrlUtils.isSafeTargetUrl(it) }
+                                if (previewUrl != null) {
+                                    val isPlaying = playingCandidateId == candidate.id
+                                    val isPreparing = preparingCandidateId == candidate.id
+                                    IconButton(
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            previewController.toggle(candidate.id, previewUrl)
+                                        },
+                                        modifier = Modifier.size(44.dp)
+                                    ) {
+                                        if (isPreparing) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(18.dp),
+                                                strokeWidth = 2.dp,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                                contentDescription = if (isPlaying) "Pause preview" else "Play 30s preview",
+                                                tint = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                     }
                                 }
 

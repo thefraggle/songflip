@@ -1,6 +1,157 @@
 import Foundation
+import Security
 import UIKit
 import SongFlipKit
+
+/// Shared Keychain storage across the main app and Share Extension (#278).
+/// Migrates legacy plaintext values out of App Group UserDefaults on first read.
+enum SharedKeychainStore {
+    static let service = "de.goork.songflip.shared"
+    static let accountProAuthToken = "pro_auth_token"
+    static let accountCustomApiToken = "custom_api_token"
+    static let accountCachedProState = "pro_cached_state_v1"
+
+    private struct CachedProPayload: Codable {
+        let isPro: Bool
+        let proType: String
+        let expMs: Int64
+    }
+
+    private static var accessGroup: String? {
+        guard let prefix = Bundle.main.infoDictionary?["AppIdentifierPrefix"] as? String,
+              !prefix.isEmpty,
+              !prefix.hasPrefix("$(") else {
+            return nil
+        }
+        return "\(prefix)group.de.goork.songflip"
+    }
+
+    static func readString(account: String) -> String? {
+        if let group = accessGroup, let val = readString(account: account, group: group) {
+            return val
+        }
+        return readString(account: account, group: nil)
+    }
+
+    private static func readString(account: String, group: String?) -> String? {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        if let group = group {
+            query[kSecAttrAccessGroup as String] = group
+        }
+        var dataRef: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &dataRef)
+        guard status == errSecSuccess,
+              let data = dataRef as? Data,
+              let str = String(data: data, encoding: .utf8),
+              !str.isEmpty else {
+            return nil
+        }
+        return str
+    }
+
+    static func writeString(account: String, value: String?) {
+        if let group = accessGroup {
+            let status = writeString(account: account, value: value, group: group)
+            if status == errSecSuccess || value == nil || value?.isEmpty == true {
+                return
+            }
+        }
+        _ = writeString(account: account, value: value, group: nil)
+    }
+
+    @discardableResult
+    private static func writeString(account: String, value: String?, group: String?) -> OSStatus {
+        var deleteQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+        if let group = group {
+            deleteQuery[kSecAttrAccessGroup as String] = group
+        }
+        SecItemDelete(deleteQuery as CFDictionary)
+
+        guard let value = value, !value.isEmpty, let data = value.data(using: .utf8) else {
+            return errSecSuccess
+        }
+        var addQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        if let group = group {
+            addQuery[kSecAttrAccessGroup as String] = group
+        }
+        return SecItemAdd(addQuery as CFDictionary, nil)
+    }
+
+    static func readOrMigrateString(account: String, legacyDefaults: UserDefaults, legacyKey: String) -> String {
+        if let kc = readString(account: account) {
+            if legacyDefaults.object(forKey: legacyKey) != nil {
+                legacyDefaults.removeObject(forKey: legacyKey)
+            }
+            return kc
+        }
+        let legacy = legacyDefaults.string(forKey: legacyKey) ?? ""
+        if !legacy.isEmpty {
+            writeString(account: account, value: legacy)
+            legacyDefaults.removeObject(forKey: legacyKey)
+        }
+        return legacy
+    }
+
+    static func writeVerifiedProState(isPro: Bool, proType: String?, expMs: Int64, legacyDefaults: UserDefaults) {
+        let payload = CachedProPayload(isPro: isPro, proType: proType ?? "", expMs: expMs)
+        if let data = try? JSONEncoder().encode(payload),
+           let json = String(data: data, encoding: .utf8) {
+            writeString(account: accountCachedProState, value: json)
+        }
+        legacyDefaults.removeObject(forKey: "is_pro_cached")
+        legacyDefaults.removeObject(forKey: "pro_cache_type")
+        legacyDefaults.removeObject(forKey: "pro_cache_exp")
+    }
+
+    static func isProActive(legacyDefaults: UserDefaults) -> Bool {
+        if let json = readString(account: accountCachedProState),
+           let data = json.data(using: .utf8),
+           let payload = try? JSONDecoder().decode(CachedProPayload.self, from: data) {
+            guard payload.isPro else { return false }
+            if payload.expMs > 0 {
+                let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+                if nowMs > (payload.expMs + 15 * 60 * 1000) {
+                    return false
+                }
+            }
+            return true
+        }
+
+        // One-time migration from legacy plaintext App Group UserDefaults
+        let legacyIsPro = legacyDefaults.bool(forKey: "is_pro_cached")
+        let legacyType = legacyDefaults.string(forKey: "pro_cache_type")
+        let legacyExpMs = legacyDefaults.object(forKey: "pro_cache_exp") as? Int64
+            ?? (legacyDefaults.object(forKey: "pro_cache_exp") as? NSNumber)?.int64Value
+            ?? 0
+        if legacyDefaults.object(forKey: "is_pro_cached") != nil {
+            writeVerifiedProState(isPro: legacyIsPro, proType: legacyType, expMs: legacyExpMs, legacyDefaults: legacyDefaults)
+        }
+        guard legacyIsPro else { return false }
+        if legacyExpMs > 0 {
+            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+            if nowMs > (legacyExpMs + 15 * 60 * 1000) {
+                return false
+            }
+        }
+        return true
+    }
+}
 
 enum FlipAction {
     case openResolved(
@@ -178,17 +329,7 @@ final class FlipCoordinator {
     ]
 
     private static func isProActiveInDefaults(_ defaults: UserDefaults) -> Bool {
-        guard defaults.bool(forKey: "is_pro_cached") else { return false }
-        let expMs = defaults.object(forKey: "pro_cache_exp") as? Int64
-            ?? (defaults.object(forKey: "pro_cache_exp") as? NSNumber)?.int64Value
-            ?? 0
-        if expMs > 0 {
-            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
-            if nowMs > (expMs + 15 * 60 * 1000) {
-                return false
-            }
-        }
-        return true
+        return SharedKeychainStore.isProActive(legacyDefaults: defaults)
     }
 
     func executeFlip(_ request: FlipExecutionRequest) async -> FlipExecutionOutcome {
@@ -198,9 +339,17 @@ final class FlipCoordinator {
         let rawTarget = request.targetPlatformOverride ?? defaults.string(forKey: "target_platform") ?? "appleMusic"
         let targetPlatform = Self.supportedTargetPlatforms.contains(rawTarget) ? rawTarget : "appleMusic"
         let customUrl = request.customApiUrlOverride ?? defaults.string(forKey: "custom_api_url") ?? ""
-        let customToken = request.customApiTokenOverride ?? defaults.string(forKey: "custom_api_token") ?? ""
+        let customToken = request.customApiTokenOverride ?? SharedKeychainStore.readOrMigrateString(
+            account: SharedKeychainStore.accountCustomApiToken,
+            legacyDefaults: defaults,
+            legacyKey: "custom_api_token"
+        )
         let isPro = request.isProOverride ?? Self.isProActiveInDefaults(defaults)
-        let authToken = request.authTokenOverride ?? (isPro ? (defaults.string(forKey: "pro_auth_token") ?? "") : "")
+        let authToken = request.authTokenOverride ?? (isPro ? SharedKeychainStore.readOrMigrateString(
+            account: SharedKeychainStore.accountProAuthToken,
+            legacyDefaults: defaults,
+            legacyKey: "pro_auth_token"
+        ) : "")
         let audiophileMode = request.audiophileModeOverride ?? (isPro && defaults.bool(forKey: "audiophile_mode"))
 
         let result: ResolutionResult

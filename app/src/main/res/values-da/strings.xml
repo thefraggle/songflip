@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Lydgenkendelse er ikke inkluderet i open source stub-builds.</string>
     <string name="recent_songs">SENESTE SANGE</string>
     <string name="show_all">Vis alle</string>
+    <string name="backup_title">Bærbar backup (.songflip)</string>
+    <string name="backup_subtitle">Eksporter eller importer historik, favoritter og afspillerindstillinger</string>
+    <string name="backup_export">Eksporter</string>
+    <string name="backup_import">Importer</string>
+    <string name="backup_export_success">Backup eksporteret</string>
+    <string name="backup_import_success">%1$d poster importeret</string>
+    <string name="backup_error">Kunne ikke behandle backupfilen</string>
 </resources>

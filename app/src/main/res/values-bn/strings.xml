@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">ওপেন-সোর্স স্টাব বিল্ডে অডিও শনাক্তকরণ অন্তর্ভুক্ত নয়।</string>
     <string name="recent_songs">সাম্প্রতিক গান</string>
     <string name="show_all">সবগুলো দেখুন</string>
+    <string name="backup_title">Portable Backup (.songflip)</string>
+    <string name="backup_subtitle">Export or import history, favorites &amp; player settings</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_export_success">Backup exported</string>
+    <string name="backup_import_success">%1$d entries imported</string>
+    <string name="backup_error">Could not process backup file</string>
 </resources>

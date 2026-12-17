@@ -278,7 +278,10 @@ class SettingsModel: ObservableObject {
         didSet { defaults.set(customApiUrl, forKey: "custom_api_url") }
     }
     @Published var customApiToken: String {
-        didSet { defaults.set(customApiToken, forKey: "custom_api_token") }
+        didSet {
+            SharedKeychainStore.writeString(account: SharedKeychainStore.accountCustomApiToken, value: customApiToken)
+            defaults.removeObject(forKey: "custom_api_token")
+        }
     }
 
     @Published var isResolving: Bool = false
@@ -341,7 +344,11 @@ class SettingsModel: ObservableObject {
 
         self.themeMode = storage.string(forKey: "theme_mode") ?? "dark"
         self.customApiUrl = storage.string(forKey: "custom_api_url") ?? ""
-        self.customApiToken = storage.string(forKey: "custom_api_token") ?? ""
+        self.customApiToken = SharedKeychainStore.readOrMigrateString(
+            account: SharedKeychainStore.accountCustomApiToken,
+            legacyDefaults: storage,
+            legacyKey: "custom_api_token"
+        )
 
         self.successfulFlipCount = storage.integer(forKey: Self.keySuccessfulFlipCount)
         self.lastDismissedProNudgeMilestone = storage.integer(forKey: Self.keyLastDismissedProNudgeMilestone)

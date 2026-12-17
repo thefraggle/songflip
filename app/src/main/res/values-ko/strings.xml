@@ -451,4 +451,11 @@
     <string name="listen_error_stub_unavailable">오픈소스 스텁 빌드에는 오디오 인식이 포함되어 있지 않습니다.</string>
     <string name="recent_songs">최근 재생 곡</string>
     <string name="show_all">모두 보기</string>
+    <string name="backup_title">휴대용 백업 (.songflip)</string>
+    <string name="backup_subtitle">기록, 즐겨찾기 및 플레이어 설정 내보내기 또는 가져오기</string>
+    <string name="backup_export">내보내기</string>
+    <string name="backup_import">가져오기</string>
+    <string name="backup_export_success">백업을 내보냈습니다</string>
+    <string name="backup_import_success">%1$d개 항목을 가져왔습니다</string>
+    <string name="backup_error">백업 파일을 처리할 수 없습니다</string>
 </resources>

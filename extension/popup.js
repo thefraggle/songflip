@@ -42,6 +42,9 @@ const elements = {
   historySection: document.getElementById('history-section'),
   historyList: document.getElementById('history-list'),
   clearHistoryBtn: document.getElementById('btn-clear-history'),
+  exportBackupBtn: document.getElementById('btn-export-backup'),
+  importBackupBtn: document.getElementById('btn-import-backup'),
+  importBackupInput: document.getElementById('input-import-backup'),
   openWebBtn: document.getElementById('btn-open-web'),
   openGithubBtn: document.getElementById('btn-open-github')
 };
@@ -492,6 +495,85 @@ async function init() {
 
   elements.openGithubBtn.addEventListener('click', async () => {
     await chrome.tabs.create({ url: GITHUB_REPO_URL });
+  });
+
+  elements.exportBackupBtn?.addEventListener('click', async () => {
+    const historyEntries = (Array.isArray(currentSettings.recentHistory) ? currentSettings.recentHistory : []).map((item) => ({
+      canonicalUrl: item.sourceUrl || item.canonicalUrl || '',
+      targetPlatform: currentSettings.targetPlatform,
+      targetUrl: getTargetUrlFromResult(item, currentSettings.targetPlatform, false) || item.sourceUrl || '',
+      title: item.title || null,
+      artist: item.artist || null,
+      isAlbum: Boolean(item.isAlbum),
+      thumbnailUrl: item.thumbnailUrl || null,
+      isFavorite: false,
+      timestampMs: Number(item.timestamp) || Date.now()
+    })).filter((e) => /^https?:\/\//i.test(e.canonicalUrl) && /^https?:\/\//i.test(e.targetUrl));
+
+    const payload = {
+      schemaVersion: 1,
+      exportedAtMs: Date.now(),
+      targetPlatform: currentSettings.targetPlatform,
+      preferredPlayers: {},
+      history: historyEntries
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'songflip-backup.songflip';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  elements.importBackupBtn?.addEventListener('click', () => {
+    elements.importBackupInput?.click();
+  });
+
+  elements.importBackupInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showStatus('Backup file exceeds 2 MB limit.', 'error');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || parsed.schemaVersion !== 1 || !Array.isArray(parsed.history) || parsed.history.length > 1000) {
+        throw new Error('Invalid backup schema');
+      }
+      if (parsed.targetPlatform && elements.targetSelect.querySelector(`option[value="${parsed.targetPlatform}"]`)) {
+        currentSettings.targetPlatform = parsed.targetPlatform;
+        elements.targetSelect.value = parsed.targetPlatform;
+        await saveSyncedSetting({ targetPlatform: parsed.targetPlatform });
+      }
+      const existing = Array.isArray(currentSettings.recentHistory) ? [...currentSettings.recentHistory] : [];
+      const seen = new Set(existing.map((it) => it.sourceUrl || it.canonicalUrl));
+      let added = 0;
+      for (const entry of parsed.history) {
+        const src = String(entry.canonicalUrl || '');
+        const dst = String(entry.targetUrl || '');
+        if (!/^https?:\/\//i.test(src) || !/^https?:\/\//i.test(dst) || seen.has(src)) continue;
+        seen.add(src);
+        existing.unshift({
+          sourceUrl: src,
+          title: entry.title || src,
+          artist: entry.artist || '',
+          isAlbum: Boolean(entry.isAlbum),
+          thumbnailUrl: /^https?:\/\//i.test(entry.thumbnailUrl || '') ? entry.thumbnailUrl : '',
+          links: { [entry.targetPlatform || currentSettings.targetPlatform]: dst },
+          timestamp: Number(entry.timestampMs) || Date.now()
+        });
+        added += 1;
+      }
+      currentSettings.recentHistory = existing.slice(0, 50);
+      await chrome.storage.local.set({ recentHistory: currentSettings.recentHistory });
+      renderHistory(currentSettings.recentHistory);
+      showStatus(`Imported ${added} entries from .songflip backup.`, 'info');
+    } catch {
+      showStatus('Invalid .songflip backup file.', 'error');
+    }
   });
 
   // Inspect active tab on popup open using activeTab permission

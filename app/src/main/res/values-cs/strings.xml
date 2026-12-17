@@ -472,4 +472,11 @@
     <string name="listen_error_stub_unavailable">Rozpoznávání zvuku není součástí open-source stub sestavení.</string>
     <string name="recent_songs">NEDÁVNÉ SKLADBY</string>
     <string name="show_all">Zobrazit vše</string>
+    <string name="backup_title">Přenosná záloha (.songflip)</string>
+    <string name="backup_subtitle">Export nebo import historie, oblíbených a nastavení přehrávače</string>
+    <string name="backup_export">Exportovat</string>
+    <string name="backup_import">Importovat</string>
+    <string name="backup_export_success">Záloha exportována</string>
+    <string name="backup_import_success">Importováno %1$d položek</string>
+    <string name="backup_error">Soubor zálohy nelze zpracovat</string>
 </resources>

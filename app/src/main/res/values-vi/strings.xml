@@ -451,4 +451,11 @@
     <string name="listen_error_stub_unavailable">Nhận dạng âm thanh không có trong bản dựng stub mã nguồn mở.</string>
     <string name="recent_songs">BÀI HÁT GẦN ĐÂY</string>
     <string name="show_all">Xem tất cả</string>
+    <string name="backup_title">Sao lưu di động (.songflip)</string>
+    <string name="backup_subtitle">Xuất hoặc nhập lịch sử, yêu thích và cài đặt trình phát</string>
+    <string name="backup_export">Xuất</string>
+    <string name="backup_import">Nhập</string>
+    <string name="backup_export_success">Đã xuất bản sao lưu</string>
+    <string name="backup_import_success">Đã nhập %1$d mục</string>
+    <string name="backup_error">Không thể xử lý tệp sao lưu</string>
 </resources>

@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">A hangfelismerés nem része a nyílt forráskódú stub buildeknek.</string>
     <string name="recent_songs">LEGUTÓBBI DALOK</string>
     <string name="show_all">Összes megjelenítése</string>
+    <string name="backup_title">Hordozható mentés (.songflip)</string>
+    <string name="backup_subtitle">Előzmények, kedvencek és lejátszóbeállítások exportálása vagy importálása</string>
+    <string name="backup_export">Exportálás</string>
+    <string name="backup_import">Importálás</string>
+    <string name="backup_export_success">Mentés exportálva</string>
+    <string name="backup_import_success">%1$d elem importálva</string>
+    <string name="backup_error">A mentési fájl nem dolgozható fel</string>
 </resources>

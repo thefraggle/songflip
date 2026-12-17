@@ -502,4 +502,11 @@
     <string name="listen_error_stub_unavailable">Musikerkennung ist in Open-Source-Stub-Builds nicht enthalten.</string>
     <string name="recent_songs">LETZTE SONGS</string>
     <string name="show_all">Alle anzeigen</string>
+    <string name="backup_title">Portables Backup (.songflip)</string>
+    <string name="backup_subtitle">Verlauf, Favoriten &amp; Player lokal sichern oder wiederherstellen</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_export_success">Backup exportiert</string>
+    <string name="backup_import_success">%1$d Einträge importiert</string>
+    <string name="backup_error">Backup-Datei konnte nicht verarbeitet werden</string>
 </resources>

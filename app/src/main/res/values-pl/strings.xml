@@ -472,4 +472,11 @@
     <string name="listen_error_stub_unavailable">Rozpoznawanie dźwięku nie jest dostępne w kompilacjach stub open source.</string>
     <string name="recent_songs">OSTATNIE UTWORY</string>
     <string name="show_all">Pokaż wszystko</string>
+    <string name="backup_title">Przenośna kopia (.songflip)</string>
+    <string name="backup_subtitle">Eksportuj lub importuj historię, ulubione i ustawienia odtwarzacza</string>
+    <string name="backup_export">Eksportuj</string>
+    <string name="backup_import">Importuj</string>
+    <string name="backup_export_success">Kopia wyeksportowana</string>
+    <string name="backup_import_success">Zaimportowano %1$d wpisów</string>
+    <string name="backup_error">Nie udało się przetworzyć pliku</string>
 </resources>

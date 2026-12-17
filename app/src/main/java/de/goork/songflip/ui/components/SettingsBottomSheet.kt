@@ -271,6 +271,9 @@ fun SettingsBottomSheet(
                 onOpenHistory = { showHistorySubSheet = true }
             )
 
+            // 1a. Portable .songflip Backup & Restore
+            SettingsBackupCard(isPro = isPro)
+
             // 1b. Universal Song Share Card (PRO Teaser for Free Users)
             if (!isPro) {
                 SettingsUniversalShareCard(

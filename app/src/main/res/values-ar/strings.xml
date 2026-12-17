@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">التعرف الصوتي غير متوفر في إصدارات المصدر المفتوح التجريبية.</string>
     <string name="recent_songs">RECENT SONGS</string>
     <string name="show_all">Show all</string>
+    <string name="backup_title">النسخ الاحتياطي المحمول (.songflip)</string>
+    <string name="backup_subtitle">تصدير أو استيراد السجل والمفضلة وإعدادات المشغل</string>
+    <string name="backup_export">تصدير</string>
+    <string name="backup_import">استيراد</string>
+    <string name="backup_export_success">تم تصدير النسخة الاحتياطية</string>
+    <string name="backup_import_success">تم استيراد %1$d عناصر</string>
+    <string name="backup_error">تعذر معالجة ملف النسخة الاحتياطية</string>
 </resources>

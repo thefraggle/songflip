@@ -465,4 +465,11 @@
     <string name="listen_error_stub_unavailable">Recunoașterea audio nu este inclusă în versiunile stub open-source.</string>
     <string name="recent_songs">MELODII RECENTE</string>
     <string name="show_all">Afișează tot</string>
+    <string name="backup_title">Backup portabil (.songflip)</string>
+    <string name="backup_subtitle">Exportă sau importă istoricul, favoritele și setările playerului</string>
+    <string name="backup_export">Exportă</string>
+    <string name="backup_import">Importă</string>
+    <string name="backup_export_success">Backup exportat</string>
+    <string name="backup_import_success">%1$d intrări importate</string>
+    <string name="backup_error">Fișierul nu a putut fi procesat</string>
 </resources>

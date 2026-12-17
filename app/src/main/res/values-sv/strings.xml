@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Ljudigenkänning ingår inte i open source stub-byggen.</string>
     <string name="recent_songs">SENASTE LÅTAR</string>
     <string name="show_all">Visa alla</string>
+    <string name="backup_title">Portabel säkerhetskopia (.songflip)</string>
+    <string name="backup_subtitle">Exportera eller importera historik, favoriter och spelarinställningar</string>
+    <string name="backup_export">Exportera</string>
+    <string name="backup_import">Importera</string>
+    <string name="backup_export_success">Säkerhetskopia exporterad</string>
+    <string name="backup_import_success">%1$d poster importerade</string>
+    <string name="backup_error">Kunde inte bearbeta filen</string>
 </resources>

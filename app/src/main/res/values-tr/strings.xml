@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Ses tanıma açık kaynak stub derlemelerinde yer almaz.</string>
     <string name="recent_songs">SON ŞARKILAR</string>
     <string name="show_all">Tümünü göster</string>
+    <string name="backup_title">Taşınabilir yedek (.songflip)</string>
+    <string name="backup_subtitle">Geçmişi, favorileri ve oynatıcı ayarlarını dışa veya içe aktar</string>
+    <string name="backup_export">Dışa aktar</string>
+    <string name="backup_import">İçe aktar</string>
+    <string name="backup_export_success">Yedek dışa aktarıldı</string>
+    <string name="backup_import_success">%1$d öğe içe aktarıldı</string>
+    <string name="backup_error">Yedek dosyası işlenemedi</string>
 </resources>

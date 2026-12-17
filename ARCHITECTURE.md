@@ -2,7 +2,7 @@
 
 This document outlines the technical design, architectural patterns, and resolution pipeline powering **SongFlip**.
 
-SongFlip is designed to solve a simple problem with high engineering rigor: **How to intercept, resolve, and redirect cross-platform music links with sub-50ms latency, zero intermediate UI, and zero user tracking.**
+SongFlip is designed to solve a simple problem with high engineering rigor: **How to intercept, resolve, and redirect cross-platform music links with sub-50ms latency, zero intermediate UI, and no ad trackers or user profiling.**
 
 ---
 

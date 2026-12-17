@@ -458,4 +458,11 @@
     <string name="listen_error_stub_unavailable">Il riconoscimento audio non è incluso nelle build stub open source.</string>
     <string name="recent_songs">BRANI RECENTI</string>
     <string name="show_all">Mostra tutti</string>
+    <string name="backup_title">Backup portatile (.songflip)</string>
+    <string name="backup_subtitle">Esporta o importa cronologia, preferiti e impostazioni player</string>
+    <string name="backup_export">Esporta</string>
+    <string name="backup_import">Importa</string>
+    <string name="backup_export_success">Backup esportato</string>
+    <string name="backup_import_success">%1$d voci importate</string>
+    <string name="backup_error">Impossibile elaborare il file</string>
 </resources>

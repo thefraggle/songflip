@@ -451,4 +451,11 @@
     <string name="listen_error_stub_unavailable">オープンソースのスタブビルドには音声認識は含まれていません。</string>
     <string name="recent_songs">最近の曲</string>
     <string name="show_all">すべて表示</string>
+    <string name="backup_title">ポータブルバックアップ (.songflip)</string>
+    <string name="backup_subtitle">履歴・お気に入り・プレーヤー設定を書き出し／読み込み</string>
+    <string name="backup_export">書き出し</string>
+    <string name="backup_import">読み込み</string>
+    <string name="backup_export_success">バックアップを書き出しました</string>
+    <string name="backup_import_success">%1$d 件を読み込みました</string>
+    <string name="backup_error">バックアップファイルを処理できませんでした</string>
 </resources>

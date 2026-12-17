@@ -33,23 +33,16 @@ enum ProStateStorage {
     static let rcExpiryGraceMs: Double = 15 * 60 * 1000
 
     static func writeVerifiedProState(defaults: UserDefaults, isPro: Bool, proType: String?, expMs: Int64) {
-        defaults.set(isPro, forKey: keyIsProCached)
-        defaults.set(proType ?? "", forKey: keyProCacheType)
-        defaults.set(expMs, forKey: keyProCacheExp)
+        SharedKeychainStore.writeVerifiedProState(
+            isPro: isPro,
+            proType: proType,
+            expMs: expMs,
+            legacyDefaults: defaults
+        )
     }
 
     static func isProActive(defaults: UserDefaults = UserDefaults(suiteName: appGroupId) ?? .standard) -> Bool {
-        let isPro = defaults.bool(forKey: keyIsProCached)
-        guard isPro else { return false }
-
-        let expMs = defaults.object(forKey: keyProCacheExp) as? Int64 ?? (defaults.object(forKey: keyProCacheExp) as? NSNumber)?.int64Value ?? 0
-        if expMs > 0 {
-            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
-            if nowMs > (expMs + Int64(rcExpiryGraceMs)) {
-                return false
-            }
-        }
-        return true
+        return SharedKeychainStore.isProActive(legacyDefaults: defaults)
     }
 }
 
@@ -149,19 +142,19 @@ final class ProManager: NSObject, ObservableObject {
         )
     }
 
-    /// Syncs Pro auth token to shared App Group storage so Share Extension and Siri Shortcuts
-    /// can authorize requests against the L2 server cache (#173).
+    /// Syncs Pro auth token to shared Keychain Access Group so Share Extension and Siri Shortcuts
+    /// can authorize requests against the L2 server cache (#173, #278).
     func syncAuthTokenToGroupStorage() {
         if isPro {
             let token = self.authToken
-            if !token.isEmpty {
-                defaults.set(token, forKey: Self.keyProAuthToken)
-            } else {
-                defaults.removeObject(forKey: Self.keyProAuthToken)
-            }
+            SharedKeychainStore.writeString(
+                account: SharedKeychainStore.accountProAuthToken,
+                value: token.isEmpty ? nil : token
+            )
         } else {
-            defaults.removeObject(forKey: Self.keyProAuthToken)
+            SharedKeychainStore.writeString(account: SharedKeychainStore.accountProAuthToken, value: nil)
         }
+        defaults.removeObject(forKey: Self.keyProAuthToken)
     }
 
     var authToken: String {

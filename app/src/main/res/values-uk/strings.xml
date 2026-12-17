@@ -472,4 +472,11 @@
     <string name="listen_error_stub_unavailable">Розпізнавання музики не включено у open-source stub-збірки.</string>
     <string name="recent_songs">НЕЩОДАВНІ ТРЕКИ</string>
     <string name="show_all">Показати всі</string>
+    <string name="backup_title">Портативна копія (.songflip)</string>
+    <string name="backup_subtitle">Експорт та імпорт історії, обраного та налаштувань плеєра</string>
+    <string name="backup_export">Експорт</string>
+    <string name="backup_import">Імпорт</string>
+    <string name="backup_export_success">Копію збережено</string>
+    <string name="backup_import_success">Імпортовано записів: %1$d</string>
+    <string name="backup_error">Не вдалося обробити файл</string>
 </resources>
