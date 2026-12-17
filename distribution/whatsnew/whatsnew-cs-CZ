@@ -1,1 +1,1 @@
-- Porovnávání regionálních playlistů a přímé přehrávání skladeb: Vylepšili jsme porovnávání regionálních katalogů pro živá a lokalizovaná nahrávání během konverze playlistů, obnovili jsme primární akci otevření pro služby bez externích odkazů na frontu playlistů a umožnili jsme přímé přehrávání porovnaných skladeb klepnutím na ně v zobrazení playlistu.
+- Portable Local Backups (`.songflip`): Exportujte a importujte historii konverzí, oblíbené položky a předvolby přehrávače jako přenosný soubor zálohy JSON bez účtu, s ověřením velikosti/URL a slučováním bez duplicit.

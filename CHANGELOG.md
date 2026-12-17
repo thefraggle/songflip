@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.5] - 2026-12-17
+- **Portable Local Backups (`.songflip`)**: Export and import conversion history, favorites, and player preferences as a portable JSON backup file without an account, with size/URL validation and duplicate-free merging.
+- **Audio Previews in Version Picker & Expanded Player Discovery**: Listen to 30-second audio previews and view track durations directly when switching song versions, alongside broader detection for open-source music players and shared keychain storage for iOS extension tokens.
+
 ## [1.16.4] - 2026-12-16
 - **Regional Playlist Matching & Direct Track Playback**: Improved regional catalog matching for live and localized recordings during playlist conversions, restored the primary open action for services without external playlist queue links, and made matched tracks directly playable by tapping them in the playlist view.
 - **Playlist Dialog Layout & Start-Screen Search**: Expanded the visible playlist track list, prevented notice-card text clipping, and kept the start-screen search placeholder readable alongside action buttons.

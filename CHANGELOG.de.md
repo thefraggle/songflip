@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.5] - 2026-12-17
+- **Portables lokales Backup (`.songflip`)**: Exportiere und importiere Verlauf, Favoriten und Player-Einstellungen als portable JSON-Datei ohne Konto – mit Größen-/URL-Prüfung und duplikatfreiem Abgleich.
+- **Hörproben in der Versionsauswahl & erweiterte Player-Erkennung**: Spiele 30-Sekunden-Hörproben inklusive Track-Dauer direkt beim Versionswechsel ab, ergänzt durch erweiterte Erkennung alternativer Musik-Player und gemeinsame Keychain-Speicherung für iOS-Extension-Tokens.
+
 ## [1.16.4] - 2026-12-16
 - **Regionales Playlist-Matching & direkte Titel-Wiedergabe**: Katalogabgleich für regionale und Live-Aufnahmen bei Playlist-Konvertierungen verbessert, den primären Öffnen-Button für Dienste ohne externe Playlist-Warteschlange wiederhergestellt und gefundene Titel in der Playlist-Ansicht direkt per Tipp abspielbar gemacht.
 - **Playlist-Dialog & Startbildschirm-Suchfeld**: Sichtbare Titel-Liste im Playlist-Dialog vergrößert, abgeschnittene Hinweistexte behoben und den Platzhaltertext im Startbildschirm-Suchfeld neben den Aktionsbuttons vollständig lesbar gehalten.

@@ -1,1 +1,1 @@
-- Pencocokan Daftar Putar Regional & Pemutaran Trek Langsung: Pencocokan katalog regional yang ditingkatkan untuk rekaman langsung dan lokal selama konversi daftar putar, mengembalikan tindakan buka utama untuk layanan tanpa tautan antrean daftar putar eksternal, dan membuat trek yang dicocokkan dapat diputar langsung dengan mengetuknya di tampilan daftar putar.
+- Cadangan Lokal Portabel (`.songflip`): Ekspor dan impor riwayat konversi, favorit, dan preferensi pemain sebagai file cadangan JSON portabel tanpa akun, dengan validasi ukuran/URL dan penggabungan bebas duplikat.
