@@ -251,7 +251,7 @@
             android:name=".ui.RedirectActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.SongFlip.Transparent">
 
             <!-- Share Sheet Target (Share to SongFlip) -->

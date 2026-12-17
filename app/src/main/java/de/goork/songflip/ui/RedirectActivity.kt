@@ -60,9 +60,9 @@ class RedirectActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_FORWARDED_FROM_SONGFLIP = "de.goork.songflip.FORWARDED_FROM_SONGFLIP"
-        internal const val EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS = 1_200L
+        internal const val EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS = 1_500L
 
-        internal fun shouldFinishOnStopAfterExternalLaunch(
+        internal fun shouldFinishOnRestartAfterExternalLaunch(
             hasLaunchedExternalTarget: Boolean,
             isFinishing: Boolean
         ): Boolean = hasLaunchedExternalTarget && !isFinishing
@@ -79,8 +79,7 @@ class RedirectActivity : ComponentActivity() {
 
         // 0. Loop Break: If this intent was already forwarded by SongFlip, never re-intercept
         if (intent?.getBooleanExtra(EXTRA_FORWARDED_FROM_SONGFLIP, false) == true) {
-            finish()
-            suppressTransitionAnimation()
+            finishEphemeralRedirect()
             return
         }
 
@@ -104,16 +103,14 @@ class RedirectActivity : ComponentActivity() {
 
             val incomingUrl = UrlUtils.extractCleanUrl(rawInput) ?: rawInput
             if (incomingUrl.isBlank() || (!incomingUrl.startsWith("http://") && !incomingUrl.startsWith("https://"))) {
-                finish()
-                suppressTransitionAnimation()
+                finishEphemeralRedirect()
                 return
             }
 
             // 0a. Check if incoming link is SongFlip's own domain (defensive loop & invalid share guard)
             if (UrlUtils.isSongFlipUrl(incomingUrl)) {
                 Toast.makeText(this, getString(R.string.share_self_link_notice), Toast.LENGTH_LONG).show()
-                finish()
-                suppressTransitionAnimation()
+                finishEphemeralRedirect()
                 return
             }
 
@@ -159,8 +156,7 @@ class RedirectActivity : ComponentActivity() {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }
                 startActivity(mainIntent)
-                finish()
-                suppressTransitionAnimation()
+                finishEphemeralRedirect()
                 return
             }
 
@@ -275,8 +271,7 @@ class RedirectActivity : ComponentActivity() {
                                                 } catch (e: Exception) {
                                                     android.util.Log.d("RedirectActivity", "Share chooser launch failed: ${e.message}")
                                                 }
-                                                finish()
-                                                suppressTransitionAnimation()
+                                                finishEphemeralRedirect()
                                             }
                                         }
                                     } else {
@@ -285,8 +280,7 @@ class RedirectActivity : ComponentActivity() {
                                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                         }
                                         startActivity(paywallIntent)
-                                        finish()
-                                        suppressTransitionAnimation()
+                                        finishEphemeralRedirect()
                                     }
                                 },
                                 onPlatformSelected = { key ->
@@ -300,8 +294,7 @@ class RedirectActivity : ComponentActivity() {
                                 },
                                 onDismissRequest = {
                                     forwardOriginalUrl(incomingUri)
-                                    finish()
-                                    suppressTransitionAnimation()
+                                    finishEphemeralRedirect()
                                 }
                             )
                         }
@@ -334,8 +327,7 @@ class RedirectActivity : ComponentActivity() {
                                 onDismissRequest = {
                                     networkRetryJob?.cancel()
                                     forwardOriginalUrl(incomingUri)
-                                    finish()
-                                    suppressTransitionAnimation()
+                                    finishEphemeralRedirect()
                                 }
                             )
                         }
@@ -355,8 +347,7 @@ class RedirectActivity : ComponentActivity() {
                                 },
                                 onDismiss = {
                                     forwardOriginalUrl(incomingUri)
-                                    finish()
-                                    suppressTransitionAnimation()
+                                    finishEphemeralRedirect()
                                 }
                             )
                         }
@@ -382,8 +373,7 @@ class RedirectActivity : ComponentActivity() {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                 }
                                 startActivity(mainIntent)
-                                finish()
-                                suppressTransitionAnimation()
+                                finishEphemeralRedirect()
                             }
                         }
                         is RedirectUiState.DirectShareUniversal -> {
@@ -404,8 +394,7 @@ class RedirectActivity : ComponentActivity() {
                                 }
                                 startActivity(chooser)
                                 Toast.makeText(applicationContext, getString(R.string.share_universal_link_copied), Toast.LENGTH_SHORT).show()
-                                finish()
-                                suppressTransitionAnimation()
+                                finishEphemeralRedirect()
                             }
                         }
                         is RedirectUiState.ForwardOriginal -> {
@@ -429,18 +418,16 @@ class RedirectActivity : ComponentActivity() {
                                     startActivity(
                                         Intent(this@RedirectActivity, MainActivity::class.java).apply {
                                             putExtra("open_search", true)
-                                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                                         }
                                     )
                                 }
-                                finish()
-                                suppressTransitionAnimation()
+                                finishEphemeralRedirect()
                             }
                         }
                         is RedirectUiState.Dismiss -> {
                             LaunchedEffect(Unit) {
-                                finish()
-                                suppressTransitionAnimation()
+                                finishEphemeralRedirect()
                             }
                         }
                     }
@@ -455,8 +442,7 @@ class RedirectActivity : ComponentActivity() {
                 // Last resort already failed; log so it shows up instead of vanishing silently.
                 android.util.Log.w("RedirectActivity", "Forwarding original URL after error failed", forwardError)
             }
-            finish()
-            suppressTransitionAnimation()
+            finishEphemeralRedirect()
         }
     }
 
@@ -472,7 +458,7 @@ class RedirectActivity : ComponentActivity() {
 
         if (!UrlUtils.isSafeTargetUrl(url)) {
             android.util.Log.w("RedirectActivity", "Blocked unsafe target URL: $url")
-            finish()
+            finishEphemeralRedirect()
             return
         }
 
@@ -585,10 +571,19 @@ class RedirectActivity : ComponentActivity() {
         }
     }
 
+    private fun finishEphemeralRedirect() {
+        try {
+            finishAndRemoveTask()
+        } catch (_: Throwable) {
+            finish()
+        }
+        suppressTransitionAnimation()
+    }
+
     /**
-     * Keeps RedirectActivity's foreground window token alive briefly until the external player's
-     * visible UI takes focus (`onStop`), preventing Android 15/16 BAL from blocking async deep-link
-     * trampolines (such as Tidal's `/track/<id>` resolver activity) while passing touches through.
+     * Keeps RedirectActivity's isolated task & foreground window token alive briefly even across
+     * opaque external trampoline `onStop()` transitions, preventing Android 15/16 BAL from blocking
+     * async deep-link resolvers (such as Tidal's `/track/<id>` -> album lookup) while passing touches through.
      */
     private fun scheduleFinishAfterExternalLaunch() {
         hasLaunchedExternalTarget = true
@@ -598,18 +593,16 @@ class RedirectActivity : ComponentActivity() {
         externalLaunchFinishJob = lifecycleScope.launch {
             kotlinx.coroutines.delay(EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS)
             if (!isFinishing) {
-                finish()
-                suppressTransitionAnimation()
+                finishEphemeralRedirect()
             }
         }
     }
 
-    override fun onStop() {
-        super.onStop()
-        if (shouldFinishOnStopAfterExternalLaunch(hasLaunchedExternalTarget, isFinishing)) {
+    override fun onRestart() {
+        super.onRestart()
+        if (shouldFinishOnRestartAfterExternalLaunch(hasLaunchedExternalTarget, isFinishing)) {
             externalLaunchFinishJob?.cancel()
-            finish()
-            suppressTransitionAnimation()
+            finishEphemeralRedirect()
         }
     }
 

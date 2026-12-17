@@ -613,27 +613,27 @@ class PackageUtilsTest {
     }
 
     @Test
-    fun redirectActivityDefersFinishUntilOnStopOrSafetyTimeoutAfterExternalPlayerLaunch() {
+    fun redirectActivityIsolatesTaskAffinityAndHoldsFinishAcrossOpaqueTrampolineOnStop() {
         assertFalse(
-            de.goork.songflip.ui.RedirectActivity.shouldFinishOnStopAfterExternalLaunch(
+            de.goork.songflip.ui.RedirectActivity.shouldFinishOnRestartAfterExternalLaunch(
                 hasLaunchedExternalTarget = false,
                 isFinishing = false
             )
         )
         assertTrue(
-            de.goork.songflip.ui.RedirectActivity.shouldFinishOnStopAfterExternalLaunch(
+            de.goork.songflip.ui.RedirectActivity.shouldFinishOnRestartAfterExternalLaunch(
                 hasLaunchedExternalTarget = true,
                 isFinishing = false
             )
         )
         assertFalse(
-            de.goork.songflip.ui.RedirectActivity.shouldFinishOnStopAfterExternalLaunch(
+            de.goork.songflip.ui.RedirectActivity.shouldFinishOnRestartAfterExternalLaunch(
                 hasLaunchedExternalTarget = true,
                 isFinishing = true
             )
         )
         assertTrue(
-            de.goork.songflip.ui.RedirectActivity.EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS in 800L..2000L
+            de.goork.songflip.ui.RedirectActivity.EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS in 1200L..2500L
         )
 
         val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
@@ -642,12 +642,29 @@ class PackageUtilsTest {
             java.io.File(cwd, "src/main/java/de/goork/songflip/ui/RedirectActivity.kt")
         ).first { it.exists() }
         val content = redirectFile.readText()
-        assertTrue(content.contains("override fun onStop()"))
+        assertTrue(content.contains("override fun onRestart()"))
+        assertTrue(content.contains("finishEphemeralRedirect()"))
+        assertFalse(content.contains("shouldFinishOnStopAfterExternalLaunch"))
         val launchStart = content.indexOf("is RedirectUiState.LaunchTarget ->")
         val launchEnd = content.indexOf("is RedirectUiState.OpenPlaylistInMain ->", startIndex = launchStart)
         assertTrue(launchStart != -1 && launchEnd > launchStart)
         val launchBlock = content.substring(launchStart, launchEnd)
         assertTrue(launchBlock.contains("scheduleFinishAfterExternalLaunch()"))
+
+        val manifestFile = listOf(
+            java.io.File(cwd, "app/src/main/AndroidManifest.xml"),
+            java.io.File(cwd, "src/main/AndroidManifest.xml")
+        ).first { it.exists() }
+        val manifestXml = manifestFile.readText()
+        val activityIdx = manifestXml.indexOf("android:name=\".ui.RedirectActivity\"")
+        assertTrue(activityIdx != -1)
+        val tagStart = manifestXml.lastIndexOf("<activity", startIndex = activityIdx)
+        val tagEnd = manifestXml.indexOf(">", startIndex = activityIdx)
+        assertTrue(tagStart != -1 && tagEnd > tagStart)
+        val redirectTag = manifestXml.substring(tagStart, tagEnd + 1)
+        assertTrue(redirectTag.contains("android:taskAffinity=\"\""))
+        assertTrue(redirectTag.contains("android:excludeFromRecents=\"true\""))
+        assertFalse(redirectTag.contains("android:noHistory=\"true\""))
     }
 }
 
