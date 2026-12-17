@@ -315,9 +315,9 @@ class QobuzResolver(
 
         return try {
             val appId = getEffectiveAppId()
-            val trackMatch = Regex("(?:track)/(?:[a-zA-Z0-9_-]+/)?([0-9]+)").find(url)
-            if (trackMatch != null) {
-                val trackId = trackMatch.groupValues[1]
+            val trackId = Regex("""(?:[?&])track=([0-9]+)""").find(url)?.groupValues?.get(1)
+                ?: Regex("(?:track)/(?:[a-zA-Z0-9_-]+/)?([0-9]+)").find(url)?.groupValues?.get(1)
+            if (trackId != null) {
                 val apiUrl = "https://$host/api.json/0.2/track/get?track_id=$trackId&app_id=$appId"
                 val resp = client.get(apiUrl) {
                     header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) SongFlip/${EngineConfig.APP_VERSION}")

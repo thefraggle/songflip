@@ -751,6 +751,7 @@ class PlatformResolversTest {
         assertEquals("https://open.qobuz.com/track/96104243", qobuzResolver.resolveTrack("Romare - The Blues (It Began In Africa)"))
         assertEquals("https://open.qobuz.com/artist/222", qobuzResolver.resolveArtist("Korsakow"))
         assertEquals("Queen Bohemian Rhapsody", qobuzResolver.extractMetadata("https://www.qobuz.com/de-de/track/bohemian-rhapsody/123456"))
+        assertEquals("Queen Bohemian Rhapsody", qobuzResolver.extractMetadata("https://play.qobuz.com/album/aidvdgb4vd4u9?track=123456"))
     }
 
     @Test

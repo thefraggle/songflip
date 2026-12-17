@@ -204,7 +204,8 @@ object UrlUtils {
             return "https://www.beatport.com/$type/$slug/$id"
         }
 
-        // 10. Qobuz: (open|play|www).qobuz.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(track|album|artist|interpreter|playlist)/([a-zA-Z0-9_-]+/)?(\\d+)
+        // 10. Qobuz: (open|play|www).qobuz.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(track|album|artist|interpreter|playlist)/([a-zA-Z0-9_-]+/)?(\\d+) or ?track=
+        extractQobuzTrackIdParam(clean)?.let { return "https://open.qobuz.com/track/$it" }
         val qobuzMatch = Regex("(?:https?://)?(?:open|play|www)\\.qobuz\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/(track|album|artist|interpreter|playlist)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(clean)
         if (qobuzMatch != null) {
             val rawType = qobuzMatch.groupValues[1].lowercase()
@@ -354,6 +355,7 @@ object UrlUtils {
 
     fun isAlbumUrl(url: String): Boolean {
         if (hasAppleMusicTrackId(url)) return false
+        if (extractQobuzTrackIdParam(url) != null) return false
         if (url.contains("trackAsin=")) return false
         if (url.contains("/track/")) return false
         if (url.contains("/song/")) return false
@@ -371,7 +373,7 @@ object UrlUtils {
     }
 
     fun isPlaylistUrl(url: String): Boolean {
-        if (hasAppleMusicTrackId(url) || url.contains("trackAsin=") || url.contains("/track/") || url.contains("/song/")) return false
+        if (hasAppleMusicTrackId(url) || extractQobuzTrackIdParam(url) != null || url.contains("trackAsin=") || url.contains("/track/") || url.contains("/song/")) return false
         val clean = unwrapSocialRedirectUrl(url).lowercase()
         // YouTube URLs with watch?v= or youtu.be/ are individual songs, even if they have a &list= parameter
         if (clean.contains("watch?v=") || clean.contains("youtu.be/")) return false
@@ -386,6 +388,7 @@ object UrlUtils {
                 (isHostOrSubdomain(host, "youtube.com") && (path.contains("/playlist") || path.contains("list="))) ||
                 (isHostOrSubdomain(host, "deezer.com", "link.deezer.com") && (path.contains("/playlist/") || path.contains("/playlists/") || path.contains("%2fplaylist%2f") || path.contains("%2fplaylists%2f"))) ||
                 (isHostOrSubdomain(host, "tidal.com") && (path.contains("/playlist/") || path.contains("/playlists/"))) ||
+                (isHostOrSubdomain(host, "qobuz.com") && (path.contains("/playlist/") || path.contains("/playlists/"))) ||
                 (isHostOrSubdomain(host, "soundcloud.com") && (path.contains("/sets/") || path.contains("/playlists/"))) ||
                 (isAmazonHost(host) && path.contains("/playlists/")) ||
                 clean.startsWith("spotify:playlist:")
@@ -461,9 +464,16 @@ object UrlUtils {
             isPlaylistUrl(url) -> MusicEntityType.PLAYLIST
             isAlbumUrl(url) -> MusicEntityType.ALBUM
             clean.contains("/artist/") || clean.contains("/artists/") || clean.contains("/channel/") || (isHostOrSubdomain(extractDomain(clean), "qobuz.com") && clean.contains("/interpreter/")) -> MusicEntityType.ARTIST
-            clean.contains("/track/") || clean.contains("/song/") || clean.contains("youtu.be/") || clean.contains("watch?v=") || clean.contains("/shorts/") || hasAppleMusicTrackId(clean) || clean.contains("trackasin=") -> MusicEntityType.TRACK
+            clean.contains("/track/") || clean.contains("/song/") || clean.contains("youtu.be/") || clean.contains("watch?v=") || clean.contains("/shorts/") || hasAppleMusicTrackId(clean) || extractQobuzTrackIdParam(clean) != null || clean.contains("trackasin=") -> MusicEntityType.TRACK
             else -> MusicEntityType.UNKNOWN
         }
+    }
+
+    private fun extractQobuzTrackIdParam(url: String): String? {
+        val host = extractDomain(url)
+        if (!isHostOrSubdomain(host, "qobuz.com")) return null
+        val match = Regex("""(?:[?&])track=(\d+)""").find(url)
+        return match?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }
     }
 
     /**
@@ -1057,13 +1067,21 @@ object UrlUtils {
         if (cleanKey == "qobuz") {
             if (url.startsWith("qobuzapp://") || url.startsWith("qobuz://")) {
                 val rest = url.substringAfter("://")
-                return "https://open.qobuz.com/$rest"
+                return "https://play.qobuz.com/$rest"
             }
-            if (url.contains("www.qobuz.com") && url.contains("/search")) {
+            if ((url.contains("www.qobuz.com") || url.contains("open.qobuz.com")) && url.contains("/search")) {
                 val q = if (url.contains("q=")) url.substringAfter("q=").substringBefore("&").substringBefore("#") else ""
                 if (q.isNotEmpty()) {
                     return "https://play.qobuz.com/search?q=$q"
                 }
+            }
+            extractQobuzTrackIdParam(url)?.let { return "https://play.qobuz.com/track/$it" }
+            val qobuzMatch = Regex("(?:https?://)?(?:open|play|www)\\.qobuz\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/(track|album|artist|interpreter|playlist)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(url.trim().substringBefore("?"))
+            if (qobuzMatch != null) {
+                val rawType = qobuzMatch.groupValues[1].lowercase()
+                val mappedType = if (rawType == "interpreter") "artist" else rawType
+                val id = qobuzMatch.groupValues[2]
+                return "https://play.qobuz.com/$mappedType/$id"
             }
         }
         if (cleanKey == "youtubeMusic") {
@@ -1127,10 +1145,12 @@ object UrlUtils {
     fun toNativeQobuzUri(url: String): String {
         if (url.startsWith("qobuzapp://")) return url
         if (url.startsWith("qobuz://")) return "qobuzapp://" + url.removePrefix("qobuz://")
+        extractQobuzTrackIdParam(url)?.let { return "qobuzapp://track/$it" }
         val clean = url.trim().substringBefore("?")
-        val match = Regex("(?:open|play|www)\\.qobuz\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/(track|album|artist|playlist)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(clean)
+        val match = Regex("(?:open|play|www)\\.qobuz\\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?/(track|album|artist|interpreter|playlist)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(clean)
         if (match != null) {
-            val type = match.groupValues[1]
+            val rawType = match.groupValues[1].lowercase()
+            val type = if (rawType == "interpreter") "artist" else rawType
             val id = match.groupValues[2]
             return "qobuzapp://$type/$id"
         }

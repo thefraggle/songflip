@@ -348,3 +348,30 @@ test('v1.16.3: rejects bare roots and non-media catalog paths while keeping user
   assert.equal(isSupportedMusicUrl('https://soundcloud.com/download'), true);
   assert.equal(isSupportedMusicUrl('https://www.qobuz.com/us-en/interpreter/massive-attack-1/53293'), true);
 });
+
+test('Qobuz web player routing and ?track= extraction', () => {
+  assert.equal(
+    extractMusicUrl('https://play.qobuz.com/album/aidvdgb4vd4u9?track=463624949'),
+    'https://play.qobuz.com/track/463624949'
+  );
+  assert.equal(
+    extractMusicUrl('https://play.qobuz.com/album/aidvdgb4vd4u9'),
+    'https://play.qobuz.com/album/aidvdgb4vd4u9'
+  );
+  assert.equal(
+    getTargetUrlFromResult({ links: { qobuz: 'https://open.qobuz.com/track/463624949' } }, 'qobuz', false),
+    'https://play.qobuz.com/track/463624949'
+  );
+  assert.equal(
+    getTargetUrlFromResult({ links: { qobuz: 'https://open.qobuz.com/album/aidvdgb4vd4u9' } }, 'qobuz', false),
+    'https://play.qobuz.com/album/aidvdgb4vd4u9'
+  );
+  assert.equal(
+    getTargetUrlFromResult({ links: { qobuz: 'https://play.qobuz.com/track/463624949' } }, 'qobuz', true),
+    'qobuzapp://track/463624949'
+  );
+  assert.equal(
+    toDesktopNativeUri('qobuz', 'https://play.qobuz.com/album/aidvdgb4vd4u9?track=463624949'),
+    'qobuzapp://track/463624949'
+  );
+});

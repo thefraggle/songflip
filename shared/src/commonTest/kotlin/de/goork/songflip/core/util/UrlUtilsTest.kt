@@ -862,6 +862,22 @@ class UrlUtilsTest {
         assertEquals(MusicEntityType.ARTIST, UrlUtils.detectEntityType(url))
         assertEquals(MusicEntityType.ARTIST, UrlUtils.detectEntityType("https://open.qobuz.com/artist/53293"))
     }
+
+    @Test
+    fun testQobuzPlayWebPlayerRoutingAndTrackQueryCanonicalization() {
+        val albumWithTrack = "https://play.qobuz.com/album/aidvdgb4vd4u9?track=463624949"
+        assertEquals("https://open.qobuz.com/track/463624949", UrlUtils.normalizeUrl(albumWithTrack))
+        assertEquals("https://open.qobuz.com/album/aidvdgb4vd4u9", UrlUtils.normalizeUrl("https://play.qobuz.com/album/aidvdgb4vd4u9"))
+        assertFalse(UrlUtils.isAlbumUrl(albumWithTrack))
+        assertEquals(MusicEntityType.TRACK, UrlUtils.detectEntityType(albumWithTrack))
+        assertTrue(UrlUtils.isPlaylistUrl("https://play.qobuz.com/playlist/12345"))
+        assertTrue(UrlUtils.isPlaylistUrl("https://open.qobuz.com/playlist/12345"))
+        assertEquals("qobuzapp://track/463624949", UrlUtils.toNativeQobuzUri(albumWithTrack))
+        assertEquals("https://play.qobuz.com/track/463624949", UrlUtils.toWebFallbackUrl("https://open.qobuz.com/track/463624949", "qobuz"))
+        assertEquals("https://play.qobuz.com/album/aidvdgb4vd4u9", UrlUtils.toWebFallbackUrl("https://open.qobuz.com/album/aidvdgb4vd4u9", "qobuz"))
+        assertEquals("https://play.qobuz.com/track/463624949", UrlUtils.toWebFallbackUrl("qobuzapp://track/463624949", "qobuz"))
+        assertEquals("https://play.qobuz.com/track/463624949", UrlUtils.toWebFallbackUrl(albumWithTrack, "qobuz"))
+    }
 }
 
 

@@ -171,6 +171,12 @@ export function extractMusicUrl(rawText) {
       parsed.searchParams.delete('si');
       parsed.searchParams.delete('feature');
     }
+    if (hostMatches(host, 'qobuz.com') && parsed.searchParams.has('track')) {
+      const trackId = parsed.searchParams.get('track');
+      if (trackId && /^\d+$/.test(trackId)) {
+        return `https://play.qobuz.com/track/${trackId}`;
+      }
+    }
     return parsed.toString();
   } catch {
     return candidate;
@@ -237,7 +243,7 @@ export function isNonMediaCatalogPath(host, pathname, search = '') {
     const params = new URLSearchParams(search || '');
     for (const [k] of params) {
       const kl = k.toLowerCase();
-      if (kl === 'v' || kl === 'list' || kl === 'i' || kl === 'trackasin') return false;
+      if (kl === 'v' || kl === 'list' || kl === 'i' || kl === 'trackasin' || kl === 'track') return false;
     }
   } catch {
     // ignore
@@ -296,7 +302,7 @@ export function isPlaylistUrl(url) {
     if (host.includes('apple.com')) return path.includes('/playlist/');
     if (host.includes('deezer.com')) return path.includes('/playlist/');
     if (host.includes('tidal.com')) return path.includes('/playlist/');
-    if (host.includes('qobuz.com')) return path.includes('/playlist/');
+    if (host.includes('qobuz.com')) return !parsed.searchParams.has('track') && path.includes('/playlist/');
     if (host.includes('amazon.')) return path.includes('/playlists/') || path.includes('/user-playlists/');
     if (host.includes('soundcloud.com')) return path.includes('/sets/');
     if (host.includes('anghami.com')) return path.includes('/playlist/');
@@ -421,14 +427,43 @@ export function toDesktopNativeUri(targetKey, webUrl) {
       return `music://${parsed.host}${parsed.pathname}${parsed.search}`;
     }
     if (targetKey === 'qobuz') {
-      const m = path.match(/\/(track|album|artist)\/([a-zA-Z0-9_-]+)/i);
-      if (m) return `qobuzapp://${m[1].toLowerCase()}/${m[2]}`;
+      const trackParam = parsed.searchParams.get('track');
+      if (trackParam && /^\d+$/.test(trackParam)) return `qobuzapp://track/${trackParam}`;
+      const m = path.match(/\/(track|album|artist|interpreter|playlist)\/(?:[a-zA-Z0-9_-]+\/)?([a-zA-Z0-9]+)/i);
+      if (m) {
+        const type = m[1].toLowerCase() === 'interpreter' ? 'artist' : m[1].toLowerCase();
+        return `qobuzapp://${type}/${m[2]}`;
+      }
     }
     if (targetKey === 'amazonMusic') {
       return `amznmp3://${parsed.host}${parsed.pathname}${parsed.search}`;
     }
   } catch {
     return webUrl;
+  }
+  return webUrl;
+}
+
+export function toQobuzWebPlayerUrl(webUrl) {
+  if (!webUrl || typeof webUrl !== 'string') return webUrl;
+  const trimmed = webUrl.trim();
+  if (!/qobuz\.com/i.test(trimmed)) return webUrl;
+  if (isSearchFallbackUrl(trimmed)) {
+    const qMatch = trimmed.match(/[?&]q=([^&#]+)/i);
+    if (qMatch && qMatch[1]) return `https://play.qobuz.com/search?q=${qMatch[1]}`;
+    const slugMatch = trimmed.match(/qobuz\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?search\/([^/?#]+)/i);
+    if (slugMatch && slugMatch[1]) return `https://play.qobuz.com/search?q=${slugMatch[1]}`;
+    return trimmed;
+  }
+  const trackParam = trimmed.match(/[?&]track=(\d+)/i);
+  if (trackParam && trackParam[1]) {
+    return `https://play.qobuz.com/track/${trackParam[1]}`;
+  }
+  const clean = trimmed.split(/[?#]/)[0];
+  const m = clean.match(/(?:open|play|www)\.qobuz\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|artist|interpreter|playlist)\/(?:[a-zA-Z0-9_-]+\/)?([0-9a-zA-Z]+)/i);
+  if (m && m[1] && m[2]) {
+    const type = m[1].toLowerCase() === 'interpreter' ? 'artist' : m[1].toLowerCase();
+    return `https://play.qobuz.com/${type}/${m[2]}`;
   }
   return webUrl;
 }
@@ -443,6 +478,9 @@ export function getTargetUrlFromResult(resolved, targetKey, preferDesktopApp = f
   const webUrl = direct || buildSearchFallbackUrl(targetKey, resolved?.title, resolved?.artist);
   if (preferDesktopApp) {
     return toDesktopNativeUri(targetKey, webUrl);
+  }
+  if (targetKey === 'qobuz') {
+    return toQobuzWebPlayerUrl(webUrl);
   }
   return webUrl;
 }
