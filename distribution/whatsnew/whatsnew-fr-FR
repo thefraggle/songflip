@@ -1,1 +1,1 @@
-- Sauvegardes locales portables (`.songflip`) : exportez et importez l'historique des conversions, les favoris et les préférences du lecteur sous forme de fichier de sauvegarde JSON portable sans compte, avec validation de taille/URL et fusion sans duplication.
+- Routage direct vers les lecteurs Web et liens intégrés vers les pistes : routage de secours vers le navigateur et partage de liens directement vers les lecteurs Web compatibles lorsqu’aucune application n’est installée, et analyse des paramètres d’album « ?track= » en tant que chansons individuelles.

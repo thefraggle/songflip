@@ -1,1 +1,2 @@
-- Kannettavat paikalliset varmuuskopiot (`.songflip`): Vie ja tuo konversiohistoriaa, suosikkeja ja soitinasetuksia kannettavana JSON-varmuuskopiotiedostona ilman tiliä, koon/URL-osoitteen vahvistus ja kaksoiskappaleeton yhdistäminen.
+- Suora verkkosoittimen reititys ja upotetut kappalelinkit: Reititetty selainvaihtoehto ja linkkien jakaminen suoraan toistettaviin verkkosoittimiin, kun sovellusta ei ole asennettu, sekä `?track=`-albumin parametrien jäsentäminen yksittäisinä kappaleina.
+- Luotettava taustatoiston siirto ja etusetelien syöttö: erillinen taustalinkin sieppaus, jotta keskittyminen ei herpaannu, kun toisto käynnistetään asynkronisesti, ja etusetelien syöttö suoraan välitavoitebannereista.

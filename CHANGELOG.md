@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.6] - 2026-12-17
+- **Direct Web-Player Routing & Embedded Track Links**: Routed browser fallback and share links directly to playable web players when no app is installed, and parsed `?track=` album parameters as individual songs.
+- **Reliable Background Player Handoff & Voucher Input**: Isolated background link interception to prevent focus drops during asynchronous player launches and opened voucher entry directly from milestone banners.
+
 ## [1.16.5] - 2026-12-17
 - **Portable Local Backups (`.songflip`)**: Export and import conversion history, favorites, and player preferences as a portable JSON backup file without an account, with size/URL validation and duplicate-free merging.
 - **Audio Previews in Version Picker & Expanded Player Discovery**: Listen to 30-second audio previews and view track durations directly when switching song versions, alongside broader detection for open-source music players and shared keychain storage for iOS extension tokens.

@@ -1,1 +1,1 @@
-- Backups locais portáteis (`.songflip`): Exporte e importe histórico de conversão, favoritos e preferências do jogador como um arquivo de backup JSON portátil sem uma conta, com validação de tamanho/URL e mesclagem sem duplicatas.
+- Roteamento direto para reprodutores web e links de faixas incorporados: roteamento alternativo para o navegador e compartilhamento de links diretamente para reprodutores web quando nenhum aplicativo está instalado, e análise dos parâmetros de álbum "?track=" como músicas individuais.

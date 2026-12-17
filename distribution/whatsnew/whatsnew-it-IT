@@ -1,1 +1,1 @@
-- Backup locali portatili (`.songflip`): esporta e importa la cronologia delle conversioni, i preferiti e le preferenze del lettore come file di backup JSON portatile senza un account, con convalida delle dimensioni/URL e unione senza duplicati.
+- Instradamento diretto ai lettori web e link ai brani incorporati: reindirizzamento al browser e condivisione dei link direttamente ai lettori web riproducibili quando non è installata alcuna app, e analisi dei parametri dell'album "?track=" come singoli brani.

@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.6] - 2026-12-17
+- **Direkter Web-Player-Fallback & Track-Parameter**: Browser-Fallbacks und Teilen-Links öffnen ohne installierte App direkt abspielbare Web-Player-Seiten; zudem werden `?track=`-Album-Links als Einzelsongs erkannt.
+- **Stabiler Hintergrund-Start & direkte Gutschein-Eingabe**: Hintergrund-Weiterleitungen laufen in einer isolierten Task ohne Fokusverlust bei verzögerten Player-Starts; Meilenstein-Banner öffnen direkt das Gutschein-Feld.
+
 ## [1.16.5] - 2026-12-17
 - **Portables lokales Backup (`.songflip`)**: Exportiere und importiere Verlauf, Favoriten und Player-Einstellungen als portable JSON-Datei ohne Konto – mit Größen-/URL-Prüfung und duplikatfreiem Abgleich.
 - **Hörproben in der Versionsauswahl & erweiterte Player-Erkennung**: Spiele 30-Sekunden-Hörproben inklusive Track-Dauer direkt beim Versionswechsel ab, ergänzt durch erweiterte Erkennung alternativer Musik-Player und gemeinsame Keychain-Speicherung für iOS-Extension-Tokens.

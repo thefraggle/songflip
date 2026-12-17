@@ -1,1 +1,1 @@
-- Przenośne lokalne kopie zapasowe (`.songflip`): Eksportuj i importuj historię konwersji, ulubione i preferencje odtwarzacza jako przenośny plik kopii zapasowej JSON bez konta, z walidacją rozmiaru/adresu URL i łączeniem bez duplikatów.
+- Bezpośrednie przekierowywanie do odtwarzacza internetowego i wbudowane linki do utworów: przekierowywanie do przeglądarki zapasowej i udostępnianie linków bezpośrednio do odtwarzaczy internetowych, jeśli nie jest zainstalowana żadna aplikacja, oraz analizowanie parametrów albumu „?track=” jako poszczególnych utworów.

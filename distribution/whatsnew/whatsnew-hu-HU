@@ -1,1 +1,1 @@
-- Hordozható helyi biztonsági másolatok (`.songflip`): A konverziós előzmények, kedvencek és lejátszóbeállítások exportálása és importálása hordozható JSON biztonsági mentési fájlként fiók nélkül, méret/URL ellenőrzéssel és ismétlődésmentes egyesítéssel.
+- Közvetlen webes lejátszóra irányítás és beágyazott számlinkek: Irányítás a böngészőre, ha az alkalmazás nincs telepítve, és linkek megosztása közvetlenül a lejátszható webes lejátszókra, valamint a „?track=” albumparaméterek értelmezése különálló számokként.

@@ -1,1 +1,1 @@
-- Taşınabilir Yerel Yedeklemeler (`.songflip`): Dönüşüm geçmişini, favorileri ve oynatıcı tercihlerini, boyut/URL doğrulaması ve kopyasız birleştirme ile hesap olmadan taşınabilir bir JSON yedekleme dosyası olarak dışa ve içe aktarın.
+- Doğrudan Web Oynatıcısı Yönlendirmesi ve Gömülü Parça Bağlantıları: Yönlendirilen tarayıcı yedekleme seçeneği ve hiçbir uygulama yüklü olmadığında doğrudan oynatılabilir web oynatıcılara bağlantı paylaşma ve "?track=" albüm parametrelerini ayrı şarkılar olarak ayrıştırma.

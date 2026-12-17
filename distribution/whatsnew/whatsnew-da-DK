@@ -1,1 +1,1 @@
-- Bærbare lokale sikkerhedskopier (`.songflip`): Eksporter og importer konverteringshistorik, favoritter og afspillerpræferencer som en bærbar JSON-sikkerhedskopifil uden en konto, med størrelse/URL-validering og duplikatfri fletning.
+- Direkte routing til webafspiller og indlejrede sporlinks: Routing til browser som backup og deling af links direkte til webafspillere, der kan afspille, når der ikke er installeret nogen app, og parsing af albumparametrene "?track=" som enkelte sange.

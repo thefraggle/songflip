@@ -1,1 +1,2 @@
-- Portable Local Backups (`.songflip`): Eksporter og importer konverteringshistorikk, favoritter og spillerpreferanser som en bærbar JSON-sikkerhetskopifil uten konto, med størrelse/URL-validering og duplikatfri sammenslåing.
+- Direkte ruting av nettspiller og innebygde sporlenker: Rutet reserve- og delingslenker for nettlesere direkte til spillbare nettspillere når ingen apper er installert, og analyserte `?track=` albumparametere som individuelle sanger.
+- Pålitelig bakgrunnsoverføring av spillere og kuponginndata: Isolert bakgrunnskoblingsavlytting for å forhindre fokustap under asynkrone spilleroppstarter og åpnet kuponginntasting direkte fra milepælsbannere.

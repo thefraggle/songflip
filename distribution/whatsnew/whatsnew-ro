@@ -1,1 +1,1 @@
-- Backup-uri locale portabile (`.songflip`): Exportați și importați istoricul conversiilor, favoritele și preferințele jucătorului ca fișier de rezervă JSON portabil fără cont, cu validare dimensiune/URL și îmbinare fără duplicate.
+- Redirecționare directă către playerul web și linkuri încorporate către piese: redirecționare către browser și trimiterea linkurilor direct către playerele web care pot reda conținutul atunci când nu este instalată nicio aplicație și analizarea parametrilor albumului „?track=” ca piese individuale.

@@ -1,1 +1,1 @@
-- Draagbare lokale back-ups (`.songflip`): Exporteer en importeer conversiegeschiedenis, favorieten en spelervoorkeuren als een draagbaar JSON-back-upbestand zonder account, met grootte-/URL-validatie en duplicaatvrij samenvoegen.
+- Directe routering van webspelers en ingebedde tracklinks: Gerouteerde browser-fallback en links rechtstreeks delen naar afspeelbare webspelers wanneer er geen app is geïnstalleerd, en `?track=`-albumparameters parseren als afzonderlijke nummers.
