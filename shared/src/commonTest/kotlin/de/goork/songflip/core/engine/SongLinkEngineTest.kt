@@ -961,5 +961,35 @@ class SongLinkEngineTest {
             de.goork.songflip.core.engine.resilience.PlatformCircuitBreaker.shared.reset()
         }
     }
+
+    @Test
+    fun `QobuzResolver falls back to URL slug when Qobuz album API returns 404`() = runTest {
+        val client = HttpClient(MockEngine { _ ->
+            respond("""{"status":"error","code":404}""", status = HttpStatusCode.NotFound)
+        })
+        val resolver = de.goork.songflip.core.engine.resolvers.QobuzResolver(
+            client = client,
+            circuitBreaker = de.goork.songflip.core.engine.resilience.PlatformCircuitBreaker()
+        )
+        val extracted = resolver.extractMetadata("https://www.qobuz.com/us-en/album/veronica-falls-veronica-falls/k12j4wl8biznb")
+        assertEquals("veronica falls veronica falls", extracted)
+        val extractedTrack = resolver.extractMetadata("https://www.qobuz.com/fr-fr/track/les-passantes/463624949")
+        assertEquals("les passantes", extractedTrack)
+    }
+
+    @Test
+    fun `PodcastResolver extractPodcastFallbackQuery skips trailing UUID segments`() {
+        val resolver = PodcastResolver(
+            client = HttpClient(MockEngine { respond("") }),
+            json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true },
+            cache = LinkCache()
+        )
+        assertEquals(
+            "de ongelooflijke podcast",
+            resolver.extractPodcastFallbackQuery(
+                "https://pocketcasts.com/podcast/de-ongelooflijke-podcast/e0b54e30-3995-0137-f265-1d245fc5f9cf"
+            )
+        )
+    }
 }
 

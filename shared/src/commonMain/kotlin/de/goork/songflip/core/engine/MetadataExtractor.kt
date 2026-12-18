@@ -91,7 +91,73 @@ private val OG_METADATA_RULES: Map<MusicPlatform, OgMetadataRule> = mapOf(
         rejectedTitles = setOf("anghami"),
         slugRegex = Regex("anghami\\.com/(?:song|album|playlist)/([a-zA-Z0-9_-]+)"),
         rejectNumericSlug = true
+    ),
+    MusicPlatform.TIDAL to OgMetadataRule(
+        acceptLanguage = "en-US,en;q=0.9",
+        stripSuffixes = listOf(" on TIDAL", " - TIDAL", " | TIDAL"),
+        rejectedTitles = setOf("tidal", "not found", "not found - tidal", "listen on tidal"),
+        slugRegex = Regex("(^$)"),
+        postProcessTitle = { cleaned ->
+            val byIdx = cleaned.lastIndexOf(" by ")
+            if (byIdx > 0 && !cleaned.contains(" - ")) {
+                val titlePart = cleaned.substring(0, byIdx).trim()
+                val artistPart = cleaned.substring(byIdx + 4).trim()
+                if (titlePart.isNotBlank() && artistPart.isNotBlank()) "$artistPart - $titlePart" else cleaned
+            } else {
+                cleaned
+            }
+        }
+    ),
+    MusicPlatform.BANDCAMP to OgMetadataRule(
+        acceptLanguage = "en-US,en;q=0.9",
+        stripSuffixes = listOf(" | Bandcamp"),
+        rejectedTitles = setOf("bandcamp", "music", "merch"),
+        slugRegex = Regex("(?:https?://)?([a-zA-Z0-9_-]+)\\.bandcamp\\.com/(?:track|album)/([a-zA-Z0-9_-]+)"),
+        formatSlug = { match ->
+            val subdomain = match.groupValues[1]
+            val trackSlug = match.groupValues[2].replace("-", " ").replace("_", " ").trim()
+            if (trackSlug.length <= 2 || trackSlug.all { it.isDigit() }) {
+                ""
+            } else {
+                val artistSlug = subdomain.replace("-", " ").replace("_", " ").trim()
+                if (artistSlug.isNotBlank() && artistSlug.lowercase() !in setOf("www", "daily", "bandcamp")) {
+                    "$artistSlug $trackSlug".trim()
+                } else {
+                    trackSlug
+                }
+            }
+        },
+        postProcessTitle = { cleaned ->
+            val byIdx = cleaned.lastIndexOf(", by ")
+            when {
+                byIdx > 0 -> {
+                    val titlePart = cleaned.substring(0, byIdx).trim()
+                    val artistPart = cleaned.substring(byIdx + 5).trim()
+                    if (titlePart.isNotBlank() && artistPart.isNotBlank()) "$artistPart - $titlePart" else cleaned
+                }
+                cleaned.contains(" | ") -> {
+                    val titlePart = cleaned.substringBefore(" | ").trim()
+                    val artistPart = cleaned.substringAfter(" | ").trim()
+                    if (titlePart.isNotBlank() && artistPart.isNotBlank()) "$artistPart - $titlePart" else cleaned
+                }
+                else -> cleaned
+            }
+        }
     )
+)
+
+private val BANDCAMP_ARTIST_RULE = OgMetadataRule(
+    acceptLanguage = "en-US,en;q=0.9",
+    stripSuffixes = listOf(" | Bandcamp"),
+    rejectedTitles = setOf("bandcamp", "music", "merch"),
+    slugRegex = Regex("(?:https?://)?([a-zA-Z0-9_-]+)\\.bandcamp\\.com"),
+    formatSlug = { match ->
+        val subdomain = match.groupValues[1].replace("-", " ").replace("_", " ").trim()
+        if (subdomain.lowercase() in setOf("www", "daily", "bandcamp")) "" else subdomain
+    },
+    postProcessTitle = { cleaned ->
+        cleaned.removePrefix("Music | ").removePrefix("Merch | ").trim()
+    }
 )
 
 /**
@@ -159,16 +225,12 @@ class MetadataExtractor(
                     null
                 }
                 MusicPlatform.TIDAL -> {
-                    val encoded = url.encodeURLParameter()
-                    val resp = client.get("https://oembed.tidal.com/v1?url=$encoded")
-                    if (resp.status.isSuccess()) {
-                        val oembed = json.decodeFromString<CommonOEmbedDto>(resp.bodyAsText())
-                        val title = oembed.title
-                        val author = oembed.authorName
-                        if (!title.isNullOrEmpty()) {
-                            if (!author.isNullOrEmpty() && !title.contains(author, ignoreCase = true)) "$author $title" else title
-                        } else null
-                    } else null
+                    val lower = url.lowercase()
+                    if (lower.contains("/artist/") || lower.contains("/playlist/")) {
+                        null
+                    } else {
+                        OG_METADATA_RULES[MusicPlatform.TIDAL]?.let { extractOgMetadata(url, it) }
+                    }
                 }
                 MusicPlatform.SOUNDCLOUD -> {
                     val host = "soundcloud.com"
@@ -206,11 +268,7 @@ class MetadataExtractor(
                 MusicPlatform.BANDCAMP -> {
                     val clean = url.substringBefore("?").trimEnd('/')
                     if (clean.contains("/track/") || clean.contains("/album/")) {
-                        val slug = clean.substringAfterLast("/")
-                            .replace("-", " ")
-                            .replace("_", " ")
-                            .trim()
-                        if (slug.isNotBlank() && slug.length > 2) slug else null
+                        OG_METADATA_RULES[MusicPlatform.BANDCAMP]?.let { extractOgMetadata(clean, it) }
                     } else null
                 }
                 MusicPlatform.QOBUZ -> qobuzResolver.extractMetadata(url)
@@ -390,6 +448,10 @@ class MetadataExtractor(
                 }
             } else if (platform == MusicPlatform.QOBUZ && (lower.contains("/artist/") || lower.contains("/interpreter/"))) {
                 return qobuzResolver.extractArtistName(url)
+            } else if (platform == MusicPlatform.TIDAL && lower.contains("/artist/")) {
+                return OG_METADATA_RULES[MusicPlatform.TIDAL]?.let { extractOgMetadata(url, it) }
+            } else if (platform == MusicPlatform.BANDCAMP && !lower.contains("/track/") && !lower.contains("/album/")) {
+                return extractOgMetadata(url.substringBefore("?").trimEnd('/'), BANDCAMP_ARTIST_RULE)
             }
             null
         } catch (e: Exception) {

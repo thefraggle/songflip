@@ -442,7 +442,10 @@ class SongLinkEngine(
                 withTimeoutOrNull(9_000L) {
                     supervisorScope {
                         val songLinkDeferred = async { fetchSongLinkData(canonicalUrl) }
-                        val fallbackTrackDeferred = async { extractTrackInfo(canonicalUrl) }
+                        val fallbackTrackDeferred = async {
+                            extractTrackInfo(canonicalUrl)
+                                ?: if (resolvedUrl != canonicalUrl) extractTrackInfo(resolvedUrl) else null
+                        }
                         val sld = try { songLinkDeferred.await() } catch (e: Exception) { if (e is CancellationException) throw e; null }
                         val ti = try { fallbackTrackDeferred.await() } catch (e: Exception) { if (e is CancellationException) throw e; null }
                         Pair(sld, ti)
@@ -647,6 +650,7 @@ class SongLinkEngine(
 
             // 7. Fallback: Artist Page Detection
             val artistInfo = metadataExtractor.extractArtistInfo(canonicalUrl)
+                ?: if (resolvedUrl != canonicalUrl) metadataExtractor.extractArtistInfo(resolvedUrl) else null
             if (artistInfo != null && artistInfo.isNotBlank()) {
                 val directArtistUrl = resolveDirectArtistUrl(artistInfo, targetPlatformKey)
                 val finalTargetUrl = directArtistUrl ?: UrlUtils.buildSearchUrl(artistInfo, targetPlatformKey)

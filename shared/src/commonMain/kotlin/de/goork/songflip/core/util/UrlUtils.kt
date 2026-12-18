@@ -335,6 +335,7 @@ object UrlUtils {
             "spotify.app.link",
             "spoti.fi",
             "deezer.page.link",
+            "dzr.page.link",
             "link.deezer.com",
             "tidal.link",
             "youtu.be",

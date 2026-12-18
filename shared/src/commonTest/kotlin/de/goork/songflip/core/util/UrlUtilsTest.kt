@@ -878,6 +878,12 @@ class UrlUtilsTest {
         assertEquals("https://play.qobuz.com/track/463624949", UrlUtils.toWebFallbackUrl("qobuzapp://track/463624949", "qobuz"))
         assertEquals("https://play.qobuz.com/track/463624949", UrlUtils.toWebFallbackUrl(albumWithTrack, "qobuz"))
     }
+
+    @Test
+    fun testShortLinkDomainIncludesDzrPageLink() {
+        assertTrue(UrlUtils.isShortLinkDomain("https://dzr.page.link/abc123"))
+        assertTrue(UrlUtils.isShortLinkDomain("https://link.deezer.com/s/31xyz987"))
+    }
 }
 
 

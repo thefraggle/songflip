@@ -315,8 +315,10 @@ class QobuzResolver(
 
         return try {
             val appId = getEffectiveAppId()
-            val trackId = Regex("""(?:[?&])track=([0-9]+)""").find(url)?.groupValues?.get(1)
-                ?: Regex("(?:track)/(?:[a-zA-Z0-9_-]+/)?([0-9]+)").find(url)?.groupValues?.get(1)
+            val trackPathMatch = Regex("(?:track)/(?:([a-zA-Z0-9_-]+)/)?([0-9]+)").find(url)
+            val queryTrackId = Regex("""(?:[?&])track=([0-9]+)""").find(url)?.groupValues?.get(1)
+            val trackId = queryTrackId ?: trackPathMatch?.groupValues?.get(2)
+            val trackSlug = if (queryTrackId == null) trackPathMatch?.groupValues?.get(1).orEmpty() else ""
             if (trackId != null) {
                 val apiUrl = "https://$host/api.json/0.2/track/get?track_id=$trackId&app_id=$appId"
                 val resp = client.get(apiUrl) {
@@ -340,11 +342,16 @@ class QobuzResolver(
                         }
                     }
                 }
+                val fallbackTrackSlug = trackSlug.replace(Regex("[-_]+"), " ").trim()
+                if (fallbackTrackSlug.length > 2 && !fallbackTrackSlug.all { it.isDigit() }) {
+                    return fallbackTrackSlug
+                }
             }
 
-            val albumMatch = Regex("(?:album)/(?:[a-zA-Z0-9_-]+/)?([0-9a-zA-Z]+)").find(url)
+            val albumMatch = Regex("(?:album)/(?:([a-zA-Z0-9_-]+)/)?([0-9a-zA-Z]+)").find(url)
             if (albumMatch != null) {
-                val albumId = albumMatch.groupValues[1]
+                val albumSlug = albumMatch.groupValues[1]
+                val albumId = albumMatch.groupValues[2]
                 val apiUrl = "https://$host/api.json/0.2/album/get?album_id=$albumId&app_id=$appId"
                 val resp = client.get(apiUrl) {
                     header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) SongFlip/${EngineConfig.APP_VERSION}")
@@ -366,6 +373,10 @@ class QobuzResolver(
                             title
                         }
                     }
+                }
+                val fallbackAlbumSlug = albumSlug.replace(Regex("[-_]+"), " ").trim()
+                if (fallbackAlbumSlug.length > 2 && !fallbackAlbumSlug.all { it.isDigit() }) {
+                    return fallbackAlbumSlug
                 }
             }
 

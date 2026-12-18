@@ -413,7 +413,7 @@ class RedirectViewModel : ViewModel() {
                     }
                     is ResolutionResult.Playlist -> {
                         de.goork.songflip.core.analytics.AptabaseClient.shared.trackPlaylistRouted(target = targetPlatform)
-                        _uiState.value = RedirectUiState.OpenPlaylistInMain(incomingUrl)
+                        _uiState.value = RedirectUiState.OpenPlaylistInMain(resolvePlaylistRedirectUrl(result, incomingUrl))
                     }
                     is ResolutionResult.PodcastOrAudiobook -> {
                         if (result.isAudiobook) {
@@ -534,3 +534,8 @@ class RedirectViewModel : ViewModel() {
         _uiState.value = RedirectUiState.Dismiss
     }
 }
+
+internal fun resolvePlaylistRedirectUrl(
+    result: ResolutionResult.Playlist,
+    incomingUrl: String
+): String = result.originalUrl.ifBlank { incomingUrl }

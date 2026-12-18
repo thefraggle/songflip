@@ -176,23 +176,32 @@ class PodcastResolver(
         return fallbackResult
     }
 
-    private fun extractPodcastFallbackQuery(url: String): String {
+    internal fun extractPodcastFallbackQuery(url: String): String {
         return try {
             val clean = url.substringBefore("?").substringBefore("#").trimEnd('/')
-            val rawSlug = clean.substringAfterLast("/")
-            if (rawSlug.length in 18..30 && rawSlug.matches(Regex("""^[a-zA-Z0-9]+$"""))) {
-                return "Podcast"
+            val pathSegments = clean.substringAfter("://", clean)
+                .substringAfter("/", "")
+                .split("/")
+                .filter { it.isNotBlank() }
+            val reserved = setOf("podcast", "podcasts", "show", "shows", "episode", "episodes", "listen")
+            for (rawSegment in pathSegments.asReversed()) {
+                if (rawSegment.lowercase() in reserved) continue
+                val isUuid = rawSegment.length == 36 && rawSegment.count { it == '-' } == 4 &&
+                    rawSegment.all { it == '-' || it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+                val isHex32 = rawSegment.length == 32 &&
+                    rawSegment.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+                val isOpaqueId = rawSegment.length in 18..30 && rawSegment.matches(Regex("""^[a-zA-Z0-9]+$"""))
+                if (isUuid || isHex32 || isOpaqueId) continue
+                val slug = rawSegment
+                    .replace("-", " ")
+                    .replace("_", " ")
+                    .replace(Regex("""\bid\d+\b""", RegexOption.IGNORE_CASE), "")
+                    .trim()
+                if (slug.isNotBlank() && slug.length > 2 && !slug.all { it.isDigit() }) {
+                    return slug
+                }
             }
-            val slug = rawSlug
-                .replace("-", " ")
-                .replace("_", " ")
-                .replace(Regex("""\bid\d+\b""", RegexOption.IGNORE_CASE), "")
-                .trim()
-            if (slug.isNotBlank() && slug.length > 2 && !slug.all { it.isDigit() }) {
-                slug
-            } else {
-                "Podcast"
-            }
+            "Podcast"
         } catch (t: Throwable) {
             SongFlipLogger.d("PodcastResolver", "Failed to extract podcast fallback query: ${t.message}")
             "Podcast"

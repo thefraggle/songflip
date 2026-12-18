@@ -75,5 +75,25 @@ class ActivePlaylistConversionTest {
             activeFieldIdx < fields.size && activeFieldIdx in (uiStateIdx - 2)..(uiStateIdx + 3)
         )
     }
+
+    @Test
+    fun testResolvePlaylistRedirectUrlPrefersCanonicalOriginalUrl() {
+        val canonical = "https://www.deezer.com/playlist/16034484323"
+        val rawShortlink = "https://link.deezer.com/s/31xyz987"
+        val playlistResult = de.goork.songflip.core.model.ResolutionResult.Playlist(
+            originalUrl = canonical,
+            platform = "deezer",
+            message = "PLAYLIST_NOT_SUPPORTED"
+        )
+        assertEquals(
+            canonical,
+            de.goork.songflip.ui.viewmodel.resolvePlaylistRedirectUrl(playlistResult, rawShortlink)
+        )
+        val blankResult = playlistResult.copy(originalUrl = "")
+        assertEquals(
+            rawShortlink,
+            de.goork.songflip.ui.viewmodel.resolvePlaylistRedirectUrl(blankResult, rawShortlink)
+        )
+    }
 }
 
