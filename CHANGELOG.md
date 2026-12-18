@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.7] - 2026-12-18
+- **Cold-Start Track Recovery & Shortlink Playlist Routing**: Added automatic parent-album recovery when a cold-started music player drops a single-track deep link on launch, and preserved expanded playlist shortlinks during background handoff.
+- **Resilient On-Device Metadata & Slug Fallbacks**: Switched streaming metadata extraction to server-rendered OpenGraph fallbacks with artist-page support, hardened album/track URL-slug fallbacks, and skipped opaque UUID segments in podcast search queries.
+
 ## [1.16.6] - 2026-12-17
 - **Direct Web-Player Routing & Embedded Track Links**: Routed browser fallback and share links directly to playable web players when no app is installed, and parsed `?track=` album parameters as individual songs.
 - **Reliable Background Player Handoff & Voucher Input**: Isolated background link interception to prevent focus drops during asynchronous player launches and opened voucher entry directly from milestone banners.

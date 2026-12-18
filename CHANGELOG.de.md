@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.7] - 2026-12-18
+- **Kaltstart-Track-Recovery & Playlist-Kurzlink-Routing**: Automatische Wiederherstellung über den Eltern-Album-Link ergänzt, falls ein kalt gestarteter Musik-Player einen Einzelsong-Deeplink verwirft; zudem werden entpackte Playlist-Kurzlinks sauber an die Konvertierung übergeben.
+- **Robustere On-Device-Metadaten & Slug-Fallbacks**: Titel- und Künstler-Extraktion auf OpenGraph-Fallbacks umgestellt, Album-/Track-Slug-Fallbacks im Katalog-Resolver gehärtet und UUID-Segmente bei Podcast-Such-Fallbacks übersprungen.
+
 ## [1.16.6] - 2026-12-17
 - **Direkter Web-Player-Fallback & Track-Parameter**: Browser-Fallbacks und Teilen-Links öffnen ohne installierte App direkt abspielbare Web-Player-Seiten; zudem werden `?track=`-Album-Links als Einzelsongs erkannt.
 - **Stabiler Hintergrund-Start & direkte Gutschein-Eingabe**: Hintergrund-Weiterleitungen laufen in einer isolierten Task ohne Fokusverlust bei verzögerten Player-Starts; Meilenstein-Banner öffnen direkt das Gutschein-Feld.

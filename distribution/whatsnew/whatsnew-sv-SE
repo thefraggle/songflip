@@ -1,2 +1,2 @@
-- Direkt dirigering till webbspelare och inbäddade spårlänkar: Dirigerad webbläsarfallback och dela länkar direkt till spelbara webbspelare när ingen app är installerad, och tolkade "?track=" -albumparametrar som enskilda låtar.
-- Tillförlitlig överlämning av spelare i bakgrunden och inmatning av kuponger: Isolerad avlyssning av länkar i bakgrunden för att förhindra att fokus förloras under asynkrona spelarstarter och öppnad kuponginmatning direkt från milstolpebannrar.
+- Automatisk återställning vid kallstart för enskilda spår och tillförlitlig hantering av korta spellistlänkar.
+- Förbättrade lokala reserver för metadata, artistsidor och poddar.

@@ -1,2 +1,2 @@
-- Direkter Web-Player-Fallback & Track-Parameter: Browser-Fallbacks und Teilen-Links öffnen ohne installierte App direkt abspielbare Web-Player-Seiten; zudem werden `?track=`-Album-Links als Einzelsongs erkannt.
-- Stabiler Hintergrund-Start & direkte Gutschein-Eingabe: Hintergrund-Weiterleitungen laufen in einer isolierten Task ohne Fokusverlust bei verzögerten Player-Starts; Meilenstein-Banner öffnen direkt das Gutschein-Feld.
+- Kaltstart-Wiederherstellung für Einzelsong-Links beim kalten Player-Start und saubere Übergabe entpackter Playlist-Kurzlinks.
+- Verbesserte On-Device-Metadaten-, Künstler- und Slug-Fallbacks für Musik- und Podcast-Links.

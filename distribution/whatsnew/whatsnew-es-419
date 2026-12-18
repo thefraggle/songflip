@@ -1,1 +1,2 @@
-- Enrutamiento directo a reproductores web y enlaces de pistas integrados: enrutamiento alternativo al navegador y posibilidad de compartir enlaces directamente a reproductores web en los que se pueden reproducir las pistas cuando no hay ninguna aplicación instalada, y análisis de los parámetros de álbum «?track=» como canciones individuales.
+- Recuperación automática en arranque en frío para enlaces de canciones y gestión fiable de enlaces cortos de listas.
+- Respaldos locales mejorados para metadatos, páginas de artistas y pódcasts.

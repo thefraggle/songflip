@@ -1,1 +1,2 @@
-- Instradamento diretto ai lettori web e link ai brani incorporati: reindirizzamento al browser e condivisione dei link direttamente ai lettori web riproducibili quando non è installata alcuna app, e analisi dei parametri dell'album "?track=" come singoli brani.
+- Ripristino automatico all'avvio a freddo per i link dei brani singoli e gestione affidabile dei link brevi delle playlist.
+- Fallback locali migliorati per metadati, pagine artista e podcast.

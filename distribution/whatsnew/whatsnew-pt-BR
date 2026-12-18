@@ -1,1 +1,2 @@
-- Roteamento direto para reprodutores web e links de faixas incorporados: roteamento alternativo para o navegador e compartilhamento de links diretamente para reprodutores web quando nenhum aplicativo está instalado, e análise dos parâmetros de álbum "?track=" como músicas individuais.
+- Recuperação automática na inicialização a frio para links de faixas e encaminhamento confiável de links curtos de playlists.
+- Fallbacks locais aprimorados para metadados, páginas de artistas e podcasts.

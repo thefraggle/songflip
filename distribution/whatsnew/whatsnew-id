@@ -1,2 +1,2 @@
-- Perutean Pemutar Web Langsung & Tautan Trek Tertanam: Perutean fallback browser dan bagikan tautan langsung ke pemutar web yang dapat diputar saat tidak ada aplikasi yang diinstal, dan parameter album `?track=` diurai sebagai lagu individual.
-- Handoff Pemutar Latar Belakang & Input Voucher yang Andal: Intersepsi tautan latar belakang yang terisolasi untuk mencegah kehilangan fokus selama peluncuran pemutar asinkron dan pembukaan entri voucher langsung dari banner pencapaian.
+- Pemulihan otomatis saat cold-start untuk tautan lagu tunggal dan penerusan tautan pendek daftar putar yang lebih andal.
+- Peningkatan fallback metadata lokal, halaman artis, dan podcast.

@@ -1,1 +1,2 @@
-- Bezpośrednie przekierowywanie do odtwarzacza internetowego i wbudowane linki do utworów: przekierowywanie do przeglądarki zapasowej i udostępnianie linków bezpośrednio do odtwarzaczy internetowych, jeśli nie jest zainstalowana żadna aplikacja, oraz analizowanie parametrów albumu „?track=” jako poszczególnych utworów.
+- Automatyczne odzyskiwanie linków do utworów przy zimnym starcie odtwarzacza oraz niezawodne przekazywanie krótkich linków playlist.
+- Ulepszone lokalne rozpoznawanie metadanych, stron artystów i podcastów.

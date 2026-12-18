@@ -1,1 +1,2 @@
-- Direkte routing til webafspiller og indlejrede sporlinks: Routing til browser som backup og deling af links direkte til webafspillere, der kan afspille, når der ikke er installeret nogen app, og parsing af albumparametrene "?track=" som enkelte sange.
+- Automatisk gendannelse ved koldstart for enkeltsange og sikker håndtering af korte playlistelinks.
+- Forbedrede lokale reserver til metadata, kunstnersider og podcasts.

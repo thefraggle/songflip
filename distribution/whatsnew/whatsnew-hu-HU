@@ -1,1 +1,2 @@
-- Közvetlen webes lejátszóra irányítás és beágyazott számlinkek: Irányítás a böngészőre, ha az alkalmazás nincs telepítve, és linkek megosztása közvetlenül a lejátszható webes lejátszókra, valamint a „?track=” albumparaméterek értelmezése különálló számokként.
+- Automatikus helyreállítás hidegindításkor az egyedi dalok linkjeinél és a rövid lejátszási lista-linkek megbízható átadása.
+- Továbbfejlesztett helyi metaadat-, előadói oldal- és podcast-tartalékok.

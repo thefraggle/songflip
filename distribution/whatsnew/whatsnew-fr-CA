@@ -1,1 +1,2 @@
-- Routage direct vers les lecteurs Web et liens intégrés vers les pistes : routage de secours vers le navigateur et partage de liens directement vers les lecteurs Web compatibles lorsqu’aucune application n’est installée, et analyse des paramètres d’album « ?track= » en tant que chansons individuelles.
+- Récupération automatique au démarrage à froid pour les liens de titres et transmission fiable des liens courts de playlists.
+- Extraction locale renforcée des métadonnées, pages d'artistes et podcasts.

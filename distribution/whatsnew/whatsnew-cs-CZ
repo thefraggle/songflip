@@ -1,1 +1,2 @@
-- Přímé směrování webového přehrávače a vložené odkazy na skladby: Směrování záložního prohlížeče a sdílení odkazů přímo na webové přehrávače s možností přehrávání, pokud není nainstalována žádná aplikace, a parsování parametrů alba „?track=“ jako jednotlivých skladeb.
+- Automatická obnova odkazů na jednotlivé skladby při studeném startu přehrávače a spolehlivé předávání krátkých odkazů playlistů.
+- Vylepšené lokální záložní zpracování metadat, stránek interpretů a podcastů.

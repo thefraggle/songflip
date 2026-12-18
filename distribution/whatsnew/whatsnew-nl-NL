@@ -1,1 +1,2 @@
-- Directe routering van webspelers en ingebedde tracklinks: Gerouteerde browser-fallback en links rechtstreeks delen naar afspeelbare webspelers wanneer er geen app is geïnstalleerd, en `?track=`-albumparameters parseren als afzonderlijke nummers.
+- Automatisch herstel bij koude start voor losse nummers en betrouwbare verwerking van korte afspeellijstlinks.
+- Verbeterde lokale metadata-, artiesten- en podcast-fallbacks.

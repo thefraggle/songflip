@@ -14,7 +14,7 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 
 ## ✨ Key Features
 
-- **⚡ 0-Click Background Redirect**: Intercepts shared music links transparently (350ms zero-flicker threshold) and launches direct playback in your preferred player—with guided conflict diagnosis if another app hijacks links.
+- **⚡ 0-Click Background Redirect**: Intercepts shared music links transparently (350ms zero-flicker threshold) and launches direct playback in your preferred player—with guided conflict diagnosis if another app hijacks links and cold-start parent-album recovery when a player drops a single-track deep link on launch.
 - **🎵 Listen & Flip & Offline Club Mode**: Identify music around you via Quick Settings tile, app shortcut, iPhone Action Button, or Siri Shortcuts (3 free scans/month; unlimited + offline signature queueing in PRO).
 - **🔎 In-App Search, Disambiguation & Audiophile Matcher**: Search catalogs directly with compilation deduplication, pick alternative versions/remixes with 30s audio previews (`[PRO]`), or prioritize 24-bit Hi-Res, Lossless, and Dolby Atmos studio masters (`[PRO]`).
 - **📑 Universal Playlist Converter & File Importer [PRO]**: Convert playlists (up to 200 tracks) with regional storefront catalog matching, 1-tap track playback & Zero-OAuth queue launch, `.M3U8`/`.CSV`/`.TXT` import & export, duplicate cleaning, and shareable web pages (`songflip.link/p/...`, [demo](https://songflip.link/p/76176a1354)).

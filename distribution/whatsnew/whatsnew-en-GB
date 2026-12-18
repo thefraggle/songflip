@@ -1,2 +1,2 @@
-- Direct Web-Player Routing & Embedded Track Links: Routed browser fallback and share links directly to playable web players when no app is installed, and parsed `?track=` album parameters as individual songs.
-- Reliable Background Player Handoff & Voucher Input: Isolated background link interception to prevent focus drops during asynchronous player launches and opened voucher entry directly from milestone banners.
+- Automatic cold-start recovery for single-track deep links and preserved expanded playlist shortlinks.
+- More resilient on-device metadata, artist-page, and URL-slug fallbacks for music and podcast links.

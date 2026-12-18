@@ -1,1 +1,2 @@
-- Định tuyến trình phát web trực tiếp & Liên kết bài hát được nhúng: Định tuyến trình duyệt dự phòng và chia sẻ liên kết trực tiếp đến các trình phát web có thể phát được khi chưa cài đặt ứng dụng, đồng thời phân tích cú pháp các tham số album "?track=" dưới dạng các bài hát riêng lẻ.
+- Tự động khôi phục liên kết bài hát khi khởi động nguội và chuyển tiếp chính xác liên kết rút gọn danh sách phát.
+- Cải thiện cơ chế dự phòng siêu dữ liệu, trang nghệ sĩ và podcast.

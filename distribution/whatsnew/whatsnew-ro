@@ -1,1 +1,2 @@
-- Redirecționare directă către playerul web și linkuri încorporate către piese: redirecționare către browser și trimiterea linkurilor direct către playerele web care pot reda conținutul atunci când nu este instalată nicio aplicație și analizarea parametrilor albumului „?track=” ca piese individuale.
+- Recuperare automată la pornirea la rece pentru linkurile de piese și transmitere sigură a linkurilor scurte de playlist.
+- Fallback-uri locale îmbunătățite pentru metadate, pagini de artiști și podcasturi.
