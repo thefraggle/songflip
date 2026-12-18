@@ -5,8 +5,11 @@ import de.goork.songflip.data.OrderedLaunchStep
 import de.goork.songflip.data.PackageUtils
 import de.goork.songflip.data.PlayerLaunchIntentSpec
 import de.goork.songflip.ui.components.isSupportedMusicUrl
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -665,6 +668,142 @@ class PackageUtilsTest {
         assertTrue(redirectTag.contains("android:taskAffinity=\"\""))
         assertTrue(redirectTag.contains("android:excludeFromRecents=\"true\""))
         assertFalse(redirectTag.contains("android:noHistory=\"true\""))
+    }
+
+    @Test
+    fun extractTidalTrackIdParsesSupportedTrackFormatsAndIgnoresNonTracks() {
+        assertEquals("134880322", PackageUtils.extractTidalTrackId("https://tidal.com/track/134880322"))
+        assertEquals("134880322", PackageUtils.extractTidalTrackId("https://tidal.com/browse/track/134880322"))
+        assertEquals("134880322", PackageUtils.extractTidalTrackId("https://listen.tidal.com/track/134880322"))
+        assertEquals("134880322", PackageUtils.extractTidalTrackId("https://tidal.com/de/track/134880322/u?foo=1"))
+        assertEquals("134880322", PackageUtils.extractTidalTrackId("tidal://track/134880322"))
+
+        assertNull(PackageUtils.extractTidalTrackId("https://tidal.com/album/134880318"))
+        assertNull(PackageUtils.extractTidalTrackId("https://tidal.com/artist/3664855"))
+        assertNull(PackageUtils.extractTidalTrackId("https://listen.tidal.com/search?q=Currents"))
+        assertNull(PackageUtils.extractTidalTrackId("https://open.spotify.com/track/134880322"))
+    }
+
+    @Test
+    fun extractTidalAlbumUrlFromTrackHtmlExtractsInAlbumJsonLdAndMetaFallback() {
+        val albumTrackHtml = """
+            <html><head>
+            <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicRecording","url":"https://tidal.com/track/134880322","inAlbum":{"@id":"https://tidal.com/album/the-way-it-ends/134880318","@type":"MusicAlbum","name":"The Way It Ends","url":"https://tidal.com/album/the-way-it-ends/134880318"}}</script>
+            </head><body><a href="https://tidal.com/album/other/999">Other</a></body></html>
+        """.trimIndent()
+        assertEquals("https://tidal.com/album/134880318", PackageUtils.extractTidalAlbumUrlFromTrackHtml(albumTrackHtml))
+
+        val singleTrackHtml = """
+            <html><head>
+            <script type="application/ld+json">{"@type":"MusicRecording","inAlbum":{"@id":"https://tidal.com/album/girl-so-confusing-featuring-lorde/370590406","@type":"MusicAlbum"}}</script>
+            </head></html>
+        """.trimIndent()
+        assertEquals("https://tidal.com/album/370590406", PackageUtils.extractTidalAlbumUrlFromTrackHtml(singleTrackHtml))
+
+        val metaFallbackHtml = """
+            <html><head>
+            <meta name="al:android:url" content="tidal://album/478162551">
+            </head></html>
+        """.trimIndent()
+        assertEquals("https://tidal.com/album/478162551", PackageUtils.extractTidalAlbumUrlFromTrackHtml(metaFallbackHtml))
+
+        assertNull(PackageUtils.extractTidalAlbumUrlFromTrackHtml("<html><head><title>Nothing</title></head></html>"))
+    }
+
+    @Test
+    fun fetchTidalParentAlbumAppLinkQueriesTrackPageAndHandlesHttpErrors() {
+        val server = MockWebServer()
+        server.start()
+        try {
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setBody(
+                        """<html><head><script type="application/ld+json">{"@type":"MusicRecording","inAlbum":{"url":"https://tidal.com/album/the-way-it-ends/134880318"}}</script></head></html>"""
+                    )
+            )
+            val baseUrl = server.url("").toString().trimEnd('/')
+            val albumUrl = PackageUtils.fetchTidalParentAlbumAppLink(
+                trackId = "134880322",
+                baseUrl = baseUrl,
+                useCache = false
+            )
+            assertEquals("https://tidal.com/album/134880318", albumUrl)
+            val recorded = server.takeRequest()
+            assertEquals("/track/134880322", recorded.path)
+
+            server.enqueue(MockResponse().setResponseCode(500))
+            val failedUrl = PackageUtils.fetchTidalParentAlbumAppLink(
+                trackId = "999999999",
+                baseUrl = baseUrl,
+                useCache = false
+            )
+            assertNull(failedUrl)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    fun redirectActivityArmsOneShotTidalColdStartRecoveryWithinBounceWindow() {
+        assertTrue(
+            de.goork.songflip.ui.RedirectActivity.shouldAttemptTidalColdStartRecovery(
+                hasLaunchedExternalTarget = true,
+                isFinishing = false,
+                pendingTidalTrackId = "134880322",
+                hasAttemptedRecovery = false,
+                elapsedSinceLaunchMs = 850L
+            )
+        )
+        assertFalse(
+            de.goork.songflip.ui.RedirectActivity.shouldAttemptTidalColdStartRecovery(
+                hasLaunchedExternalTarget = true,
+                isFinishing = false,
+                pendingTidalTrackId = "134880322",
+                hasAttemptedRecovery = true,
+                elapsedSinceLaunchMs = 850L
+            )
+        )
+        assertFalse(
+            de.goork.songflip.ui.RedirectActivity.shouldAttemptTidalColdStartRecovery(
+                hasLaunchedExternalTarget = true,
+                isFinishing = false,
+                pendingTidalTrackId = null,
+                hasAttemptedRecovery = false,
+                elapsedSinceLaunchMs = 850L
+            )
+        )
+        assertFalse(
+            de.goork.songflip.ui.RedirectActivity.shouldAttemptTidalColdStartRecovery(
+                hasLaunchedExternalTarget = true,
+                isFinishing = true,
+                pendingTidalTrackId = "134880322",
+                hasAttemptedRecovery = false,
+                elapsedSinceLaunchMs = 850L
+            )
+        )
+        assertFalse(
+            de.goork.songflip.ui.RedirectActivity.shouldAttemptTidalColdStartRecovery(
+                hasLaunchedExternalTarget = true,
+                isFinishing = false,
+                pendingTidalTrackId = "134880322",
+                hasAttemptedRecovery = false,
+                elapsedSinceLaunchMs = 5_000L
+            )
+        )
+        assertTrue(
+            de.goork.songflip.ui.RedirectActivity.TIDAL_TRACK_LAUNCH_FINISH_TIMEOUT_MS >
+                de.goork.songflip.ui.RedirectActivity.TIDAL_COLD_START_BOUNCE_WINDOW_MS
+        )
+
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val redirectFile = listOf(
+            java.io.File(cwd, "app/src/main/java/de/goork/songflip/ui/RedirectActivity.kt"),
+            java.io.File(cwd, "src/main/java/de/goork/songflip/ui/RedirectActivity.kt")
+        ).first { it.exists() }
+        val content = redirectFile.readText()
+        assertTrue(content.contains("armTidalColdStartRecovery"))
+        assertTrue(content.contains("shouldAttemptTidalColdStartRecovery"))
     }
 }
 

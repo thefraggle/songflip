@@ -61,17 +61,38 @@ class RedirectActivity : ComponentActivity() {
     companion object {
         const val EXTRA_FORWARDED_FROM_SONGFLIP = "de.goork.songflip.FORWARDED_FROM_SONGFLIP"
         internal const val EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS = 1_500L
+        internal const val TIDAL_COLD_START_BOUNCE_WINDOW_MS = 2_400L
+        internal const val TIDAL_TRACK_LAUNCH_FINISH_TIMEOUT_MS = 2_600L
 
         internal fun shouldFinishOnRestartAfterExternalLaunch(
             hasLaunchedExternalTarget: Boolean,
             isFinishing: Boolean
         ): Boolean = hasLaunchedExternalTarget && !isFinishing
+
+        internal fun shouldAttemptTidalColdStartRecovery(
+            hasLaunchedExternalTarget: Boolean,
+            isFinishing: Boolean,
+            pendingTidalTrackId: String?,
+            hasAttemptedRecovery: Boolean,
+            elapsedSinceLaunchMs: Long
+        ): Boolean =
+            hasLaunchedExternalTarget &&
+                !isFinishing &&
+                !pendingTidalTrackId.isNullOrBlank() &&
+                !hasAttemptedRecovery &&
+                elapsedSinceLaunchMs in 0L..TIDAL_COLD_START_BOUNCE_WINDOW_MS
     }
 
     private val viewModel by viewModels<RedirectViewModel>()
     private var networkRetryJob: Job? = null
     private var hasLaunchedExternalTarget = false
     private var externalLaunchFinishJob: Job? = null
+    private var pendingTidalColdStartTrackId: String? = null
+    private var tidalLaunchTimestampMs: Long = 0L
+    private var hasAttemptedTidalColdStartRecovery = false
+    @Volatile
+    private var prefetchedTidalAlbumUrl: String? = null
+    private var tidalAlbumPrefetchJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -474,6 +495,13 @@ class RedirectActivity : ComponentActivity() {
                 }
                 if (resolvedIntent != null) {
                     startActivity(resolvedIntent)
+                    if (targetPackage == PackageUtils.OFFICIAL_TIDAL_PACKAGE) {
+                        val tidalTrackId = PackageUtils.extractTidalTrackId(url)
+                            ?: PackageUtils.extractTidalTrackId(nativeUriString)
+                        if (tidalTrackId != null) {
+                            armTidalColdStartRecovery(tidalTrackId)
+                        }
+                    }
                     return
                 }
             } catch (e: Exception) {
@@ -534,6 +562,13 @@ class RedirectActivity : ComponentActivity() {
                 try {
                     val appIntent = PackageUtils.buildExplicitPlayerLaunchIntent(nativeUriString, targetPackage)
                     startActivity(appIntent)
+                    if (targetPackage == PackageUtils.OFFICIAL_TIDAL_PACKAGE) {
+                        val tidalTrackId = PackageUtils.extractTidalTrackId(rawUrl)
+                            ?: PackageUtils.extractTidalTrackId(nativeUriString)
+                        if (tidalTrackId != null) {
+                            armTidalColdStartRecovery(tidalTrackId)
+                        }
+                    }
                     return
                 } catch (e: Exception) {
                     android.util.Log.w(
@@ -581,6 +616,45 @@ class RedirectActivity : ComponentActivity() {
     }
 
     /**
+     * Prefetches the parent album App Link (`https://tidal.com/album/<albumId>`) in parallel while
+     * Tidal's `/track/<id>` trampoline runs. If Tidal is cold-started and bounces back to
+     * `onRestart()`, SongFlip recovers immediately to the album page (#317).
+     */
+    private fun armTidalColdStartRecovery(trackId: String) {
+        pendingTidalColdStartTrackId = trackId
+        tidalLaunchTimestampMs = android.os.SystemClock.elapsedRealtime()
+        hasAttemptedTidalColdStartRecovery = false
+        prefetchedTidalAlbumUrl = null
+        tidalAlbumPrefetchJob?.cancel()
+        tidalAlbumPrefetchJob = lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            prefetchedTidalAlbumUrl = PackageUtils.fetchTidalParentAlbumAppLink(trackId)
+        }
+    }
+
+    private fun launchTidalColdStartRecoveryIntent(albumUrl: String?) {
+        try {
+            if (!albumUrl.isNullOrBlank()) {
+                val albumIntent = PackageUtils.buildExplicitPlayerLaunchIntent(
+                    candidateUri = albumUrl,
+                    targetPackage = PackageUtils.OFFICIAL_TIDAL_PACKAGE
+                )
+                if (packageManager.resolveActivity(albumIntent, 0) != null) {
+                    startActivity(albumIntent)
+                    return
+                }
+            }
+            val launcherIntent = packageManager.getLaunchIntentForPackage(PackageUtils.OFFICIAL_TIDAL_PACKAGE)?.apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            if (launcherIntent != null) {
+                startActivity(launcherIntent)
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("RedirectActivity", "Tidal cold-start recovery launch failed: ${e.message}")
+        }
+    }
+
+    /**
      * Keeps RedirectActivity's isolated task & foreground window token alive briefly even across
      * opaque external trampoline `onStop()` transitions, preventing Android 15/16 BAL from blocking
      * async deep-link resolvers (such as Tidal's `/track/<id>` -> album lookup) while passing touches through.
@@ -589,9 +663,14 @@ class RedirectActivity : ComponentActivity() {
         hasLaunchedExternalTarget = true
         suppressTransitionAnimation()
         window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        val timeoutMs = if (!pendingTidalColdStartTrackId.isNullOrBlank() && !hasAttemptedTidalColdStartRecovery) {
+            TIDAL_TRACK_LAUNCH_FINISH_TIMEOUT_MS
+        } else {
+            EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS
+        }
         externalLaunchFinishJob?.cancel()
         externalLaunchFinishJob = lifecycleScope.launch {
-            kotlinx.coroutines.delay(EXTERNAL_LAUNCH_FINISH_TIMEOUT_MS)
+            kotlinx.coroutines.delay(timeoutMs)
             if (!isFinishing) {
                 finishEphemeralRedirect()
             }
@@ -600,8 +679,41 @@ class RedirectActivity : ComponentActivity() {
 
     override fun onRestart() {
         super.onRestart()
+        val elapsedMs = if (tidalLaunchTimestampMs > 0L) {
+            android.os.SystemClock.elapsedRealtime() - tidalLaunchTimestampMs
+        } else {
+            -1L
+        }
+        if (shouldAttemptTidalColdStartRecovery(
+                hasLaunchedExternalTarget = hasLaunchedExternalTarget,
+                isFinishing = isFinishing,
+                pendingTidalTrackId = pendingTidalColdStartTrackId,
+                hasAttemptedRecovery = hasAttemptedTidalColdStartRecovery,
+                elapsedSinceLaunchMs = elapsedMs
+            )
+        ) {
+            hasAttemptedTidalColdStartRecovery = true
+            externalLaunchFinishJob?.cancel()
+            val readyAlbum = prefetchedTidalAlbumUrl
+            if (!readyAlbum.isNullOrBlank()) {
+                launchTidalColdStartRecoveryIntent(readyAlbum)
+                scheduleFinishAfterExternalLaunch()
+            } else {
+                lifecycleScope.launch {
+                    kotlinx.coroutines.withTimeoutOrNull(900L) {
+                        tidalAlbumPrefetchJob?.join()
+                    }
+                    if (!isFinishing) {
+                        launchTidalColdStartRecoveryIntent(prefetchedTidalAlbumUrl)
+                        scheduleFinishAfterExternalLaunch()
+                    }
+                }
+            }
+            return
+        }
         if (shouldFinishOnRestartAfterExternalLaunch(hasLaunchedExternalTarget, isFinishing)) {
             externalLaunchFinishJob?.cancel()
+            tidalAlbumPrefetchJob?.cancel()
             finishEphemeralRedirect()
         }
     }
@@ -609,6 +721,7 @@ class RedirectActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         externalLaunchFinishJob?.cancel()
+        tidalAlbumPrefetchJob?.cancel()
         networkRetryJob?.cancel()
     }
 }

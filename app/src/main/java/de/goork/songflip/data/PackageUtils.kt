@@ -252,6 +252,7 @@ object PackageUtils {
 
     private const val NOT_INSTALLED_SENTINEL = "__SF_NOT_INSTALLED__"
     private val packageCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val tidalTrackToAlbumCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun invalidateCache() {
         packageCache.clear()
@@ -839,6 +840,108 @@ object PackageUtils {
             return "https://tidal.com/$type/$id"
         }
         return url.trim()
+    }
+
+    /**
+     * Extracts a numeric Tidal track ID from a Tidal track URL or custom `tidal://track/<id>` URI.
+     * Returns null for albums, artists, playlists, search URLs, or non-Tidal links.
+     */
+    fun extractTidalTrackId(url: String): String? {
+        val clean = url.trim().substringBefore("?").substringBefore("#")
+        if (clean.startsWith("tidal://", ignoreCase = true)) {
+            val m = Regex("^tidal://track/(\\d+)(?:/|$)", RegexOption.IGNORE_CASE).find(clean)
+            return m?.groupValues?.get(1)
+        }
+        val webMatch = Regex(
+            "^https?://(?:www\\.|listen\\.)?tidal\\.com(?:/[a-zA-Z]{2}(?:-[a-zA-Z]{2})?)?(?:/browse)?/track/(\\d+)(?:/u)?/?$",
+            RegexOption.IGNORE_CASE
+        ).find(clean)
+        return webMatch?.groupValues?.get(1)
+    }
+
+    /**
+     * Extracts the canonical parent album App Link (`https://tidal.com/album/<albumId>`) from
+     * Tidal track SSR HTML (`<head>` JSON-LD `inAlbum`, or `tidal://album/<id>` meta fallback).
+     */
+    fun extractTidalAlbumUrlFromTrackHtml(html: String): String? {
+        val inAlbumMatch = Regex(
+            "\"inAlbum\"\\s*:\\s*\\{[^}]*?tidal\\.com(?:/[a-zA-Z]{2}(?:-[a-zA-Z]{2})?)?(?:/browse)?/album/(?:[^/\"'?#]+/)?(\\d+)",
+            RegexOption.IGNORE_CASE
+        ).find(html)
+        if (inAlbumMatch != null) {
+            return "https://tidal.com/album/${inAlbumMatch.groupValues[1]}"
+        }
+        val metaFallback = Regex(
+            "<meta[^>]+tidal://album/(\\d+)",
+            RegexOption.IGNORE_CASE
+        ).find(html)
+        if (metaFallback != null) {
+            return "https://tidal.com/album/${metaFallback.groupValues[1]}"
+        }
+        return null
+    }
+
+    /**
+     * Fetches the parent album App Link (`https://tidal.com/album/<albumId>`) from Tidal's
+     * lightweight SSR `<head>` for a given numeric track ID, used to recover from Tidal Android's
+     * cold-start `/track/` trampoline bounce (#317).
+     */
+    fun fetchTidalParentAlbumAppLink(
+        trackId: String,
+        baseUrl: String = "https://tidal.com",
+        timeoutMs: Int = 1_500,
+        useCache: Boolean = true
+    ): String? {
+        if (trackId.isEmpty() || !trackId.all { it.isDigit() }) return null
+        if (useCache) {
+            tidalTrackToAlbumCache[trackId]?.let { return it }
+        }
+        var connection: java.net.HttpURLConnection? = null
+        return try {
+            val endpoint = "${baseUrl.trimEnd('/')}/track/$trackId"
+            connection = (java.net.URL(endpoint).openConnection() as java.net.HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36")
+                setRequestProperty("Accept", "text/html")
+                setRequestProperty("Range", "bytes=0-24575")
+            }
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                runCatching { android.util.Log.d("PackageUtils", "Tidal parent album lookup HTTP $code for $trackId") }
+                return null
+            }
+            val sb = StringBuilder(8192)
+            val buf = CharArray(2048)
+            connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                while (sb.length < 24_576) {
+                    val read = reader.read(buf, 0, minOf(buf.size, 24_576 - sb.length))
+                    if (read == -1) break
+                    sb.append(buf, 0, read)
+                    val current = sb.toString()
+                    if (current.contains("</head>", ignoreCase = true) ||
+                        (current.contains("\"inAlbum\"") && current.indexOf('}', current.indexOf("\"inAlbum\"")) != -1)
+                    ) {
+                        break
+                    }
+                }
+            }
+            val albumUrl = extractTidalAlbumUrlFromTrackHtml(sb.toString())
+            if (albumUrl != null && useCache) {
+                if (tidalTrackToAlbumCache.size >= 64) {
+                    tidalTrackToAlbumCache.clear()
+                }
+                tidalTrackToAlbumCache[trackId] = albumUrl
+            }
+            albumUrl
+        } catch (e: Exception) {
+            runCatching { android.util.Log.d("PackageUtils", "Tidal parent album lookup failed for $trackId: ${e.message}") }
+            null
+        } finally {
+            connection?.disconnect()
+        }
     }
 
     /**
