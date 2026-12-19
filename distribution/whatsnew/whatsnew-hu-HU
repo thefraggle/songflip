@@ -1,2 +1,1 @@
-- Automatikus helyreállítás hidegindításkor az egyedi dalok linkjeinél és a rövid lejátszási lista-linkek megbízható átadása.
-- Továbbfejlesztett helyi metaadat-, előadói oldal- és podcast-tartalékok.
+- Többszolgáltatásos lejátszási listák megosztása és ISRC-egyeztetés: Közvetlen szolgáltatásváltó hozzáadása a megosztott lejátszási listaoldalakhoz, így a címzettek megnyithatják a számokat a kedvenc lejátszójukban, valamint a címkeresés előtt a pontos ISRC-katalógus-egyeztetést.

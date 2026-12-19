@@ -1,2 +1,2 @@
-- Automaattinen palautus yksittäisten kappaleiden linkeille kylmäkäynnistyksessä ja luotettava lyhyiden soittolistalinkkien välitys.
-- Parannetut paikalliset metatieto-, artisti- ja podcast-vararatkaisut.
+- Monipalvelusoittolistan jakaminen ja ISRC-vastaavuus: Lisätty suora palvelun vaihtaja jaetuille soittolistasivuille, jotta vastaanottajat voivat avata kappaleita haluamallaan soittimella sekä tarkan ISRC-luettelon täsmäytyksen ennen nimikehakua.
+- Laajennetut soittolistalähteet ja XML/JSON-kirjaston tuonti: Lisätty muunnostuki häviöttömille ja itsenäisille soittolistalinkeille sekä paikallisten .xml- ja .json-musiikkikirjastojen varmuuskopioiden tuonti.

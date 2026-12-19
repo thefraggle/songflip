@@ -1,2 +1,1 @@
-- Ripristino automatico all'avvio a freddo per i link dei brani singoli e gestione affidabile dei link brevi delle playlist.
-- Fallback locali migliorati per metadati, pagine artista e podcast.
+- Condivisione di playlist multiservizio e corrispondenza ISRC: aggiunto un commutatore di servizi diretto sulle pagine delle playlist condivise in modo che i destinatari possano aprire le tracce nel loro lettore preferito, insieme all'esatta corrispondenza del catalogo ISRC prima della ricerca del titolo.

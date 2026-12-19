@@ -1,2 +1,1 @@
-- Recuperación automática en arranque en frío para enlaces de canciones y gestión fiable de enlaces cortos de listas.
-- Respaldos locales mejorados para metadatos, páginas de artistas y pódcasts.
+- Uso compartido de listas de reproducción multiservicio y coincidencia ISRC: se agregó un conmutador de servicios directo en las páginas de listas de reproducción compartidas para que los destinatarios puedan abrir pistas en su reproductor preferido, junto con la coincidencia exacta del catálogo ISRC antes de la búsqueda de títulos.

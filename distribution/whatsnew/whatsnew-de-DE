@@ -1,2 +1,2 @@
-- Kaltstart-Wiederherstellung für Einzelsong-Links beim kalten Player-Start und saubere Übergabe entpackter Playlist-Kurzlinks.
-- Verbesserte On-Device-Metadaten-, Künstler- und Slug-Fallbacks für Musik- und Podcast-Links.
+- Dienst-Auswahl auf Playlist-Seiten & ISRC-Abgleich: Empfänger geteilter Playlist-Seiten können direkt ihren eigenen Musikdienst auswählen; zudem bevorzugt die Zuordnung exakte ISRC-Kennungen vor der Titelsuche.
+- Weitere Playlist-Quellen & XML/JSON-Dateiimport: Zusätzliche öffentliche Hi-Res- und Set-Playlists werden direkt konvertiert; lokal lassen sich nun auch `.xml`- und `.json`-Mediathek-Exporte importieren.

@@ -1,2 +1,1 @@
-- Recuperação automática no arranque a frio para ligações de faixas e encaminhamento fiável de ligações curtas de listas.
-- Alternativas locais melhoradas para metadados, páginas de artistas e podcasts.
+- Compartilhamento de lista de reprodução multiserviço e correspondência de ISRC: Adicionado um alternador de serviço direto nas páginas de lista de reprodução compartilhadas para que os destinatários possam abrir faixas em seu player preferido, juntamente com a correspondência exata do catálogo ISRC antes da pesquisa do título.

@@ -1,2 +1,1 @@
-- Recuperare automată la pornirea la rece pentru linkurile de piese și transmitere sigură a linkurilor scurte de playlist.
-- Fallback-uri locale îmbunătățite pentru metadate, pagini de artiști și podcasturi.
+- Partajarea listelor de redare cu mai multe servicii și potrivirea ISRC: a fost adăugat un comutator direct de servicii pe paginile listelor de redare partajate, astfel încât destinatarii să poată deschide melodii în playerul lor preferat, alături de potrivirea exactă a catalogului ISRC înainte de căutarea titlului.

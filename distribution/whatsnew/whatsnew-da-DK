@@ -1,2 +1,2 @@
-- Automatisk gendannelse ved koldstart for enkeltsange og sikker håndtering af korte playlistelinks.
-- Forbedrede lokale reserver til metadata, kunstnersider og podcasts.
+- Multi-Service Playlist Share & ISRC Matching: Tilføjet en direkte service switcher på delte playlistesider, så modtagere kan åbne numre i deres foretrukne afspiller sammen med nøjagtig ISRC-katalogmatching før titelsøgning.
+- Udvidede afspilningslistekilder og XML/JSON-biblioteksimport: Tilføjet konverteringsunderstøttelse for yderligere tabsfri og indiesæt-afspilningslistelinks, plus lokal import af ".xml" og ".json" musikbiblioteker.

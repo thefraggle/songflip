@@ -1,2 +1,2 @@
-- Automatická obnova odkazů na jednotlivé skladby při studeném startu přehrávače a spolehlivé předávání krátkých odkazů playlistů.
-- Vylepšené lokální záložní zpracování metadat, stránek interpretů a podcastů.
+- Multi-Service Playlist Share & ISRC Matching: Přidán přímý přepínač služeb na stránkách sdílených playlistů, takže příjemci mohou otevřít skladby ve svém preferovaném přehrávači, spolu s přesnou shodu ISRC katalogu před hledáním titulu.
+- Rozšířené zdroje seznamů skladeb a import knihovny XML/JSON: Přidána podpora převodu pro další bezztrátové a nezávislé odkazy na seznamy skladeb, plus místní importy záloh hudebních knihoven `.xml` a `.json`.

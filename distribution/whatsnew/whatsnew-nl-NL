@@ -1,2 +1,2 @@
-- Automatisch herstel bij koude start voor losse nummers en betrouwbare verwerking van korte afspeellijstlinks.
-- Verbeterde lokale metadata-, artiesten- en podcast-fallbacks.
+- Multi-service afspeellijst delen en ISRC-matching: Een directe serviceswitcher toegevoegd op gedeelde afspeellijstpagina's, zodat ontvangers nummers kunnen openen in hun favoriete speler, naast exacte ISRC-catalogusmatching voordat de titel wordt gezocht.
+- Uitgebreide afspeellijstbronnen en XML/JSON-bibliotheekimport: conversieondersteuning toegevoegd voor extra lossless en indieset afspeellijstlinks, plus lokale `.xml` en `.json` back-upimport van muziekbibliotheken.

@@ -1,2 +1,2 @@
-- Pemulihan otomatis saat cold-start untuk tautan lagu tunggal dan penerusan tautan pendek daftar putar yang lebih andal.
-- Peningkatan fallback metadata lokal, halaman artis, dan podcast.
+- Berbagi Daftar Putar Multi-Layanan & Pencocokan ISRC: Menambahkan pengalih layanan langsung pada halaman daftar putar bersama sehingga penerima dapat membuka lagu di pemutar pilihan mereka, bersama dengan pencocokan katalog ISRC yang tepat sebelum pencarian judul.
+- Sumber Daftar Putar yang Diperluas & Impor Perpustakaan XML/JSON: Menambahkan dukungan konversi untuk tautan daftar putar set indie dan lossless tambahan, ditambah impor cadangan perpustakaan musik `.xml` dan `.json` lokal.

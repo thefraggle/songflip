@@ -1,2 +1,1 @@
-- Récupération automatique au démarrage à froid pour les liens de titres et transmission fiable des liens courts de playlists.
-- Extraction locale renforcée des métadonnées, pages d'artistes et podcasts.
+- Partage de listes de lecture multiservices et correspondance ISRC : ajout d'un sélecteur de service direct sur les pages de listes de lecture partagées afin que les destinataires puissent ouvrir les pistes dans leur lecteur préféré, ainsi qu'une correspondance exacte du catalogue ISRC avant la recherche de titre.

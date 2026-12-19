@@ -1,2 +1,1 @@
-- Automatyczne odzyskiwanie linków do utworów przy zimnym starcie odtwarzacza oraz niezawodne przekazywanie krótkich linków playlist.
-- Ulepszone lokalne rozpoznawanie metadanych, stron artystów i podcastów.
+- Udostępnianie list odtwarzania w wielu usługach i dopasowywanie ISRC: Dodano bezpośredni przełącznik usług na stronach udostępnianych list odtwarzania, dzięki czemu odbiorcy mogą otwierać utwory w preferowanym odtwarzaczu wraz z dokładnym dopasowaniem katalogu ISRC przed wyszukaniem tytułu.

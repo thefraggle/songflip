@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.8] - 2026-12-19
+- **Dienst-Auswahl auf Playlist-Seiten & ISRC-Abgleich**: Empfänger geteilter Playlist-Seiten können direkt ihren eigenen Musikdienst auswählen; zudem bevorzugt die Zuordnung exakte ISRC-Kennungen vor der Titelsuche.
+- **Weitere Playlist-Quellen & XML/JSON-Dateiimport**: Zusätzliche öffentliche Hi-Res- und Set-Playlists werden direkt konvertiert; lokal lassen sich nun auch `.xml`- und `.json`-Mediathek-Exporte importieren.
+
 ## [1.16.7] - 2026-12-18
 - **Kaltstart-Track-Recovery & Playlist-Kurzlink-Routing**: Automatische Wiederherstellung über den Eltern-Album-Link ergänzt, falls ein kalt gestarteter Musik-Player einen Einzelsong-Deeplink verwirft; zudem werden entpackte Playlist-Kurzlinks sauber an die Konvertierung übergeben.
 - **Robustere On-Device-Metadaten & Slug-Fallbacks**: Titel- und Künstler-Extraktion auf OpenGraph-Fallbacks umgestellt, Album-/Track-Slug-Fallbacks im Katalog-Resolver gehärtet und UUID-Segmente bei Podcast-Such-Fallbacks übersprungen.

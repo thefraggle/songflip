@@ -1,2 +1,1 @@
-- Tự động khôi phục liên kết bài hát khi khởi động nguội và chuyển tiếp chính xác liên kết rút gọn danh sách phát.
-- Cải thiện cơ chế dự phòng siêu dữ liệu, trang nghệ sĩ và podcast.
+- Chia sẻ danh sách phát đa dịch vụ & So khớp ISRC: Đã thêm trình chuyển đổi dịch vụ trực tiếp trên các trang danh sách phát được chia sẻ để người nhận có thể mở các bản nhạc trong trình phát ưa thích của họ, cùng với việc khớp danh mục ISRC chính xác trước khi tìm kiếm tiêu đề.

@@ -1,2 +1,1 @@
-- Soğuk başlatmada tek parça bağlantıları için otomatik kurtarma ve kısa çalma listesi bağlantılarının güvenilir aktarımı.
-- Müzik ve podcast bağlantıları için geliştirilmiş yerel meta veri ve yedek çözümleme.
+- Çoklu Hizmet Çalma Listesi Paylaşımı ve ISRC Eşleştirme: Alıcıların, başlık aramadan önce tam ISRC katalog eşleştirmesinin yanı sıra parçaları tercih ettikleri oynatıcıda açabilmeleri için, paylaşılan çalma listesi sayfalarına doğrudan bir hizmet değiştirici eklendi.

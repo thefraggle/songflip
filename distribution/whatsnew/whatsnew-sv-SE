@@ -1,2 +1,2 @@
-- Automatisk återställning vid kallstart för enskilda spår och tillförlitlig hantering av korta spellistlänkar.
-- Förbättrade lokala reserver för metadata, artistsidor och poddar.
+- Multi-Service Playlist Share & ISRC Matching: Lade till en direkt tjänstväxling på delade spellistsidor så att mottagare kan öppna spår i sin föredragna spelare, tillsammans med exakt ISRC-katalogmatchning före titelsökning.
+- Utökade spellistkällor och XML/JSON-biblioteksimport: Tillagt konverteringsstöd för ytterligare förlustfria och indieuppsättningslänkar för spellistor, plus lokal import av ".xml" och ".json" musikbibliotek.

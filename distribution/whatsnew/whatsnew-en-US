@@ -1,2 +1,2 @@
-- Automatic cold-start recovery for single-track deep links and preserved expanded playlist shortlinks.
-- More resilient on-device metadata, artist-page, and URL-slug fallbacks for music and podcast links.
+- Multi-Service Playlist Share & ISRC Matching: Added a direct service switcher on shared playlist pages so recipients can open tracks in their preferred player, alongside exact ISRC catalog matching before title search.
+- Expanded Playlist Sources & XML/JSON Library Import: Added conversion support for additional lossless and indie set playlist links, plus local `.xml` and `.json` music library backup imports.
