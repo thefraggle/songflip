@@ -59,6 +59,10 @@ val firebaseApiKey = (System.getenv("FIREBASE_API_KEY")
     ?: localProps.getProperty("firebase.api.key")
     ?: "").trim()
 
+val tidalClientId = (System.getenv("TIDAL_CLIENT_ID")
+    ?: localProps.getProperty("tidal.client.id")
+    ?: "").trim()
+
 android {
     namespace = "de.goork.songflip"
     compileSdk = 36
@@ -78,6 +82,7 @@ android {
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"$firebaseAppId\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
+        buildConfigField("String", "TIDAL_CLIENT_ID", "\"$tidalClientId\"")
         buildConfigField("boolean", "SHAZAMKIT_AVAILABLE", "${file("libs/shazamkit-android-release.aar").exists()}")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

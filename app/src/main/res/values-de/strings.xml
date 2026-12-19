@@ -509,4 +509,16 @@
     <string name="backup_export_success">Backup exportiert</string>
     <string name="backup_import_success">%1$d Einträge importiert</string>
     <string name="backup_error">Backup-Datei konnte nicht verarbeitet werden</string>
+
+    <string name="playlist_save_to_library_cta">Als Playlist in %1$s speichern</string>
+    <string name="playlist_save_to_library_saving">Speichere Playlist in %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d Songs in deiner %2$s-Mediathek gespeichert.</string>
+    <string name="playlist_open_saved_library">Playlist in %1$s öffnen</string>
+    <string name="playlist_save_error_subscription">Zum Speichern in der Mediathek ist ein aktives %1$s-Abo erforderlich.</string>
+    <string name="playlist_save_error_permission">Bitte erlaube den %1$s-Zugriff in den Einstellungen, um Playlists zu speichern.</string>
+    <string name="playlist_save_error_generic">Playlist konnte nicht in %1$s gespeichert werden. Bitte erneut versuchen.</string>
+    <string name="settings_connected_services_title">Verbundene Musikdienste</string>
+    <string name="settings_connected_services_subtitle">Zugangsdaten sind nur lokal auf diesem Gerät verschlüsselt.</string>
+    <string name="settings_service_disconnect">Trennen</string>
+    <string name="settings_service_disconnected_toast">%1$s getrennt.</string>
 </resources>

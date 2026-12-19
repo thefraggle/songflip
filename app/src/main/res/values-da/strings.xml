@@ -465,4 +465,16 @@
     <string name="backup_export_success">Backup eksporteret</string>
     <string name="backup_import_success">%1$d poster importeret</string>
     <string name="backup_error">Kunne ikke behandle backupfilen</string>
+
+    <string name="playlist_save_to_library_cta">Gem som playliste i %1$s</string>
+    <string name="playlist_save_to_library_saving">Gemmer playliste i %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d sange gemt i dit %2$s-bibliotek.</string>
+    <string name="playlist_open_saved_library">Åbn playliste i %1$s</string>
+    <string name="playlist_save_error_subscription">Et aktivt %1$s-abonnement er påkrævet for at gemme playlister.</string>
+    <string name="playlist_save_error_permission">Giv %1$s-adgang i Indstillinger for at gemme playlister.</string>
+    <string name="playlist_save_error_generic">Kunne ikke gemme playliste i %1$s. Prøv igen.</string>
+    <string name="settings_connected_services_title">Forbundne musiktjenester</string>
+    <string name="settings_connected_services_subtitle">Tokens krypteres kun lokalt på denne enhed.</string>
+    <string name="settings_service_disconnect">Frakobl</string>
+    <string name="settings_service_disconnected_toast">%1$s frakoblet.</string>
 </resources>

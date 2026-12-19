@@ -246,6 +246,24 @@
             android:launchMode="singleInstance"
             android:theme="@style/Theme.SongFlip.Transparent" />
 
+        <!-- OAuth / MusicKit Deep-Link Callback Activity (#310) -->
+        <activity
+            android:name=".ui.OAuthCallbackActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.SongFlip.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="songflip"
+                    android:host="oauth"
+                    android:pathPrefix="/callback" />
+            </intent-filter>
+        </activity>
+
         <!-- Transparent Multi-Platform Link Interceptor Activity -->
         <activity
             android:name=".ui.RedirectActivity"

@@ -465,4 +465,16 @@
     <string name="backup_export_success">Sikkerhetskopi eksportert</string>
     <string name="backup_import_success">%1$d oppføringer importert</string>
     <string name="backup_error">Kunne ikke behandle filen</string>
+
+    <string name="playlist_save_to_library_cta">Lagre som spilleliste i %1$s</string>
+    <string name="playlist_save_to_library_saving">Lagrer spilleliste i %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d sanger lagret i ditt %2$s-bibliotek.</string>
+    <string name="playlist_open_saved_library">Åpne spilleliste i %1$s</string>
+    <string name="playlist_save_error_subscription">Et aktivt %1$s-abonnement kreves for å lagre spillelister.</string>
+    <string name="playlist_save_error_permission">Gi %1$s-tilgang i Innstillinger for å lagre spillelister.</string>
+    <string name="playlist_save_error_generic">Kunne ikke lagre spilleliste i %1$s. Prøv igjen.</string>
+    <string name="settings_connected_services_title">Tilkoblede musikktjenester</string>
+    <string name="settings_connected_services_subtitle">Tokens krypteres kun lokalt på denne enheten.</string>
+    <string name="settings_service_disconnect">Koble fra</string>
+    <string name="settings_service_disconnected_toast">%1$s frakoblet.</string>
 </resources>

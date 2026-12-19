@@ -465,4 +465,16 @@
     <string name="backup_export_success">Säkerhetskopia exporterad</string>
     <string name="backup_import_success">%1$d poster importerade</string>
     <string name="backup_error">Kunde inte bearbeta filen</string>
+
+    <string name="playlist_save_to_library_cta">Spara som spellista i %1$s</string>
+    <string name="playlist_save_to_library_saving">Sparar spellista i %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d låtar sparade i ditt %2$s-bibliotek.</string>
+    <string name="playlist_open_saved_library">Öppna spellista i %1$s</string>
+    <string name="playlist_save_error_subscription">En aktiv %1$s-prenumeration krävs för att spara spellistor.</string>
+    <string name="playlist_save_error_permission">Ge %1$s åtkomst i Inställningar för att spara spellistor.</string>
+    <string name="playlist_save_error_generic">Kunde inte spara spellista i %1$s. Försök igen.</string>
+    <string name="settings_connected_services_title">Anslutna musiktjänster</string>
+    <string name="settings_connected_services_subtitle">Token krypteras endast lokalt på den här enheten.</string>
+    <string name="settings_service_disconnect">Koppla från</string>
+    <string name="settings_service_disconnected_toast">%1$s frånkopplad.</string>
 </resources>

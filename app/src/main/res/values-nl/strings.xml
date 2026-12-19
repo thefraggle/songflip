@@ -465,4 +465,16 @@
     <string name="backup_export_success">Back-up geëxporteerd</string>
     <string name="backup_import_success">%1$d items geïmporteerd</string>
     <string name="backup_error">Kan back-upbestand niet verwerken</string>
+
+    <string name="playlist_save_to_library_cta">Opslaan als playlist in %1$s</string>
+    <string name="playlist_save_to_library_saving">Playlist opslaan in %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d nummers opgeslagen in je %2$s-bibliotheek.</string>
+    <string name="playlist_open_saved_library">Playlist openen in %1$s</string>
+    <string name="playlist_save_error_subscription">Een actief %1$s-abonnement is vereist om playlists op te slaan.</string>
+    <string name="playlist_save_error_permission">Geef %1$s toegang in Instellingen om playlists op te slaan.</string>
+    <string name="playlist_save_error_generic">Kon playlist niet opslaan in %1$s. Probeer opnieuw.</string>
+    <string name="settings_connected_services_title">Gekoppelde muziekdiensten</string>
+    <string name="settings_connected_services_subtitle">Tokens worden alleen lokaal versleuteld op dit apparaat.</string>
+    <string name="settings_service_disconnect">Ontkoppelen</string>
+    <string name="settings_service_disconnected_toast">%1$s ontkoppeld.</string>
 </resources>

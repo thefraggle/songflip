@@ -181,6 +181,7 @@ jobs:
           APTABASE_HOST: ${{ secrets.APTABASE_HOST }}
           SONGFLIP_BACKEND_CACHE_URL: ${{ secrets.SONGFLIP_BACKEND_CACHE_URL }}
           SONGFLIP_BACKEND_WEB_URL: ${{ secrets.SONGFLIP_BACKEND_WEB_URL }}
+          TIDAL_CLIENT_ID: ${{ secrets.TIDAL_CLIENT_ID }}
           FREE_FIRST_NO_IAP: ${{ inputs.free_first_no_iap && 'true' || 'false' }}
         run: |
           if [ "$HAVE_SIGNING" = "true" ] && [ -z "$REVENUECAT_PUBLIC_KEY" ]; then
@@ -203,6 +204,7 @@ jobs:
           APTABASE_HOST = ${ESCAPED_HOST}
           SONGFLIP_BACKEND_CACHE_URL = ${ESCAPED_CACHE:-}
           SONGFLIP_BACKEND_WEB_URL = ${ESCAPED_WEB:-}
+          TIDAL_CLIENT_ID = ${TIDAL_CLIENT_ID:-}
           IOS_PURCHASES_ENABLED = ${PURCHASES_FLAG}
           EOF
           elif [ "$PURCHASES_FLAG" = "NO" ]; then

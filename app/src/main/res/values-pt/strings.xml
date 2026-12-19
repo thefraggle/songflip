@@ -465,4 +465,16 @@
     <string name="backup_export_success">Backup exportado</string>
     <string name="backup_import_success">%1$d itens importados</string>
     <string name="backup_error">Não foi possível processar o arquivo</string>
+
+    <string name="playlist_save_to_library_cta">Guardar como playlist no %1$s</string>
+    <string name="playlist_save_to_library_saving">A guardar playlist no %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d músicas guardadas na tua biblioteca %2$s.</string>
+    <string name="playlist_open_saved_library">Abrir playlist no %1$s</string>
+    <string name="playlist_save_error_subscription">É necessária uma subscrição ativa do %1$s para guardar playlists.</string>
+    <string name="playlist_save_error_permission">Permite o acesso ao %1$s nas Definições para guardar playlists.</string>
+    <string name="playlist_save_error_generic">Não foi possível guardar no %1$s. Tenta novamente.</string>
+    <string name="settings_connected_services_title">Serviços de música ligados</string>
+    <string name="settings_connected_services_subtitle">Os tokens são encriptados apenas localmente neste dispositivo.</string>
+    <string name="settings_service_disconnect">Desligar</string>
+    <string name="settings_service_disconnected_toast">%1$s desligado.</string>
 </resources>

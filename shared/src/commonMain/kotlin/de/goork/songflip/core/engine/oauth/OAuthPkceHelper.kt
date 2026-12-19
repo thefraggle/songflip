@@ -39,7 +39,7 @@ object OAuthPkceHelper {
         redirectUri: String,
         codeChallenge: String,
         state: String,
-        scope: String = "playlists.write"
+        scope: String = "playlists.read playlists.write"
     ): String {
         return "https://login.tidal.com/authorize" +
             "?response_type=code" +
@@ -50,6 +50,20 @@ object OAuthPkceHelper {
             "&code_challenge_method=S256" +
             "&state=${state.encodeURLParameter()}"
     }
+
+    // Swift-friendly overload without default parameter (#KotlinNativeInterop)
+    fun buildTidalAuthorizeUrl(
+        clientId: String,
+        redirectUri: String,
+        codeChallenge: String,
+        state: String
+    ): String = buildTidalAuthorizeUrl(
+        clientId = clientId,
+        redirectUri = redirectUri,
+        codeChallenge = codeChallenge,
+        state = state,
+        scope = "playlists.read playlists.write"
+    )
 
     fun buildYouTubeAuthorizeUrl(
         clientId: String,

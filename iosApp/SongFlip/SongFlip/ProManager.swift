@@ -86,19 +86,51 @@ final class ProManager: NSObject, ObservableObject {
     @Published var isLoadingOfferings: Bool = false
     @Published var isLoading: Bool = false
     @Published var lastErrorMessage: String? = nil
+    @Published var connectedMusicProviders: Set<String> = []
 
     private var defaults: UserDefaults {
         UserDefaults(suiteName: ProStateStorage.appGroupId) ?? UserDefaults.standard
     }
 
-    private lazy var entitlementStore: ProEntitlementStore = {
-        let port = IosSecureKeyValuePort(
+    private lazy var securePort: IosSecureKeyValuePort = {
+        IosSecureKeyValuePort(
             defaults: defaults,
             readKeychain: { [weak self] account in self?.readKeychainString(account: account) },
             writeKeychain: { [weak self] account, value in self?.writeKeychainString(account: account, value: value) }
         )
+    }()
+
+    lazy var musicAuthStore: ConnectedMusicAuthStore = {
+        ConnectedMusicAuthStore(
+            storage: securePort,
+            clockMs: { KotlinLong(value: Int64(Date().timeIntervalSince1970 * 1000)) }
+        )
+    }()
+
+    func refreshConnectedMusicProviders() {
+        var connected: Set<String> = []
+        if musicAuthStore.isConnected(providerKey: "appleMusic") {
+            connected.insert("appleMusic")
+        }
+        if musicAuthStore.isConnected(providerKey: "tidal") {
+            connected.insert("tidal")
+        }
+        connectedMusicProviders = connected
+    }
+
+    func saveConnectedMusicToken(providerKey: String, token: OAuthProviderToken) {
+        musicAuthStore.saveToken(providerKey: providerKey, token: token)
+        refreshConnectedMusicProviders()
+    }
+
+    func disconnectMusicProvider(_ providerKey: String) {
+        musicAuthStore.disconnect(providerKey: providerKey)
+        refreshConnectedMusicProviders()
+    }
+
+    private lazy var entitlementStore: ProEntitlementStore = {
         return ProEntitlementStore(
-            storage: port,
+            storage: securePort,
             couponService: CouponService.companion.shared,
             installIdsProvider: { [weak self] in
                 guard let self else { return [] }
@@ -140,6 +172,7 @@ final class ProManager: NSObject, ObservableObject {
             proType: state.proType.isEmpty ? nil : state.proType,
             expMs: state.expirationDateMs?.int64Value ?? 0
         )
+        refreshConnectedMusicProviders()
     }
 
     /// Syncs Pro auth token to shared Keychain Access Group so Share Extension and Siri Shortcuts
@@ -485,6 +518,8 @@ private final class IosSecureKeyValuePort: SecureKeyValuePort {
             return nil
         case ProEntitlementStore.companion.KEY_LAST_SEEN_SERVER_TIME:
             return readKeychain("last_seen_server_time_v2")
+        case let k where k.hasPrefix("oauth_token_"):
+            return readKeychain(k)
         default:
             return defaults.string(forKey: key)
         }
@@ -497,6 +532,9 @@ private final class IosSecureKeyValuePort: SecureKeyValuePort {
             defaults.removeObject(forKey: key)
         case ProEntitlementStore.companion.KEY_LAST_SEEN_SERVER_TIME:
             writeKeychain("last_seen_server_time_v2", value)
+        case let k where k.hasPrefix("oauth_token_"):
+            writeKeychain(k, value)
+            defaults.removeObject(forKey: k)
         default:
             defaults.set(value, forKey: key)
         }
@@ -509,6 +547,9 @@ private final class IosSecureKeyValuePort: SecureKeyValuePort {
             defaults.removeObject(forKey: key)
         case ProEntitlementStore.companion.KEY_LAST_SEEN_SERVER_TIME:
             writeKeychain("last_seen_server_time_v2", nil)
+        case let k where k.hasPrefix("oauth_token_"):
+            writeKeychain(k, nil)
+            defaults.removeObject(forKey: k)
         default:
             defaults.removeObject(forKey: key)
         }

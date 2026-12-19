@@ -1,6 +1,7 @@
 package de.goork.songflip.core.engine.oauth
 
 import de.goork.songflip.core.engine.SecureKeyValuePort
+import de.goork.songflip.core.model.PlaylistTrackItem
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -42,7 +43,7 @@ class PlaylistLibraryWriterTest {
         )
         assertTrue(tidalUrl.startsWith("https://login.tidal.com/authorize?"))
         assertTrue(tidalUrl.contains("code_challenge_method=S256"))
-        assertTrue(tidalUrl.contains("scope=playlists.write"))
+        assertTrue(tidalUrl.contains("scope=playlists.read+playlists.write") || tidalUrl.contains("scope=playlists.read%20playlists.write"))
     }
 
     @Test
@@ -175,5 +176,102 @@ class PlaylistLibraryWriterTest {
         assertEquals("https://tidal.com/playlist/tidal-pl-999", res.openUrl)
         assertEquals(25, res.addedTracks)
         assertEquals(listOf(20, 5), itemBatches)
+    }
+
+    @Test
+    fun testRefreshTidalAccessTokenPreservesAndRotatesRefreshToken() = runTest {
+        val mockEngine = MockEngine { request ->
+            val bodyStr = (request.body as? OutgoingContent.ByteArrayContent)?.bytes()?.decodeToString().orEmpty()
+            assertEquals(HttpMethod.Post, request.method)
+            assertEquals("/v1/oauth2/token", request.url.encodedPath)
+            assertTrue(bodyStr.contains("grant_type=refresh_token"))
+            assertTrue(bodyStr.contains("client_id=tidal_cid"))
+
+            if (bodyStr.contains("refresh_token=ref_keep")) {
+                respond(
+                    content = """{"access_token":"acc_new_1","expires_in":3600,"scope":"playlists.read playlists.write"}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                )
+            } else if (bodyStr.contains("refresh_token=ref_rotate")) {
+                respond(
+                    content = """{"access_token":"acc_new_2","refresh_token":"ref_new_2","expires_in":7200}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                )
+            } else {
+                respond(content = """{"error":"invalid_grant"}""", status = HttpStatusCode.BadRequest)
+            }
+        }
+
+        val writer = PlaylistLibraryWriter(HttpClient(mockEngine))
+        val kept = writer.refreshTidalAccessToken("tidal_cid", "ref_keep")
+        assertNotNull(kept)
+        assertEquals("acc_new_1", kept.accessToken)
+        assertEquals("ref_keep", kept.refreshToken)
+
+        val rotated = writer.refreshTidalAccessToken("tidal_cid", "ref_rotate")
+        assertNotNull(rotated)
+        assertEquals("acc_new_2", rotated.accessToken)
+        assertEquals("ref_new_2", rotated.refreshToken)
+
+        val failed = writer.refreshTidalAccessToken("tidal_cid", "ref_expired")
+        assertNull(failed)
+    }
+
+    @Test
+    fun testExtractMatchedTrackIdsFromIdAndUrlFallbacks() {
+        val writer = PlaylistLibraryWriter(HttpClient(MockEngine { respond("", HttpStatusCode.OK) }))
+        val appleTracks = listOf(
+            PlaylistTrackItem(title = "T1", artist = "A1", matched = true, targetId = "111", targetUrl = "https://music.apple.com/de/song/foo/111"),
+            PlaylistTrackItem(title = "T2", artist = "A2", matched = true, targetId = null, targetUrl = "https://music.apple.com/de/album/bar/999?i=222"),
+            PlaylistTrackItem(title = "T3", artist = "A3", matched = true, targetId = "", targetUrl = "https://music.apple.com/us/song/baz/333"),
+            PlaylistTrackItem(title = "T4", artist = "A4", matched = true, targetId = "111", targetUrl = null), // duplicate
+            PlaylistTrackItem(title = "T5", artist = "A5", matched = false, targetId = "444", targetUrl = "https://music.apple.com/us/song/qux/444")
+        )
+        assertEquals(listOf("111", "222", "333"), writer.extractMatchedTrackIds("appleMusic", appleTracks))
+
+        val tidalTracks = listOf(
+            PlaylistTrackItem(title = "T1", artist = "A1", matched = true, targetId = null, targetUrl = "https://tidal.com/browse/track/555666"),
+            PlaylistTrackItem(title = "T2", artist = "A2", matched = true, targetId = "", targetUrl = "https://listen.tidal.com/track/777888"),
+            PlaylistTrackItem(title = "T3", artist = "A3", matched = true, targetId = "999000", targetUrl = null)
+        )
+        assertEquals(listOf("555666", "777888", "999000"), writer.extractMatchedTrackIds("tidal", tidalTracks))
+
+        val manyTracks = (1..250).map {
+            PlaylistTrackItem(title = "T$it", artist = "A", matched = true, targetId = "$it")
+        }
+        assertEquals(200, writer.extractMatchedTrackIds("appleMusic", manyTracks).size)
+    }
+
+    @Test
+    fun testFetchAppleMusicDeveloperToken() = runTest {
+        var capturedAuth: String? = null
+        var capturedAppCheck: String? = null
+        var capturedClient: String? = null
+
+        val mockEngine = MockEngine { request ->
+            capturedAuth = request.headers[HttpHeaders.Authorization]
+            capturedAppCheck = request.headers["X-Firebase-AppCheck"]
+            capturedClient = request.headers["x-web-client"]
+            respond(
+                content = """{"token":"jwt_dev_123","expiresAt":1800000000000}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            )
+        }
+
+        val writer = PlaylistLibraryWriter(HttpClient(mockEngine))
+        val res = writer.fetchAppleMusicDeveloperToken(
+            endpointUrl = "https://cache.songflip.link/getAppleMusicDeveloperToken",
+            proAuthToken = "pro_tok_abc",
+            appCheckToken = "app_chk_xyz"
+        )
+        assertNotNull(res)
+        assertEquals("jwt_dev_123", res.token)
+        assertEquals(1800000000000L, res.expiresAtMs)
+        assertEquals("Bearer pro_tok_abc", capturedAuth)
+        assertEquals("app_chk_xyz", capturedAppCheck)
+        assertEquals("songflip-app", capturedClient)
     }
 }

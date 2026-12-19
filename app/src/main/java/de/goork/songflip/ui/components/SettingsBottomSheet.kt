@@ -288,6 +288,65 @@ fun SettingsBottomSheet(
                 )
             }
 
+            // 1d. Connected Music Services (OAuth / MusicKit, local-only #310)
+            val connectedProviders by ProManager.connectedMusicProviders.collectAsState()
+            if (connectedProviders.isNotEmpty()) {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.settings_connected_services_title),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_connected_services_subtitle),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        connectedProviders.sorted().forEach { providerKey ->
+                            val label = PackageUtils.getPlatformDisplayName(providerKey)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        ProManager.disconnectMusicProvider(providerKey)
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.settings_service_disconnected_toast, label),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(stringResource(R.string.settings_service_disconnect))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // 2. Language Card (Clean without distracting chevron)
             val normalizedLang = when (currentLanguageCode) {
                 "id" -> "in"

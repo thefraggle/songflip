@@ -458,4 +458,16 @@
     <string name="backup_export_success">백업을 내보냈습니다</string>
     <string name="backup_import_success">%1$d개 항목을 가져왔습니다</string>
     <string name="backup_error">백업 파일을 처리할 수 없습니다</string>
+
+    <string name="playlist_save_to_library_cta">%1$s에 재생목록으로 저장</string>
+    <string name="playlist_save_to_library_saving">%1$s에 저장 중…</string>
+    <string name="playlist_save_to_library_success">%1$d곡을 %2$s 보관함에 저장했습니다.</string>
+    <string name="playlist_open_saved_library">%1$s에서 재생목록 열기</string>
+    <string name="playlist_save_error_subscription">재생목록을 저장하려면 활성 %1$s 구독이 필요합니다.</string>
+    <string name="playlist_save_error_permission">재생목록을 저장하려면 설정에서 %1$s 접근을 허용해 주세요.</string>
+    <string name="playlist_save_error_generic">%1$s에 재생목록을 저장하지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="settings_connected_services_title">연결된 음악 서비스</string>
+    <string name="settings_connected_services_subtitle">토큰은 이 기기 내부에만 암호화되어 저장됩니다.</string>
+    <string name="settings_service_disconnect">연결 해제</string>
+    <string name="settings_service_disconnected_toast">%1$s 연결이 해제되었습니다.</string>
 </resources>

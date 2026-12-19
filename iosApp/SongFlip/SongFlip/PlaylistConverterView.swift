@@ -124,6 +124,10 @@ struct PlaylistConverterView: View {
     @State private var retryCooldownSeconds = 0
     @State private var retryTimer: Timer? = nil
     @State private var conversionTask: Task<Void, Never>? = nil
+    @State private var isSavingToLibrary = false
+    @State private var savedLibraryOpenUrl: String? = nil
+    @State private var savedLibraryTrackCount = 0
+    @State private var saveLibraryError: String? = nil
 
     var lang: String { settings.selectedLanguage }
 
@@ -668,6 +672,106 @@ struct PlaylistConverterView: View {
 
             // Action Buttons
             VStack(spacing: 10) {
+                let matchedLibraryIds = MusicLibrarySaveHelper.shared.extractMatchedTrackIds(
+                    targetPlatformKey: targetPlatformKey,
+                    tracks: result.tracks
+                )
+                let supportsDirectLibrarySave = !matchedLibraryIds.isEmpty && (
+                    targetPlatformKey == "appleMusic" ||
+                    (targetPlatformKey == "tidal" && MusicLibrarySaveHelper.shared.isTidalConfigured)
+                )
+
+                if supportsDirectLibrarySave {
+                    if let savedUrl = savedLibraryOpenUrl, !savedUrl.isEmpty {
+                        Button(action: {
+                            if let url = URL(string: savedUrl) {
+                                UIApplication.shared.open(url)
+                            }
+                            dismissAction()
+                            dismiss()
+                        }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "arrow.up.forward.app.fill")
+                                    .font(.headline)
+                                Text(String(format: LocalizationManager.string(for: "playlist_open_saved_library", lang: lang), targetPlatformName))
+                                    .font(.headline)
+                            }
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(SongFlipTheme.emerald)
+                            .cornerRadius(14)
+                        }
+
+                        Text(String(format: LocalizationManager.string(for: "playlist_save_to_library_success", lang: lang), savedLibraryTrackCount, targetPlatformName))
+                            .font(.caption)
+                            .foregroundColor(SongFlipTheme.emerald)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        Button(action: {
+                            if !proManager.isPro && ProManager.purchasesEnabled {
+                                AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "playlist_library_save"])
+                                onOpenPaywall()
+                            } else if !isSavingToLibrary {
+                                isSavingToLibrary = true
+                                saveLibraryError = nil
+                                let playlistTitle = result.title?.isEmpty == false ? result.title! : LocalizationManager.string(for: "playlist_converter_title", lang: lang)
+                                Task {
+                                    let outcome = await MusicLibrarySaveHelper.shared.savePlaylist(
+                                        targetPlatformKey: targetPlatformKey,
+                                        title: playlistTitle,
+                                        tracks: result.tracks
+                                    )
+                                    await MainActor.run {
+                                        isSavingToLibrary = false
+                                        switch outcome {
+                                        case .success(let openUrl, let count):
+                                            savedLibraryOpenUrl = openUrl
+                                            savedLibraryTrackCount = count
+                                        case .cancelled:
+                                            break
+                                        case .permissionDenied:
+                                            saveLibraryError = String(format: LocalizationManager.string(for: "playlist_save_error_permission", lang: lang), targetPlatformName)
+                                        case .subscriptionRequired:
+                                            saveLibraryError = String(format: LocalizationManager.string(for: "playlist_save_error_subscription", lang: lang), targetPlatformName)
+                                        case .failed:
+                                            saveLibraryError = String(format: LocalizationManager.string(for: "playlist_save_error_generic", lang: lang), targetPlatformName)
+                                        }
+                                    }
+                                }
+                            }
+                        }) {
+                            HStack(spacing: 8) {
+                                if isSavingToLibrary {
+                                    ProgressView()
+                                        .tint(.white)
+                                    Text(String(format: LocalizationManager.string(for: "playlist_save_to_library_saving", lang: lang), targetPlatformName))
+                                        .font(.headline)
+                                } else {
+                                    Image(systemName: "text.badge.plus")
+                                        .font(.headline)
+                                    let baseCta = String(format: LocalizationManager.string(for: "playlist_save_to_library_cta", lang: lang), targetPlatformName)
+                                    Text((proManager.isPro || !ProManager.purchasesEnabled) ? baseCta : "\(baseCta) 💎")
+                                        .font(.headline)
+                                }
+                            }
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(SongFlipTheme.emerald)
+                            .cornerRadius(14)
+                        }
+                        .disabled(isSavingToLibrary)
+
+                        if let errMsg = saveLibraryError, !errMsg.isEmpty {
+                            Text(errMsg)
+                                .font(.caption)
+                                .foregroundColor(.red)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                }
+
                 let supportsBatchQueue = PlaylistExporter.shared.supportsBatchQueue(targetPlatform: targetPlatformKey)
                 let ctaText: String = {
                     if !supportsBatchQueue {
@@ -689,7 +793,7 @@ struct PlaylistConverterView: View {
                     : result.zeroOAuthUrl
                 let activeZeroUrl = (rawZeroUrl?.isEmpty == false) ? rawZeroUrl : firstMatchedTrackUrl
 
-                if !supportsBatchQueue {
+                if !supportsBatchQueue && !(supportsDirectLibrarySave && proManager.isPro) {
                     // Info notice for platforms that don't support direct batch playlist creation via URL
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "info.circle.fill")

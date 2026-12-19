@@ -479,4 +479,16 @@
     <string name="backup_export_success">Копію збережено</string>
     <string name="backup_import_success">Імпортовано записів: %1$d</string>
     <string name="backup_error">Не вдалося обробити файл</string>
+
+    <string name="playlist_save_to_library_cta">Зберегти як плейлист у %1$s</string>
+    <string name="playlist_save_to_library_saving">Збереження у %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d треків збережено у вашій медіатеці %2$s.</string>
+    <string name="playlist_open_saved_library">Відкрити плейлист у %1$s</string>
+    <string name="playlist_save_error_subscription">Для збереження плейлистів потрібна активна підписка %1$s.</string>
+    <string name="playlist_save_error_permission">Надайте доступ до %1$s у Налаштуваннях.</string>
+    <string name="playlist_save_error_generic">Не вдалося зберегти плейлист у %1$s. Спробуйте ще раз.</string>
+    <string name="settings_connected_services_title">Підключені музичні сервіси</string>
+    <string name="settings_connected_services_subtitle">Токени шифруються лише локально на цьому пристрої.</string>
+    <string name="settings_service_disconnect">Відключити</string>
+    <string name="settings_service_disconnected_toast">%1$s відключено.</string>
 </resources>

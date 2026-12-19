@@ -465,4 +465,16 @@
     <string name="backup_export_success">Sauvegarde exportée</string>
     <string name="backup_import_success">%1$d entrées importées</string>
     <string name="backup_error">Impossible de traiter le fichier</string>
+
+    <string name="playlist_save_to_library_cta">Enregistrer la playlist dans %1$s</string>
+    <string name="playlist_save_to_library_saving">Enregistrement dans %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d titres enregistrés dans votre bibliothèque %2$s.</string>
+    <string name="playlist_open_saved_library">Ouvrir la playlist dans %1$s</string>
+    <string name="playlist_save_error_subscription">Un abonnement %1$s actif est requis pour enregistrer des playlists.</string>
+    <string name="playlist_save_error_permission">Veuillez autoriser l\'accès à %1$s dans les réglages.</string>
+    <string name="playlist_save_error_generic">Impossible d\'enregistrer dans %1$s. Veuillez réessayer.</string>
+    <string name="settings_connected_services_title">Services musicaux connectés</string>
+    <string name="settings_connected_services_subtitle">Les jetons sont chiffrés uniquement localement sur cet appareil.</string>
+    <string name="settings_service_disconnect">Déconnecter</string>
+    <string name="settings_service_disconnected_toast">%1$s déconnecté.</string>
 </resources>

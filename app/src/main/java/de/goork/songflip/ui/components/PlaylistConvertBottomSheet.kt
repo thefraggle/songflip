@@ -40,15 +40,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.goork.songflip.BuildConfig
 import de.goork.songflip.R
 import de.goork.songflip.core.engine.PlaylistConverterEngine
+import de.goork.songflip.core.engine.oauth.LibraryWriteError
+import de.goork.songflip.core.engine.oauth.PlaylistLibraryWriter
 import de.goork.songflip.core.model.MusicPlatform
 import de.goork.songflip.core.model.PlaylistConversionResult
 import de.goork.songflip.core.model.PlaylistConversionState
 import de.goork.songflip.core.model.isPermanentFailure
+import de.goork.songflip.data.LibrarySaveUiOutcome
+import de.goork.songflip.data.OAuthFlowCoordinator
 import de.goork.songflip.data.PackageUtils
 import de.goork.songflip.core.model.PlaylistTrackItem
 import de.goork.songflip.data.ProManager
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -842,11 +848,143 @@ fun PlaylistConvertBottomSheet(
 
                     Spacer(modifier = Modifier.height(20.dp))
 
+                    val matchedLibraryIds = remember(res.tracks, targetPlatform.key) {
+                        PlaylistLibraryWriter.shared.extractMatchedTrackIds(targetPlatform.key, res.tracks)
+                    }
+                    val supportsDirectLibrarySave = remember(matchedLibraryIds, targetPlatform.key) {
+                        matchedLibraryIds.isNotEmpty() && (
+                            (targetPlatform.key == "appleMusic" && BuildConfig.BACKEND_CACHE_URL.isNotBlank()) ||
+                                (targetPlatform.key == "tidal" && BuildConfig.TIDAL_CLIENT_ID.isNotBlank())
+                            )
+                    }
+
+                    var isSavingToLibrary by remember(res.playlistId, targetPlatform.key) { mutableStateOf(false) }
+                    var savedLibraryOpenUrl by remember(res.playlistId, targetPlatform.key) { mutableStateOf<String?>(null) }
+                    var savedLibraryTrackCount by remember(res.playlistId, targetPlatform.key) { mutableIntStateOf(0) }
+                    var saveLibraryError by remember(res.playlistId, targetPlatform.key) { mutableStateOf<String?>(null) }
+
+                    if (supportsDirectLibrarySave) {
+                        val savedUrl = savedLibraryOpenUrl
+                        if (!savedUrl.isNullOrBlank()) {
+                            Button(
+                                onClick = { openTrackOrQueueUrl(savedUrl, dismissSheet = true) },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.playlist_open_saved_library, targetPlatform.displayName),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.playlist_save_to_library_success,
+                                    savedLibraryTrackCount,
+                                    targetPlatform.displayName
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            val appLang = remember { Locale.getDefault().language }
+                            Button(
+                                onClick = {
+                                    if (!isPro) {
+                                        de.goork.songflip.core.analytics.AptabaseClient.shared.trackEvent(
+                                            eventName = "paywall_viewed",
+                                            props = mapOf("source" to "playlist_library_save")
+                                        )
+                                        onOpenPaywall()
+                                    } else if (!isSavingToLibrary) {
+                                        isSavingToLibrary = true
+                                        saveLibraryError = null
+                                        coroutineScope.launch {
+                                            when (val outcome = OAuthFlowCoordinator.savePlaylistToConnectedLibrary(
+                                                context = context,
+                                                targetPlatformKey = targetPlatform.key,
+                                                title = title,
+                                                tracks = res.tracks,
+                                                appLangCode = appLang
+                                            )) {
+                                                is LibrarySaveUiOutcome.Saved -> {
+                                                    savedLibraryOpenUrl = outcome.openUrl
+                                                    savedLibraryTrackCount = outcome.addedTracks
+                                                }
+                                                LibrarySaveUiOutcome.Cancelled -> Unit
+                                                is LibrarySaveUiOutcome.Failed -> {
+                                                    saveLibraryError = when (outcome.error) {
+                                                        LibraryWriteError.SUBSCRIPTION_REQUIRED ->
+                                                            context.getString(R.string.playlist_save_error_subscription, targetPlatform.displayName)
+                                                        else ->
+                                                            context.getString(R.string.playlist_save_error_generic, targetPlatform.displayName)
+                                                    }
+                                                }
+                                            }
+                                            isSavingToLibrary = false
+                                        }
+                                    }
+                                },
+                                enabled = !isSavingToLibrary,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                            ) {
+                                if (isSavingToLibrary) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.playlist_save_to_library_saving, targetPlatform.displayName),
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.PlaylistAdd,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    val baseLabel = stringResource(R.string.playlist_save_to_library_cta, targetPlatform.displayName)
+                                    Text(
+                                        text = if (isPro) baseLabel else "$baseLabel 💎",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                }
+                            }
+                            if (!saveLibraryError.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = saveLibraryError.orEmpty(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
                     val isBatchQueueSupported = remember(targetPlatform.key) {
                         de.goork.songflip.core.engine.PlaylistExporter.supportsBatchQueue(targetPlatform.key)
                     }
 
-                    if (!isBatchQueueSupported) {
+                    if (!isBatchQueueSupported && !(supportsDirectLibrarySave && isPro)) {
                         Card(
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(

@@ -173,6 +173,8 @@ object ProManager {
     private var storageCipher: StorageCipher = AndroidKeyStoreStorageCipher
     private val _proState = MutableStateFlow(ProState())
     val proState: StateFlow<ProState> = _proState.asStateFlow()
+    private val _connectedMusicProviders = MutableStateFlow<Set<String>>(emptySet())
+    val connectedMusicProviders: StateFlow<Set<String>> = _connectedMusicProviders.asStateFlow()
 
     fun setAutomatedTestEnvironment(isBot: Boolean) {
         isAutomatedTestEnv = isBot
@@ -354,13 +356,15 @@ object ProManager {
         expirationDateMs = expirationDate
     )
 
-    private val secureStoragePort = object : SecureKeyValuePort {
+    internal val secureStoragePort = object : SecureKeyValuePort {
         override fun getString(key: String): String? {
             val sp = prefs ?: return null
-            return when (key) {
-                KEY_COUPON_TOKEN, KEY_LAST_SEEN_SERVER_TIME -> decryptFromStorage(sp.getString(key, null))
-                KEY_RC_IS_PRO -> sp.getBoolean(key, false).toString()
-                KEY_RC_EXPIRATION, KEY_COUPON_EXPIRATION -> if (sp.contains(key)) sp.getLong(key, 0L).toString() else null
+            return when {
+                key == KEY_COUPON_TOKEN || key == KEY_LAST_SEEN_SERVER_TIME || key.startsWith("oauth_token_") ->
+                    decryptFromStorage(sp.getString(key, null))
+                key == KEY_RC_IS_PRO -> sp.getBoolean(key, false).toString()
+                key == KEY_RC_EXPIRATION || key == KEY_COUPON_EXPIRATION ->
+                    if (sp.contains(key)) sp.getLong(key, 0L).toString() else null
                 else -> sp.getString(key, null)
             }
         }
@@ -368,8 +372,8 @@ object ProManager {
         override fun putString(key: String, value: String) {
             val sp = prefs ?: return
             val editor = sp.edit()
-            when (key) {
-                KEY_COUPON_TOKEN, KEY_LAST_SEEN_SERVER_TIME -> {
+            when {
+                key == KEY_COUPON_TOKEN || key == KEY_LAST_SEEN_SERVER_TIME || key.startsWith("oauth_token_") -> {
                     val encrypted = encryptForStorage(value)
                     if (encrypted != null) {
                         editor.putString(key, encrypted)
@@ -377,8 +381,8 @@ object ProManager {
                         editor.remove(key)
                     }
                 }
-                KEY_RC_IS_PRO -> editor.putBoolean(key, value == "true")
-                KEY_RC_EXPIRATION, KEY_COUPON_EXPIRATION -> editor.putLong(key, value.toLongOrNull() ?: 0L)
+                key == KEY_RC_IS_PRO -> editor.putBoolean(key, value == "true")
+                key == KEY_RC_EXPIRATION || key == KEY_COUPON_EXPIRATION -> editor.putLong(key, value.toLongOrNull() ?: 0L)
                 else -> editor.putString(key, value)
             }
             editor.apply()
@@ -387,6 +391,31 @@ object ProManager {
         override fun remove(key: String) {
             prefs?.edit()?.remove(key)?.apply()
         }
+    }
+
+    val musicAuthStore: de.goork.songflip.core.engine.oauth.ConnectedMusicAuthStore by lazy {
+        de.goork.songflip.core.engine.oauth.ConnectedMusicAuthStore(secureStoragePort)
+    }
+
+    fun refreshConnectedMusicProviders() {
+        val connected = buildSet {
+            if (musicAuthStore.isConnected("appleMusic")) add("appleMusic")
+            if (musicAuthStore.isConnected("tidal")) add("tidal")
+        }
+        _connectedMusicProviders.value = connected
+    }
+
+    fun saveConnectedMusicToken(
+        providerKey: String,
+        token: de.goork.songflip.core.engine.oauth.OAuthProviderToken
+    ) {
+        musicAuthStore.saveToken(providerKey, token)
+        refreshConnectedMusicProviders()
+    }
+
+    fun disconnectMusicProvider(providerKey: String) {
+        musicAuthStore.disconnect(providerKey)
+        refreshConnectedMusicProviders()
     }
 
     private val entitlementStore = ProEntitlementStore(
@@ -405,6 +434,7 @@ object ProManager {
     fun hydrateLocalProState(): ProState {
         val state = entitlementStore.hydrateFromCache().toProState()
         _proState.value = state
+        refreshConnectedMusicProviders()
         return state
     }
 
@@ -789,6 +819,7 @@ object ProManager {
         isLastCustomerInfoSandbox = false
         prefs?.edit()?.clear()?.apply()
         _proState.value = ProState(isPro = false, proType = "")
+        _connectedMusicProviders.value = emptySet()
         tokenMigrationAttempted.set(false)
     }
 }

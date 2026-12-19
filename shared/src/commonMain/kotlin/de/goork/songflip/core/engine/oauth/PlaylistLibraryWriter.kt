@@ -2,7 +2,9 @@ package de.goork.songflip.core.engine.oauth
 
 import de.goork.songflip.core.engine.createPlatformHttpClient
 import de.goork.songflip.core.engine.getCurrentTimeMillis
+import de.goork.songflip.core.model.PlaylistTrackItem
 import io.ktor.client.HttpClient
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -21,7 +23,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+
+data class DeveloperTokenResponse(
+    val token: String,
+    val expiresAtMs: Long
+)
 
 enum class LibraryWriteError {
     AUTH_EXPIRED,
@@ -174,6 +182,105 @@ class PlaylistLibraryWriter(
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             null
+        }
+    }
+
+    /**
+     * Refreshes an expired TIDAL OAuth 2.0 access token using the stored refresh token.
+     * Preserves the existing refresh token if TIDAL does not rotate it.
+     */
+    suspend fun refreshTidalAccessToken(
+        clientId: String,
+        refreshToken: String
+    ): OAuthProviderToken? {
+        if (clientId.isBlank() || refreshToken.isBlank()) return null
+        val formBody = listOf(
+            "grant_type=refresh_token",
+            "client_id=${clientId.encodeURLParameter()}",
+            "refresh_token=${refreshToken.encodeURLParameter()}"
+        ).joinToString("&")
+
+        return try {
+            val response = client.post("https://auth.tidal.com/v1/oauth2/token") {
+                contentType(ContentType.Application.FormUrlEncoded)
+                setBody(formBody)
+            }
+            if (!response.status.isSuccess()) return null
+            val obj = json.parseToJsonElement(response.bodyAsText()).jsonObject
+            val accessToken = obj["access_token"]?.jsonPrimitive?.contentOrNull ?: return null
+            val rotatedRefresh = obj["refresh_token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+                ?: refreshToken
+            val expiresIn = obj["expires_in"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 3600L
+            val scope = obj["scope"]?.jsonPrimitive?.contentOrNull
+            OAuthProviderToken(
+                accessToken = accessToken,
+                refreshToken = rotatedRefresh,
+                expiresAtMs = getCurrentTimeMillis() + expiresIn * 1000L,
+                scope = scope
+            )
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            null
+        }
+    }
+
+    /**
+     * Fetches a short-lived Apple Music Developer Token (JWT) from the PRO-gated SongFlip backend.
+     */
+    suspend fun fetchAppleMusicDeveloperToken(
+        endpointUrl: String,
+        proAuthToken: String,
+        appCheckToken: String? = null
+    ): DeveloperTokenResponse? {
+        if (endpointUrl.isBlank() || proAuthToken.isBlank()) return null
+        return try {
+            val response = client.get(endpointUrl) {
+                header(HttpHeaders.Authorization, "Bearer $proAuthToken")
+                header("x-web-client", "songflip-app")
+                if (!appCheckToken.isNullOrBlank()) {
+                    header("X-Firebase-AppCheck", appCheckToken)
+                }
+            }
+            if (!response.status.isSuccess()) return null
+            val obj = json.parseToJsonElement(response.bodyAsText()).jsonObject
+            val token = obj["token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
+            val expiresAt = obj["expiresAt"]?.jsonPrimitive?.longOrNull ?: (getCurrentTimeMillis() + 3_600_000L)
+            DeveloperTokenResponse(token = token, expiresAtMs = expiresAt)
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            null
+        }
+    }
+
+    /**
+     * Extracts up to 200 unique target track IDs from matched playlist items, falling back to URL parsing.
+     */
+    fun extractMatchedTrackIds(targetPlatformKey: String, tracks: List<PlaylistTrackItem>): List<String> {
+        val result = ArrayList<String>(tracks.size.coerceAtMost(200))
+        val seen = HashSet<String>()
+        for (track in tracks) {
+            if (!track.matched) continue
+            val id = track.targetId?.trim()?.takeIf { it.isNotEmpty() }
+                ?: extractTrackIdFromTargetUrl(targetPlatformKey, track.targetUrl)
+            if (!id.isNullOrBlank() && seen.add(id)) {
+                result.add(id)
+                if (result.size >= 200) break
+            }
+        }
+        return result
+    }
+
+    fun extractTrackIdFromTargetUrl(targetPlatformKey: String, targetUrl: String?): String? {
+        val url = targetUrl?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return when (targetPlatformKey) {
+            "appleMusic" -> {
+                Regex("[?&]i=(\\d+)").find(url)?.groupValues?.getOrNull(1)
+                    ?: Regex("/song/(?:[^/]+/)?(\\d+)").find(url)?.groupValues?.getOrNull(1)
+            }
+            "tidal" -> {
+                Regex("/track/(\\d+)").find(url)?.groupValues?.getOrNull(1)
+            }
+            else -> null
         }
     }
 

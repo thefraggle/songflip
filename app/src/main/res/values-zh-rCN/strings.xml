@@ -458,4 +458,16 @@
     <string name="backup_export_success">备份已导出</string>
     <string name="backup_import_success">已导入 %1$d 条记录</string>
     <string name="backup_error">无法处理备份文件</string>
+
+    <string name="playlist_save_to_library_cta">保存为 %1$s 歌单</string>
+    <string name="playlist_save_to_library_saving">正在保存到 %1$s…</string>
+    <string name="playlist_save_to_library_success">已将 %1$d 首歌曲保存到你的 %2$s 资料库。</string>
+    <string name="playlist_open_saved_library">在 %1$s 中打开歌单</string>
+    <string name="playlist_save_error_subscription">保存歌单需要有效的 %1$s 订阅。</string>
+    <string name="playlist_save_error_permission">请在设置中允许访问 %1$s 以保存歌单。</string>
+    <string name="playlist_save_error_generic">无法将歌单保存到 %1$s，请重试。</string>
+    <string name="settings_connected_services_title">已连接的音乐服务</string>
+    <string name="settings_connected_services_subtitle">令牌仅在此设备本地加密存储。</string>
+    <string name="settings_service_disconnect">断开连接</string>
+    <string name="settings_service_disconnected_toast">已断开 %1$s。</string>
 </resources>

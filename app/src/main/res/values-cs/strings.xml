@@ -479,4 +479,16 @@
     <string name="backup_export_success">Záloha exportována</string>
     <string name="backup_import_success">Importováno %1$d položek</string>
     <string name="backup_error">Soubor zálohy nelze zpracovat</string>
+
+    <string name="playlist_save_to_library_cta">Save as Playlist in %1$s</string>
+    <string name="playlist_save_to_library_saving">Saving playlist to %1$s…</string>
+    <string name="playlist_save_to_library_success">Saved %1$d songs to your %2$s library.</string>
+    <string name="playlist_open_saved_library">Open Playlist in %1$s</string>
+    <string name="playlist_save_error_subscription">An active %1$s subscription is required to save playlists to your library.</string>
+    <string name="playlist_save_error_permission">Please grant %1$s access in Settings to save playlists.</string>
+    <string name="playlist_save_error_generic">Could not save playlist to %1$s. Please try again.</string>
+    <string name="settings_connected_services_title">Connected Music Services</string>
+    <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
+    <string name="settings_service_disconnect">Disconnect</string>
+    <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
 </resources>

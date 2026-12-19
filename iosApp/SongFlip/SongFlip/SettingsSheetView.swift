@@ -224,6 +224,25 @@ struct SettingsSheetView: View {
                     }
                 }
 
+                if !proManager.connectedMusicProviders.isEmpty {
+                    Section(
+                        header: Text(LocalizationManager.string(for: "settings_connected_services_title", lang: lang)).font(.caption).fontWeight(.semibold),
+                        footer: Text(LocalizationManager.string(for: "settings_connected_services_subtitle", lang: lang))
+                    ) {
+                        ForEach(Array(proManager.connectedMusicProviders).sorted(), id: \.self) { providerKey in
+                            let displayName = PlatformChoice(rawValue: providerKey)?.displayName ?? providerKey
+                            HStack {
+                                Label(displayName, systemImage: "link.circle.fill")
+                                    .foregroundColor(.primary)
+                                Spacer()
+                                Button(LocalizationManager.string(for: "settings_service_disconnect", lang: lang), role: .destructive) {
+                                    proManager.disconnectMusicProvider(providerKey)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Section(header: Text(lang == "de" ? "PORTABLES BACKUP (.SONGFLIP)" : "PORTABLE BACKUP (.SONGFLIP)").font(.caption).fontWeight(.semibold)) {
                     Button(action: {
                         Task {

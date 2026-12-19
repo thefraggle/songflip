@@ -458,4 +458,16 @@
     <string name="backup_export_success">已匯出備份</string>
     <string name="backup_import_success">已匯入 %1$d 筆紀錄</string>
     <string name="backup_error">無法處理備份檔案</string>
+
+    <string name="playlist_save_to_library_cta">儲存為 %1$s 播放清單</string>
+    <string name="playlist_save_to_library_saving">正在儲存至 %1$s…</string>
+    <string name="playlist_save_to_library_success">已將 %1$d 首歌曲儲存至你的 %2$s 資料庫。</string>
+    <string name="playlist_open_saved_library">在 %1$s 中開啟播放清單</string>
+    <string name="playlist_save_error_subscription">儲存播放清單需要有效的 %1$s 訂閱。</string>
+    <string name="playlist_save_error_permission">請在設定中允許存取 %1$s 以儲存播放清單。</string>
+    <string name="playlist_save_error_generic">無法將播放清單儲存至 %1$s，請重試。</string>
+    <string name="settings_connected_services_title">已連結的音樂服務</string>
+    <string name="settings_connected_services_subtitle">權杖僅在此裝置本機加密儲存。</string>
+    <string name="settings_service_disconnect">中斷連結</string>
+    <string name="settings_service_disconnected_toast">已中斷 %1$s 連結。</string>
 </resources>

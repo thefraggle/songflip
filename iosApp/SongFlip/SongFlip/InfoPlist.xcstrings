@@ -191,6 +191,197 @@
           }
         }
       }
+    },
+    "NSAppleMusicUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip bruger kun adgang til Apple Music, når du vælger at gemme en playliste i dit bibliotek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip nutzt den Apple-Music-Zugriff nur, wenn du eine konvertierte Playlist direkt in deiner Apple-Music-Mediathek speichern möchtest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip usa el acceso a Apple Music solo cuando eliges guardar una playlist directamente en tu biblioteca."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip utilise l'accès à Apple Music uniquement lorsque vous choisissez d'enregistrer une playlist dans votre bibliothèque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip utilizza l'accesso ad Apple Music solo quando scegli di salvare una playlist nella tua libreria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlipは、変換したプレイリストをApple Musicライブラリに直接保存する場合にのみApple Musicへのアクセスを使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip은 변환된 재생목록을 Apple Music 보관함에 직접 저장하기로 선택한 경우에만 Apple Music 접근 권한을 사용합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip bruker kun tilgang til Apple Music når du velger å lagre en spilleliste i biblioteket ditt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip gebruikt Apple Music-toegang alleen wanneer je ervoor kiest een playlist in je bibliotheek op te slaan."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip bruker kun tilgang til Apple Music når du velger å lagre en spilleliste i biblioteket ditt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip korzysta z dostępu do Apple Music tylko wtedy, gdy zdecydujesz się zapisać playlistę w swojej bibliotece."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SongFlip usa o acesso ao Apple Music apenas quando escolhes guardar uma playlist na tua biblioteca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip использует доступ к Apple Music только тогда, когда вы решаете сохранить плейлист в свою медиатеку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip använder endast åtkomst till Apple Music när du väljer att spara en spellista i ditt bibliotek."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip, Apple Music erişimini yalnızca bir çalma listesini kitaplığınıza kaydetmeyi seçtiğinizde kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip використовує доступ до Apple Music лише тоді, коли ви вирішуєте зберегти плейлист у свою медіатеку."
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip 仅在您选择将转换后的歌单直接保存到 Apple Music 资料库时使用 Apple Music 访问权限。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SongFlip 僅在您選擇將轉換後的播放清單直接儲存至 Apple Music 資料庫時使用 Apple Music 存取權限。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

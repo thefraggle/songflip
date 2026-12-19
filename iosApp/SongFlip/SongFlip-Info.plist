@@ -14,6 +14,10 @@
 	<string>$(SONGFLIP_BACKEND_WEB_URL)</string>
 	<key>IOS_PURCHASES_ENABLED</key>
 	<string>$(IOS_PURCHASES_ENABLED)</string>
+	<key>TIDAL_CLIENT_ID</key>
+	<string>$(TIDAL_CLIENT_ID)</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>SongFlip uses Apple Music access only when you choose to save a converted playlist directly to your Apple Music library.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

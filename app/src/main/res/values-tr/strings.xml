@@ -465,4 +465,16 @@
     <string name="backup_export_success">Yedek dışa aktarıldı</string>
     <string name="backup_import_success">%1$d öğe içe aktarıldı</string>
     <string name="backup_error">Yedek dosyası işlenemedi</string>
+
+    <string name="playlist_save_to_library_cta">%1$s içinde Çalma Listesi olarak kaydet</string>
+    <string name="playlist_save_to_library_saving">%1$s içine kaydediliyor…</string>
+    <string name="playlist_save_to_library_success">%1$d şarkı %2$s kitaplığınıza kaydedildi.</string>
+    <string name="playlist_open_saved_library">Çalma listesini %1$s içinde aç</string>
+    <string name="playlist_save_error_subscription">Çalma listesi kaydetmek için aktif bir %1$s aboneliği gerekir.</string>
+    <string name="playlist_save_error_permission">Çalma listesi kaydetmek için Ayarlar\'dan %1$s erişimi verin.</string>
+    <string name="playlist_save_error_generic">Çalma listesi %1$s içine kaydedilemedi. Tekrar deneyin.</string>
+    <string name="settings_connected_services_title">Bağlı Müzik Hizmetleri</string>
+    <string name="settings_connected_services_subtitle">Belirteçler yalnızca bu cihazda yerel olarak şifrelenir.</string>
+    <string name="settings_service_disconnect">Bağlantıyı kes</string>
+    <string name="settings_service_disconnected_toast">%1$s bağlantısı kesildi.</string>
 </resources>

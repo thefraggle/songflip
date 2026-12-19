@@ -479,4 +479,16 @@
     <string name="backup_export_success">Kopia wyeksportowana</string>
     <string name="backup_import_success">Zaimportowano %1$d wpisów</string>
     <string name="backup_error">Nie udało się przetworzyć pliku</string>
+
+    <string name="playlist_save_to_library_cta">Zapisz jako playlistę w %1$s</string>
+    <string name="playlist_save_to_library_saving">Zapisywanie playlisty w %1$s…</string>
+    <string name="playlist_save_to_library_success">Zapisano %1$d utworów w bibliotece %2$s.</string>
+    <string name="playlist_open_saved_library">Otwórz playlistę w %1$s</string>
+    <string name="playlist_save_error_subscription">Do zapisywania playlist wymagana jest aktywna subskrypcja %1$s.</string>
+    <string name="playlist_save_error_permission">Zezwól na dostęp do %1$s w Ustawieniach.</string>
+    <string name="playlist_save_error_generic">Nie udało się zapisać playlisty w %1$s. Spróbuj ponownie.</string>
+    <string name="settings_connected_services_title">Połączone serwisy muzyczne</string>
+    <string name="settings_connected_services_subtitle">Tokeny są szyfrowane wyłącznie lokalnie na tym urządzeniu.</string>
+    <string name="settings_service_disconnect">Odłącz</string>
+    <string name="settings_service_disconnected_toast">Odłączono %1$s.</string>
 </resources>

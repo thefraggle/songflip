@@ -1,0 +1,337 @@
+package de.goork.songflip.data
+
+import android.content.Context
+import de.goork.songflip.BuildConfig
+import de.goork.songflip.core.engine.oauth.LibraryWriteError
+import de.goork.songflip.core.engine.oauth.LibraryWriteResult
+import de.goork.songflip.core.engine.oauth.OAuthPkceHelper
+import de.goork.songflip.core.engine.oauth.OAuthProviderToken
+import de.goork.songflip.core.engine.oauth.PlaylistLibraryWriter
+import de.goork.songflip.core.model.PlaylistTrackItem
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicReference
+
+sealed class LibrarySaveUiOutcome {
+    data class Saved(val openUrl: String, val addedTracks: Int) : LibrarySaveUiOutcome()
+    data object Cancelled : LibrarySaveUiOutcome()
+    data class Failed(val error: LibraryWriteError) : LibrarySaveUiOutcome()
+}
+
+/**
+ * Coordinates local-only OAuth 2.0 PKCE (TIDAL) and Apple MusicKit JS v3 Custom-Tab flows (#310).
+ * Tokens remain encrypted on-device inside ProManager.musicAuthStore.
+ */
+object OAuthFlowCoordinator {
+    const val REDIRECT_URI = "songflip://oauth/callback"
+    private const val CALLBACK_TIMEOUT_MS = 180_000L
+
+    private data class PendingAuth(
+        val expectedState: String,
+        val deferred: CompletableDeferred<Map<String, String>>
+    )
+
+    private val pendingAuthRef = AtomicReference<PendingAuth?>(null)
+
+    @Volatile
+    private var cachedAppleMusicDevToken: Pair<String, Long>? = null
+
+    internal fun beginPendingAuth(expectedState: String): CompletableDeferred<Map<String, String>> {
+        val deferred = CompletableDeferred<Map<String, String>>()
+        val prev = pendingAuthRef.getAndSet(PendingAuth(expectedState, deferred))
+        prev?.deferred?.cancel()
+        return deferred
+    }
+
+    internal fun clearPendingAuth(expectedState: String) {
+        val current = pendingAuthRef.get()
+        if (current != null && current.expectedState == expectedState) {
+            pendingAuthRef.compareAndSet(current, null)
+        }
+    }
+
+    /**
+     * Parses both `?query` and `#fragment` parameters from `songflip://oauth/callback` without android.net.Uri.
+     */
+    internal fun parseOAuthCallbackUri(rawUri: String?): Map<String, String> {
+        val raw = rawUri?.trim()?.takeIf { it.isNotEmpty() } ?: return emptyMap()
+        if (!raw.startsWith(REDIRECT_URI)) return emptyMap()
+
+        val result = LinkedHashMap<String, String>()
+        val afterPrefix = raw.removePrefix(REDIRECT_URI)
+        val hashIdx = afterPrefix.indexOf('#')
+        val queryPart = (if (hashIdx >= 0) afterPrefix.substring(0, hashIdx) else afterPrefix)
+            .removePrefix("?")
+        val fragmentPart = if (hashIdx >= 0) afterPrefix.substring(hashIdx + 1) else ""
+
+        fun parseSegment(segment: String) {
+            if (segment.isBlank()) return
+            for (pair in segment.split('&')) {
+                if (pair.isBlank()) continue
+                val eqIdx = pair.indexOf('=')
+                val rawKey = if (eqIdx >= 0) pair.substring(0, eqIdx) else pair
+                val rawVal = if (eqIdx >= 0) pair.substring(eqIdx + 1) else ""
+                val key = URLDecoder.decode(rawKey, "UTF-8").trim()
+                val value = URLDecoder.decode(rawVal, "UTF-8")
+                if (key.isNotEmpty()) {
+                    result[key] = value
+                }
+            }
+        }
+
+        parseSegment(queryPart)
+        parseSegment(fragmentPart)
+        return result
+    }
+
+    /**
+     * Delivers an incoming callback URI to the awaiting flow only if the CSRF `state` matches.
+     */
+    fun onCallbackReceived(rawUri: String?): Boolean {
+        val params = parseOAuthCallbackUri(rawUri)
+        val current = pendingAuthRef.get() ?: return false
+        val receivedState = params["state"]?.trim().orEmpty()
+        if (receivedState.isEmpty() || receivedState != current.expectedState) {
+            return false
+        }
+        pendingAuthRef.compareAndSet(current, null)
+        current.deferred.complete(params)
+        return true
+    }
+
+    suspend fun savePlaylistToConnectedLibrary(
+        context: Context,
+        targetPlatformKey: String,
+        title: String,
+        tracks: List<PlaylistTrackItem>,
+        appLangCode: String
+    ): LibrarySaveUiOutcome {
+        val trackIds = PlaylistLibraryWriter.shared.extractMatchedTrackIds(targetPlatformKey, tracks)
+        if (trackIds.isEmpty()) {
+            return LibrarySaveUiOutcome.Failed(LibraryWriteError.INVALID_INPUT)
+        }
+
+        return when (targetPlatformKey) {
+            "tidal" -> saveTidalPlaylist(context, title, trackIds)
+            "appleMusic" -> saveAppleMusicPlaylist(context, title, trackIds, appLangCode)
+            else -> LibrarySaveUiOutcome.Failed(LibraryWriteError.INVALID_INPUT)
+        }
+    }
+
+    private suspend fun saveTidalPlaylist(
+        context: Context,
+        title: String,
+        trackIds: List<String>
+    ): LibrarySaveUiOutcome {
+        val clientId = BuildConfig.TIDAL_CLIENT_ID.trim()
+        if (clientId.isEmpty()) {
+            return LibrarySaveUiOutcome.Failed(LibraryWriteError.API_ERROR)
+        }
+
+        val store = ProManager.musicAuthStore
+        var token = store.getToken("tidal")
+        if (token != null && !store.isAccessTokenFresh("tidal")) {
+            val refreshed = withContext(Dispatchers.IO) {
+                token?.refreshToken?.let {
+                    PlaylistLibraryWriter.shared.refreshTidalAccessToken(clientId, it)
+                }
+            }
+            if (refreshed != null) {
+                ProManager.saveConnectedMusicToken("tidal", refreshed)
+                token = refreshed
+            } else {
+                ProManager.disconnectMusicProvider("tidal")
+                token = null
+            }
+        }
+
+        if (token == null) {
+            token = runTidalPkceAuthorize(context, clientId)
+                ?: return LibrarySaveUiOutcome.Cancelled
+        }
+
+        var result = withContext(Dispatchers.IO) {
+            PlaylistLibraryWriter.shared.createTidalPlaylist(
+                title = title,
+                description = "Converted with SongFlip",
+                trackIds = trackIds,
+                accessToken = token.accessToken
+            )
+        }
+
+        if (result is LibraryWriteResult.Failure && result.error == LibraryWriteError.AUTH_EXPIRED) {
+            ProManager.disconnectMusicProvider("tidal")
+            val reauthToken = runTidalPkceAuthorize(context, clientId)
+                ?: return LibrarySaveUiOutcome.Cancelled
+            result = withContext(Dispatchers.IO) {
+                PlaylistLibraryWriter.shared.createTidalPlaylist(
+                    title = title,
+                    description = "Converted with SongFlip",
+                    trackIds = trackIds,
+                    accessToken = reauthToken.accessToken
+                )
+            }
+        }
+
+        return when (result) {
+            is LibraryWriteResult.Success -> LibrarySaveUiOutcome.Saved(result.openUrl, result.addedTracks)
+            is LibraryWriteResult.Failure -> LibrarySaveUiOutcome.Failed(result.error)
+        }
+    }
+
+    private suspend fun runTidalPkceAuthorize(context: Context, clientId: String): OAuthProviderToken? {
+        val codeVerifier = OAuthPkceHelper.generateCodeVerifier()
+        val codeChallenge = OAuthPkceHelper.computeS256CodeChallenge(codeVerifier)
+        val state = OAuthPkceHelper.generateStateNonce()
+        val authorizeUrl = OAuthPkceHelper.buildTidalAuthorizeUrl(
+            clientId = clientId,
+            redirectUri = REDIRECT_URI,
+            codeChallenge = codeChallenge,
+            state = state
+        )
+
+        val deferred = beginPendingAuth(state)
+        try {
+            withContext(Dispatchers.Main) {
+                PackageUtils.openWebFallback(context, authorizeUrl)
+            }
+            val callback = withTimeoutOrNull(CALLBACK_TIMEOUT_MS) { deferred.await() } ?: return null
+            if (!callback["error"].isNullOrBlank()) return null
+            val code = callback["code"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+
+            val exchanged = withContext(Dispatchers.IO) {
+                PlaylistLibraryWriter.shared.exchangeTidalCodeForToken(
+                    clientId = clientId,
+                    code = code,
+                    redirectUri = REDIRECT_URI,
+                    codeVerifier = codeVerifier
+                )
+            } ?: return null
+
+            ProManager.saveConnectedMusicToken("tidal", exchanged)
+            return exchanged
+        } catch (e: CancellationException) {
+            throw e
+        } finally {
+            clearPendingAuth(state)
+        }
+    }
+
+    private suspend fun saveAppleMusicPlaylist(
+        context: Context,
+        title: String,
+        trackIds: List<String>,
+        appLangCode: String
+    ): LibrarySaveUiOutcome {
+        val devToken = fetchOrReuseAppleMusicDeveloperToken(context)
+            ?: return LibrarySaveUiOutcome.Failed(LibraryWriteError.API_ERROR)
+
+        val store = ProManager.musicAuthStore
+        var userToken = store.getToken("appleMusic")?.accessToken?.takeIf { it.isNotBlank() }
+        if (userToken == null) {
+            userToken = runAppleMusicWebBridgeAuthorize(context, devToken, appLangCode)
+                ?: return LibrarySaveUiOutcome.Cancelled
+        }
+
+        var result = withContext(Dispatchers.IO) {
+            PlaylistLibraryWriter.shared.createAppleMusicPlaylist(
+                title = title,
+                description = "Converted with SongFlip",
+                trackIds = trackIds,
+                developerToken = devToken,
+                musicUserToken = userToken
+            )
+        }
+
+        if (result is LibraryWriteResult.Failure && result.error == LibraryWriteError.AUTH_EXPIRED) {
+            ProManager.disconnectMusicProvider("appleMusic")
+            val reauthUserToken = runAppleMusicWebBridgeAuthorize(context, devToken, appLangCode)
+                ?: return LibrarySaveUiOutcome.Cancelled
+            result = withContext(Dispatchers.IO) {
+                PlaylistLibraryWriter.shared.createAppleMusicPlaylist(
+                    title = title,
+                    description = "Converted with SongFlip",
+                    trackIds = trackIds,
+                    developerToken = devToken,
+                    musicUserToken = reauthUserToken
+                )
+            }
+        }
+
+        return when (result) {
+            is LibraryWriteResult.Success -> LibrarySaveUiOutcome.Saved(result.openUrl, result.addedTracks)
+            is LibraryWriteResult.Failure -> LibrarySaveUiOutcome.Failed(result.error)
+        }
+    }
+
+    private suspend fun fetchOrReuseAppleMusicDeveloperToken(context: Context): String? {
+        val now = System.currentTimeMillis()
+        val cached = cachedAppleMusicDevToken
+        if (cached != null && cached.second - 60_000L > now) {
+            return cached.first
+        }
+
+        val cacheBase = BuildConfig.BACKEND_CACHE_URL.trim().trimEnd('/')
+        if (cacheBase.isEmpty()) return null
+        val proToken = ProManager.getAuthToken()
+        if (proToken.isBlank()) return null
+
+        val fetched = withContext(Dispatchers.IO) {
+            val appCheck = AppCheckHelper.getAppCheckTokenOrNull(context)
+            PlaylistLibraryWriter.shared.fetchAppleMusicDeveloperToken(
+                endpointUrl = "$cacheBase/getAppleMusicDeveloperToken",
+                proAuthToken = proToken,
+                appCheckToken = appCheck
+            )
+        } ?: return null
+
+        cachedAppleMusicDevToken = fetched.token to fetched.expiresAtMs
+        return fetched.token
+    }
+
+    private suspend fun runAppleMusicWebBridgeAuthorize(
+        context: Context,
+        developerToken: String,
+        appLangCode: String
+    ): String? {
+        val cacheBase = BuildConfig.BACKEND_CACHE_URL.trim().trimEnd('/')
+        if (cacheBase.isEmpty()) return null
+
+        val state = OAuthPkceHelper.generateStateNonce()
+        val lang = if (appLangCode.lowercase().startsWith("de")) "de" else "en"
+        val bridgeUrl = "$cacheBase/auth/apple-music.html?lang=$lang" +
+            "#dev_token=${URLEncoder.encode(developerToken, "UTF-8")}" +
+            "&state=${URLEncoder.encode(state, "UTF-8")}"
+
+        val deferred = beginPendingAuth(state)
+        try {
+            withContext(Dispatchers.Main) {
+                PackageUtils.openWebFallback(context, bridgeUrl)
+            }
+            val callback = withTimeoutOrNull(CALLBACK_TIMEOUT_MS) { deferred.await() } ?: return null
+            if (!callback["error"].isNullOrBlank()) return null
+            val musicUserToken = callback["music_user_token"]?.trim()?.takeIf { it.isNotEmpty() }
+                ?: return null
+
+            ProManager.saveConnectedMusicToken(
+                "appleMusic",
+                OAuthProviderToken(
+                    accessToken = musicUserToken,
+                    refreshToken = null,
+                    expiresAtMs = null,
+                    scope = "musickit"
+                )
+            )
+            return musicUserToken
+        } catch (e: CancellationException) {
+            throw e
+        } finally {
+            clearPendingAuth(state)
+        }
+    }
+}

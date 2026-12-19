@@ -458,4 +458,16 @@
     <string name="backup_export_success">バックアップを書き出しました</string>
     <string name="backup_import_success">%1$d 件を読み込みました</string>
     <string name="backup_error">バックアップファイルを処理できませんでした</string>
+
+    <string name="playlist_save_to_library_cta">%1$sにプレイリストとして保存</string>
+    <string name="playlist_save_to_library_saving">%1$sに保存中…</string>
+    <string name="playlist_save_to_library_success">%1$d曲を%2$sライブラリに保存しました。</string>
+    <string name="playlist_open_saved_library">%1$sでプレイリストを開く</string>
+    <string name="playlist_save_error_subscription">プレイリストを保存するには有効な%1$sのサブスクリプションが必要です。</string>
+    <string name="playlist_save_error_permission">プレイリストを保存するには設定で%1$sへのアクセスを許可してください。</string>
+    <string name="playlist_save_error_generic">%1$sにプレイリストを保存できませんでした。もう一度お試しください。</string>
+    <string name="settings_connected_services_title">連携済みの音楽サービス</string>
+    <string name="settings_connected_services_subtitle">トークンはこのデバイス内にのみ暗号化して保存されます。</string>
+    <string name="settings_service_disconnect">連携解除</string>
+    <string name="settings_service_disconnected_toast">%1$sの連携を解除しました。</string>
 </resources>

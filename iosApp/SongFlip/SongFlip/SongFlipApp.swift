@@ -207,6 +207,9 @@ struct SongFlipApp: App {
                     case "paywall":
                         defaults.set(true, forKey: "pending_open_paywall")
                         NotificationCenter.default.post(name: .openProPaywall, object: nil)
+                    case "oauth":
+                        // ASWebAuthenticationSession handles callbacks directly; defensive no-op fallback.
+                        break
                     default:
                         break
                     }

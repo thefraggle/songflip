@@ -465,4 +465,16 @@
     <string name="backup_export_success">Backup esportato</string>
     <string name="backup_import_success">%1$d voci importate</string>
     <string name="backup_error">Impossibile elaborare il file</string>
+
+    <string name="playlist_save_to_library_cta">Salva come playlist in %1$s</string>
+    <string name="playlist_save_to_library_saving">Salvataggio in %1$s…</string>
+    <string name="playlist_save_to_library_success">%1$d brani salvati nella tua libreria %2$s.</string>
+    <string name="playlist_open_saved_library">Apri playlist in %1$s</string>
+    <string name="playlist_save_error_subscription">È necessario un abbonamento %1$s attivo per salvare playlist.</string>
+    <string name="playlist_save_error_permission">Consenti l\'accesso a %1$s nelle Impostazioni per salvare playlist.</string>
+    <string name="playlist_save_error_generic">Impossibile salvare la playlist in %1$s. Riprova.</string>
+    <string name="settings_connected_services_title">Servizi musicali collegati</string>
+    <string name="settings_connected_services_subtitle">I token sono crittografati solo localmente su questo dispositivo.</string>
+    <string name="settings_service_disconnect">Scollega</string>
+    <string name="settings_service_disconnected_toast">%1$s scollegato.</string>
 </resources>
