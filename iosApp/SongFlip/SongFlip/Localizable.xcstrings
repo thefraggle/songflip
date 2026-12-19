@@ -95114,211 +95114,211 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import Playlist File (.m3u8, .csv)"
+            "value": "Import Playlist File (.m3u8, .csv, .xml, .json)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist-Datei importieren (.m3u8, .csv)"
+            "value": "Playlist-Datei importieren (.m3u8, .csv, .xml, .json)"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importă fișier playlist (.m3u8, .csv)"
+            "value": "Importă fișier playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Импорт файла плейлиста (.m3u8, .csv)"
+            "value": "Импорт файла плейлиста (.m3u8, .csv, .xml, .json)"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "匯入播放清單檔案 (.m3u8, .csv)"
+            "value": "匯入播放清單檔案 (.m3u8, .csv, .xml, .json)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importa file playlist (.m3u8, .csv)"
+            "value": "Importa file playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importovat soubor playlistu (.m3u8, .csv)"
+            "value": "Importovat soubor playlistu (.m3u8, .csv, .xml, .json)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导入播放列表文件 (.m3u8, .csv)"
+            "value": "导入播放列表文件 (.m3u8, .csv, .xml, .json)"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impor File Playlist (.m3u8, .csv)"
+            "value": "Impor File Playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プレイリストファイルをインポート (.m3u8, .csv)"
+            "value": "プレイリストファイルをインポート (.m3u8, .csv, .xml, .json)"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Εισαγωγή αρχείου playlist (.m3u8, .csv)"
+            "value": "Εισαγωγή αρχείου playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importer spillelistefil (.m3u8, .csv)"
+            "value": "Importer spillelistefil (.m3u8, .csv, .xml, .json)"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्लेलिस्ट फाइल इंपोर्ट करा (.m3u8, .csv)"
+            "value": "प्लेलिस्ट फाइल इंपोर्ट करा (.m3u8, .csv, .xml, .json)"
           }
         },
         "no": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importer spillelistefil (.m3u8, .csv)"
+            "value": "Importer spillelistefil (.m3u8, .csv, .xml, .json)"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importuj plik playlisty (.m3u8, .csv)"
+            "value": "Importuj plik playlisty (.m3u8, .csv, .xml, .json)"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhập tệp danh sách phát (.m3u8, .csv)"
+            "value": "Nhập tệp danh sách phát (.m3u8, .csv, .xml, .json)"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importera spellistefil (.m3u8, .csv)"
+            "value": "Importera spellistefil (.m3u8, .csv, .xml, .json)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalma Listesi Dosyası İçe Aktar (.m3u8, .csv)"
+            "value": "Çalma Listesi Dosyası İçe Aktar (.m3u8, .csv, .xml, .json)"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "นำเข้าไฟล์เพลย์ลิสต์ (.m3u8, .csv)"
+            "value": "นำเข้าไฟล์เพลย์ลิสต์ (.m3u8, .csv, .xml, .json)"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tuo soittolistatiedosto (.m3u8, .csv)"
+            "value": "Tuo soittolistatiedosto (.m3u8, .csv, .xml, .json)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importer un fichier de playlist (.m3u8, .csv)"
+            "value": "Importer un fichier de playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar archivo de lista (.m3u8, .csv)"
+            "value": "Importar archivo de lista (.m3u8, .csv, .xml, .json)"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lejátszási lista fájl importálása (.m3u8, .csv)"
+            "value": "Lejátszási lista fájl importálása (.m3u8, .csv, .xml, .json)"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspeellijstbestand importeren (.m3u8, .csv)"
+            "value": "Afspeellijstbestand importeren (.m3u8, .csv, .xml, .json)"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "প্লেলিস্ট ফাইল ইম্পোর্ট করুন (.m3u8, .csv)"
+            "value": "প্লেলিস্ট ফাইল ইম্পোর্ট করুন (.m3u8, .csv, .xml, .json)"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importer spillelistefil (.m3u8, .csv)"
+            "value": "Importer spillelistefil (.m3u8, .csv, .xml, .json)"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्लेलिस्ट फ़ाइल आयात करें (.m3u8, .csv)"
+            "value": "प्लेलिस्ट फ़ाइल आयात करें (.m3u8, .csv, .xml, .json)"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생목록 파일 가져오기 (.m3u8, .csv)"
+            "value": "재생목록 파일 가져오기 (.m3u8, .csv, .xml, .json)"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar ficheiro de playlist (.m3u8, .csv)"
+            "value": "Importar ficheiro de playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar arquivo de playlist (.m3u8, .csv)"
+            "value": "Importar arquivo de playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Імпортувати файл плейлиста (.m3u8, .csv)"
+            "value": "Імпортувати файл плейлиста (.m3u8, .csv, .xml, .json)"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar arquivo de playlist (.m3u8, .csv)"
+            "value": "Importar arquivo de playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "导入播放列表文件 (.m3u8, .csv)"
+            "value": "导入播放列表文件 (.m3u8, .csv, .xml, .json)"
           }
         },
         "in": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impor File Playlist (.m3u8, .csv)"
+            "value": "Impor File Playlist (.m3u8, .csv, .xml, .json)"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import Playlist File (.m3u8, .csv)"
+            "value": "Import Playlist File (.m3u8, .csv, .xml, .json)"
           }
         }
       }

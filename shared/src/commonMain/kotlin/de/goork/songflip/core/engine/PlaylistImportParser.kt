@@ -1,7 +1,15 @@
 package de.goork.songflip.core.engine
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
 /**
- * Parsed song item extracted from a playlist file (.m3u8, .csv, plain text).
+ * Parsed song item extracted from a playlist file (.m3u8, .csv, .xml, .json, plain text).
  */
 data class ParsedImportTrack(
     val title: String,
@@ -19,6 +27,7 @@ data class ParsedImportTrack(
  * 3. Plain-text tracklists ("Artist - Title", "1. Artist - Title")
  */
 object PlaylistImportParser {
+    private val jsonParser = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /**
      * Parses raw playlist file content based on content or optional file name extension.
@@ -31,9 +40,184 @@ object PlaylistImportParser {
 
         return when {
             ext == "m3u" || ext == "m3u8" || trimmed.startsWith("#EXTM3U") -> parseM3u(trimmed)
+            ext == "xml" || ext == "plist" || isLikelyItunesXml(trimmed) -> parseItunesXml(trimmed)
+            ext == "json" || trimmed.startsWith("{") || trimmed.startsWith("[") -> parseSpotifyOrGenericJson(trimmed)
             ext == "csv" || isLikelyCsv(trimmed) -> parseCsv(trimmed)
             else -> parsePlainText(trimmed)
         }
+    }
+
+    private fun isLikelyItunesXml(content: String): Boolean {
+        return content.contains("<plist") && (content.contains("<key>Tracks</key>") || content.contains("<key>Track ID</key>"))
+    }
+
+    /**
+     * Parses Apple Music / iTunes Library.xml (plist) exports in pure Kotlin (Kotlin/Native safe).
+     * Extracts Tracks dictionary and preserves Playlist Items order when present.
+     */
+    fun parseItunesXml(content: String): List<ParsedImportTrack> {
+        val trackDicts = mutableMapOf<String, ParsedImportTrack>()
+        val orderedIds = mutableListOf<String>()
+
+        val tracksSectionStart = content.indexOf("<key>Tracks</key>")
+        val playlistsSectionStart = content.indexOf("<key>Playlists</key>")
+
+        val tracksBlock = when {
+            tracksSectionStart != -1 && playlistsSectionStart > tracksSectionStart ->
+                content.substring(tracksSectionStart, playlistsSectionStart)
+            tracksSectionStart != -1 -> content.substring(tracksSectionStart)
+            else -> content
+        }
+
+        // Split individual track <dict> blocks inside Tracks
+        val entryRegex = Regex("""<key>(\d+)</key>\s*<dict>([\s\S]*?)</dict>""")
+        for (match in entryRegex.findAll(tracksBlock)) {
+            val id = match.groupValues[1].trim()
+            val body = match.groupValues[2]
+            if (body.contains("<key>Podcast</key><true/>") || body.contains("<key>Has Video</key><true/>")) {
+                continue
+            }
+            val title = extractPlistStringValue(body, "Name").orEmpty()
+            if (title.isBlank()) continue
+            val artist = extractPlistStringValue(body, "Artist").orEmpty()
+            val album = extractPlistStringValue(body, "Album")?.ifBlank { null }
+            trackDicts[id] = ParsedImportTrack(title = title, artist = artist, album = album)
+        }
+
+        if (playlistsSectionStart != -1) {
+            val playlistsBlock = content.substring(playlistsSectionStart)
+            val itemsStart = playlistsBlock.indexOf("<key>Playlist Items</key>")
+            if (itemsStart != -1) {
+                val itemsSub = playlistsBlock.substring(itemsStart)
+                val endArray = itemsSub.indexOf("</array>")
+                val slice = if (endArray != -1) itemsSub.substring(0, endArray) else itemsSub
+                val itemIdRegex = Regex("""<key>Track ID</key>\s*<integer>(\d+)</integer>""")
+                for (m in itemIdRegex.findAll(slice)) {
+                    orderedIds.add(m.groupValues[1].trim())
+                }
+            }
+        }
+
+        if (orderedIds.isNotEmpty()) {
+            val orderedTracks = orderedIds.mapNotNull { trackDicts[it] }
+            if (orderedTracks.isNotEmpty()) return orderedTracks
+        }
+        return trackDicts.values.toList()
+    }
+
+    private fun extractPlistStringValue(dictBody: String, key: String): String? {
+        val pattern = Regex("""<key>${Regex.escape(key)}</key>\s*<string>([\s\S]*?)</string>""")
+        val raw = pattern.find(dictBody)?.groupValues?.get(1) ?: return null
+        return unescapeXmlEntities(raw).trim()
+    }
+
+    private fun unescapeXmlEntities(raw: String): String {
+        var result = raw
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&apos;", "'")
+        result = Regex("""&#(\d+);""").replace(result) { m ->
+            val code = m.groupValues[1].toIntOrNull()
+            if (code != null && code in 1..0xFFFF) code.toChar().toString() else m.value
+        }
+        result = Regex("""&#x([0-9a-fA-F]+);""").replace(result) { m ->
+            val code = m.groupValues[1].toIntOrNull(16)
+            if (code != null && code in 1..0xFFFF) code.toChar().toString() else m.value
+        }
+        return result
+    }
+
+    /**
+     * Parses Spotify GDPR export files (Playlist1.json, YourLibrary.json) and generic JSON track arrays.
+     */
+    fun parseSpotifyOrGenericJson(content: String): List<ParsedImportTrack> {
+        return try {
+            val root = jsonParser.parseToJsonElement(content)
+            val tracks = mutableListOf<ParsedImportTrack>()
+
+            fun addTrackObj(obj: JsonObject) {
+                val nested = obj["track"] as? JsonObject
+                val source = nested ?: obj
+                val title = (
+                    source["trackName"]?.jsonPrimitive?.contentOrNull
+                        ?: source["title"]?.jsonPrimitive?.contentOrNull
+                        ?: source["name"]?.jsonPrimitive?.contentOrNull
+                        ?: source["track"]?.jsonPrimitive?.contentOrNull
+                    )?.trim().orEmpty()
+                if (title.isBlank()) return
+
+                val artist = (
+                    source["artistName"]?.jsonPrimitive?.contentOrNull
+                        ?: source["artist"]?.jsonPrimitive?.contentOrNull
+                        ?: source["artists"]?.jsonPrimitive?.contentOrNull
+                    )?.trim().orEmpty()
+                val album = (
+                    source["albumName"]?.jsonPrimitive?.contentOrNull
+                        ?: source["album"]?.jsonPrimitive?.contentOrNull
+                    )?.trim()?.ifBlank { null }
+                val isrc = source["isrc"]?.jsonPrimitive?.contentOrNull?.trim()?.ifBlank { null }
+                val rawUri = (
+                    source["trackUri"]?.jsonPrimitive?.contentOrNull
+                        ?: source["uri"]?.jsonPrimitive?.contentOrNull
+                        ?: source["url"]?.jsonPrimitive?.contentOrNull
+                        ?: source["originalUrl"]?.jsonPrimitive?.contentOrNull
+                    )?.trim()?.ifBlank { null }
+                val normalizedUrl = normalizeSpotifyExportUri(rawUri)
+                tracks.add(
+                    ParsedImportTrack(
+                        title = title,
+                        artist = artist,
+                        album = album,
+                        isrc = isrc,
+                        originalUrl = normalizedUrl
+                    )
+                )
+            }
+
+            when (root) {
+                is JsonArray -> {
+                    root.forEach { el -> (el as? JsonObject)?.let(::addTrackObj) }
+                }
+                is JsonObject -> {
+                    val playlists = root["playlists"] as? JsonArray
+                    if (playlists != null) {
+                        for (pl in playlists) {
+                            val items = (pl as? JsonObject)?.get("items") as? JsonArray ?: continue
+                            for (item in items) {
+                                (item as? JsonObject)?.let(::addTrackObj)
+                            }
+                        }
+                    }
+                    val libTracks = root["tracks"] as? JsonArray
+                    if (libTracks != null) {
+                        for (item in libTracks) {
+                            (item as? JsonObject)?.let(::addTrackObj)
+                        }
+                    }
+                    val genericItems = root["items"] as? JsonArray
+                    if (genericItems != null) {
+                        for (item in genericItems) {
+                            (item as? JsonObject)?.let(::addTrackObj)
+                        }
+                    }
+                }
+                else -> Unit
+            }
+            tracks
+        } catch (_: Throwable) {
+            parsePlainText(content)
+        }
+    }
+
+    private fun normalizeSpotifyExportUri(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val match = Regex("""^spotify:track:([a-zA-Z0-9]{22})$""").find(raw)
+        if (match != null) {
+            return "https://open.spotify.com/track/${match.groupValues[1]}"
+        }
+        return if (raw.startsWith("https://") || raw.startsWith("http://")) raw else null
     }
 
     /**
