@@ -1,2 +1,2 @@
-- Multi-Service Playlist Share & ISRC Matching: Tilføjet en direkte service switcher på delte playlistesider, så modtagere kan åbne numre i deres foretrukne afspiller sammen med nøjagtig ISRC-katalogmatching før titelsøgning.
-- Udvidede afspilningslistekilder og XML/JSON-biblioteksimport: Tilføjet konverteringsunderstøttelse for yderligere tabsfri og indiesæt-afspilningslistelinks, plus lokal import af ".xml" og ".json" musikbiblioteker.
+- Direkte afspilningslistebibliotekeksport: Gem konverterede afspilningslister direkte i dit personlige streamingbibliotek på understøttede musiktjenester med 1-tryks lancering af den nyoprettede afspilningsliste.
+- Krypterede tjenesteforbindelser på enheden: Godkend tilsluttede musiktjenester strengt lokalt på din enhed ved hjælp af hardware-understøttet kryptering uden at gemme tokens på eksterne servere, inklusive 1-tryks afbrydelse i indstillingerne.

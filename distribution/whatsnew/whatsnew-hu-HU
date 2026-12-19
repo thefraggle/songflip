@@ -1,1 +1,1 @@
-- Többszolgáltatásos lejátszási listák megosztása és ISRC-egyeztetés: Közvetlen szolgáltatásváltó hozzáadása a megosztott lejátszási listaoldalakhoz, így a címzettek megnyithatják a számokat a kedvenc lejátszójukban, valamint a címkeresés előtt a pontos ISRC-katalógus-egyeztetést.
+- Közvetlen lejátszási lista-exportálás: Mentse el a konvertált lejátszási listákat közvetlenül a személyes adatfolyam-könyvtárába a támogatott zenei szolgáltatásokon, az újonnan létrehozott lejátszási lista 1 érintéssel történő elindításával.

@@ -1,2 +1,2 @@
-- Monipalvelusoittolistan jakaminen ja ISRC-vastaavuus: Lisätty suora palvelun vaihtaja jaetuille soittolistasivuille, jotta vastaanottajat voivat avata kappaleita haluamallaan soittimella sekä tarkan ISRC-luettelon täsmäytyksen ennen nimikehakua.
-- Laajennetut soittolistalähteet ja XML/JSON-kirjaston tuonti: Lisätty muunnostuki häviöttömille ja itsenäisille soittolistalinkeille sekä paikallisten .xml- ja .json-musiikkikirjastojen varmuuskopioiden tuonti.
+- Suora soittolistakirjaston vienti: Tallenna muunnetut soittolistat suoraan henkilökohtaiseen suoratoistokirjastoosi tuetuissa musiikkipalveluissa käynnistämällä äskettäin luotu soittolista yhdellä napautuksella.
+- Laitteen salatut palveluyhteydet: Valtuuta yhdistetyt musiikkipalvelut tiukasti paikallisesti laitteessasi käyttämällä laitteiston tukemaa salausta tallentamatta tunnuksia ulkoisille palvelimille, mukaan lukien yhden napautuksen katkaiseminen asetuksissa.

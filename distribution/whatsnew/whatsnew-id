@@ -1,2 +1,2 @@
-- Berbagi Daftar Putar Multi-Layanan & Pencocokan ISRC: Menambahkan pengalih layanan langsung pada halaman daftar putar bersama sehingga penerima dapat membuka lagu di pemutar pilihan mereka, bersama dengan pencocokan katalog ISRC yang tepat sebelum pencarian judul.
-- Sumber Daftar Putar yang Diperluas & Impor Perpustakaan XML/JSON: Menambahkan dukungan konversi untuk tautan daftar putar set indie dan lossless tambahan, ditambah impor cadangan perpustakaan musik `.xml` dan `.json` lokal.
+- Ekspor Perpustakaan Daftar Putar Langsung: Simpan daftar putar yang dikonversi langsung ke perpustakaan streaming pribadi Anda di layanan musik yang didukung, dengan 1 ketukan peluncuran daftar putar yang baru dibuat.
+- Koneksi Layanan Terenkripsi Pada Perangkat: Otorisasi layanan musik yang terhubung secara lokal di perangkat Anda menggunakan enkripsi yang didukung perangkat keras tanpa menyimpan token di server eksternal, termasuk pemutusan 1-ketuk di pengaturan.

@@ -1,2 +1,2 @@
-- Multi-service afspeellijst delen en ISRC-matching: Een directe serviceswitcher toegevoegd op gedeelde afspeellijstpagina's, zodat ontvangers nummers kunnen openen in hun favoriete speler, naast exacte ISRC-catalogusmatching voordat de titel wordt gezocht.
-- Uitgebreide afspeellijstbronnen en XML/JSON-bibliotheekimport: conversieondersteuning toegevoegd voor extra lossless en indieset afspeellijstlinks, plus lokale `.xml` en `.json` back-upimport van muziekbibliotheken.
+- Directe export van afspeellijstbibliotheek: sla geconverteerde afspeellijsten rechtstreeks op in uw persoonlijke streamingbibliotheek op ondersteunde muziekservices, waarbij u met 1 tik de nieuw gemaakte afspeellijst start.
+- Op het apparaat gecodeerde serviceverbindingen: autoriseer verbonden muziekservices strikt lokaal op uw apparaat met behulp van door hardware ondersteunde codering zonder tokens op externe servers op te slaan, inclusief de verbinding met één tik in de instellingen.

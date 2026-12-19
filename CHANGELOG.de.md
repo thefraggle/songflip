@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.9] - 2026-12-19
+- **Direkter Playlist-Export in die Mediathek**: Speichere konvertierte Playlists bei unterstützten Musikdiensten direkt als eigene Playlist in deiner persönlichen Mediathek und öffne sie mit einem Tipp.
+- **Lokal verschlüsselte Dienst-Verbindungen**: Verknüpfe unterstützte Musikdienste ausschließlich lokal verschlüsselt auf deinem Gerät ohne Server-Speicherung von Zugangsdaten – jederzeit per 1-Tipp in den Einstellungen trennbar.
+
 ## [1.16.8] - 2026-12-19
 - **Dienst-Auswahl auf Playlist-Seiten & ISRC-Abgleich**: Empfänger geteilter Playlist-Seiten können direkt ihren eigenen Musikdienst auswählen; zudem bevorzugt die Zuordnung exakte ISRC-Kennungen vor der Titelsuche.
 - **Weitere Playlist-Quellen & XML/JSON-Dateiimport**: Zusätzliche öffentliche Hi-Res- und Set-Playlists werden direkt konvertiert; lokal lassen sich nun auch `.xml`- und `.json`-Mediathek-Exporte importieren.

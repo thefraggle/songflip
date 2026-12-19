@@ -1,2 +1,2 @@
-- Multi-Service Playlist Share & ISRC Matching: Added a direct service switcher on shared playlist pages so recipients can open tracks in their preferred player, alongside exact ISRC catalog matching before title search.
-- Expanded Playlist Sources & XML/JSON Library Import: Added conversion support for additional lossless and indie set playlist links, plus local `.xml` and `.json` music library backup imports.
+- Direct Playlist Library Export: Save converted playlists directly into your personal streaming library on supported music services, with 1-tap launch of the newly created playlist.
+- On-Device Encrypted Service Connections: Authorize connected music services strictly locally on your device using hardware-backed encryption without storing tokens on external servers, including 1-tap disconnect in settings.
