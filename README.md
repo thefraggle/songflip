@@ -22,7 +22,7 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 - **🎙️ Podcasts & Broad Multi-Service Support**: Cross-platform routing for tracks, albums, artists, and podcasts across **Spotify**, **YouTube / YouTube Music**, **Apple Music & Podcasts**, **Tidal**, **Deezer**, **Amazon Music**, **Pocket Casts**, **SoundCloud**, **Bandcamp**, **Qobuz**, **Beatport**, **Audiomack**, **Idagio**, **Anghami**, **Shazam**, and **Last.fm**.
 - **📱 Multi-Player Discovery & Alternative Clients**: Detects installed players (including manufacturer store editions like Samsung Galaxy Store Amazon Music and audiophile/FOSS clients like UAPP, BubbleUPnP, Musify, AntennaPod, Podcast Addict) with verified App-Link handoff, native `MEDIA_PLAY_FROM_SEARCH` auto-play fallbacks, and an optional "Ask every time" Quick Picker.
 - **🛡️ Smart Safeguards & Emergency Scrapers**: Strips video clutter (`[Official Video]`, `4K`) while protecting original studio versions from unwanted remixes, validates non-playable catalog/account links early, supports localized artist profile URLs (including Qobuz `/interpreter/`), extracts `?track=` parameters and routes Qobuz web fallbacks to `play.qobuz.com`, and falls back to client-side scrapers when third-party APIs rate-limit.
-- **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), bounded background-trimmed image caching, and density-scoped Material You themed icons.
+- **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), deep-link routing (`songflip://listen`, `songflip://clipboard`, `songflip://playlist`, `songflip://oauth/callback`), bounded background-trimmed image caching, and density-scoped Material You themed icons.
 - **📜 Permanent History, Portable Backups & 34+ Languages**: Start-screen recent flips and offline history with cover art, portable `.songflip` local JSON backup export/import, crisp vector service icons in a unified dark-first night-slate & emerald design system, 1-tap favorites, WCAG AA accessible controls, 34+ in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
 
 ---
@@ -105,6 +105,8 @@ sdk.dir=/Users/<username>/Library/Android/sdk
 # firebase.project.id=
 # firebase.app.id=
 # firebase.api.key=
+# Optional TIDAL OAuth PKCE client ID for direct playlist saving:
+# tidal.client.id=
 ```
 
 For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/SongFlip/Config.xcconfig` (git-ignored) and build the shared framework first:

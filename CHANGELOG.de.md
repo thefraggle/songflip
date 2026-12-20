@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.10] - 2026-12-20
+- **Zuverlässigere Playlist-Teilen-Links & Verlauf**: Geteilte Playlist-Links aus Verlauf, Zwischenablage und Schnellauswahl nutzen durchgehend die einheitliche 16-stellige Kurz-ID inklusive automatischer Hintergrund-Vorbereitung.
+- **Stabilerer Mediathek-Export & Darstellung**: Behebt einen Anmelde-Hänger im Browser-Tab unter Android, das sofortige Öffnen der Playlist-Ansicht unter iOS sowie abgeschnittene Aktionsschaltflächen auf kompakten Bildschirmen.
+
 ## [1.16.9] - 2026-12-19
 - **Direkter Playlist-Export in die Mediathek**: Speichere konvertierte Playlists bei unterstützten Musikdiensten direkt als eigene Playlist in deiner persönlichen Mediathek und öffne sie mit einem Tipp.
 - **Lokal verschlüsselte Dienst-Verbindungen**: Verknüpfe unterstützte Musikdienste ausschließlich lokal verschlüsselt auf deinem Gerät ohne Server-Speicherung von Zugangsdaten – jederzeit per 1-Tipp in den Einstellungen trennbar.

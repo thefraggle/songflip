@@ -1,2 +1,1 @@
-- Direkt export av spellistbibliotek: Spara konverterade spellistor direkt i ditt personliga strömmande bibliotek på musiktjänster som stöds, med en 1-trycks lansering av den nyskapade spellistan.
-- Krypterade tjänstanslutningar på enheten: Auktorisera anslutna musiktjänster strikt lokalt på din enhet med hjälp av hårdvarustödd kryptering utan att lagra tokens på externa servrar, inklusive 1-trycks frånkoppling i inställningarna.
+- Tillförlitliga länkar för delning av spellistor och historik: Enhetlig generering av länkar för delning av spellistor med 16 tecken i historiken, urklipp och snabbväljare med automatisk uppvärmning av konvertering i bakgrunden.

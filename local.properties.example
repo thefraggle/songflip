@@ -14,3 +14,6 @@ songflip.backend.web.url=
 firebase.project.id=
 firebase.app.id=
 firebase.api.key=
+
+# Optional TIDAL OAuth PKCE client ID for direct playlist saving (empty in open-source builds)
+tidal.client.id=

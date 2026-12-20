@@ -1,2 +1,2 @@
-- Ekspor Perpustakaan Daftar Putar Langsung: Simpan daftar putar yang dikonversi langsung ke perpustakaan streaming pribadi Anda di layanan musik yang didukung, dengan 1 ketukan peluncuran daftar putar yang baru dibuat.
-- Koneksi Layanan Terenkripsi Pada Perangkat: Otorisasi layanan musik yang terhubung secara lokal di perangkat Anda menggunakan enkripsi yang didukung perangkat keras tanpa menyimpan token di server eksternal, termasuk pemutusan 1-ketuk di pengaturan.
+- Tautan Berbagi Daftar Putar & Riwayat yang Andal: Pembuatan tautan berbagi daftar putar 16 karakter yang terpadu di riwayat, clipboard, dan pemilih cepat dengan pemanasan konversi latar belakang otomatis.
+- Ekspor Perpustakaan & Presentasi Lembar yang Lebih Lancar: Perbaikan peluncuran otorisasi tab browser dan penanganan navigasi kembali di Android, pembukaan lembar daftar putar dengan ketukan pertama secara instan di iOS, dan pemotongan tombol bawah di layar kompak.

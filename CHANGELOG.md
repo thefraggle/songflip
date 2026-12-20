@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.10] - 2026-12-20
+- **Reliable Playlist Share Links & History**: Unified 16-character playlist share link generation across history, clipboard, and quick picker with automatic background conversion warm-up.
+- **Smoother Library Export & Sheet Presentation**: Fixed browser-tab authorization launch and back-navigation handling on Android, instant first-tap playlist sheet opening on iOS, and bottom button clipping on compact screens.
+
 ## [1.16.9] - 2026-12-19
 - **Direct Playlist Library Export**: Save converted playlists directly into your personal streaming library on supported music services, with 1-tap launch of the newly created playlist.
 - **On-Device Encrypted Service Connections**: Authorize connected music services strictly locally on your device using hardware-backed encryption without storing tokens on external servers, including 1-tap disconnect in settings.

@@ -1,2 +1,2 @@
-- Direkte eksport av spillelistebibliotek: Lagre konverterte spillelister direkte i ditt personlige strømmebibliotek på støttede musikktjenester, med 1-trykks lansering av den nyopprettede spillelisten.
-- Krypterte tjenestetilkoblinger på enheten: Autoriser tilkoblede musikktjenester strengt lokalt på enheten din ved å bruke maskinvarestøttet kryptering uten å lagre tokens på eksterne servere, inkludert 1-tapps frakobling i innstillingene.
+- Pålitelige lenker og historikk for deling av spillelister: Samlet generering av lenker for deling av spillelister på 16 tegn på tvers av historikk, utklippstavle og hurtigvelger med automatisk oppvarming for bakgrunnskonvertering.
+- Jevnere bibliotekeksport og arkpresentasjon: Fikset autorisasjonsstart i nettleserfane og håndtering av bakovernavigasjon på Android, umiddelbar åpning av spillelisteark ved første trykk på iOS og klipping av nederste knapp på kompakte skjermer.
