@@ -682,6 +682,7 @@ class ShareViewController: UIViewController {
 
             let isPlaylistShare = UrlUtils.shared.isPlaylistUrl(url: canonical) || UrlUtils.shared.extractSongFlipPlaylistId(rawUrl: canonical) != nil
             let rawTarget = defaults.string(forKey: "target_platform") ?? "appleMusic"
+            let isProUser = SharedKeychainStore.isProActive(legacyDefaults: defaults)
             let shareUrlString: String
             if isPlaylistShare {
                 shareUrlString = UrlUtils.shared.buildPlaylistWebShareUrl(rawUrl: canonical, targetPlatformKey: rawTarget)

@@ -224,4 +224,14 @@ class UiDesignParityTest {
         val iosAppSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/SongFlipApp.swift").readText()
         assertTrue("SongFlipApp must handle songflip://playlist", iosAppSwift.contains("case \"playlist\":"))
     }
+
+    @Test
+    fun iosShareExtension_definesIsProUserBeforePlaylistShareTask() {
+        val shareVc = resolveRepoFile("iosApp/SongFlip/SongFlipShareExtension/ShareViewController.swift").readText()
+        val fnBody = shareVc.substringAfter("private func shareUniversalLinkFromPicker")
+        val isProDefIdx = fnBody.indexOf("let isProUser = SharedKeychainStore.isProActive(legacyDefaults: defaults)")
+        val taskIdx = fnBody.indexOf("Task.detached")
+        assertTrue("shareUniversalLinkFromPicker must define isProUser", isProDefIdx >= 0)
+        assertTrue("shareUniversalLinkFromPicker must define isProUser before Task.detached", taskIdx > isProDefIdx)
+    }
 }
