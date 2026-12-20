@@ -884,6 +884,65 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isShortLinkDomain("https://dzr.page.link/abc123"))
         assertTrue(UrlUtils.isShortLinkDomain("https://link.deezer.com/s/31xyz987"))
     }
+
+    @Test
+    fun buildPlaylistWebShareUrl_matchesBackendLowercase16CharHashAndStripsTrackingParams() {
+        val spotifyBap = "https://open.spotify.com/playlist/0ZadDIUj0EIEnuHeo35Rz9"
+        val appleShare = UrlUtils.buildPlaylistWebShareUrl(spotifyBap, "appleMusic")
+        assertEquals("https://songflip.link/p/81cc6d51c646a20e", appleShare)
+        assertFalse(appleShare.contains("799ecc9e91"))
+
+        val withTracking = "$spotifyBap?si=abc123&utm_source=copy&fbclid=xyz"
+        assertEquals(
+            "https://songflip.link/p/81cc6d51c646a20e",
+            UrlUtils.buildPlaylistWebShareUrl(withTracking, "appleMusic_playlist")
+        )
+
+        assertEquals(
+            "https://songflip.link/p/52d0ebc5bd3b3905",
+            UrlUtils.buildPlaylistWebShareUrl(spotifyBap, "youtubeMusic")
+        )
+
+        val ytClean = UrlUtils.stripPlaylistTrackingParams(
+            "https://www.youtube.com/playlist?list=PLxyz&si=123&feature=shared"
+        )
+        assertEquals("https://www.youtube.com/playlist?list=PLxyz", ytClean)
+
+        assertEquals(
+            "https://songflip.link/p/0a198a58e3542061",
+            UrlUtils.buildPlaylistWebShareUrl("https://songflip.link/file-import/0a198a58e3542061", "spotify")
+        )
+        assertEquals(
+            "https://songflip.link/p/0a198a58e3542061",
+            UrlUtils.buildPlaylistWebShareUrl("https://songflip.link/p/0a198a58e3542061", "spotify")
+        )
+    }
+
+    @Test
+    fun isSafeOAuthAuthorizeUrl_allowsOnlyHttpsAuthEndpointsAndKeepsSongFlipOutOfMusicDetector() {
+        assertTrue(
+            UrlUtils.isSafeOAuthAuthorizeUrl(
+                "https://cache.songflip.link/auth/apple-music.html?lang=de#dev_token=abc&state=xyz"
+            )
+        )
+        assertTrue(UrlUtils.isSafeOAuthAuthorizeUrl("https://login.tidal.com/authorize?client_id=123"))
+        assertTrue(UrlUtils.isSafeOAuthAuthorizeUrl("https://auth.tidal.com/v1/oauth2/token"))
+        assertFalse(UrlUtils.isSafeOAuthAuthorizeUrl("http://cache.songflip.link/auth/apple-music.html"))
+        assertFalse(UrlUtils.isSafeOAuthAuthorizeUrl("https://cache.songflip.link/resolve"))
+        assertFalse(UrlUtils.isSafeOAuthAuthorizeUrl("https://evil.example/auth/apple-music.html"))
+        assertFalse(UrlUtils.isSupportedMusicOrAggregatorUrl("https://songflip.link/p/81cc6d51c646a20e"))
+    }
+
+    @Test
+    fun toWebFallbackUrl_convertsAppleMusicCustomSchemesToHttps() {
+        val converted = UrlUtils.toWebFallbackUrl("music://music.apple.com/library/playlist/p.123", "appleMusic")
+        assertEquals("https://music.apple.com/library/playlist/p.123", converted)
+        assertTrue(UrlUtils.isSafeTargetUrl(converted))
+
+        val convertedPlural = UrlUtils.toWebFallbackUrl("musics://music.apple.com/de/album/test/123", "appleMusic")
+        assertEquals("https://music.apple.com/de/album/test/123", convertedPlural)
+        assertTrue(UrlUtils.isSafeTargetUrl(convertedPlural))
+    }
 }
 
 

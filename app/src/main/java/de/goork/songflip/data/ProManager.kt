@@ -795,11 +795,7 @@ object ProManager {
     }
 
     fun getPlaylistWebShareUrl(rawUrl: String, targetPlatform: String): String {
-        val cleanUrl = rawUrl.trim()
-        val cleanPlatform = targetPlatform.removeSuffix("_playlist").trim()
-        val hash = hashUrl("$cleanUrl|$cleanPlatform")
-        val shortId = if (hash.length > 10) hash.substring(0, 10) else hash
-        return "https://songflip.link/p/$shortId"
+        return de.goork.songflip.core.util.UrlUtils.buildPlaylistWebShareUrl(rawUrl, targetPlatform)
     }
 
     fun warmupUniversalShare(rawUrl: String) {
@@ -810,6 +806,31 @@ object ProManager {
                 if (t is kotlinx.coroutines.CancellationException) throw t
                 // Warmup only pre-fills the cache; the share link works without it.
                 android.util.Log.w("ProManager", "Universal share warmup failed: ${t.message}")
+            }
+        }
+    }
+
+    fun warmupPlaylistShare(rawUrl: String, targetPlatform: String) {
+        if (de.goork.songflip.core.util.UrlUtils.extractSongFlipPlaylistId(rawUrl) != null) return
+        val cleanPlatform = targetPlatform.removeSuffix("_playlist").trim()
+        val maxTracks = if (isPro) {
+            de.goork.songflip.core.engine.ProLimits.MAX_PRO_PLAYLIST_TRACKS
+        } else {
+            de.goork.songflip.core.engine.ProLimits.MAX_FREE_PLAYLIST_TRACKS
+        }
+        backgroundScope.launch {
+            try {
+                de.goork.songflip.core.engine.PlaylistConverterEngine.shared.convertPlaylist(
+                    url = rawUrl,
+                    targetPlatformKey = cleanPlatform,
+                    isPro = isPro,
+                    maxTracks = maxTracks,
+                    authToken = getAuthToken(),
+                    forceRefresh = false
+                )
+            } catch (t: Throwable) {
+                if (t is kotlinx.coroutines.CancellationException) throw t
+                android.util.Log.w("ProManager", "Playlist share warmup failed: ${t.message}")
             }
         }
     }

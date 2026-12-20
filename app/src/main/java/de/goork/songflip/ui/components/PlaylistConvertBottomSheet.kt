@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.outlined.*
@@ -351,8 +353,8 @@ fun PlaylistConvertBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .closeOnEsc(onDismiss)
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Header Row with Close Icon
@@ -403,8 +405,15 @@ fun PlaylistConvertBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
             when (val state = conversionState) {
                 is PlaylistConversionState.Loading, is PlaylistConversionState.Converting -> {
                     val progressRatio = when {
@@ -687,7 +696,7 @@ fun PlaylistConvertBottomSheet(
                     if (!res.thumbnailUrl.isNullOrBlank()) {
                         Box(
                             modifier = Modifier
-                                .size(76.dp)
+                                .size(68.dp)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center
@@ -702,7 +711,7 @@ fun PlaylistConvertBottomSheet(
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                     }
 
                     Text(
@@ -722,7 +731,7 @@ fun PlaylistConvertBottomSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     val chunks = remember(res.tracks, res.title, targetPlatform) {
                         if (res.parts.isNotEmpty()) res.parts else PlaylistExporter.calculateChunks(
@@ -846,7 +855,7 @@ fun PlaylistConvertBottomSheet(
                         onOpenPaywall = onOpenPaywall
                     )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     val matchedLibraryIds = remember(res.tracks, targetPlatform.key) {
                         PlaylistLibraryWriter.shared.extractMatchedTrackIds(targetPlatform.key, res.tracks)
@@ -1048,7 +1057,7 @@ fun PlaylistConvertBottomSheet(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
                         // File Export Options (M3U8 & CSV) - Tonal style when batch queue not supported
                         Row(
@@ -1138,7 +1147,7 @@ fun PlaylistConvertBottomSheet(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
                         OutlinedButton(
                             onClick = {
@@ -1386,6 +1395,7 @@ fun PlaylistConvertBottomSheet(
                     }
                 }
                 else -> {}
+            }
             }
         }
     }

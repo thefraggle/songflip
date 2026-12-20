@@ -196,8 +196,12 @@ fun HistoryBottomSheet(
         qrCodeItem?.let { item ->
             val isPl = item.platform.contains("_playlist")
             val shareUrl = if (isPl) {
-                val targetKey = item.targetPlatformKey.ifBlank { item.platform.removeSuffix("_playlist") }
-                de.goork.songflip.data.ProManager.getPlaylistWebShareUrl(item.canonicalUrl, targetKey)
+                if (item.targetUrl.startsWith("https://songflip.link/p/")) {
+                    item.targetUrl.substringBefore("?")
+                } else {
+                    val targetKey = item.targetPlatformKey.ifBlank { item.platform.removeSuffix("_playlist") }
+                    de.goork.songflip.data.ProManager.getPlaylistWebShareUrl(item.canonicalUrl, targetKey)
+                }
             } else {
                 de.goork.songflip.data.ProManager.getUniversalWebShareUrl(item.canonicalUrl)
             }
@@ -626,11 +630,18 @@ fun HistoryBottomSheet(
                                     val isPl = item.platform.contains("_playlist")
                                     val shareUrl = if (isPl) {
                                         val targetKey = item.targetPlatformKey.ifBlank { item.platform.removeSuffix("_playlist") }
-                                        de.goork.songflip.data.ProManager.getPlaylistWebShareUrl(item.canonicalUrl, targetKey)
+                                        if (item.targetUrl.startsWith("https://songflip.link/p/")) {
+                                            item.targetUrl.substringBefore("?")
+                                        } else {
+                                            de.goork.songflip.data.ProManager.getPlaylistWebShareUrl(item.canonicalUrl, targetKey)
+                                        }
                                     } else {
                                         de.goork.songflip.data.ProManager.getUniversalWebShareUrl(item.canonicalUrl)
                                     }
-                                    if (!isPl) {
+                                    if (isPl) {
+                                        val targetKey = item.targetPlatformKey.ifBlank { item.platform.removeSuffix("_playlist") }
+                                        de.goork.songflip.data.ProManager.warmupPlaylistShare(item.canonicalUrl, targetKey)
+                                    } else {
                                         de.goork.songflip.data.ProManager.warmupUniversalShare(item.canonicalUrl)
                                     }
                                     de.goork.songflip.core.analytics.AptabaseClient.shared.trackSharePageGenerated(target = if (isPl) "history_playlist" else "history")

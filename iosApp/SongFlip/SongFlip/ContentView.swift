@@ -6,6 +6,24 @@ import os
 
 private let logger = Logger(subsystem: "de.goork.songflip", category: "ContentView")
 
+private struct PlaylistSheetItem: Identifiable {
+    let id = UUID()
+    let url: String
+    let targetPlatform: String?
+    let importedFileUrl: URL?
+}
+
+private struct PodcastSheetItem: Identifiable {
+    let id = UUID()
+    let url: String
+    let isAudiobook: Bool
+}
+
+private struct QuickPickerSheetItem: Identifiable {
+    let id = UUID()
+    let url: String
+}
+
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
@@ -25,20 +43,14 @@ struct ContentView: View {
     @State private var showingPaywallSheet = false
     @State private var showingShortcutsGuide = false
     @State private var showingShareGuide = false
-    @State private var showingPlaylistNotice = false
-    @State private var playlistNoticeUrl: String? = nil
-    @State private var playlistNoticeTargetPlatform: String? = nil
+    @State private var activePlaylistSheet: PlaylistSheetItem? = nil
     @State private var showingPlaylistFileImporter = false
-    @State private var importedPlaylistFileUrl: URL? = nil
-    @State private var showingPodcastNotice = false
-    @State private var podcastNoticeUrl: String? = nil
-    @State private var isPodcastNoticeAudiobook = false
+    @State private var activePodcastSheet: PodcastSheetItem? = nil
     @State private var showingToast = false
     @State private var toastMessage: String? = nil
     @State private var activeMilestone: Int = 0
     @State private var paywallShownThisSession: Bool = false
-    @State private var showingQuickPicker = false
-    @State private var quickPickerUrl: String? = nil
+    @State private var activeQuickPickerSheet: QuickPickerSheetItem? = nil
     @State private var isPlatformGridExpanded = false
 
     var lang: String { settings.selectedLanguage }
@@ -66,8 +78,7 @@ struct ContentView: View {
                                     }
                                 },
                                 onOpenDetails: { url in
-                                    playlistNoticeUrl = url
-                                    showingPlaylistNotice = true
+                                    activePlaylistSheet = PlaylistSheetItem(url: url, targetPlatform: nil, importedFileUrl: nil)
                                 }
                             )
                         }
@@ -87,18 +98,14 @@ struct ContentView: View {
                                     }
                                 },
                                 onOpenPlaylist: { url in
-                                    playlistNoticeUrl = url
-                                    showingPlaylistNotice = true
+                                    activePlaylistSheet = PlaylistSheetItem(url: url, targetPlatform: nil, importedFileUrl: nil)
                                 },
                                 onOpenAudiobook: { url in
-                                    podcastNoticeUrl = url
-                                    isPodcastNoticeAudiobook = true
-                                    showingPodcastNotice = true
+                                    activePodcastSheet = PodcastSheetItem(url: url, isAudiobook: true)
                                 },
                                 onConvert: { url in
                                     if settings.askEveryTime {
-                                        quickPickerUrl = url
-                                        showingQuickPicker = true
+                                        activeQuickPickerSheet = QuickPickerSheetItem(url: url)
                                     } else {
                                         convertLink(urlToConvert: url)
                                     }
@@ -189,8 +196,7 @@ struct ContentView: View {
                     onOpenPlaylistConversion: { pUrl in
                         showingSearchSheet = false
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            playlistNoticeUrl = pUrl
-                            showingPlaylistNotice = true
+                            activePlaylistSheet = PlaylistSheetItem(url: pUrl, targetPlatform: nil, importedFileUrl: nil)
                         }
                     }
                 )
@@ -228,9 +234,7 @@ struct ContentView: View {
                 HistorySheetView(onOpenPlaylist: { url, targetPlatform in
                     showingHistorySheet = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        playlistNoticeUrl = url
-                        playlistNoticeTargetPlatform = targetPlatform
-                        showingPlaylistNotice = true
+                        activePlaylistSheet = PlaylistSheetItem(url: url, targetPlatform: targetPlatform, importedFileUrl: nil)
                     }
                 })
                     .environmentObject(settings)
@@ -244,37 +248,31 @@ struct ContentView: View {
                 ShareGuideSheet(lang: lang)
                     .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingPlaylistNotice, onDismiss: {
-                importedPlaylistFileUrl = nil
-                playlistNoticeTargetPlatform = nil
-            }) {
-                if let pUrl = playlistNoticeUrl {
-                    PlaylistConverterView(
-                        playlistUrl: pUrl,
-                        targetPlatformKey: playlistNoticeTargetPlatform ?? settings.targetPlatform,
-                        dismissAction: {
-                            showingPlaylistNotice = false
-                            importedPlaylistFileUrl = nil
-                        },
-                        onOpenPaywall: {
-                            showingPlaylistNotice = false
-                            importedPlaylistFileUrl = nil
-                            if ProManager.purchasesEnabled {
-                                showingPaywallSheet = true
-                            }
-                        },
-                        importedFileUrl: importedPlaylistFileUrl,
-                        onOpenFileImport: {
-                            showingPlaylistNotice = false
-                            importedPlaylistFileUrl = nil
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                                showingPlaylistFileImporter = true
-                            }
+            .sheet(item: $activePlaylistSheet) { sheet in
+                let effectiveTarget = sheet.targetPlatform ?? settings.targetPlatform
+                PlaylistConverterView(
+                    playlistUrl: sheet.url,
+                    targetPlatformKey: effectiveTarget,
+                    dismissAction: {
+                        activePlaylistSheet = nil
+                    },
+                    onOpenPaywall: {
+                        activePlaylistSheet = nil
+                        if ProManager.purchasesEnabled {
+                            showingPaywallSheet = true
                         }
-                    )
-                    .environmentObject(settings)
-                    .preferredColorScheme(settings.colorScheme)
-                }
+                    },
+                    importedFileUrl: sheet.importedFileUrl,
+                    onOpenFileImport: {
+                        activePlaylistSheet = nil
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            showingPlaylistFileImporter = true
+                        }
+                    }
+                )
+                .id("\(sheet.url)|\(effectiveTarget)")
+                .environmentObject(settings)
+                .preferredColorScheme(settings.colorScheme)
             }
             .fileImporter(
                 isPresented: $showingPlaylistFileImporter,
@@ -284,24 +282,24 @@ struct ContentView: View {
                 switch result {
                 case .success(let urls):
                     if let firstUrl = urls.first {
-                        importedPlaylistFileUrl = firstUrl
-                        playlistNoticeUrl = "https://songflip.link/file-import/\(firstUrl.lastPathComponent)"
-                        showingPlaylistNotice = true
+                        activePlaylistSheet = PlaylistSheetItem(
+                            url: "https://songflip.link/file-import/\(firstUrl.lastPathComponent)",
+                            targetPlatform: nil,
+                            importedFileUrl: firstUrl
+                        )
                     }
                 case .failure(let error):
                     logger.warning("File import failed or cancelled: \(error.localizedDescription)")
                 }
             }
-            .sheet(isPresented: $showingPodcastNotice) {
-                if let pUrl = podcastNoticeUrl {
-                    PodcastNoticeSheetView(
-                        url: pUrl,
-                        platformName: detectSourcePlatformName(url: pUrl),
-                        isAudiobook: isPodcastNoticeAudiobook,
-                        dismissAction: { showingPodcastNotice = false }
-                    )
-                    .preferredColorScheme(settings.colorScheme)
-                }
+            .sheet(item: $activePodcastSheet) { sheet in
+                PodcastNoticeSheetView(
+                    url: sheet.url,
+                    platformName: detectSourcePlatformName(url: sheet.url),
+                    isAudiobook: sheet.isAudiobook,
+                    dismissAction: { activePodcastSheet = nil }
+                )
+                .preferredColorScheme(settings.colorScheme)
             }
             .sheet(isPresented: $showingPaywallSheet) {
                 if ProManager.purchasesEnabled || proManager.isPro {
@@ -310,31 +308,29 @@ struct ContentView: View {
                         .preferredColorScheme(settings.colorScheme)
                 }
             }
-            .sheet(isPresented: $showingQuickPicker) {
-                if let pUrl = quickPickerUrl ?? detectedClipboardUrl {
-                    QuickTargetPickerSheetView(
-                        url: pUrl,
-                        lang: lang,
-                        isPro: proManager.isPro,
-                        onSelectTarget: { chosenPlatform in
-                            convertLink(urlToConvert: pUrl, overrideTarget: chosenPlatform)
-                        },
-                        onShareUniversalLink: { shareUrl in
-                            shareUniversalLink(for: shareUrl)
-                        },
-                        onOpenPaywall: {
-                            guard ProManager.purchasesEnabled else { return }
-                            AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "quick_picker_universal_share"])
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                showingPaywallSheet = true
-                            }
-                        },
-                        onDismiss: {
-                            showingQuickPicker = false
+            .sheet(item: $activeQuickPickerSheet) { sheet in
+                QuickTargetPickerSheetView(
+                    url: sheet.url,
+                    lang: lang,
+                    isPro: proManager.isPro,
+                    onSelectTarget: { chosenPlatform in
+                        convertLink(urlToConvert: sheet.url, overrideTarget: chosenPlatform)
+                    },
+                    onShareUniversalLink: { shareUrl in
+                        shareUniversalLink(for: shareUrl)
+                    },
+                    onOpenPaywall: {
+                        guard ProManager.purchasesEnabled else { return }
+                        AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "quick_picker_universal_share"])
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            showingPaywallSheet = true
                         }
-                    )
-                    .preferredColorScheme(settings.colorScheme)
-                }
+                    },
+                    onDismiss: {
+                        activeQuickPickerSheet = nil
+                    }
+                )
+                .preferredColorScheme(settings.colorScheme)
             }
             .onAppear {
                 AptabaseClient.shared.trackAppLaunched(platform: "iOS", language: lang)
@@ -342,6 +338,7 @@ struct ContentView: View {
                 consumePendingListenSheetIfNeeded()
                 consumePendingFlipClipboardIfNeeded()
                 consumePendingPaywallIfNeeded()
+                consumePendingPlaylistIfNeeded()
                 settings.reloadSharedCounters()
                 settings.refreshInstalledPlatforms()
                 history.loadHistory()
@@ -368,6 +365,7 @@ struct ContentView: View {
                     consumePendingListenSheetIfNeeded()
                     consumePendingFlipClipboardIfNeeded()
                     consumePendingPaywallIfNeeded()
+                    consumePendingPlaylistIfNeeded()
                     settings.reloadSharedCounters()
                     settings.refreshInstalledPlatforms()
                     history.loadHistory()
@@ -395,6 +393,9 @@ struct ContentView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .openProPaywall)) { _ in
                 consumePendingPaywallIfNeeded(force: true)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .openPlaylistConverter)) { _ in
+                consumePendingPlaylistIfNeeded()
             }
             .onChange(of: settings.selectedLanguage) { _ in
                 AppDelegate.updateQuickActions(lang: lang)
@@ -752,9 +753,7 @@ struct ContentView: View {
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if item.targetPlatform.contains("_playlist") {
-                        playlistNoticeUrl = item.sourceUrl
-                        playlistNoticeTargetPlatform = cleanPlatform
-                        showingPlaylistNotice = true
+                        activePlaylistSheet = PlaylistSheetItem(url: item.sourceUrl, targetPlatform: cleanPlatform, importedFileUrl: nil)
                     } else {
                         settings.openResolvedTarget(
                             targetUrl: item.targetUrl,
@@ -909,11 +908,20 @@ struct ContentView: View {
             return
         }
         if UrlUtils.shared.isPlaylistUrl(url: clean) {
-            playlistNoticeUrl = clean
-            showingPlaylistNotice = true
+            activePlaylistSheet = PlaylistSheetItem(url: clean, targetPlatform: nil, importedFileUrl: nil)
         } else {
             convertLink(urlToConvert: clean)
         }
+    }
+
+    private func consumePendingPlaylistIfNeeded() {
+        let defaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? UserDefaults.standard
+        guard let pendingUrl = defaults.string(forKey: "pending_playlist_url")?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !pendingUrl.isEmpty else {
+            return
+        }
+        defaults.removeObject(forKey: "pending_playlist_url")
+        activePlaylistSheet = PlaylistSheetItem(url: pendingUrl, targetPlatform: nil, importedFileUrl: nil)
     }
 
     private func shareUniversalLink(for sourceUrl: String) {
@@ -925,12 +933,12 @@ struct ContentView: View {
                 canonical = sourceUrl
             }
 
+            let isPlaylistShare = UrlUtils.shared.isPlaylistUrl(url: canonical) || UrlUtils.shared.extractSongFlipPlaylistId(rawUrl: canonical) != nil
+            let targetKey = settings.targetPlatform
+            let isProUser = proManager.isPro
             let shareUrlString: String
-            if UrlUtils.shared.isPlaylistUrl(url: canonical) {
-                let key = "\(canonical.trimmingCharacters(in: .whitespacesAndNewlines))|\(settings.targetPlatform)"
-                let digest = SHA256.hash(data: Data(key.utf8))
-                let shortId = String(digest.map { String(format: "%02x", $0) }.joined().prefix(10))
-                shareUrlString = "https://songflip.link/p/\(shortId)"
+            if isPlaylistShare {
+                shareUrlString = UrlUtils.shared.buildPlaylistWebShareUrl(rawUrl: canonical, targetPlatformKey: targetKey)
             } else {
                 let normalized = UrlUtils.shared.normalizeUrl(url: canonical).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 let digest = SHA256.hash(data: Data(normalized.utf8))
@@ -940,12 +948,24 @@ struct ContentView: View {
 
             let authToken = proManager.authToken
             Task.detached(priority: .utility) { [engine = settings.engine] in
-                _ = try? await engine.queryL2ServerCache(
-                    canonicalUrl: canonical,
-                    targetPlatformKey: "universal",
-                    authToken: authToken,
-                    forceRefresh: false
-                )
+                if isPlaylistShare {
+                    let maxTracks: Int32 = isProUser ? ProLimits.shared.MAX_PRO_PLAYLIST_TRACKS : ProLimits.shared.MAX_FREE_PLAYLIST_TRACKS
+                    _ = try? await PlaylistConverterEngine.companion.shared.convertPlaylistOrThrow(
+                        url: canonical,
+                        targetPlatformKey: targetKey,
+                        isPro: isProUser,
+                        maxTracks: maxTracks,
+                        authToken: authToken.isEmpty ? nil : authToken,
+                        forceRefresh: false
+                    )
+                } else {
+                    _ = try? await engine.queryL2ServerCache(
+                        canonicalUrl: canonical,
+                        targetPlatformKey: "universal",
+                        authToken: authToken,
+                        forceRefresh: false
+                    )
+                }
             }
 
             await MainActor.run {
@@ -1002,8 +1022,7 @@ struct ContentView: View {
     private func convertLink(urlToConvert: String, overrideTarget: String? = nil) {
         guard !urlToConvert.isEmpty, !settings.isResolving else { return }
         if overrideTarget == nil && settings.askEveryTime {
-            quickPickerUrl = urlToConvert
-            showingQuickPicker = true
+            activeQuickPickerSheet = QuickPickerSheetItem(url: urlToConvert)
             return
         }
         settings.isResolving = true
@@ -1069,8 +1088,7 @@ struct ContentView: View {
                     detectedClipboardUrl = nil
 
                 case .showPlaylistNotice(let originalUrl):
-                    playlistNoticeUrl = originalUrl
-                    showingPlaylistNotice = true
+                    activePlaylistSheet = PlaylistSheetItem(url: originalUrl, targetPlatform: nil, importedFileUrl: nil)
 
                 case .preRelease(let targetUrl, _, _):
                     showToast(LocalizationManager.string(for: "redirect_search_fallback_toast", lang: lang))
@@ -1081,9 +1099,7 @@ struct ContentView: View {
                     detectedClipboardUrl = nil
 
                 case .showPodcastNotice(let originalUrl, let isAudiobook):
-                    podcastNoticeUrl = originalUrl
-                    isPodcastNoticeAudiobook = isAudiobook
-                    showingPodcastNotice = true
+                    activePodcastSheet = PodcastSheetItem(url: originalUrl, isAudiobook: isAudiobook)
 
                 case .unsupportedEntity(let originalUrl, let entityType):
                     if entityType == "unsupported_music_service",

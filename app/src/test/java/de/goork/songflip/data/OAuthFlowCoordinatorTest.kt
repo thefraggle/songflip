@@ -145,4 +145,51 @@ class OAuthFlowCoordinatorTest {
 
         ProManager.resetProForTesting()
     }
+
+    @Test
+    fun proManagerPlaylistWebShareUrl_matchesBackend16CharHash() {
+        val url = "https://open.spotify.com/playlist/0ZadDIUj0EIEnuHeo35Rz9?si=test"
+        assertEquals(
+            "https://songflip.link/p/81cc6d51c646a20e",
+            ProManager.getPlaylistWebShareUrl(url, "appleMusic_playlist")
+        )
+        assertEquals(
+            "https://songflip.link/p/52d0ebc5bd3b3905",
+            ProManager.getPlaylistWebShareUrl(url, "youtubeMusic")
+        )
+    }
+
+    @Test
+    fun cancelPendingAuthIfAbandonedNow_onlyCancelsAfterHostActivityPause() {
+        val deferred = OAuthFlowCoordinator.beginPendingAuth("state_cancel")
+        try {
+            // Before host activity pauses (browser not yet left), do not cancel
+            assertFalse(OAuthFlowCoordinator.cancelPendingAuthIfAbandonedNow())
+            assertFalse(deferred.isCompleted)
+
+            // After host activity pauses (user was in Custom Tab) and returns without callback
+            OAuthFlowCoordinator.onHostActivityPaused()
+            assertTrue(OAuthFlowCoordinator.cancelPendingAuthIfAbandonedNow())
+            assertTrue(deferred.isCompleted)
+            assertEquals("cancelled", deferred.getCompleted()["error"])
+        } finally {
+            OAuthFlowCoordinator.clearPendingAuth("state_cancel")
+        }
+    }
+
+    @Test
+    fun runAppleMusicWebBridgeAuthorize_failsImmediatelyWhenBrowserLaunchFails() = kotlinx.coroutines.runBlocking {
+        val originalLauncher = OAuthFlowCoordinator.browserLauncher
+        OAuthFlowCoordinator.browserLauncher = { _, _ -> false }
+        try {
+            val outcome = OAuthFlowCoordinator.awaitBrowserAuthCallback(
+                context = null,
+                authUrl = "https://cache.songflip.link/auth/apple-music.html?lang=de#dev_token=tok&state=st",
+                state = "st"
+            )
+            assertTrue(outcome is OAuthFlowCoordinator.AuthorizeOutcome.LaunchFailed)
+        } finally {
+            OAuthFlowCoordinator.browserLauncher = originalLauncher
+        }
+    }
 }

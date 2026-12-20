@@ -257,8 +257,17 @@ class RedirectViewModel : ViewModel() {
                                     incomingUrl
                                 }
                             } ?: incomingUrl
-                            val shareUrl = ProManager.getUniversalWebShareUrl(canonical)
-                            ProManager.warmupUniversalShare(canonical)
+                            val isPlaylist = UrlUtils.isPlaylistUrl(canonical)
+                            val shareUrl = if (isPlaylist) {
+                                ProManager.getPlaylistWebShareUrl(canonical, targetPlatform)
+                            } else {
+                                ProManager.getUniversalWebShareUrl(canonical)
+                            }
+                            if (isPlaylist) {
+                                ProManager.warmupPlaylistShare(canonical, targetPlatform)
+                            } else {
+                                ProManager.warmupUniversalShare(canonical)
+                            }
                             withContext(Dispatchers.Main) {
                                 _uiState.value = RedirectUiState.DirectShareUniversal(shareUrl)
                             }

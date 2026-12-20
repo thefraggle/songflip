@@ -45,7 +45,7 @@ fun PlaylistTrackListCard(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = 260.dp)
+            .heightIn(max = 204.dp)
     ) {
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),

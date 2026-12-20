@@ -210,4 +210,18 @@ class UiDesignParityTest {
         assertFalse("DE playlist_no_batch_queue_desc must not say unten", deLine.contains("unten"))
         assertFalse("EN playlist_no_batch_queue_desc must not say below", enLine.contains("below"))
     }
+
+    @Test
+    fun playlistSheet_usesScrollableContainerWithNavBarPaddingAndIosItemSheet() {
+        val sheetKt = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/PlaylistConvertBottomSheet.kt").readText()
+        assertTrue("PlaylistConvertBottomSheet must use navigationBarsPadding", sheetKt.contains("navigationBarsPadding()"))
+        assertTrue("PlaylistConvertBottomSheet must use verticalScroll", sheetKt.contains("verticalScroll("))
+
+        val iosContentSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/ContentView.swift").readText()
+        assertTrue("ContentView must use .sheet(item: \$activePlaylistSheet)", iosContentSwift.contains(".sheet(item: \$activePlaylistSheet)"))
+        assertFalse("ContentView must not use .sheet(isPresented: \$showingPlaylistNotice)", iosContentSwift.contains(".sheet(isPresented: \$showingPlaylistNotice)"))
+
+        val iosAppSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/SongFlipApp.swift").readText()
+        assertTrue("SongFlipApp must handle songflip://playlist", iosAppSwift.contains("case \"playlist\":"))
+    }
 }

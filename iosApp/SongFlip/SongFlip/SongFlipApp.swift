@@ -207,6 +207,14 @@ struct SongFlipApp: App {
                     case "paywall":
                         defaults.set(true, forKey: "pending_open_paywall")
                         NotificationCenter.default.post(name: .openProPaywall, object: nil)
+                    case "playlist":
+                        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                           let rawPlaylistUrl = components.queryItems?.first(where: { $0.name == "url" })?.value?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !rawPlaylistUrl.isEmpty,
+                           (UrlUtils.shared.isSupportedMusicOrAggregatorUrl(url: rawPlaylistUrl) || UrlUtils.shared.extractSongFlipPlaylistId(rawUrl: rawPlaylistUrl) != nil) {
+                            defaults.set(rawPlaylistUrl, forKey: "pending_playlist_url")
+                            NotificationCenter.default.post(name: .openPlaylistConverter, object: nil)
+                        }
                     case "oauth":
                         // ASWebAuthenticationSession handles callbacks directly; defensive no-op fallback.
                         break

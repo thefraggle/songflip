@@ -34,6 +34,21 @@ object OAuthPkceHelper {
         return base64UrlNoPad(hash)
     }
 
+    /**
+     * Computes a lowercase hex SHA-256 digest of [input] using pure-Kotlin FIPS 180-4 SHA-256.
+     */
+    fun sha256Hex(input: String): String {
+        val hash = Sha256.digest(input.encodeToByteArray())
+        val hexChars = "0123456789abcdef"
+        return buildString(hash.size * 2) {
+            for (b in hash) {
+                val v = b.toInt() and 0xFF
+                append(hexChars[v ushr 4])
+                append(hexChars[v and 0x0F])
+            }
+        }
+    }
+
     fun buildTidalAuthorizeUrl(
         clientId: String,
         redirectUri: String,

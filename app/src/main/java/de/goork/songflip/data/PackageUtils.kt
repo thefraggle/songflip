@@ -723,27 +723,62 @@ object PackageUtils {
         } catch (_: Exception) {
             return false
         }
+        return launchInCustomTabsOrBrowser(context, uri, preferActivityTask = false)
+    }
+
+    /**
+     * Opens a validated OAuth / Apple MusicKit Web-Bridge URL in Chrome Custom Tabs (or system browser).
+     * Validates against `UrlUtils.isSafeOAuthAuthorizeUrl` so `songflip.link` remains blocked from `isSafeTargetUrl`.
+     */
+    fun openOAuthBrowser(context: Context, authUrl: String): Boolean {
+        if (!de.goork.songflip.core.util.UrlUtils.isSafeOAuthAuthorizeUrl(authUrl)) {
+            android.util.Log.w("PackageUtils", "Blocked unsafe OAuth URL: $authUrl")
+            return false
+        }
+        val uri = try {
+            android.net.Uri.parse(authUrl)
+        } catch (_: Exception) {
+            return false
+        }
+        return launchInCustomTabsOrBrowser(context, uri, preferActivityTask = true)
+    }
+
+    private fun launchInCustomTabsOrBrowser(
+        context: Context,
+        uri: android.net.Uri,
+        preferActivityTask: Boolean
+    ): Boolean {
+        val hostActivity = if (preferActivityTask) {
+            generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+                .filterIsInstance<android.app.Activity>()
+                .firstOrNull()
+        } else {
+            null
+        }
+        val launchContext = hostActivity ?: context
 
         // Prio 2: Chrome Custom Tabs (ONLY when an external custom tabs provider is available)
         try {
             val customTabsPackage = try {
-                androidx.browser.customtabs.CustomTabsClient.getPackageName(context, null)
+                androidx.browser.customtabs.CustomTabsClient.getPackageName(launchContext, null)
             } catch (_: Exception) {
                 null
             }
 
-            if (!customTabsPackage.isNullOrBlank() && customTabsPackage != context.packageName) {
+            if (!customTabsPackage.isNullOrBlank() && customTabsPackage != launchContext.packageName) {
                 val customTabsIntent = androidx.browser.customtabs.CustomTabsIntent.Builder()
                     .setShowTitle(true)
                     .build()
 
                 customTabsIntent.intent.apply {
-                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (hostActivity == null) {
+                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                     putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
                     setPackage(customTabsPackage)
                 }
 
-                customTabsIntent.launchUrl(context, uri)
+                customTabsIntent.launchUrl(launchContext, uri)
                 return true
             }
         } catch (e: Exception) {
@@ -756,9 +791,9 @@ object PackageUtils {
                 addCategory(android.content.Intent.CATEGORY_BROWSABLE)
             }
 
-            val browserPackage = context.packageManager.queryIntentActivities(genericWebIntent, 0)
+            val browserPackage = launchContext.packageManager.queryIntentActivities(genericWebIntent, 0)
                 .map { it.activityInfo.packageName }
-                .firstOrNull { it != context.packageName }
+                .firstOrNull { it != launchContext.packageName }
 
             if (browserPackage != null) {
                 val targetIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).apply {
@@ -766,9 +801,11 @@ object PackageUtils {
                     setPackage(browserPackage)
                     putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
                     putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, browserPackage)
-                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (hostActivity == null) {
+                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                 }
-                context.startActivity(targetIntent)
+                launchContext.startActivity(targetIntent)
                 return true
             }
 
@@ -778,12 +815,14 @@ object PackageUtils {
             val browserIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).apply {
                 selector = selectorIntent
                 putExtra("de.goork.songflip.FORWARDED_FROM_SONGFLIP", true)
-                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (hostActivity == null) {
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
             }
-            context.startActivity(browserIntent)
+            launchContext.startActivity(browserIntent)
             return true
         } catch (e: Exception) {
-            android.util.Log.e("PackageUtils", "Failed to launch system browser fallback for $fallbackUrl: ${e.message}", e)
+            android.util.Log.e("PackageUtils", "Failed to launch system browser fallback for $uri: ${e.message}", e)
             return false
         }
     }

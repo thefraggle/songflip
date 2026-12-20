@@ -1061,6 +1061,11 @@ object UrlUtils {
      */
     fun toWebFallbackUrl(rawUrl: String, targetPlatformKey: String): String {
         var url = rawUrl
+        if (url.startsWith("musics://", ignoreCase = true)) {
+            url = "https://" + url.substring("musics://".length)
+        } else if (url.startsWith("music://", ignoreCase = true)) {
+            url = "https://" + url.substring("music://".length)
+        }
         if (url.contains("music.music.youtube.com")) {
             url = url.replace("music.music.youtube.com", "music.youtube.com")
         }
@@ -1399,6 +1404,100 @@ object UrlUtils {
                host == "songflip.app" || host.endsWith(".songflip.app") ||
                host == "songflip-web.web.app" ||
                host == "songflip-web.firebaseapp.com"
+    }
+
+    private val SONGFLIP_PLAYLIST_ID_REGEX = Regex(
+        """^https?://(?:www\.|cache\.)?songflip\.link/(?:file-import|p|playlist)/([a-zA-Z0-9_-]{8,64})/?(?:[?#].*)?$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    /**
+     * Extracts the playlist ID if [rawUrl] already points to a SongFlip playlist/file-import share URL.
+     */
+    fun extractSongFlipPlaylistId(rawUrl: String): String? {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) return null
+        return SONGFLIP_PLAYLIST_ID_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
+    }
+
+    /**
+     * Strips known social/tracking query parameters (`si`, `fbclid`, `igshid`, `feature`, `utm_*`)
+     * to match backend `stripPlaylistTrackingParams` canonicalization.
+     */
+    fun stripPlaylistTrackingParams(rawUrl: String): String {
+        val trimmed = rawUrl.trim()
+        if (!trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) {
+            return trimmed
+        }
+        val hashIdx = trimmed.indexOf('#')
+        val beforeHash = if (hashIdx >= 0) trimmed.substring(0, hashIdx) else trimmed
+        val fragment = if (hashIdx >= 0) trimmed.substring(hashIdx) else ""
+        val qIdx = beforeHash.indexOf('?')
+        if (qIdx < 0) return trimmed
+
+        val base = beforeHash.substring(0, qIdx)
+        val query = beforeHash.substring(qIdx + 1)
+        val keptParams = query.split('&').filter { param ->
+            if (param.isBlank()) return@filter false
+            val key = param.substringBefore('=')
+            val lowerKey = key.lowercase()
+            key != "si" &&
+                key != "fbclid" &&
+                key != "igshid" &&
+                key != "feature" &&
+                !lowerKey.startsWith("utm_")
+        }
+        return if (keptParams.isEmpty()) {
+            "$base$fragment"
+        } else {
+            "$base?${keptParams.joinToString("&")}$fragment"
+        }
+    }
+
+    /**
+     * Computes the canonical lowercase 16-char SHA-256 playlist share hash matching backend `computePlaylistHash`.
+     */
+    fun computePlaylistShareHash(rawUrl: String, targetPlatformKey: String, length: Int = 16): String {
+        val cleanUrl = stripPlaylistTrackingParams(rawUrl)
+        val cleanPlatform = targetPlatformKey.removeSuffix("_playlist").trim()
+        val digest = de.goork.songflip.core.engine.oauth.OAuthPkceHelper.sha256Hex(
+            "$cleanUrl|$cleanPlatform".lowercase()
+        )
+        return digest.take(length.coerceIn(8, 64))
+    }
+
+    // Swift-friendly overload without default parameter (#KotlinNativeInterop)
+    fun computePlaylistShareHash(rawUrl: String, targetPlatformKey: String): String =
+        computePlaylistShareHash(rawUrl, targetPlatformKey, 16)
+
+    /**
+     * Builds the canonical `https://songflip.link/p/<id>` share URL for playlists,
+     * preserving existing SongFlip playlist IDs without double-hashing.
+     */
+    fun buildPlaylistWebShareUrl(rawUrl: String, targetPlatformKey: String): String {
+        val existingId = extractSongFlipPlaylistId(rawUrl)
+        val id = existingId ?: computePlaylistShareHash(rawUrl, targetPlatformKey, 16)
+        return "https://songflip.link/p/$id"
+    }
+
+    /**
+     * Validates dedicated OAuth / Apple MusicKit Web-Bridge authorization URLs separately from
+     * `isSafeTargetUrl` so `songflip.link` remains excluded from music-link detection (anti-loop).
+     */
+    fun isSafeOAuthAuthorizeUrl(url: String): Boolean {
+        val trimmed = url.trim()
+        if (!trimmed.startsWith("https://", ignoreCase = true)) return false
+        val host = extractDomain(trimmed.lowercase())
+        if (host.isBlank() || host == "unknown") return false
+        val afterScheme = trimmed.substringAfter("://", "")
+        val slashIdx = afterScheme.indexOf('/')
+        val rawPath = if (slashIdx >= 0) afterScheme.substring(slashIdx) else "/"
+        val path = rawPath.substringBefore('?').substringBefore('#').lowercase()
+        return (isHostOrSubdomain(host, "songflip.link") && path.startsWith("/auth/")) ||
+            host == "login.tidal.com" ||
+            host == "auth.tidal.com" ||
+            host == "accounts.google.com" ||
+            host == "accounts.spotify.com"
     }
 }
 

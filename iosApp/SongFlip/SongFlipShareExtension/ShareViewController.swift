@@ -611,7 +611,8 @@ class ShareViewController: UIViewController {
 
                 case .showPlaylistNotice(let originalUrl):
                     self.statusLabel.text = self.localizedText(for: "playlist_share_opening", default: "Playlist: Opening converter...")
-                    if let encoded = originalUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+                    let strictAllowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))
+                    if let encoded = originalUrl.addingPercentEncoding(withAllowedCharacters: strictAllowed) {
                         self.openApp(urlString: "songflip://playlist?url=\(encoded)", fallbackUrlString: originalUrl)
                     } else {
                         self.openApp(urlString: originalUrl)
@@ -679,13 +680,11 @@ class ShareViewController: UIViewController {
                 canonical = inputUrl
             }
 
+            let isPlaylistShare = UrlUtils.shared.isPlaylistUrl(url: canonical) || UrlUtils.shared.extractSongFlipPlaylistId(rawUrl: canonical) != nil
+            let rawTarget = defaults.string(forKey: "target_platform") ?? "appleMusic"
             let shareUrlString: String
-            if UrlUtils.shared.isPlaylistUrl(url: canonical) {
-                let rawTarget = defaults.string(forKey: "target_platform") ?? "appleMusic"
-                let key = "\(canonical.trimmingCharacters(in: .whitespacesAndNewlines))|\(rawTarget)"
-                let digest = SHA256.hash(data: Data(key.utf8))
-                let shortId = String(digest.map { String(format: "%02x", $0) }.joined().prefix(10))
-                shareUrlString = "https://songflip.link/p/\(shortId)"
+            if isPlaylistShare {
+                shareUrlString = UrlUtils.shared.buildPlaylistWebShareUrl(rawUrl: canonical, targetPlatformKey: rawTarget)
             } else {
                 let normalized = UrlUtils.shared.normalizeUrl(url: canonical).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 let digest = SHA256.hash(data: Data(normalized.utf8))
@@ -699,12 +698,24 @@ class ShareViewController: UIViewController {
                 legacyKey: "pro_auth_token"
             )
             Task.detached(priority: .utility) { [engine] in
-                _ = try? await engine.queryL2ServerCache(
-                    canonicalUrl: canonical,
-                    targetPlatformKey: "universal",
-                    authToken: authToken,
-                    forceRefresh: false
-                )
+                if isPlaylistShare {
+                    let maxTracks: Int32 = isProUser ? ProLimits.shared.MAX_PRO_PLAYLIST_TRACKS : ProLimits.shared.MAX_FREE_PLAYLIST_TRACKS
+                    _ = try? await PlaylistConverterEngine.companion.shared.convertPlaylistOrThrow(
+                        url: canonical,
+                        targetPlatformKey: rawTarget,
+                        isPro: isProUser,
+                        maxTracks: maxTracks,
+                        authToken: authToken.isEmpty ? nil : authToken,
+                        forceRefresh: false
+                    )
+                } else {
+                    _ = try? await engine.queryL2ServerCache(
+                        canonicalUrl: canonical,
+                        targetPlatformKey: "universal",
+                        authToken: authToken,
+                        forceRefresh: false
+                    )
+                }
             }
 
             await MainActor.run {

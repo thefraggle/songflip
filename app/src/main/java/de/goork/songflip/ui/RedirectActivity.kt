@@ -272,8 +272,18 @@ class RedirectActivity : ComponentActivity() {
                                                     state.incomingUrl
                                                 }
                                             } ?: state.incomingUrl
-                                            val shareUrl = ProManager.getUniversalWebShareUrl(canonical)
-                                            ProManager.warmupUniversalShare(canonical)
+                                            val targetKey = state.selectedPlatformKey.orEmpty().ifBlank { "youtubeMusic" }
+                                            val isPlaylist = UrlUtils.isPlaylistUrl(canonical)
+                                            val shareUrl = if (isPlaylist) {
+                                                ProManager.getPlaylistWebShareUrl(canonical, targetKey)
+                                            } else {
+                                                ProManager.getUniversalWebShareUrl(canonical)
+                                            }
+                                            if (isPlaylist) {
+                                                ProManager.warmupPlaylistShare(canonical, targetKey)
+                                            } else {
+                                                ProManager.warmupUniversalShare(canonical)
+                                            }
                                             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                                                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                                 clipboard?.setPrimaryClip(ClipData.newPlainText("SongFlip Universal Link", shareUrl))

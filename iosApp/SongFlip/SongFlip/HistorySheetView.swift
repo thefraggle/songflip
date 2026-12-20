@@ -753,12 +753,12 @@ struct HistorySheetView: View {
     private func universalShareUrl(for item: HistoryItem) -> URL? {
         let isPlaylist = item.targetPlatform.contains("_playlist")
         if isPlaylist {
+            if item.targetUrl.hasPrefix("https://songflip.link/p/") {
+                let base = item.targetUrl.components(separatedBy: "?").first ?? item.targetUrl
+                return URL(string: base)
+            }
             let cleanPlatform = item.targetPlatform.replacingOccurrences(of: "_playlist", with: "")
-            let key = "\(item.sourceUrl.trimmingCharacters(in: .whitespacesAndNewlines))|\(cleanPlatform)"
-            let digest = SHA256.hash(data: Data(key.utf8))
-            let hex = digest.map { String(format: "%02x", $0) }.joined()
-            let shortId = String(hex.prefix(10))
-            return URL(string: "https://songflip.link/p/\(shortId)")
+            return URL(string: UrlUtils.shared.buildPlaylistWebShareUrl(rawUrl: item.sourceUrl, targetPlatformKey: cleanPlatform))
         } else {
             let normalized = UrlUtils.shared.normalizeUrl(url: item.sourceUrl).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let digest = SHA256.hash(data: Data(normalized.utf8))

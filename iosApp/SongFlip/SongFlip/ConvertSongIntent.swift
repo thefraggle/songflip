@@ -94,7 +94,8 @@ struct ConvertSongIntent: AppIntent {
 
         case .showPlaylistNotice(let originalUrl):
             var opened = false
-            if let encoded = originalUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+            let strictAllowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))
+            if let encoded = originalUrl.addingPercentEncoding(withAllowedCharacters: strictAllowed),
                let appUrl = URL(string: "songflip://playlist?url=\(encoded)") {
                 opened = await UIApplication.shared.open(appUrl)
             }
@@ -140,6 +141,7 @@ extension Notification.Name {
     static let openListenAndFlip = Notification.Name("de.goork.songflip.openListenAndFlip")
     static let openFlipClipboard = Notification.Name("de.goork.songflip.openFlipClipboard")
     static let openProPaywall = Notification.Name("de.goork.songflip.openProPaywall")
+    static let openPlaylistConverter = Notification.Name("de.goork.songflip.openPlaylistConverter")
 }
 
 struct ListenAndFlipIntent: AppIntent {

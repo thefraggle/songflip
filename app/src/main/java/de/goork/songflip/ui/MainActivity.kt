@@ -251,6 +251,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        de.goork.songflip.data.OAuthFlowCoordinator.onHostActivityPaused()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        de.goork.songflip.data.OAuthFlowCoordinator.onHostActivityResumed()
+    }
+
     override fun onStop() {
         super.onStop()
         de.goork.songflip.data.AcousticRecognizer.stopListening()
@@ -1049,12 +1059,21 @@ fun MainScreen(
                                     } else {
                                         urlToShare
                                     }
-                                    val universalUrl = ProManager.getUniversalWebShareUrl(canonical)
+                                    val isPlaylist = UrlUtils.isPlaylistUrl(canonical)
+                                    val universalUrl = if (isPlaylist) {
+                                        ProManager.getPlaylistWebShareUrl(canonical, selectedTargetKey)
+                                    } else {
+                                        ProManager.getUniversalWebShareUrl(canonical)
+                                    }
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                                     val clip = android.content.ClipData.newPlainText("SongFlip Universal Link", universalUrl)
                                     clipboard?.setPrimaryClip(clip)
                                     Toast.makeText(context, context.getString(R.string.share_universal_link_copied), Toast.LENGTH_SHORT).show()
-                                    ProManager.warmupUniversalShare(canonical)
+                                    if (isPlaylist) {
+                                        ProManager.warmupPlaylistShare(canonical, selectedTargetKey)
+                                    } else {
+                                        ProManager.warmupUniversalShare(canonical)
+                                    }
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
                                         putExtra(Intent.EXTRA_TEXT, universalUrl)

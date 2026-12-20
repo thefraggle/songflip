@@ -10,7 +10,11 @@ import de.goork.songflip.core.engine.oauth.PlaylistLibraryWriter
 import de.goork.songflip.core.model.PlaylistTrackItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.URLDecoder
@@ -33,10 +37,23 @@ object OAuthFlowCoordinator {
 
     private data class PendingAuth(
         val expectedState: String,
-        val deferred: CompletableDeferred<Map<String, String>>
+        val deferred: CompletableDeferred<Map<String, String>>,
+        @Volatile var hasLeftHostActivity: Boolean = false
     )
 
+    internal sealed interface AuthorizeOutcome<out T> {
+        data class Success<T>(val value: T) : AuthorizeOutcome<T>
+        data object Cancelled : AuthorizeOutcome<Nothing>
+        data object LaunchFailed : AuthorizeOutcome<Nothing>
+    }
+
     private val pendingAuthRef = AtomicReference<PendingAuth?>(null)
+    private val lifecycleScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+
+    @Volatile
+    internal var browserLauncher: (Context?, String) -> Boolean = { ctx, url ->
+        ctx != null && PackageUtils.openOAuthBrowser(ctx, url)
+    }
 
     @Volatile
     private var cachedAppleMusicDevToken: Pair<String, Long>? = null
@@ -52,6 +69,51 @@ object OAuthFlowCoordinator {
         val current = pendingAuthRef.get()
         if (current != null && current.expectedState == expectedState) {
             pendingAuthRef.compareAndSet(current, null)
+        }
+    }
+
+    fun onHostActivityPaused() {
+        pendingAuthRef.get()?.hasLeftHostActivity = true
+    }
+
+    internal fun cancelPendingAuthIfAbandonedNow(): Boolean {
+        val current = pendingAuthRef.get() ?: return false
+        if (!current.hasLeftHostActivity || current.deferred.isCompleted) return false
+        pendingAuthRef.compareAndSet(current, null)
+        current.deferred.complete(mapOf("error" to "cancelled"))
+        return true
+    }
+
+    fun onHostActivityResumed() {
+        val current = pendingAuthRef.get() ?: return
+        if (!current.hasLeftHostActivity || current.deferred.isCompleted) return
+        lifecycleScope.launch {
+            delay(750L)
+            cancelPendingAuthIfAbandonedNow()
+        }
+    }
+
+    internal suspend fun awaitBrowserAuthCallback(
+        context: Context?,
+        authUrl: String,
+        state: String
+    ): AuthorizeOutcome<Map<String, String>> {
+        val deferred = beginPendingAuth(state)
+        try {
+            val launched = browserLauncher(context, authUrl)
+            if (!launched) {
+                return AuthorizeOutcome.LaunchFailed
+            }
+            val callback = withTimeoutOrNull(CALLBACK_TIMEOUT_MS) { deferred.await() }
+                ?: return AuthorizeOutcome.Cancelled
+            if (!callback["error"].isNullOrBlank()) {
+                return AuthorizeOutcome.Cancelled
+            }
+            return AuthorizeOutcome.Success(callback)
+        } catch (e: CancellationException) {
+            throw e
+        } finally {
+            clearPendingAuth(state)
         }
     }
 
@@ -151,8 +213,11 @@ object OAuthFlowCoordinator {
         }
 
         if (token == null) {
-            token = runTidalPkceAuthorize(context, clientId)
-                ?: return LibrarySaveUiOutcome.Cancelled
+            when (val authOutcome = runTidalPkceAuthorize(context, clientId)) {
+                is AuthorizeOutcome.Success -> token = authOutcome.value
+                AuthorizeOutcome.Cancelled -> return LibrarySaveUiOutcome.Cancelled
+                AuthorizeOutcome.LaunchFailed -> return LibrarySaveUiOutcome.Failed(LibraryWriteError.API_ERROR)
+            }
         }
 
         var result = withContext(Dispatchers.IO) {
@@ -166,8 +231,11 @@ object OAuthFlowCoordinator {
 
         if (result is LibraryWriteResult.Failure && result.error == LibraryWriteError.AUTH_EXPIRED) {
             ProManager.disconnectMusicProvider("tidal")
-            val reauthToken = runTidalPkceAuthorize(context, clientId)
-                ?: return LibrarySaveUiOutcome.Cancelled
+            val reauthToken = when (val authOutcome = runTidalPkceAuthorize(context, clientId)) {
+                is AuthorizeOutcome.Success -> authOutcome.value
+                AuthorizeOutcome.Cancelled -> return LibrarySaveUiOutcome.Cancelled
+                AuthorizeOutcome.LaunchFailed -> return LibrarySaveUiOutcome.Failed(LibraryWriteError.API_ERROR)
+            }
             result = withContext(Dispatchers.IO) {
                 PlaylistLibraryWriter.shared.createTidalPlaylist(
                     title = title,
@@ -184,7 +252,7 @@ object OAuthFlowCoordinator {
         }
     }
 
-    private suspend fun runTidalPkceAuthorize(context: Context, clientId: String): OAuthProviderToken? {
+    private suspend fun runTidalPkceAuthorize(context: Context, clientId: String): AuthorizeOutcome<OAuthProviderToken> {
         val codeVerifier = OAuthPkceHelper.generateCodeVerifier()
         val codeChallenge = OAuthPkceHelper.computeS256CodeChallenge(codeVerifier)
         val state = OAuthPkceHelper.generateStateNonce()
@@ -195,31 +263,24 @@ object OAuthFlowCoordinator {
             state = state
         )
 
-        val deferred = beginPendingAuth(state)
-        try {
-            withContext(Dispatchers.Main) {
-                PackageUtils.openWebFallback(context, authorizeUrl)
-            }
-            val callback = withTimeoutOrNull(CALLBACK_TIMEOUT_MS) { deferred.await() } ?: return null
-            if (!callback["error"].isNullOrBlank()) return null
-            val code = callback["code"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-
-            val exchanged = withContext(Dispatchers.IO) {
-                PlaylistLibraryWriter.shared.exchangeTidalCodeForToken(
-                    clientId = clientId,
-                    code = code,
-                    redirectUri = REDIRECT_URI,
-                    codeVerifier = codeVerifier
-                )
-            } ?: return null
-
-            ProManager.saveConnectedMusicToken("tidal", exchanged)
-            return exchanged
-        } catch (e: CancellationException) {
-            throw e
-        } finally {
-            clearPendingAuth(state)
+        val callback = when (val outcome = awaitBrowserAuthCallback(context, authorizeUrl, state)) {
+            is AuthorizeOutcome.Success -> outcome.value
+            AuthorizeOutcome.Cancelled -> return AuthorizeOutcome.Cancelled
+            AuthorizeOutcome.LaunchFailed -> return AuthorizeOutcome.LaunchFailed
         }
+        val code = callback["code"]?.trim()?.takeIf { it.isNotEmpty() } ?: return AuthorizeOutcome.Cancelled
+
+        val exchanged = withContext(Dispatchers.IO) {
+            PlaylistLibraryWriter.shared.exchangeTidalCodeForToken(
+                clientId = clientId,
+                code = code,
+                redirectUri = REDIRECT_URI,
+                codeVerifier = codeVerifier
+            )
+        } ?: return AuthorizeOutcome.LaunchFailed
+
+        ProManager.saveConnectedMusicToken("tidal", exchanged)
+        return AuthorizeOutcome.Success(exchanged)
     }
 
     private suspend fun saveAppleMusicPlaylist(
@@ -234,8 +295,11 @@ object OAuthFlowCoordinator {
         val store = ProManager.musicAuthStore
         var userToken = store.getToken("appleMusic")?.accessToken?.takeIf { it.isNotBlank() }
         if (userToken == null) {
-            userToken = runAppleMusicWebBridgeAuthorize(context, devToken, appLangCode)
-                ?: return LibrarySaveUiOutcome.Cancelled
+            when (val authOutcome = runAppleMusicWebBridgeAuthorize(context, devToken, appLangCode)) {
+                is AuthorizeOutcome.Success -> userToken = authOutcome.value
+                AuthorizeOutcome.Cancelled -> return LibrarySaveUiOutcome.Cancelled
+                AuthorizeOutcome.LaunchFailed -> return LibrarySaveUiOutcome.Failed(LibraryWriteError.API_ERROR)
+            }
         }
 
         var result = withContext(Dispatchers.IO) {
@@ -250,8 +314,11 @@ object OAuthFlowCoordinator {
 
         if (result is LibraryWriteResult.Failure && result.error == LibraryWriteError.AUTH_EXPIRED) {
             ProManager.disconnectMusicProvider("appleMusic")
-            val reauthUserToken = runAppleMusicWebBridgeAuthorize(context, devToken, appLangCode)
-                ?: return LibrarySaveUiOutcome.Cancelled
+            val reauthUserToken = when (val authOutcome = runAppleMusicWebBridgeAuthorize(context, devToken, appLangCode)) {
+                is AuthorizeOutcome.Success -> authOutcome.value
+                AuthorizeOutcome.Cancelled -> return LibrarySaveUiOutcome.Cancelled
+                AuthorizeOutcome.LaunchFailed -> return LibrarySaveUiOutcome.Failed(LibraryWriteError.API_ERROR)
+            }
             result = withContext(Dispatchers.IO) {
                 PlaylistLibraryWriter.shared.createAppleMusicPlaylist(
                     title = title,
@@ -298,9 +365,9 @@ object OAuthFlowCoordinator {
         context: Context,
         developerToken: String,
         appLangCode: String
-    ): String? {
+    ): AuthorizeOutcome<String> {
         val cacheBase = BuildConfig.BACKEND_CACHE_URL.trim().trimEnd('/')
-        if (cacheBase.isEmpty()) return null
+        if (cacheBase.isEmpty()) return AuthorizeOutcome.LaunchFailed
 
         val state = OAuthPkceHelper.generateStateNonce()
         val lang = if (appLangCode.lowercase().startsWith("de")) "de" else "en"
@@ -308,30 +375,23 @@ object OAuthFlowCoordinator {
             "#dev_token=${URLEncoder.encode(developerToken, "UTF-8")}" +
             "&state=${URLEncoder.encode(state, "UTF-8")}"
 
-        val deferred = beginPendingAuth(state)
-        try {
-            withContext(Dispatchers.Main) {
-                PackageUtils.openWebFallback(context, bridgeUrl)
-            }
-            val callback = withTimeoutOrNull(CALLBACK_TIMEOUT_MS) { deferred.await() } ?: return null
-            if (!callback["error"].isNullOrBlank()) return null
-            val musicUserToken = callback["music_user_token"]?.trim()?.takeIf { it.isNotEmpty() }
-                ?: return null
-
-            ProManager.saveConnectedMusicToken(
-                "appleMusic",
-                OAuthProviderToken(
-                    accessToken = musicUserToken,
-                    refreshToken = null,
-                    expiresAtMs = null,
-                    scope = "musickit"
-                )
-            )
-            return musicUserToken
-        } catch (e: CancellationException) {
-            throw e
-        } finally {
-            clearPendingAuth(state)
+        val callback = when (val outcome = awaitBrowserAuthCallback(context, bridgeUrl, state)) {
+            is AuthorizeOutcome.Success -> outcome.value
+            AuthorizeOutcome.Cancelled -> return AuthorizeOutcome.Cancelled
+            AuthorizeOutcome.LaunchFailed -> return AuthorizeOutcome.LaunchFailed
         }
+        val musicUserToken = callback["music_user_token"]?.trim()?.takeIf { it.isNotEmpty() }
+            ?: return AuthorizeOutcome.Cancelled
+
+        ProManager.saveConnectedMusicToken(
+            "appleMusic",
+            OAuthProviderToken(
+                accessToken = musicUserToken,
+                refreshToken = null,
+                expiresAtMs = null,
+                scope = "musickit"
+            )
+        )
+        return AuthorizeOutcome.Success(musicUserToken)
     }
 }
