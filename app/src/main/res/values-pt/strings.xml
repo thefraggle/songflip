@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Os tokens são encriptados apenas localmente neste dispositivo.</string>
     <string name="settings_service_disconnect">Desligar</string>
     <string name="settings_service_disconnected_toast">%1$s desligado.</string>
+    <string name="playlist_ghost_filter_detected">%1$d faixas suspeitas de IA / ambient</string>
+    <string name="playlist_ghost_filter_hidden">%1$d faixas de IA / ambient ocultas</string>
+    <string name="playlist_ghost_filter_toggle">Ocultar faixas suspeitas de IA e ambient</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Correspondência direta</string>
+    <string name="playlist_confidence_fallback">Busca alternativa</string>
 </resources>

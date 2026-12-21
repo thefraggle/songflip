@@ -2,6 +2,11 @@ import SwiftUI
 import SongFlipKit
 import CryptoKit
 
+private struct ListenQuickPickerItem: Identifiable {
+    let id = UUID()
+    let url: String
+}
+
 struct ListenAndFlipSheetView: View {
     @EnvironmentObject var settings: SettingsModel
     @ObservedObject var recognizer = AcousticRecognizer.shared
@@ -16,8 +21,7 @@ struct ListenAndFlipSheetView: View {
     @State private var isFavorited = false
     @State private var showingFavoriteLimitAlert = false
     @State private var pulseScale: CGFloat = 1.0
-    @State private var showingQuickPicker = false
-    @State private var pickerUrl: String? = nil
+    @State private var activeQuickPicker: ListenQuickPickerItem? = nil
     @State private var isResolvingAlternative = false
 
     private var lang: String { settings.selectedLanguage }
@@ -81,10 +85,7 @@ struct ListenAndFlipSheetView: View {
                 if ProManager.purchasesEnabled {
                     Button(LocalizationManager.string(for: "listen_unlock_pro", lang: lang)) {
                         recognizer.stopListening()
-                        dismiss()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            onOpenPaywall()
-                        }
+                        onOpenPaywall()
                     }
                     Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
                 } else {
@@ -103,75 +104,74 @@ struct ListenAndFlipSheetView: View {
             .onDisappear {
                 recognizer.stopListening()
             }
-            .sheet(isPresented: $showingQuickPicker) {
-                if let pUrl = pickerUrl {
-                    QuickTargetPickerSheetView(
-                        url: pUrl,
-                        lang: lang,
-                        onSelectTarget: { chosenPlatform in
-                            showingQuickPicker = false
-                            isResolvingAlternative = true
-                            Task {
-                                let res: ResolutionResult
-                                do {
-                                    res = try await settings.engine.resolveTargetUrl(
-                                        inputUrl: pUrl,
-                                        targetPlatformKey: chosenPlatform,
-                                        customApiUrl: settings.customApiUrl,
-                                        customApiToken: settings.customApiToken,
-                                        isPro: proManager.isPro,
-                                        authToken: proManager.authToken,
-                                        isPrefetch: false,
-                                        forceRefresh: false,
-                                        audiophileMode: proManager.isPro && settings.audiophileMode
+            .sheet(item: $activeQuickPicker) { pickerItem in
+                let pUrl = pickerItem.url
+                QuickTargetPickerSheetView(
+                    url: pUrl,
+                    lang: lang,
+                    onSelectTarget: { chosenPlatform in
+                        activeQuickPicker = nil
+                        isResolvingAlternative = true
+                        Task {
+                            let res: ResolutionResult
+                            do {
+                                res = try await settings.engine.resolveTargetUrl(
+                                    inputUrl: pUrl,
+                                    targetPlatformKey: chosenPlatform,
+                                    customApiUrl: settings.customApiUrl,
+                                    customApiToken: settings.customApiToken,
+                                    isPro: proManager.isPro,
+                                    authToken: proManager.authToken,
+                                    isPrefetch: false,
+                                    forceRefresh: false,
+                                    audiophileMode: proManager.isPro && settings.audiophileMode
+                                )
+                            } catch {
+                                let errInfo = FlipCoordinator.mapError(error)
+                                res = ResolutionResult.Error(message: errInfo.reason, isUnsupported: false, errorReason: errInfo.errorReason)
+                            }
+                            await MainActor.run {
+                                isResolvingAlternative = false
+                                let action = FlipCoordinator.resolveAction(result: res, targetPlatform: chosenPlatform)
+                                switch action {
+                                case .openResolved(let targetUrl, let nativeAppUri, let platformKey, let title, let artist, let isAlbum, _, _, let thumb):
+                                    FlipCoordinator.trackAction(action, inputUrl: pUrl, targetPlatform: chosenPlatform)
+                                    HistoryModel.shared.add(
+                                        title: title ?? LocalizationManager.string(for: "unknown_song", lang: lang),
+                                        artist: artist,
+                                        sourceUrl: pUrl,
+                                        targetUrl: targetUrl,
+                                        targetPlatform: platformKey,
+                                        isAlbum: isAlbum,
+                                        thumbnailUrl: thumb,
+                                        isAcoustic: true
                                     )
-                                } catch {
-                                    let errInfo = FlipCoordinator.mapError(error)
-                                    res = ResolutionResult.Error(message: errInfo.reason, isUnsupported: false, errorReason: errInfo.errorReason)
-                                }
-                                await MainActor.run {
-                                    isResolvingAlternative = false
-                                    let action = FlipCoordinator.resolveAction(result: res, targetPlatform: chosenPlatform)
-                                    switch action {
-                                    case .openResolved(let targetUrl, let nativeAppUri, let platformKey, let title, let artist, let isAlbum, _, _, let thumb):
-                                        FlipCoordinator.trackAction(action, inputUrl: pUrl, targetPlatform: chosenPlatform)
-                                        HistoryModel.shared.add(
-                                            title: title ?? LocalizationManager.string(for: "unknown_song", lang: lang),
-                                            artist: artist,
-                                            sourceUrl: pUrl,
-                                            targetUrl: targetUrl,
-                                            targetPlatform: platformKey,
-                                            isAlbum: isAlbum,
-                                            thumbnailUrl: thumb,
-                                            isAcoustic: true
-                                        )
-                                        settings.openResolvedTarget(
-                                            targetUrl: targetUrl,
-                                            nativeAppUri: nativeAppUri,
-                                            platformKey: platformKey,
-                                            title: title,
-                                            artist: artist
-                                        )
-                                        ReviewManager.shared.maybeRequestReview(trigger: "listen_success", settings: settings)
-                                    default:
-                                        let fallbackUrl = UrlUtils.shared.toWebFallbackUrl(rawUrl: pUrl, targetPlatformKey: chosenPlatform)
-                                        settings.openResolvedTarget(
-                                            targetUrl: fallbackUrl,
-                                            nativeAppUri: nil,
-                                            platformKey: chosenPlatform,
-                                            title: nil,
-                                            artist: nil
-                                        )
-                                    }
+                                    settings.openResolvedTarget(
+                                        targetUrl: targetUrl,
+                                        nativeAppUri: nativeAppUri,
+                                        platformKey: platformKey,
+                                        title: title,
+                                        artist: artist
+                                    )
+                                    ReviewManager.shared.maybeRequestReview(trigger: "listen_success", settings: settings)
+                                default:
+                                    let fallbackUrl = UrlUtils.shared.toWebFallbackUrl(rawUrl: pUrl, targetPlatformKey: chosenPlatform)
+                                    settings.openResolvedTarget(
+                                        targetUrl: fallbackUrl,
+                                        nativeAppUri: nil,
+                                        platformKey: chosenPlatform,
+                                        title: nil,
+                                        artist: nil
+                                    )
                                 }
                             }
-                        },
-                        onDismiss: {
-                            showingQuickPicker = false
                         }
-                    )
-                    .preferredColorScheme(settings.colorScheme)
-                }
+                    },
+                    onDismiss: {
+                        activeQuickPicker = nil
+                    }
+                )
+                .preferredColorScheme(settings.colorScheme)
             }
         }
         .presentationDetents([.medium, .large])
@@ -444,8 +444,7 @@ struct ListenAndFlipSheetView: View {
             // Switch / Change Target Player Action
             Button(action: {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                pickerUrl = result.sourceUrl
-                showingQuickPicker = true
+                activeQuickPicker = ListenQuickPickerItem(url: result.sourceUrl)
             }) {
                 HStack(spacing: 6) {
                     if isResolvingAlternative {
@@ -731,10 +730,7 @@ struct ListenAndFlipSheetView: View {
             if ProManager.purchasesEnabled {
                 Button(action: {
                     AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "listen_quota_reached"])
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        onOpenPaywall()
-                    }
+                    onOpenPaywall()
                 }) {
                     HStack(spacing: 8) {
                         Text("💎")
@@ -785,10 +781,7 @@ struct ListenAndFlipSheetView: View {
             if ProManager.purchasesEnabled && messageKey == "listen_error_offline" && !proManager.isPro {
                 Button(action: {
                     AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "listen_offline_club_mode"])
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        onOpenPaywall()
-                    }
+                    onOpenPaywall()
                 }) {
                     HStack(spacing: 8) {
                         Text("💎")

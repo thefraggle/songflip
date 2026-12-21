@@ -350,9 +350,13 @@ final class AcousticRecognizer: ObservableObject {
             }
 
             guard let winner = matchedItem else {
+                let reason = finalSignature.duration < 3.5 ? "short_recording" : "shazam_no_match"
                 AptabaseClient.shared.trackAcousticScanNoMatch(
                     target: targetPlatformKey,
-                    isPro: isPro
+                    isPro: isPro,
+                    reason: reason,
+                    maxRawPeak: nil,
+                    durationSec: KotlinInt(value: Int32(finalSignature.duration))
                 )
                 self.state = .noMatch
                 return

@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d संशयास्पद AI / अँबियंट गाणी</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI / अँबियंट गाणी लपवली</string>
+    <string name="playlist_ghost_filter_toggle">संशयास्पद AI आणि अँबियंट गाणी लपवा</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">शीर्षक जुळणी</string>
+    <string name="playlist_confidence_fallback">शोध पर्याय</string>
 </resources>

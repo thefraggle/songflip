@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">權杖僅在此裝置本機加密儲存。</string>
     <string name="settings_service_disconnect">中斷連結</string>
     <string name="settings_service_disconnected_toast">已中斷 %1$s 連結。</string>
+    <string name="playlist_ghost_filter_detected">%1$d 首疑似 AI / 環境音曲目</string>
+    <string name="playlist_ghost_filter_hidden">已隱藏 %1$d 首 AI / 環境音曲目</string>
+    <string name="playlist_ghost_filter_toggle">隱藏疑似 AI 與環境音曲目</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">標題相符</string>
+    <string name="playlist_confidence_fallback">備用搜尋</string>
 </resources>

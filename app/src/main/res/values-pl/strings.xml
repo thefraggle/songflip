@@ -491,4 +491,10 @@
     <string name="settings_connected_services_subtitle">Tokeny są szyfrowane wyłącznie lokalnie na tym urządzeniu.</string>
     <string name="settings_service_disconnect">Odłącz</string>
     <string name="settings_service_disconnected_toast">Odłączono %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d podejrzanych utworów AI / ambient</string>
+    <string name="playlist_ghost_filter_hidden">Ukryto %1$d utworów AI / ambient</string>
+    <string name="playlist_ghost_filter_toggle">Ukryj podejrzane utwory AI i ambient</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Zgodność tytułu</string>
+    <string name="playlist_confidence_fallback">Wyszukiwanie zapasowe</string>
 </resources>

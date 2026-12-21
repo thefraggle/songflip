@@ -234,4 +234,55 @@ class UiDesignParityTest {
         assertTrue("shareUniversalLinkFromPicker must define isProUser", isProDefIdx >= 0)
         assertTrue("shareUniversalLinkFromPicker must define isProUser before Task.detached", taskIdx > isProDefIdx)
     }
+
+    @Test
+    fun issue302_optInGhostFilterConfidenceAndOneTapDisambiguationParity() {
+        val engineKt = resolveRepoFile("shared/src/commonMain/kotlin/de/goork/songflip/core/engine/PlaylistConverterEngine.kt").readText()
+        assertFalse(
+            "PlaylistConverterEngine must not silently strip suspected ghost tracks via cleanGhostAndAiTracks()",
+            engineKt.contains(".cleanGhostAndAiTracks()")
+        )
+
+        val trackCardKt = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/playlist/PlaylistTrackListCard.kt").readText()
+        assertTrue("PlaylistTrackListCard must render resolvedMatchConfidence", trackCardKt.contains("resolvedMatchConfidence()"))
+        assertTrue("PlaylistTrackListCard must expose onRefineTrack", trackCardKt.contains("onRefineTrack"))
+
+        val bannersKt = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/playlist/PlaylistNoticeBanners.kt").readText()
+        assertTrue("PlaylistNoticeBanners must use native Switch for opt-in ghost filter", bannersKt.contains("Switch("))
+        assertTrue("PlaylistNoticeBanners must use playlist_ghost_filter_toggle", bannersKt.contains("playlist_ghost_filter_toggle"))
+
+        val iosPlaylistSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/PlaylistConverterView.swift").readText()
+        assertTrue("PlaylistConverterView must use native Toggle for opt-in ghost filter", iosPlaylistSwift.contains("Toggle("))
+        assertTrue("PlaylistConverterView must render playlist_confidence_fallback", iosPlaylistSwift.contains("playlist_confidence_fallback"))
+        assertTrue("PlaylistConverterView must open DisambiguationSheetView for 1-tap version switch", iosPlaylistSwift.contains("DisambiguationSheetView("))
+        assertFalse("PlaylistConverterView must not use purple AI slop banner", iosPlaylistSwift.contains("Color.purple"))
+        assertFalse("PlaylistConverterView must not use hardcoded Color.green", iosPlaylistSwift.contains("Color.green"))
+    }
+
+    @Test
+    fun iosSheets_useDeterministicOnDismissHandoverWithoutTimerRacesOrEmptyViewWrappers() {
+        val iosContent = resolveRepoFile("iosApp/SongFlip/SongFlip/ContentView.swift").readText()
+        assertTrue("ContentView must define PendingRootModal", iosContent.contains("private enum PendingRootModal"))
+        assertTrue("ContentView must define presentRootModal(", iosContent.contains("private func presentRootModal("))
+        assertTrue("ContentView must define flushPendingRootModal()", iosContent.contains("private func flushPendingRootModal()"))
+
+        val onDismissCount = Regex("""onDismiss:\s*flushPendingRootModal""").findAll(iosContent).count()
+        assertTrue("Expected at least 8 root sheets wired with onDismiss: flushPendingRootModal, found $onDismissCount", onDismissCount >= 8)
+
+        assertFalse("ContentView must not use 0.35s asyncAfter sheet handover timers", iosContent.contains("deadline: .now() + 0.35"))
+        assertFalse("ContentView must not use 0.3s asyncAfter sheet handover timers", iosContent.contains("deadline: .now() + 0.3)"))
+
+        val paywallSheetSection = iosContent
+            .substringAfter(".sheet(isPresented: \$showingPaywallSheet, onDismiss: flushPendingRootModal)")
+            .substringBefore(".sheet(item: \$activeQuickPickerSheet")
+        assertFalse(
+            "Paywall sheet must not wrap ProPaywallSheetView in an EmptyView-producing if guard",
+            paywallSheetSection.contains("if ProManager.purchasesEnabled")
+        )
+
+        val iosListen = resolveRepoFile("iosApp/SongFlip/SongFlip/ListenAndFlipSheetView.swift").readText()
+        assertTrue("ListenAndFlipSheetView must use item-based .sheet(item: \$activeQuickPicker)", iosListen.contains(".sheet(item: \$activeQuickPicker)"))
+        assertFalse("ListenAndFlipSheetView must not use .sheet(isPresented: \$showingQuickPicker)", iosListen.contains(".sheet(isPresented: \$showingQuickPicker)"))
+        assertFalse("ListenAndFlipSheetView must not use asyncAfter timers for paywall handover", iosListen.contains("asyncAfter"))
+    }
 }

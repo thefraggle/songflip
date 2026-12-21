@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">トークンはこのデバイス内にのみ暗号化して保存されます。</string>
     <string name="settings_service_disconnect">連携解除</string>
     <string name="settings_service_disconnected_toast">%1$sの連携を解除しました。</string>
+    <string name="playlist_ghost_filter_detected">疑わしいAI / アンビエント曲 %1$d件</string>
+    <string name="playlist_ghost_filter_hidden">AI / アンビエント曲 %1$d件を非表示</string>
+    <string name="playlist_ghost_filter_toggle">疑わしいAI・アンビエント曲を非表示にする</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">タイトル一致</string>
+    <string name="playlist_confidence_fallback">検索フォールバック</string>
 </resources>

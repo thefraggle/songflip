@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Tokens krypteres kun lokalt på denne enhed.</string>
     <string name="settings_service_disconnect">Frakobl</string>
     <string name="settings_service_disconnected_toast">%1$s frakoblet.</string>
+    <string name="playlist_ghost_filter_detected">%1$d formodede AI- / ambientnumre</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI- / ambientnumre skjult</string>
+    <string name="playlist_ghost_filter_toggle">Skjul formodede AI- og ambientnumre</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Titelmatch</string>
+    <string name="playlist_confidence_fallback">Søgefallback</string>
 </resources>

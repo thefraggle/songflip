@@ -14,6 +14,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable
 internal data class DeezerError(
@@ -145,45 +151,68 @@ class DeezerResolver(
                     return ResolutionOutcome.RateLimited(host = host, retryAfterSeconds = 300L)
                 }
                 circuitBreaker.recordSuccess(host)
-                val match = if (audiophileMode) {
-                    parsed.data
-                        .map { item ->
-                            val candidateTitle = item.title ?: item.titleShort ?: item.name
-                            val candidateArtist = item.artist?.name
-                            val score = ResolverUtils.scoreAudiophileCandidate(
-                                query = query,
-                                candidateArtist = candidateArtist,
-                                candidateTitle = candidateTitle,
-                                candidateVersion = item.titleVersion,
-                                albumTitle = item.album?.title,
-                                isLossless = true
-                            )
-                            item to score
-                        }
-                        .filter { it.second > Int.MIN_VALUE }
-                        .maxByOrNull { it.second }
-                        ?.first
-                } else {
-                    ResolverUtils.findBestCandidate(
-                        candidates = parsed.data,
-                        query = query,
-                        isAlbum = isAlbum,
-                        getArtist = { it.artist?.name },
-                        getTitle = { it.title ?: it.titleShort ?: it.name },
-                        getVersion = { it.titleVersion },
-                        getAlbumTitle = { it.album?.title }
-                    )
-                }
-                val link = match?.link
+                val link = selectBestDeezerCandidate(parsed.data, query, isAlbum, audiophileMode)
                 if (!link.isNullOrEmpty()) {
                     return ResolutionOutcome.Success(link)
+                }
+                return ResolutionOutcome.NotFound
+            }
+            if (resp.status.value in listOf(401, 403, 404, 410) || resp.status.value >= 500) {
+                val ssrItems = fetchDeezerSearchItemsFromWeb(encoded, isAlbum)
+                val ssrLink = selectBestDeezerCandidate(ssrItems, query, isAlbum, audiophileMode)
+                if (!ssrLink.isNullOrEmpty()) {
+                    return ResolutionOutcome.Success(ssrLink)
                 }
             }
             ResolutionOutcome.NotFound
         } catch (t: Throwable) {
             if (t is CancellationException) throw t
+            val ssrItems = fetchDeezerSearchItemsFromWeb(query.encodeURLParameter(), isAlbum)
+            val ssrLink = selectBestDeezerCandidate(ssrItems, query, isAlbum, audiophileMode)
+            if (!ssrLink.isNullOrEmpty()) {
+                return ResolutionOutcome.Success(ssrLink)
+            }
             ResolutionOutcome.Error("Deezer search failed: ${t.message}", t)
         }
+    }
+
+    private fun selectBestDeezerCandidate(
+        items: List<DeezerItem>,
+        query: String,
+        isAlbum: Boolean,
+        audiophileMode: Boolean
+    ): String? {
+        if (items.isEmpty()) return null
+        val match = if (audiophileMode) {
+            items
+                .map { item ->
+                    val candidateTitle = item.title ?: item.titleShort ?: item.name
+                    val candidateArtist = item.artist?.name
+                    val score = ResolverUtils.scoreAudiophileCandidate(
+                        query = query,
+                        candidateArtist = candidateArtist,
+                        candidateTitle = candidateTitle,
+                        candidateVersion = item.titleVersion,
+                        albumTitle = item.album?.title,
+                        isLossless = true
+                    )
+                    item to score
+                }
+                .filter { it.second > Int.MIN_VALUE }
+                .maxByOrNull { it.second }
+                ?.first
+        } else {
+            ResolverUtils.findBestCandidate(
+                candidates = items,
+                query = query,
+                isAlbum = isAlbum,
+                getArtist = { it.artist?.name },
+                getTitle = { it.title ?: it.titleShort ?: it.name },
+                getVersion = { it.titleVersion },
+                getAlbumTitle = { it.album?.title }
+            )
+        }
+        return match?.link
     }
 
     override suspend fun resolveArtist(artistName: String): String? {
@@ -220,11 +249,121 @@ class DeezerResolver(
                     }
                 }
                 if (bestLink != null) return bestLink
+                return null
+            }
+            if (resp.status.value in listOf(401, 403, 404, 410) || resp.status.value >= 500) {
+                return resolveArtistFromWebAppState(encoded, artistName)
             }
             null
         } catch (t: Throwable) {
             if (t is CancellationException) throw t
+            resolveArtistFromWebAppState(artistName.encodeURLParameter(), artistName)
+        }
+    }
+
+    private suspend fun fetchDeezerSearchAppState(encodedQuery: String): JsonObject? {
+        return try {
+            val resp = client.get("https://www.deezer.com/search/$encodedQuery") {
+                header("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+                header("Accept-Language", "en-US,en;q=0.9")
+            }
+            if (!resp.status.isSuccess()) return null
+            val html = resp.bodyAsText()
+            val markerIdx = html.indexOf("window.__DZR_APP_STATE__")
+            if (markerIdx < 0) return null
+            val jsonStart = html.indexOf('{', markerIdx)
+            if (jsonStart < 0) return null
+
+            var depth = 0
+            var inString = false
+            var escaped = false
+            var jsonEnd = -1
+            for (i in jsonStart until html.length) {
+                val ch = html[i]
+                if (escaped) {
+                    escaped = false
+                    continue
+                }
+                if (ch == '\\' && inString) {
+                    escaped = true
+                    continue
+                }
+                if (ch == '"') {
+                    inString = !inString
+                    continue
+                }
+                if (!inString) {
+                    if (ch == '{') depth++
+                    else if (ch == '}') {
+                        depth--
+                        if (depth == 0) {
+                            jsonEnd = i
+                            break
+                        }
+                    }
+                }
+            }
+            if (jsonEnd <= jsonStart) return null
+            json.parseToJsonElement(html.substring(jsonStart, jsonEnd + 1)).jsonObject
+        } catch (c: CancellationException) {
+            throw c
+        } catch (_: Throwable) {
             null
         }
+    }
+
+    private suspend fun fetchDeezerSearchItemsFromWeb(encodedQuery: String, isAlbum: Boolean): List<DeezerItem> {
+        val state = fetchDeezerSearchAppState(encodedQuery) ?: return emptyList()
+        val sectionKey = if (isAlbum) "ALBUM" else "TRACK"
+        val dataArray = state[sectionKey]?.jsonObject?.get("data")?.jsonArray ?: return emptyList()
+        return dataArray.mapNotNull { el ->
+            val obj = el.jsonObject
+            if (isAlbum) {
+                val albId = obj["ALB_ID"]?.jsonPrimitive?.contentOrNull?.trim()
+                val title = obj["ALB_TITLE"]?.jsonPrimitive?.contentOrNull?.trim()
+                val artist = obj["ART_NAME"]?.jsonPrimitive?.contentOrNull?.trim()
+                if (albId.isNullOrEmpty() || title.isNullOrEmpty()) return@mapNotNull null
+                DeezerItem(
+                    link = "https://www.deezer.com/album/$albId",
+                    title = title,
+                    titleVersion = obj["VERSION"]?.jsonPrimitive?.contentOrNull?.trim(),
+                    artist = artist?.let { DeezerArtist(name = it) },
+                    album = DeezerAlbumRef(title = title)
+                )
+            } else {
+                val sngId = obj["SNG_ID"]?.jsonPrimitive?.contentOrNull?.trim()
+                val title = obj["SNG_TITLE"]?.jsonPrimitive?.contentOrNull?.trim()
+                val artist = obj["ART_NAME"]?.jsonPrimitive?.contentOrNull?.trim()
+                val albTitle = obj["ALB_TITLE"]?.jsonPrimitive?.contentOrNull?.trim()
+                if (sngId.isNullOrEmpty() || title.isNullOrEmpty()) return@mapNotNull null
+                DeezerItem(
+                    link = "https://www.deezer.com/track/$sngId",
+                    title = title,
+                    titleVersion = obj["VERSION"]?.jsonPrimitive?.contentOrNull?.trim(),
+                    artist = artist?.let { DeezerArtist(name = it) },
+                    album = albTitle?.let { DeezerAlbumRef(title = it) }
+                )
+            }
+        }
+    }
+
+    private suspend fun resolveArtistFromWebAppState(encodedQuery: String, artistName: String): String? {
+        val state = fetchDeezerSearchAppState(encodedQuery) ?: return null
+        val dataArray = state["ARTIST"]?.jsonObject?.get("data")?.jsonArray ?: return null
+        var bestLink: String? = null
+        var maxFans = -1
+        for (el in dataArray) {
+            val obj = el.jsonObject
+            val name = obj["ART_NAME"]?.jsonPrimitive?.contentOrNull?.trim() ?: ""
+            if (ResolverUtils.isArtistNameMatch(name, artistName)) {
+                val fans = obj["NB_FAN"]?.jsonPrimitive?.intOrNull ?: 0
+                val artId = obj["ART_ID"]?.jsonPrimitive?.contentOrNull?.trim()
+                if (fans > maxFans && !artId.isNullOrEmpty()) {
+                    maxFans = fans
+                    bestLink = "https://www.deezer.com/artist/$artId"
+                }
+            }
+        }
+        return bestLink
     }
 }

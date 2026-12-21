@@ -29,37 +29,43 @@ RUNTIME_FILES = [
 ]
 
 
+def _require(condition: object, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
 def validate_manifest(manifest_path: Path, is_firefox: bool) -> dict:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert data.get("manifest_version") == 3, f"{manifest_path.name}: manifest_version must be 3"
-    assert len(data.get("name", "")) <= 75, f"{manifest_path.name}: name exceeds 75 chars"
-    assert len(data.get("description", "")) <= 132, f"{manifest_path.name}: description exceeds 132 chars"
+    _require(data.get("manifest_version") == 3, f"{manifest_path.name}: manifest_version must be 3")
+    _require(len(data.get("name", "")) <= 75, f"{manifest_path.name}: name exceeds 75 chars")
+    _require(len(data.get("description", "")) <= 132, f"{manifest_path.name}: description exceeds 132 chars")
 
     if is_firefox:
-        assert "scripts" in data.get("background", {}), "Firefox manifest requires background.scripts"
+        _require("scripts" in data.get("background", {}), "Firefox manifest requires background.scripts")
         gecko = data.get("browser_specific_settings", {}).get("gecko", {})
-        assert gecko.get("id"), "Firefox manifest requires gecko.id"
-        assert gecko.get("data_collection_permissions", {}).get("required"), (
-            "Firefox manifest requires gecko.data_collection_permissions.required"
+        _require(gecko.get("id"), "Firefox manifest requires gecko.id")
+        _require(
+            gecko.get("data_collection_permissions", {}).get("required"),
+            "Firefox manifest requires gecko.data_collection_permissions.required",
         )
     else:
-        assert data.get("background", {}).get("service_worker") == "background.js", "Chrome manifest requires service_worker"
+        _require(data.get("background", {}).get("service_worker") == "background.js", "Chrome manifest requires service_worker")
 
     for size, rel_path in data.get("icons", {}).items():
         icon_file = EXT_DIR / rel_path
-        assert icon_file.is_file(), f"Missing icon file for size {size}: {icon_file}"
+        _require(icon_file.is_file(), f"Missing icon file for size {size}: {icon_file}")
 
     return data
 
 
 def validate_csp_and_sources() -> None:
     html = (EXT_DIR / "popup.html").read_text(encoding="utf-8")
-    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html, re.IGNORECASE), "Inline <script> found in popup.html"
-    assert not re.search(r"\bon(?:click|change|submit|input|load)=", html, re.IGNORECASE), "Inline event handler found in popup.html"
+    _require(not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html, re.IGNORECASE), "Inline <script> found in popup.html")
+    _require(not re.search(r"\bon(?:click|change|submit|input|load)=", html, re.IGNORECASE), "Inline event handler found in popup.html")
 
     for js_name in ("background.js", "popup.js", "shared.js"):
         src = (EXT_DIR / js_name).read_text(encoding="utf-8")
-        assert "eval(" not in src and "new Function(" not in src, f"Unsafe eval/Function found in {js_name}"
+        _require("eval(" not in src and "new Function(" not in src, f"Unsafe eval/Function found in {js_name}")
 
 
 def build_zip(manifest_path: Path, manifest_data: dict, output_zip: Path) -> None:
@@ -71,7 +77,7 @@ def build_zip(manifest_path: Path, manifest_data: dict, output_zip: Path) -> Non
         zf.writestr("manifest.json", json.dumps(manifest_data, indent=2) + "\n")
         for rel_path in RUNTIME_FILES:
             src_file = EXT_DIR / rel_path
-            assert src_file.is_file(), f"Missing runtime file: {src_file}"
+            _require(src_file.is_file(), f"Missing runtime file: {src_file}")
             zf.write(src_file, arcname=rel_path)
 
 
@@ -81,7 +87,7 @@ def main() -> int:
     validate_csp_and_sources()
 
     version = chrome_manifest["version"]
-    assert firefox_manifest["version"] == version, "Chrome and Firefox manifest versions must match"
+    _require(firefox_manifest["version"] == version, "Chrome and Firefox manifest versions must match")
 
     chrome_zip = DIST_DIR / f"songflip-chrome-v{version}.zip"
     firefox_zip = DIST_DIR / f"songflip-firefox-v{version}.zip"

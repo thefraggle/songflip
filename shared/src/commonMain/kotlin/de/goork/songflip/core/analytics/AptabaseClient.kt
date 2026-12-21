@@ -474,14 +474,21 @@ object AptabaseClient {
         )
     }
 
-    fun trackAcousticScanNoMatch(target: String, isPro: Boolean) {
-        trackEvent(
-            "acoustic_scan_no_match",
-            mapOf(
-                "target" to target,
-                "is_pro" to isPro.toString()
-            )
+    fun trackAcousticScanNoMatch(
+        target: String,
+        isPro: Boolean,
+        reason: String = "unknown",
+        maxRawPeak: Int? = null,
+        durationSec: Int? = null
+    ) {
+        val props = mutableMapOf(
+            "target" to target,
+            "is_pro" to isPro.toString(),
+            "reason" to reason
         )
+        if (maxRawPeak != null) props["max_raw_peak"] = maxRawPeak.toString()
+        if (durationSec != null) props["duration_sec"] = durationSec.toString()
+        trackEvent("acoustic_scan_no_match", props)
     }
 
     fun trackAcousticScanCompleted(target: String, matched: Boolean, isPro: Boolean, isOfflineQueue: Boolean = false) {

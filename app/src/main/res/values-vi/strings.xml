@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d bài AI / ambient đáng ngờ</string>
+    <string name="playlist_ghost_filter_hidden">Đã ẩn %1$d bài AI / ambient</string>
+    <string name="playlist_ghost_filter_toggle">Ẩn các bài AI &amp; ambient đáng ngờ</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Khớp tiêu đề</string>
+    <string name="playlist_confidence_fallback">Tìm kiếm dự phòng</string>
 </resources>

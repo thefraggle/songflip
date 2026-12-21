@@ -24,6 +24,20 @@ private struct QuickPickerSheetItem: Identifiable {
     let url: String
 }
 
+private enum PendingRootModal {
+    case search
+    case listen
+    case settings
+    case history
+    case shortcutsGuide
+    case shareGuide
+    case paywall
+    case playlist(PlaylistSheetItem)
+    case podcast(PodcastSheetItem)
+    case quickPicker(QuickPickerSheetItem)
+    case fileImporter
+}
+
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
@@ -51,6 +65,7 @@ struct ContentView: View {
     @State private var activeMilestone: Int = 0
     @State private var paywallShownThisSession: Bool = false
     @State private var activeQuickPickerSheet: QuickPickerSheetItem? = nil
+    @State private var pendingRootModal: PendingRootModal? = nil
     @State private var isPlatformGridExpanded = false
 
     var lang: String { settings.selectedLanguage }
@@ -78,7 +93,7 @@ struct ContentView: View {
                                     }
                                 },
                                 onOpenDetails: { url in
-                                    activePlaylistSheet = PlaylistSheetItem(url: url, targetPlatform: nil, importedFileUrl: nil)
+                                    presentRootModal(.playlist(PlaylistSheetItem(url: url, targetPlatform: nil, importedFileUrl: nil)))
                                 }
                             )
                         }
@@ -98,10 +113,10 @@ struct ContentView: View {
                                     }
                                 },
                                 onOpenPlaylist: { url in
-                                    activePlaylistSheet = PlaylistSheetItem(url: url, targetPlatform: nil, importedFileUrl: nil)
+                                    presentRootModal(.playlist(PlaylistSheetItem(url: url, targetPlatform: nil, importedFileUrl: nil)))
                                 },
                                 onOpenAudiobook: { url in
-                                    activePodcastSheet = PodcastSheetItem(url: url, isAudiobook: true)
+                                    presentRootModal(.podcast(PodcastSheetItem(url: url, isAudiobook: true)))
                                 },
                                 onConvert: { url in
                                     if settings.askEveryTime {
@@ -115,7 +130,7 @@ struct ContentView: View {
                                         shareUniversalLink(for: url)
                                     } else {
                                         AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "clipboard_universal_share"])
-                                        showingPaywallSheet = true
+                                        presentRootModal(.paywall)
                                     }
                                 } : nil
                             )
@@ -131,7 +146,7 @@ struct ContentView: View {
                                         "layout": "lifetime_first",
                                         "is_sale": "true"
                                     ])
-                                    showingPaywallSheet = true
+                                    presentRootModal(.paywall)
                                 },
                                 onDismiss: {
                                     withAnimation(.easeInOut(duration: 0.25)) {
@@ -151,7 +166,7 @@ struct ContentView: View {
                                     AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: [
                                         "source": "milestone_\(activeMilestone)_learn_more"
                                     ])
-                                    showingPaywallSheet = true
+                                    presentRootModal(.paywall)
                                 },
                                 onDismiss: {
                                     withAnimation(.easeInOut(duration: 0.25)) {
@@ -185,66 +200,49 @@ struct ContentView: View {
                 toastOverlayView
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showingSearchSheet) {
+            .sheet(isPresented: $showingSearchSheet, onDismiss: flushPendingRootModal) {
                 SearchSheetView(
                     onImportPlaylistFile: {
-                        showingSearchSheet = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            showingPlaylistFileImporter = true
-                        }
+                        presentRootModal(.fileImporter)
                     },
                     onOpenPlaylistConversion: { pUrl in
-                        showingSearchSheet = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            activePlaylistSheet = PlaylistSheetItem(url: pUrl, targetPlatform: nil, importedFileUrl: nil)
-                        }
+                        presentRootModal(.playlist(PlaylistSheetItem(url: pUrl, targetPlatform: nil, importedFileUrl: nil)))
                     }
                 )
                     .environmentObject(settings)
                     .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingListenSheet) {
+            .sheet(isPresented: $showingListenSheet, onDismiss: flushPendingRootModal) {
                 ListenAndFlipSheetView(
                     onOpenPaywall: {
-                        if ProManager.purchasesEnabled {
-                            showingPaywallSheet = true
-                        }
+                        presentRootModal(.paywall)
                     },
                     onOpenSearch: {
-                        showingListenSheet = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            showingSearchSheet = true
-                        }
+                        presentRootModal(.search)
                     }
                 )
                 .environmentObject(settings)
                 .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingSettingsSheet) {
+            .sheet(isPresented: $showingSettingsSheet, onDismiss: flushPendingRootModal) {
                 SettingsSheetView(onImportPlaylistFile: {
-                    showingSettingsSheet = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        showingPlaylistFileImporter = true
-                    }
+                    presentRootModal(.fileImporter)
                 })
                     .environmentObject(settings)
                     .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingHistorySheet) {
+            .sheet(isPresented: $showingHistorySheet, onDismiss: flushPendingRootModal) {
                 HistorySheetView(onOpenPlaylist: { url, targetPlatform in
-                    showingHistorySheet = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        activePlaylistSheet = PlaylistSheetItem(url: url, targetPlatform: targetPlatform, importedFileUrl: nil)
-                    }
+                    presentRootModal(.playlist(PlaylistSheetItem(url: url, targetPlatform: targetPlatform, importedFileUrl: nil)))
                 })
                     .environmentObject(settings)
                     .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingShortcutsGuide) {
+            .sheet(isPresented: $showingShortcutsGuide, onDismiss: flushPendingRootModal) {
                 ShortcutsGuideSheet(lang: lang)
                     .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingShareGuide) {
+            .sheet(isPresented: $showingShareGuide, onDismiss: flushPendingRootModal) {
                 ShareGuideSheet(lang: lang)
                     .preferredColorScheme(settings.colorScheme)
             }
@@ -257,22 +255,21 @@ struct ContentView: View {
                         activePlaylistSheet = nil
                     },
                     onOpenPaywall: {
-                        activePlaylistSheet = nil
-                        if ProManager.purchasesEnabled {
-                            showingPaywallSheet = true
-                        }
+                        presentRootModal(.paywall)
                     },
                     importedFileUrl: sheet.importedFileUrl,
                     onOpenFileImport: {
-                        activePlaylistSheet = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            showingPlaylistFileImporter = true
-                        }
+                        presentRootModal(.fileImporter)
                     }
                 )
                 .id("\(sheet.url)|\(effectiveTarget)")
                 .environmentObject(settings)
                 .preferredColorScheme(settings.colorScheme)
+                .onDisappear {
+                    DispatchQueue.main.async {
+                        flushPendingRootModal()
+                    }
+                }
             }
             .fileImporter(
                 isPresented: $showingPlaylistFileImporter,
@@ -282,17 +279,17 @@ struct ContentView: View {
                 switch result {
                 case .success(let urls):
                     if let firstUrl = urls.first {
-                        activePlaylistSheet = PlaylistSheetItem(
+                        presentRootModal(.playlist(PlaylistSheetItem(
                             url: "https://songflip.link/file-import/\(firstUrl.lastPathComponent)",
                             targetPlatform: nil,
                             importedFileUrl: firstUrl
-                        )
+                        )))
                     }
                 case .failure(let error):
                     logger.warning("File import failed or cancelled: \(error.localizedDescription)")
                 }
             }
-            .sheet(item: $activePodcastSheet) { sheet in
+            .sheet(item: $activePodcastSheet, onDismiss: flushPendingRootModal) { sheet in
                 PodcastNoticeSheetView(
                     url: sheet.url,
                     platformName: detectSourcePlatformName(url: sheet.url),
@@ -301,14 +298,12 @@ struct ContentView: View {
                 )
                 .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(isPresented: $showingPaywallSheet) {
-                if ProManager.purchasesEnabled || proManager.isPro {
-                    ProPaywallSheetView()
-                        .environmentObject(settings)
-                        .preferredColorScheme(settings.colorScheme)
-                }
+            .sheet(isPresented: $showingPaywallSheet, onDismiss: flushPendingRootModal) {
+                ProPaywallSheetView()
+                    .environmentObject(settings)
+                    .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(item: $activeQuickPickerSheet) { sheet in
+            .sheet(item: $activeQuickPickerSheet, onDismiss: flushPendingRootModal) { sheet in
                 QuickTargetPickerSheetView(
                     url: sheet.url,
                     lang: lang,
@@ -322,9 +317,7 @@ struct ContentView: View {
                     onOpenPaywall: {
                         guard ProManager.purchasesEnabled else { return }
                         AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "quick_picker_universal_share"])
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            showingPaywallSheet = true
-                        }
+                        presentRootModal(.paywall)
                     },
                     onDismiss: {
                         activeQuickPickerSheet = nil
@@ -424,7 +417,7 @@ struct ContentView: View {
                                 if !proManager.isPro {
                                     AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "header_pro_badge"])
                                 }
-                                showingPaywallSheet = true
+                                presentRootModal(.paywall)
                             }) {
                                 HStack(spacing: 3) {
                                     if !proManager.isPro {
@@ -874,11 +867,80 @@ struct ContentView: View {
         }
     }
 
+    private var hasAnyRootSheetOpen: Bool {
+        showingSearchSheet ||
+        showingListenSheet ||
+        showingSettingsSheet ||
+        showingHistorySheet ||
+        showingShortcutsGuide ||
+        showingShareGuide ||
+        showingPaywallSheet ||
+        activePlaylistSheet != nil ||
+        activePodcastSheet != nil ||
+        activeQuickPickerSheet != nil
+    }
+
+    private func applyRootModal(_ modal: PendingRootModal) {
+        switch modal {
+        case .search:
+            showingSearchSheet = true
+        case .listen:
+            showingListenSheet = true
+        case .settings:
+            showingSettingsSheet = true
+        case .history:
+            showingHistorySheet = true
+        case .shortcutsGuide:
+            showingShortcutsGuide = true
+        case .shareGuide:
+            showingShareGuide = true
+        case .paywall:
+            guard ProManager.purchasesEnabled || proManager.isPro else { return }
+            showingPaywallSheet = true
+        case .playlist(let item):
+            activePlaylistSheet = item
+        case .podcast(let item):
+            activePodcastSheet = item
+        case .quickPicker(let item):
+            activeQuickPickerSheet = item
+        case .fileImporter:
+            showingPlaylistFileImporter = true
+        }
+    }
+
+    private func presentRootModal(_ modal: PendingRootModal) {
+        if case .paywall = modal {
+            guard ProManager.purchasesEnabled || proManager.isPro else { return }
+        }
+        if !hasAnyRootSheetOpen {
+            pendingRootModal = nil
+            applyRootModal(modal)
+            return
+        }
+        pendingRootModal = modal
+        if showingSearchSheet { showingSearchSheet = false }
+        if showingListenSheet { showingListenSheet = false }
+        if showingSettingsSheet { showingSettingsSheet = false }
+        if showingHistorySheet { showingHistorySheet = false }
+        if showingShortcutsGuide { showingShortcutsGuide = false }
+        if showingShareGuide { showingShareGuide = false }
+        if showingPaywallSheet { showingPaywallSheet = false }
+        if activePlaylistSheet != nil { activePlaylistSheet = nil }
+        if activePodcastSheet != nil { activePodcastSheet = nil }
+        if activeQuickPickerSheet != nil { activeQuickPickerSheet = nil }
+    }
+
+    private func flushPendingRootModal() {
+        guard !hasAnyRootSheetOpen, let next = pendingRootModal else { return }
+        pendingRootModal = nil
+        applyRootModal(next)
+    }
+
     private func consumePendingListenSheetIfNeeded(force: Bool = false) {
         let defaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? UserDefaults.standard
         if force || defaults.bool(forKey: "pending_open_listen_sheet") {
             defaults.set(false, forKey: "pending_open_listen_sheet")
-            showingListenSheet = true
+            presentRootModal(.listen)
         }
     }
 
@@ -887,7 +949,7 @@ struct ContentView: View {
         if force || defaults.bool(forKey: "pending_open_paywall") {
             defaults.set(false, forKey: "pending_open_paywall")
             if ProManager.purchasesEnabled {
-                showingPaywallSheet = true
+                presentRootModal(.paywall)
             }
         }
     }
@@ -908,7 +970,7 @@ struct ContentView: View {
             return
         }
         if UrlUtils.shared.isPlaylistUrl(url: clean) {
-            activePlaylistSheet = PlaylistSheetItem(url: clean, targetPlatform: nil, importedFileUrl: nil)
+            presentRootModal(.playlist(PlaylistSheetItem(url: clean, targetPlatform: nil, importedFileUrl: nil)))
         } else {
             convertLink(urlToConvert: clean)
         }
@@ -921,7 +983,7 @@ struct ContentView: View {
             return
         }
         defaults.removeObject(forKey: "pending_playlist_url")
-        activePlaylistSheet = PlaylistSheetItem(url: pendingUrl, targetPlatform: nil, importedFileUrl: nil)
+        presentRootModal(.playlist(PlaylistSheetItem(url: pendingUrl, targetPlatform: nil, importedFileUrl: nil)))
     }
 
     private func shareUniversalLink(for sourceUrl: String) {
@@ -1074,7 +1136,7 @@ struct ContentView: View {
                     if ProManager.purchasesEnabled && settings.shouldTriggerPostFlipPaywall(isPro: proManager.isPro) && !showingPaywallSheet {
                         settings.hasShownPostFlipPaywall = true
                         paywallShownThisSession = true
-                        showingPaywallSheet = true
+                        presentRootModal(.paywall)
                     } else if activeMilestone == 0 && !showingPaywallSheet && !paywallShownThisSession {
                         ReviewManager.shared.maybeRequestReview(trigger: "flip_success", settings: settings)
                     }
@@ -1088,7 +1150,7 @@ struct ContentView: View {
                     detectedClipboardUrl = nil
 
                 case .showPlaylistNotice(let originalUrl):
-                    activePlaylistSheet = PlaylistSheetItem(url: originalUrl, targetPlatform: nil, importedFileUrl: nil)
+                    presentRootModal(.playlist(PlaylistSheetItem(url: originalUrl, targetPlatform: nil, importedFileUrl: nil)))
 
                 case .preRelease(let targetUrl, _, _):
                     showToast(LocalizationManager.string(for: "redirect_search_fallback_toast", lang: lang))
@@ -1099,7 +1161,7 @@ struct ContentView: View {
                     detectedClipboardUrl = nil
 
                 case .showPodcastNotice(let originalUrl, let isAudiobook):
-                    activePodcastSheet = PodcastSheetItem(url: originalUrl, isAudiobook: isAudiobook)
+                    presentRootModal(.podcast(PodcastSheetItem(url: originalUrl, isAudiobook: isAudiobook)))
 
                 case .unsupportedEntity(let originalUrl, let entityType):
                     if entityType == "unsupported_music_service",
@@ -1122,7 +1184,7 @@ struct ContentView: View {
                     if UrlUtils.shared.isSafeTargetUrl(url: urlToConvert), let original = URL(string: urlToConvert) {
                         UIApplication.shared.open(original)
                     } else {
-                        showingSearchSheet = true
+                        presentRootModal(.search)
                     }
                     dismissedClipboardUrl = urlToConvert
                     detectedClipboardUrl = nil

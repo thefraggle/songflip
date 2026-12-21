@@ -521,4 +521,10 @@
     <string name="settings_connected_services_subtitle">Zugangsdaten sind nur lokal auf diesem Gerät verschlüsselt.</string>
     <string name="settings_service_disconnect">Trennen</string>
     <string name="settings_service_disconnected_toast">%1$s getrennt.</string>
+    <string name="playlist_ghost_filter_detected">%1$d verdächtige KI-/Ambient-Titel</string>
+    <string name="playlist_ghost_filter_hidden">%1$d KI-/Ambient-Titel ausgeblendet</string>
+    <string name="playlist_ghost_filter_toggle">Verdächtige KI- &amp; Ambient-Titel ausblenden</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Titel-Match</string>
+    <string name="playlist_confidence_fallback">Such-Fallback</string>
 </resources>

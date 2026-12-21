@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">令牌仅在此设备本地加密存储。</string>
     <string name="settings_service_disconnect">断开连接</string>
     <string name="settings_service_disconnected_toast">已断开 %1$s。</string>
+    <string name="playlist_ghost_filter_detected">%1$d 首疑似 AI / 环境音曲目</string>
+    <string name="playlist_ghost_filter_hidden">已隐藏 %1$d 首 AI / 环境音曲目</string>
+    <string name="playlist_ghost_filter_toggle">隐藏疑似 AI 与环境音曲目</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">标题匹配</string>
+    <string name="playlist_confidence_fallback">备用搜索</string>
 </resources>

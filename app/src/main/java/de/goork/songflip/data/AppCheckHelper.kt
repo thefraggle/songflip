@@ -29,22 +29,35 @@ object AppCheckHelper {
     @Volatile
     private var isProviderInstalled = false
 
+    /**
+     * Extracts the numeric Google Cloud project number (`gcm_defaultSenderId`) from a Firebase App ID
+     * (`1:<projectNumber>:android:<hash>`). Required because `PlayIntegrityAppCheckProvider` reads
+     * `FirebaseOptions.gcmSenderId` and parses it via `Long.parseLong` for `setCloudProjectNumber`.
+     */
+    internal fun extractProjectNumber(appId: String = BuildConfig.FIREBASE_APP_ID): String? {
+        val parts = appId.trim().split(':')
+        if (parts.size < 3) return null
+        return parts[1].takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+    }
+
     internal fun isConfigured(
         projectId: String = BuildConfig.FIREBASE_PROJECT_ID,
         appId: String = BuildConfig.FIREBASE_APP_ID,
         apiKey: String = BuildConfig.FIREBASE_API_KEY
-    ): Boolean = projectId.isNotBlank() && appId.isNotBlank() && apiKey.isNotBlank()
+    ): Boolean = projectId.isNotBlank() && extractProjectNumber(appId) != null && apiKey.isNotBlank()
 
     @Synchronized
     fun initIfConfigured(context: Context): Boolean {
         if (!isConfigured()) return false
         return try {
             val appContext = context.applicationContext
+            val projectNumber = extractProjectNumber(BuildConfig.FIREBASE_APP_ID) ?: return false
             if (FirebaseApp.getApps(appContext).isEmpty()) {
                 val options = FirebaseOptions.Builder()
                     .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
                     .setApplicationId(BuildConfig.FIREBASE_APP_ID)
                     .setApiKey(BuildConfig.FIREBASE_API_KEY)
+                    .setGcmSenderId(projectNumber)
                     .build()
                 FirebaseApp.initializeApp(appContext, options)
             }

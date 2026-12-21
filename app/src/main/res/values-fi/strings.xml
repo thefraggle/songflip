@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d epäiltyä AI- / ambient-kappaletta</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI- / ambient-kappaletta piilotettu</string>
+    <string name="playlist_ghost_filter_toggle">Piilota epäillyt AI- ja ambient-kappaleet</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Nimiosuma</string>
+    <string name="playlist_confidence_fallback">Varahaku</string>
 </resources>

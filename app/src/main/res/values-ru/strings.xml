@@ -491,4 +491,10 @@
     <string name="settings_connected_services_subtitle">Токены шифруются только локально на этом устройстве.</string>
     <string name="settings_service_disconnect">Отключить</string>
     <string name="settings_service_disconnected_toast">%1$s отключён.</string>
+    <string name="playlist_ghost_filter_detected">%1$d подозрительных ИИ / эмбиент-треков</string>
+    <string name="playlist_ghost_filter_hidden">Скрыто %1$d ИИ / эмбиент-треков</string>
+    <string name="playlist_ghost_filter_toggle">Скрывать подозрительные ИИ- и эмбиент-треки</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Совпадение названия</string>
+    <string name="playlist_confidence_fallback">Резервный поиск</string>
 </resources>

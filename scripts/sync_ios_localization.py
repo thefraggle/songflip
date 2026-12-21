@@ -157,11 +157,19 @@ def plain_to_swift(text):
 
 def load_android_strings(values_dir):
     """Returns {key: swift_value} or None if the folder/file does not exist."""
-    strings_file = os.path.join(ANDROID_RES, values_dir, "strings.xml")
+    res_root = os.path.realpath(ANDROID_RES)
+    strings_file = os.path.realpath(os.path.join(res_root, values_dir, "strings.xml"))
+    if not strings_file.startswith(res_root + os.sep):
+        raise ValueError(f"Path escapes ANDROID_RES: {values_dir}")
     if not os.path.exists(strings_file):
         return None
+    with open(strings_file, "r", encoding="utf-8") as fh:
+        xml_text = fh.read()
+    upper_xml = xml_text.upper()
+    if "<!DOCTYPE" in upper_xml or "<!ENTITY" in upper_xml:
+        raise ValueError(f"Disallowed DTD/ENTITY declaration in {strings_file}")
     res = {}
-    root = ET.parse(strings_file).getroot()
+    root = ET.fromstring(xml_text)  # nosec B314 - DTD/ENTITY rejected above and path confined to ANDROID_RES
     for s in root.findall("string"):
         name = s.get("name")
         if name and s.get("translatable") != "false":

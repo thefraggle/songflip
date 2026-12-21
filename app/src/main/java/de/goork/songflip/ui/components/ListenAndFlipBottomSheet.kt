@@ -380,6 +380,7 @@ fun ListenAndFlipBottomSheet(
                         }
                         is AcousticRecognitionState.NoMatch -> {
                             NoMatchContent(
+                                isLowSignal = st.isLowSignal,
                                 onRetry = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     triggerScan()
@@ -927,6 +928,7 @@ private fun OfflineQueuedContent(
 
 @Composable
 private fun NoMatchContent(
+    isLowSignal: Boolean = false,
     onRetry: () -> Unit,
     onOpenSearch: (() -> Unit)? = null
 ) {
@@ -945,7 +947,7 @@ private fun NoMatchContent(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Outlined.MusicNote,
+                imageVector = if (isLowSignal) Icons.Outlined.MicOff else Icons.Outlined.MusicNote,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(32.dp)
@@ -957,7 +959,7 @@ private fun NoMatchContent(
             textAlign = TextAlign.Center
         )
         Text(
-            text = stringResource(R.string.listen_no_match_subtitle),
+            text = stringResource(if (isLowSignal) R.string.listen_status_hint else R.string.listen_no_match_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

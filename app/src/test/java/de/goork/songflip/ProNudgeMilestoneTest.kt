@@ -30,10 +30,12 @@ class ProNudgeMilestoneTest {
     @Test
     fun testPostFlipPaywallTriggerRules() {
         assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 1, hasShown = false))
-        assertEquals(true, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 2, hasShown = false))
-        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 2, hasShown = true))
-        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = true, flips = 2, hasShown = false))
-        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 3, hasShown = false))
+        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 2, hasShown = false))
+        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 4, hasShown = false))
+        assertEquals(true, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 5, hasShown = false))
+        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 5, hasShown = true))
+        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = true, flips = 5, hasShown = false))
+        assertEquals(false, SettingsRepository.shouldTriggerPostFlipPaywall(isPro = false, flips = 6, hasShown = false))
     }
 
     @Test

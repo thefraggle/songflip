@@ -14,7 +14,35 @@ class AppCheckHelperTest {
         assertFalse(AppCheckHelper.isConfigured("", "", ""))
         assertFalse(AppCheckHelper.isConfigured("songflip-web", "", "key"))
         assertFalse(AppCheckHelper.isConfigured("songflip-web", "1:123:android:abc", "   "))
+        assertFalse(AppCheckHelper.isConfigured("songflip-web", "malformed-app-id", "AIzaTestKey"))
+        assertFalse(AppCheckHelper.isConfigured("songflip-web", "1:notdigits:android:abc", "AIzaTestKey"))
         assertTrue(AppCheckHelper.isConfigured("songflip-web", "1:123:android:abc", "AIzaTestKey"))
+    }
+
+    @Test
+    fun `extractProjectNumber parses numeric sender ID from Firebase Android App ID`() {
+        assertEquals(
+            "151071606141",
+            AppCheckHelper.extractProjectNumber("1:151071606141:android:9b08903d9a09107343b814")
+        )
+        assertEquals(
+            "123456",
+            AppCheckHelper.extractProjectNumber("  1:123456:android:abcdef  ")
+        )
+        assertNull(AppCheckHelper.extractProjectNumber(""))
+        assertNull(AppCheckHelper.extractProjectNumber("1::android:abcdef"))
+        assertNull(AppCheckHelper.extractProjectNumber("1:12a45:android:abcdef"))
+    }
+
+    @Test
+    fun `initIfConfigured wires gcmSenderId into FirebaseOptions for PlayIntegrity`() {
+        val helperFile = java.io.File("src/main/java/de/goork/songflip/data/AppCheckHelper.kt")
+        val resolved = if (helperFile.exists()) helperFile else java.io.File("app/src/main/java/de/goork/songflip/data/AppCheckHelper.kt")
+        val content = resolved.readText()
+        assertTrue(
+            "AppCheckHelper must pass gcmSenderId into FirebaseOptions.Builder for PlayIntegrityAppCheckProvider",
+            content.contains(".setGcmSenderId(projectNumber)")
+        )
     }
 
     @Test

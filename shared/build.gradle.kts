@@ -84,3 +84,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+val lockedAndroidClasspaths = setOf(
+    "debugCompileClasspath",
+    "debugRuntimeClasspath",
+    "releaseCompileClasspath",
+    "releaseRuntimeClasspath"
+)
+configurations.matching { it.name in lockedAndroidClasspaths }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}

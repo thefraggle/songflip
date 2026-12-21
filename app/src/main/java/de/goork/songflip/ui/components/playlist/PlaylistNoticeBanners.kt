@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,35 +40,55 @@ fun PlaylistNoticeBanners(
     res: PlaylistConversionResult,
     sourcePlatform: MusicPlatform,
     isPro: Boolean,
-    onOpenPaywall: () -> Unit
+    onOpenPaywall: () -> Unit,
+    suspectedGhostCount: Int = res.ghostTracksFiltered,
+    hideGhostTracks: Boolean = false,
+    onToggleHideGhostTracks: ((Boolean) -> Unit)? = null
 ) {
-    // Ghost & AI Track Filter Notice Banner (#211)
-    if (res.ghostTracksFiltered > 0) {
+    // Opt-in Ghost & AI / Ambient Track Filter (#211, #302)
+    if (suspectedGhostCount > 0) {
         Spacer(modifier = Modifier.height(10.dp))
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.AutoAwesome,
+                    imageVector = Icons.Outlined.FilterList,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.tertiary,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
-                Text(
-                    text = stringResource(R.string.playlist_ghost_tracks_notice, res.ghostTracksFiltered),
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (hideGhostTracks) {
+                            stringResource(R.string.playlist_ghost_filter_hidden, suspectedGhostCount)
+                        } else {
+                            stringResource(R.string.playlist_ghost_filter_detected, suspectedGhostCount)
+                        },
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.playlist_ghost_filter_toggle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (onToggleHideGhostTracks != null) {
+                    Switch(
+                        checked = hideGhostTracks,
+                        onCheckedChange = onToggleHideGhostTracks
+                    )
+                }
             }
         }
     }

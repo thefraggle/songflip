@@ -216,8 +216,11 @@ fun ProPaywallBottomSheet(
     var purchaseTracked by rememberSaveable { mutableStateOf(false) }
     var startedPackageId by rememberSaveable { mutableStateOf<String?>(null) }
 
+    var hasTrackedPaywallView by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(source, offeringsLoaded) {
-        if (offeringsLoaded) {
+        if (offeringsLoaded && !hasTrackedPaywallView) {
+            hasTrackedPaywallView = true
             AptabaseClient.trackPaywallViewed(
                 source = source,
                 layout = null,
@@ -322,10 +325,12 @@ fun ProPaywallBottomSheet(
                             )
                         }
                         PurchaseFailureResolution.STORE_UNAVAILABLE -> {
+                            val installer = ProManager.getInstallerPackage(context)
                             if (shouldTrackPurchaseError(
                                     errorCode = error.code,
                                     underlyingErrorMessage = error.underlyingErrorMessage,
-                                    isAutomatedTestEnv = ProManager.isAutomatedTest()
+                                    isAutomatedTestEnv = ProManager.isAutomatedTest(),
+                                    installerPackage = installer
                                 )
                             ) {
                                 AptabaseClient.trackProPurchaseFailed(
@@ -333,7 +338,7 @@ fun ProPaywallBottomSheet(
                                     errorCode = error.code.name,
                                     underlyingError = error.underlyingErrorMessage,
                                     packageId = startedPackageId,
-                                    installer = ProManager.getInstallerPackage(context)
+                                    installer = installer
                                 )
                             }
                             Toast.makeText(
@@ -365,10 +370,12 @@ fun ProPaywallBottomSheet(
                                     onDismissRequest()
                                 },
                                 onNotRecovered = {
+                                    val installer = ProManager.getInstallerPackage(context)
                                     if (shouldTrackPurchaseError(
                                             errorCode = error.code,
                                             underlyingErrorMessage = error.underlyingErrorMessage,
-                                            isAutomatedTestEnv = ProManager.isAutomatedTest()
+                                            isAutomatedTestEnv = ProManager.isAutomatedTest(),
+                                            installerPackage = installer
                                         )
                                     ) {
                                         AptabaseClient.trackProPurchaseFailed(
@@ -376,7 +383,7 @@ fun ProPaywallBottomSheet(
                                             errorCode = error.code.name,
                                             underlyingError = error.underlyingErrorMessage,
                                             packageId = startedPackageId,
-                                            installer = ProManager.getInstallerPackage(context)
+                                            installer = installer
                                         )
                                     }
                                     val msgRes = if (resolution == PurchaseFailureResolution.RECOVER_OR_RETRY_NETWORK) {
@@ -517,10 +524,20 @@ internal fun classifyPurchaseFailure(
 internal fun shouldTrackPurchaseError(
     errorCode: PurchasesErrorCode,
     underlyingErrorMessage: String? = null,
-    isAutomatedTestEnv: Boolean = false
+    isAutomatedTestEnv: Boolean = false,
+    installerPackage: String? = null
 ): Boolean {
     if (isAutomatedTestEnv) return false
     val resolution = classifyPurchaseFailure(errorCode, underlyingErrorMessage)
-    return resolution != PurchaseFailureResolution.IGNORE &&
-        resolution != PurchaseFailureResolution.AUTO_RESTORE
+    if (resolution == PurchaseFailureResolution.IGNORE ||
+        resolution == PurchaseFailureResolution.AUTO_RESTORE
+    ) {
+        return false
+    }
+    if (resolution == PurchaseFailureResolution.STORE_UNAVAILABLE &&
+        installerPackage == "sideload_or_unknown"
+    ) {
+        return false
+    }
+    return true
 }

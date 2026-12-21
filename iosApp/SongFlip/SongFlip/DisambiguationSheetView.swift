@@ -23,8 +23,46 @@ struct DisambiguationCandidateItem: Identifiable, Equatable {
 
 struct DisambiguationSheetView: View {
     private static let logger = Logger(subsystem: "de.goork.songflip", category: "Disambiguation")
-    let item: HistoryItem
+    let item: HistoryItem?
+    private let trackTitle: String
+    private let trackArtist: String?
+    private let rawTargetPlatform: String
+    private let currentMatchedUrl: String
+    private let trackThumbnailUrl: String?
+    private let launchTargetOnSelect: Bool
     var onMatchUpdated: (String) -> Void
+    private var onCandidateSelected: ((String, DisambiguationCandidateItem) -> Void)?
+
+    init(item: HistoryItem, onMatchUpdated: @escaping (String) -> Void) {
+        self.item = item
+        self.trackTitle = item.title
+        self.trackArtist = item.artist
+        self.rawTargetPlatform = item.targetPlatform
+        self.currentMatchedUrl = item.targetUrl
+        self.trackThumbnailUrl = item.thumbnailUrl
+        self.launchTargetOnSelect = true
+        self.onMatchUpdated = onMatchUpdated
+        self.onCandidateSelected = nil
+    }
+
+    init(
+        title: String,
+        artist: String,
+        targetPlatform: String,
+        currentMatchedUrl: String?,
+        thumbnailUrl: String? = nil,
+        onCandidateSelected: @escaping (String, DisambiguationCandidateItem) -> Void
+    ) {
+        self.item = nil
+        self.trackTitle = title
+        self.trackArtist = artist.isEmpty ? nil : artist
+        self.rawTargetPlatform = targetPlatform
+        self.currentMatchedUrl = currentMatchedUrl ?? ""
+        self.trackThumbnailUrl = thumbnailUrl
+        self.launchTargetOnSelect = false
+        self.onMatchUpdated = { _ in }
+        self.onCandidateSelected = onCandidateSelected
+    }
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var settings: SettingsModel
@@ -43,7 +81,7 @@ struct DisambiguationSheetView: View {
     var lang: String { settings.selectedLanguage }
 
     private var targetPlatformName: String {
-        PlatformChoice(rawValue: item.targetPlatform)?.displayName ?? item.targetPlatform
+        PlatformChoice(rawValue: rawTargetPlatform)?.displayName ?? rawTargetPlatform
     }
 
     var body: some View {
@@ -71,7 +109,7 @@ struct DisambiguationSheetView: View {
 
                     // Song context card
                     HStack(spacing: 12) {
-                        if let thumbStr = item.thumbnailUrl, let url = URL(string: thumbStr) {
+                        if let thumbStr = trackThumbnailUrl, let url = URL(string: thumbStr) {
                             AsyncImage(url: url) { phase in
                                 switch phase {
                                 case .success(let img):
@@ -91,12 +129,12 @@ struct DisambiguationSheetView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title)
+                            Text(trackTitle)
                                 .font(.system(size: 14, weight: .bold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
 
-                            if let artist = item.artist, !artist.isEmpty {
+                            if let artist = trackArtist, !artist.isEmpty {
                                 Text(artist)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
@@ -292,23 +330,23 @@ struct DisambiguationSheetView: View {
         isLoading = true
         errorMessage = nil
 
-        let cleanPlatform = item.targetPlatform.replacingOccurrences(of: "_playlist", with: "")
+        let cleanPlatform = rawTargetPlatform.replacingOccurrences(of: "_playlist", with: "")
 
         Task {
             do {
                 let kmpCandidates = try await DisambiguationEngine.companion.shared.getCandidatesOrThrow(
-                    title: item.title,
-                    artist: item.artist ?? "",
+                    title: trackTitle,
+                    artist: trackArtist ?? "",
                     targetPlatformKey: cleanPlatform,
-                    currentMatchedUrl: item.targetUrl,
+                    currentMatchedUrl: currentMatchedUrl,
                     limit: 10
                 )
 
                 var list: [DisambiguationCandidateItem] = kmpCandidates.map { c in
                     let durationSec = Int((c.durationMs?.int64Value ?? 0) / 1000)
-                    let isCurrent = c.isCurrentMatch || (!item.targetUrl.isEmpty && (
-                        c.targetUrl == item.targetUrl ||
-                        item.targetUrl.contains(c.id)
+                    let isCurrent = c.isCurrentMatch || (!currentMatchedUrl.isEmpty && (
+                        c.targetUrl == currentMatchedUrl ||
+                        currentMatchedUrl.contains(c.id)
                     ))
                     return DisambiguationCandidateItem(
                         id: c.id,
@@ -348,7 +386,7 @@ struct DisambiguationSheetView: View {
         Task {
             // If target platform is different from the raw candidate source, resolve it
             let finalTargetUrl: String
-            let cleanPlatform = item.targetPlatform.replacingOccurrences(of: "_playlist", with: "")
+            let cleanPlatform = rawTargetPlatform.replacingOccurrences(of: "_playlist", with: "")
 
             if cleanPlatform == "appleMusic" || cleanPlatform == "itunes" || cleanPlatform == "deezer" {
                 finalTargetUrl = candidate.targetUrl
@@ -375,53 +413,58 @@ struct DisambiguationSheetView: View {
                 }
             }
 
-            // Update LinkCache
-            let cacheKey = item.cacheKey
-            do {
-                try await SongLinkEngine.shared.cache.updateTargetUrl(
-                    cacheKey: cacheKey,
-                    newTargetUrl: finalTargetUrl,
-                    newNativeAppUri: nil,
-                    currentTimeMs: Int64(Date().timeIntervalSince1970 * 1000)
-                )
-            } catch {
-                Self.logger.error("[DisambiguationSheet] Failed to update target url in cache: \(error.localizedDescription)")
+            // Update LinkCache & HistoryModel only when invoked for a HistoryItem
+            if let historyItem = item {
+                let cacheKey = historyItem.cacheKey
+                do {
+                    try await SongLinkEngine.shared.cache.updateTargetUrl(
+                        cacheKey: cacheKey,
+                        newTargetUrl: finalTargetUrl,
+                        newNativeAppUri: nil,
+                        currentTimeMs: Int64(Date().timeIntervalSince1970 * 1000)
+                    )
+                } catch {
+                    Self.logger.error("[DisambiguationSheet] Failed to update target url in cache: \(error.localizedDescription)")
+                }
             }
 
             await MainActor.run {
                 applyingCandidateId = nil
 
-                // Update HistoryModel
-                history.updateItem(
-                    id: item.id,
-                    newTargetUrl: finalTargetUrl,
-                    newTitle: candidate.title,
-                    newArtist: candidate.artist,
-                    newTargetPlatform: item.targetPlatform,
-                    isAlbum: item.isAlbum,
-                    thumbnailUrl: candidate.coverUrl ?? item.thumbnailUrl
-                )
+                if let historyItem = item {
+                    history.updateItem(
+                        id: historyItem.id,
+                        newTargetUrl: finalTargetUrl,
+                        newTitle: candidate.title,
+                        newArtist: candidate.artist,
+                        newTargetPlatform: historyItem.targetPlatform,
+                        isAlbum: historyItem.isAlbum,
+                        thumbnailUrl: candidate.coverUrl ?? historyItem.thumbnailUrl
+                    )
+                }
 
                 // Analytics
                 AptabaseClient.shared.trackEvent(
                     eventName: "match_disambiguated",
                     props: [
-                        "target": item.targetPlatform,
+                        "target": rawTargetPlatform,
                         "title": candidate.title,
                         "artist": candidate.artist
                     ]
                 )
 
+                onCandidateSelected?(finalTargetUrl, candidate)
                 onMatchUpdated(finalTargetUrl)
 
-                // Open updated target
-                settings.openResolvedTarget(
-                    targetUrl: finalTargetUrl,
-                    nativeAppUri: nil,
-                    platformKey: item.targetPlatform,
-                    title: candidate.title,
-                    artist: candidate.artist
-                )
+                if launchTargetOnSelect {
+                    settings.openResolvedTarget(
+                        targetUrl: finalTargetUrl,
+                        nativeAppUri: nil,
+                        platformKey: rawTargetPlatform,
+                        title: candidate.title,
+                        artist: candidate.artist
+                    )
+                }
 
                 dismiss()
             }

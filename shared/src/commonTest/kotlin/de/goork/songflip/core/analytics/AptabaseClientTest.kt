@@ -9,7 +9,7 @@ class AptabaseClientTest {
     @Test
     fun testAptabaseClientInitializationAndSystemProps() {
         AptabaseClient.init(
-            appKey = "A-EU-1234567890",
+            appKey = "A-EU-0000000000",
             host = "https://api.aptabase.com",
             osName = "Android",
             osVersion = "14",
@@ -29,7 +29,7 @@ class AptabaseClientTest {
     fun testEventTrackingFunctionsExecuteSafely() {
         // Initialize client
         AptabaseClient.init(
-            appKey = "A-EU-1234567890",
+            appKey = "A-EU-0000000000",
             host = "https://api.aptabase.com",
             osName = "Android",
             osVersion = "14",
@@ -97,6 +97,13 @@ class AptabaseClientTest {
         AptabaseClient.trackShareAppClicked()
         AptabaseClient.trackAcousticScanMatched("spotify", isPro = true, isOfflineQueue = false)
         AptabaseClient.trackAcousticScanNoMatch("spotify", isPro = false)
+        AptabaseClient.trackAcousticScanNoMatch(
+            target = "spotify",
+            isPro = false,
+            reason = "silence_or_low_signal",
+            maxRawPeak = 42,
+            durationSec = 12
+        )
 
         assertTrue(true)
     }
@@ -122,7 +129,7 @@ class AptabaseClientTest {
     @Test
     fun testTrackEventAwaitAndFlush() = kotlinx.coroutines.test.runTest {
         AptabaseClient.init(
-            appKey = "A-EU-1234567890",
+            appKey = "A-EU-0000000000",
             host = "http://127.0.0.1:9999", // Unreachable host with quick timeout
             osName = "iOS",
             osVersion = "17.0",
@@ -192,7 +199,7 @@ class AptabaseClientTest {
     @Test
     fun testTelemetryOptOutBlocksEventDispatch() = kotlinx.coroutines.test.runTest {
         AptabaseClient.init(
-            appKey = "A-EU-1234567890",
+            appKey = "A-EU-0000000000",
             host = "http://127.0.0.1:9999",
             osName = "Android",
             osVersion = "15",

@@ -208,7 +208,7 @@ class SettingsRepository(context: Context) {
 
     companion object {
         fun shouldTriggerPostFlipPaywall(isPro: Boolean, flips: Int, hasShown: Boolean): Boolean =
-            !isPro && flips == 2 && !hasShown
+            !isPro && flips == 5 && !hasShown
 
         fun calculateActiveMilestone(flips: Int, lastDismissed: Int): Int {
             val milestone = when {

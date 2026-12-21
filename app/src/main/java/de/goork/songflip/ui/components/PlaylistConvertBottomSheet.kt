@@ -57,6 +57,7 @@ import de.goork.songflip.data.PackageUtils
 import de.goork.songflip.core.model.PlaylistTrackItem
 import de.goork.songflip.data.ProManager
 import java.util.Locale
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -627,7 +628,11 @@ fun PlaylistConvertBottomSheet(
                         ) {
                             Text(stringResource(R.string.playlist_btn_open_original))
                         }
-                        if (state.errorCode == de.goork.songflip.core.model.PlaylistErrorCode.UNSUPPORTED_PLATFORM && onOpenFileImport != null) {
+                        if ((state.errorCode == de.goork.songflip.core.model.PlaylistErrorCode.UNSUPPORTED_PLATFORM ||
+                                state.errorCode == de.goork.songflip.core.model.PlaylistErrorCode.PRIVATE_OR_RESTRICTED ||
+                                state.errorCode == de.goork.songflip.core.model.PlaylistErrorCode.EMPTY_PLAYLIST) &&
+                            onOpenFileImport != null
+                        ) {
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = {
@@ -689,7 +694,17 @@ fun PlaylistConvertBottomSheet(
                 }
 
                 is PlaylistConversionState.Success -> {
-                    val res = state.result
+                    var editedBaseResult by remember(state.result) { mutableStateOf(state.result) }
+                    var hideGhostTracks by rememberSaveable(playlistUrl, targetPlatformKey) { mutableStateOf(false) }
+                    var disambiguatingTrack by remember {
+                        mutableStateOf<Pair<Int, de.goork.songflip.core.model.PlaylistTrackItem>?>(null)
+                    }
+                    val suspectedGhostCount = remember(editedBaseResult.tracks) {
+                        editedBaseResult.suspectedGhostTrackCount
+                    }
+                    val res = remember(editedBaseResult, hideGhostTracks, targetPlatform.key) {
+                        editedBaseResult.applyGhostFilter(hideGhostTracks, targetPlatform.key)
+                    }
                     val title = res.title.ifBlank { stringResource(R.string.playlist_converter_title) }
                     val displayTotal = maxOf(res.totalTracks, res.originalTotalTracks)
 
@@ -844,16 +859,54 @@ fun PlaylistConvertBottomSheet(
                             track.targetUrl
                                 ?.takeIf { de.goork.songflip.core.util.UrlUtils.isSafeTargetUrl(it) }
                                 ?.let { openTrackOrQueueUrl(it, dismissSheet = false) }
+                        },
+                        onRefineTrack = { visibleGlobalIdx, clickedTrack ->
+                            val baseIdx = if (!hideGhostTracks) {
+                                visibleGlobalIdx
+                            } else {
+                                editedBaseResult.tracks.indices
+                                    .filter { !editedBaseResult.tracks[it].isSuspectedGhost() }
+                                    .getOrNull(visibleGlobalIdx) ?: visibleGlobalIdx
+                            }
+                            disambiguatingTrack = baseIdx to clickedTrack
                         }
                     )
 
-                    // Notice Banners (Large playlist, Spotify limit, Pro gate)
+                    // Notice Banners (Opt-in Ghost Filter, Large playlist, Spotify limit, Pro gate)
                     PlaylistNoticeBanners(
                         res = res,
                         sourcePlatform = sourcePlatform,
                         isPro = isPro,
-                        onOpenPaywall = onOpenPaywall
+                        onOpenPaywall = onOpenPaywall,
+                        suspectedGhostCount = suspectedGhostCount,
+                        hideGhostTracks = hideGhostTracks,
+                        onToggleHideGhostTracks = { hide ->
+                            hideGhostTracks = hide
+                            selectedPartIndex = 0
+                        }
                     )
+
+                    disambiguatingTrack?.let { (baseIdx, trackItem) ->
+                        DisambiguationBottomSheet(
+                            cacheKey = null,
+                            title = trackItem.title,
+                            artist = trackItem.artist,
+                            targetPlatformKey = targetPlatform.key,
+                            currentMatchedUrl = trackItem.targetUrl.orEmpty(),
+                            launchTargetOnSelect = false,
+                            onDismissRequest = { disambiguatingTrack = null },
+                            onCandidateSelected = { candidate ->
+                                editedBaseResult = editedBaseResult.replaceTrackMatch(
+                                    index = baseIdx,
+                                    newTargetUrl = candidate.targetUrl,
+                                    newTitle = candidate.title,
+                                    newArtist = candidate.artist,
+                                    newThumbnailUrl = candidate.coverUrl,
+                                    targetPlatformOverride = targetPlatform.key
+                                )
+                            }
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(14.dp))
 

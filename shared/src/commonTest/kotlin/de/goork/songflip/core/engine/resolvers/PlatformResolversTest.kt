@@ -809,4 +809,39 @@ class PlatformResolversTest {
         assertTrue(ResolverUtils.isMatch("Pink So What", "P!nk", "So What"))
         assertTrue(ResolverUtils.isMatch("Kesha Tik Tok", "Ke\$ha", "Tik Tok"))
     }
+
+    @Test
+    fun testDeezerResolverFallsBackToWebSearchAppStateWhenPublicApiReturns403() = runTest {
+        val searchHtml = """
+            <html><body>
+            <script>window.__DZR_APP_STATE__ = {
+              "TRACK": {"data": [{"SNG_ID": "3135553", "SNG_TITLE": "One More Time", "VERSION": "", "ART_NAME": "Daft Punk", "ALB_TITLE": "Discovery"}]},
+              "ALBUM": {"data": [{"ALB_ID": "302127", "ALB_TITLE": "Discovery", "ART_NAME": "Daft Punk"}]},
+              "ARTIST": {"data": [{"ART_ID": "27", "ART_NAME": "Daft Punk", "NB_FAN": 900000}]}
+            };</script>
+            </body></html>
+        """.trimIndent()
+
+        val mockEngine = MockEngine { request ->
+            val host = request.url.host
+            when {
+                host == "api.deezer.com" -> respond(
+                    content = """{"error":{"type":"Forbidden","message":"Public API disabled"}}""",
+                    status = HttpStatusCode.Forbidden,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                host == "www.deezer.com" && request.url.encodedPath.startsWith("/search/") -> respond(
+                    content = searchHtml,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                else -> respond(content = "", status = HttpStatusCode.NotFound)
+            }
+        }
+
+        val resolver = DeezerResolver(client = HttpClient(mockEngine))
+        assertEquals("https://www.deezer.com/track/3135553", resolver.resolveTrack("Daft Punk One More Time"))
+        assertEquals("https://www.deezer.com/album/302127", resolver.resolveAlbum("Daft Punk Discovery"))
+        assertEquals("https://www.deezer.com/artist/27", resolver.resolveArtist("Daft Punk"))
+    }
 }

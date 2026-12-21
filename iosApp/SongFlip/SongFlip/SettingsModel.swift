@@ -413,7 +413,7 @@ class SettingsModel: ObservableObject {
     }
 
     func shouldTriggerPostFlipPaywall(isPro: Bool) -> Bool {
-        !isPro && successfulFlipCount == 2 && !hasShownPostFlipPaywall
+        !isPro && successfulFlipCount == 5 && !hasShownPostFlipPaywall
     }
 
     func getActiveProNudgeMilestone() -> Int {

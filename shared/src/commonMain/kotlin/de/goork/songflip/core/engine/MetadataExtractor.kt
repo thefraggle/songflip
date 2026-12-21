@@ -216,13 +216,20 @@ class MetadataExtractor(
                 }
                 MusicPlatform.DEEZER -> {
                     val encoded = url.encodeURLParameter()
-                    val resp = client.get("https://api.deezer.com/oembed?url=$encoded")
-                    if (resp.status.isSuccess()) {
-                        val oembed = json.decodeFromString<CommonOEmbedDto>(resp.bodyAsText())
-                        val title = oembed.title
-                        if (!title.isNullOrEmpty()) return title
-                    }
-                    null
+                    val apiTitle = runCatching {
+                        val resp = client.get("https://api.deezer.com/oembed?url=$encoded")
+                        if (resp.status.isSuccess()) {
+                            json.decodeFromString<CommonOEmbedDto>(resp.bodyAsText()).title?.takeIf { it.isNotEmpty() }
+                        } else null
+                    }.getOrNull()
+                    if (!apiTitle.isNullOrEmpty()) return apiTitle
+
+                    val data = fetchDeezerWebDataObject(url) ?: return null
+                    val trackTitle = data["SNG_TITLE"]?.jsonPrimitive?.content?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: data["ALB_TITLE"]?.jsonPrimitive?.content?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: return null
+                    val artistName = data["ART_NAME"]?.jsonPrimitive?.content?.trim()?.takeIf { it.isNotEmpty() }
+                    if (artistName != null) "$artistName - $trackTitle" else trackTitle
                 }
                 MusicPlatform.TIDAL -> {
                     val lower = url.lowercase()
@@ -414,12 +421,18 @@ class MetadataExtractor(
             if (url.contains("deezer.com") && url.contains("/artist/")) {
                 val artistId = url.substringAfter("/artist/").substringBefore("?").substringBefore("/").trim()
                 if (artistId.isNotEmpty()) {
-                    val resp = client.get("https://api.deezer.com/artist/$artistId")
-                    if (resp.status.isSuccess()) {
-                        val root = json.parseToJsonElement(resp.bodyAsText()).jsonObject
-                        val name = root["name"]?.jsonPrimitive?.content
-                        if (!name.isNullOrEmpty()) return name
-                    }
+                    val apiName = runCatching {
+                        val resp = client.get("https://api.deezer.com/artist/$artistId")
+                        if (resp.status.isSuccess()) {
+                            val root = json.parseToJsonElement(resp.bodyAsText()).jsonObject
+                            root["name"]?.jsonPrimitive?.content?.takeIf { it.isNotEmpty() }
+                        } else null
+                    }.getOrNull()
+                    if (!apiName.isNullOrEmpty()) return apiName
+
+                    val data = fetchDeezerWebDataObject(url)
+                    val ssrName = data?.get("ART_NAME")?.jsonPrimitive?.content?.trim()
+                    if (!ssrName.isNullOrEmpty()) return ssrName
                 }
             }
             val platform = UrlUtils.detectPlatform(url)
@@ -467,12 +480,18 @@ class MetadataExtractor(
             if (platform == MusicPlatform.DEEZER && lower.contains("/playlist/")) {
                 val playlistId = url.substringAfter("/playlist/").substringBefore("?").substringBefore("/").trim()
                 if (playlistId.isNotEmpty()) {
-                    val resp = client.get("https://api.deezer.com/playlist/$playlistId")
-                    if (resp.status.isSuccess()) {
-                        val root = json.parseToJsonElement(resp.bodyAsText()).jsonObject
-                        val title = root["title"]?.jsonPrimitive?.content
-                        if (!title.isNullOrEmpty()) return title
-                    }
+                    val apiTitle = runCatching {
+                        val resp = client.get("https://api.deezer.com/playlist/$playlistId")
+                        if (resp.status.isSuccess()) {
+                            val root = json.parseToJsonElement(resp.bodyAsText()).jsonObject
+                            root["title"]?.jsonPrimitive?.content?.takeIf { it.isNotEmpty() }
+                        } else null
+                    }.getOrNull()
+                    if (!apiTitle.isNullOrEmpty()) return apiTitle
+
+                    val data = fetchDeezerWebDataObject(url)
+                    val ssrTitle = data?.get("TITLE")?.jsonPrimitive?.content?.trim()
+                    if (!ssrTitle.isNullOrEmpty()) return ssrTitle
                 }
             } else if (platform == MusicPlatform.SPOTIFY && lower.contains("/playlist/")) {
                 val encoded = url.encodeURLParameter()
@@ -621,5 +640,61 @@ class MetadataExtractor(
 
         if (title.isEmpty()) return null
         return ShazamParsedMeta(title = title, artist = artist, verifiedAppleId = verifiedAppleId)
+    }
+
+    /**
+     * Fetches the Deezer web page and extracts `window.__DZR_APP_STATE__.DATA` as a fallback
+     * when `api.deezer.com` is unavailable or returns HTTP 403.
+     */
+    private suspend fun fetchDeezerWebDataObject(url: String): JsonObject? {
+        return try {
+            val resp = client.get(url) {
+                header("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+                header("Accept-Language", "en-US,en;q=0.9")
+            }
+            if (!resp.status.isSuccess()) return null
+            val html = resp.bodyAsText()
+            val markerIdx = html.indexOf("window.__DZR_APP_STATE__")
+            if (markerIdx < 0) return null
+            val jsonStart = html.indexOf('{', markerIdx)
+            if (jsonStart < 0) return null
+
+            var depth = 0
+            var inString = false
+            var escaped = false
+            var jsonEnd = -1
+            for (i in jsonStart until html.length) {
+                val ch = html[i]
+                if (escaped) {
+                    escaped = false
+                    continue
+                }
+                if (ch == '\\' && inString) {
+                    escaped = true
+                    continue
+                }
+                if (ch == '"') {
+                    inString = !inString
+                    continue
+                }
+                if (!inString) {
+                    if (ch == '{') depth++
+                    else if (ch == '}') {
+                        depth--
+                        if (depth == 0) {
+                            jsonEnd = i
+                            break
+                        }
+                    }
+                }
+            }
+            if (jsonEnd <= jsonStart) return null
+            val stateObj = json.parseToJsonElement(html.substring(jsonStart, jsonEnd + 1)).jsonObject
+            stateObj["DATA"]?.jsonObject
+        } catch (c: CancellationException) {
+            throw c
+        } catch (_: Throwable) {
+            null
+        }
     }
 }

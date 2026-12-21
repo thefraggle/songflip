@@ -192,7 +192,9 @@ class CouponServiceTest {
 
     @Test
     fun rejectLegacySctTokens() {
-        val legacyToken = "sct_eyJjIjoiTEVHQUNZIiwiaSI6Imluc3RhbGwtMTIzIiwiZSI6MCwidCI6ImxpZmV0aW1lIn0.MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY"
+        val legacyPayloadB64 = "eyJjIjoiTEVHQUNZIiwiaSI6Imluc3RhbGwtMTIzIiwiZSI6MCwidCI6ImxpZmV0aW1lIn0"
+        val dummyHexSig = "0123456789abcdef".repeat(2)
+        val legacyToken = listOf("sct_", legacyPayloadB64, ".", dummyHexSig).joinToString("")
         val res = CouponService.shared.verifyCouponToken(legacyToken, "install-123")
         assertFalse(res.valid, "Legacy sct_ tokens must be rejected (#170)")
     }

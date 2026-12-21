@@ -71,4 +71,95 @@ class PlaylistGhostTrackFilterTest {
         assertEquals(4, deduped.tracks.size)
         assertEquals(1, deduped.duplicateTracksRemoved)
     }
+
+    @Test
+    fun testAmbientGhostTrackDetectionAndOptInApplyGhostFilter() {
+        val ambientSpam = PlaylistTrackItem(title = "Ambient Drone For Deep Sleep #19", artist = "Sleep Lab", matched = true)
+        val binauralWaves = PlaylistTrackItem(title = "Binaural Sleep Waves", artist = "Focus Audio", matched = true)
+        val brianEno = PlaylistTrackItem(title = "Ambient 1: Music for Airports", artist = "Brian Eno", matched = true)
+
+        assertTrue(ambientSpam.isSuspectedAiOrGhostTrack())
+        assertTrue(binauralWaves.isSuspectedAiOrGhostTrack())
+        assertFalse(brianEno.isSuspectedAiOrGhostTrack())
+
+        val result = PlaylistConversionResult(
+            title = "Mix",
+            targetPlatform = "youtubeMusic",
+            totalTracks = 3,
+            convertedTracks = 3,
+            matchedCount = 3,
+            zeroOAuthUrl = "https://music.youtube.com/watch_videos?video_ids=vid11111111,vid22222222,vid33333333",
+            tracks = listOf(
+                PlaylistTrackItem(title = "Real Song", artist = "Artist", matched = true, targetId = "vid11111111", targetUrl = "https://music.youtube.com/watch?v=vid11111111"),
+                ambientSpam.copy(targetId = "vid22222222", targetUrl = "https://music.youtube.com/watch?v=vid22222222"),
+                brianEno.copy(targetId = "vid33333333", targetUrl = "https://music.youtube.com/watch?v=vid33333333")
+            )
+        )
+
+        assertEquals(1, result.suspectedGhostTrackCount)
+        val unfiltered = result.applyGhostFilter(hideGhostTracks = false)
+        assertEquals(3, unfiltered.tracks.size)
+
+        val filtered = result.applyGhostFilter(hideGhostTracks = true, targetPlatformOverride = "youtubeMusic")
+        assertEquals(2, filtered.tracks.size)
+        assertEquals(1, filtered.ghostTracksFiltered)
+        assertEquals(2, filtered.matchedCount)
+        assertEquals(
+            "https://music.youtube.com/watch_videos?video_ids=vid11111111,vid33333333",
+            filtered.zeroOAuthUrl
+        )
+    }
+
+    @Test
+    fun testResolvedMatchConfidenceAndReplaceTrackMatch() {
+        assertEquals(
+            TrackMatchConfidence.ISRC,
+            PlaylistTrackItem(title = "A", artist = "B", matched = true, matchConfidence = "isrc").resolvedMatchConfidence()
+        )
+        assertEquals(
+            TrackMatchConfidence.TITLE,
+            PlaylistTrackItem(title = "A", artist = "B", matched = true, matchConfidence = "title").resolvedMatchConfidence()
+        )
+        assertEquals(
+            TrackMatchConfidence.SEARCH_FALLBACK,
+            PlaylistTrackItem(title = "A", artist = "B", matched = true, matchConfidence = "search_fallback").resolvedMatchConfidence()
+        )
+        assertEquals(
+            TrackMatchConfidence.SEARCH_FALLBACK,
+            PlaylistTrackItem(title = "A", artist = "B", matched = false, targetUrl = "https://open.spotify.com/search/test").resolvedMatchConfidence()
+        )
+        assertEquals(
+            TrackMatchConfidence.NONE,
+            PlaylistTrackItem(title = "A", artist = "B", matched = false).resolvedMatchConfidence()
+        )
+
+        val initial = PlaylistConversionResult(
+            title = "My Playlist",
+            targetPlatform = "youtubeMusic",
+            totalTracks = 2,
+            convertedTracks = 2,
+            matchedCount = 1,
+            zeroOAuthUrl = "https://music.youtube.com/watch_videos?video_ids=OLDVID12345",
+            tracks = listOf(
+                PlaylistTrackItem(title = "First", artist = "Artist 1", matched = true, targetId = "OLDVID12345", targetUrl = "https://music.youtube.com/watch?v=OLDVID12345", matchConfidence = "isrc"),
+                PlaylistTrackItem(title = "Second", artist = "Artist 2", matched = false, targetUrl = null, matchConfidence = "search_fallback")
+            )
+        )
+
+        val updated = initial.replaceTrackMatch(
+            index = 1,
+            newTargetUrl = "https://music.youtube.com/watch?v=NEWVID12345",
+            newTitle = "Second (Album Version)",
+            newArtist = "Artist 2",
+            newThumbnailUrl = null,
+            targetPlatformOverride = "youtubeMusic"
+        )
+        assertEquals(2, updated.matchedCount)
+        assertEquals("NEWVID12345", updated.tracks[1].targetId)
+        assertEquals("title", updated.tracks[1].matchConfidence)
+        assertEquals(
+            "https://music.youtube.com/watch_videos?video_ids=OLDVID12345,NEWVID12345",
+            updated.zeroOAuthUrl
+        )
+    }
 }

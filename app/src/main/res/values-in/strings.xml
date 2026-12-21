@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d lagu AI / ambient mencurigakan</string>
+    <string name="playlist_ghost_filter_hidden">%1$d lagu AI / ambient disembunyikan</string>
+    <string name="playlist_ghost_filter_toggle">Sembunyikan lagu AI &amp; ambient mencurigakan</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Cocok judul</string>
+    <string name="playlist_confidence_fallback">Pencarian cadangan</string>
 </resources>

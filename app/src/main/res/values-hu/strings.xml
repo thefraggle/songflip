@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d gyanús AI / ambient szám</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI / ambient szám elrejtve</string>
+    <string name="playlist_ghost_filter_toggle">Gyanús AI és ambient számok elrejtése</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Címegyezés</string>
+    <string name="playlist_confidence_fallback">Tartalék keresés</string>
 </resources>

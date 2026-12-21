@@ -522,4 +522,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">%1$d suspected AI / ambient tracks</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI / ambient tracks hidden</string>
+    <string name="playlist_ghost_filter_toggle">Hide suspected AI &amp; ambient tracks</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Title match</string>
+    <string name="playlist_confidence_fallback">Search fallback</string>
 </resources>

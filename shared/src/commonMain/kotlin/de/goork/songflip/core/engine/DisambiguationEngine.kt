@@ -56,6 +56,72 @@ class DisambiguationEngine(
         return getCandidates(title, artist, targetPlatformKey, currentMatchedUrl, limit).getOrThrow()
     }
 
+    private data class SeedTrack(
+        val id: String,
+        val title: String,
+        val artist: String,
+        val album: String? = null,
+        val durationMs: Long? = null,
+        val coverUrl: String? = null,
+        val previewUrl: String? = null,
+        val targetUrl: String? = null
+    )
+
+    private suspend fun fetchITunesSeeds(encoded: String, limit: Int): List<SeedTrack> {
+        return try {
+            val resp = client.get("https://itunes.apple.com/search?term=$encoded&entity=song&limit=$limit")
+            if (!resp.status.isSuccess()) return emptyList()
+            val parsed = json.decodeFromString<ITunesSearchResponse>(resp.bodyAsText())
+            parsed.results.mapNotNull { item ->
+                val tName = item.trackName?.trim()
+                val aName = item.artistName?.trim()
+                if (tName.isNullOrEmpty() || aName.isNullOrEmpty()) return@mapNotNull null
+                val highResCover = item.artworkUrl100?.replace("100x100bb", "600x600bb")
+                SeedTrack(
+                    id = item.trackId?.toString() ?: item.trackViewUrl ?: "${aName}_$tName",
+                    title = tName,
+                    artist = aName,
+                    album = item.collectionName,
+                    durationMs = item.trackTimeMillis,
+                    coverUrl = highResCover ?: item.artworkUrl100,
+                    previewUrl = item.previewUrl,
+                    targetUrl = item.trackViewUrl
+                )
+            }
+        } catch (c: CancellationException) {
+            throw c
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    private suspend fun fetchDeezerSeeds(encoded: String, limit: Int): List<SeedTrack> {
+        return try {
+            val resp = client.get("https://api.deezer.com/search?q=$encoded&limit=$limit")
+            if (!resp.status.isSuccess()) return emptyList()
+            val parsed = json.decodeFromString<DeezerSearchResponse>(resp.bodyAsText())
+            parsed.data.mapNotNull { item ->
+                val tName = item.title?.trim()
+                val aName = item.artist?.name?.trim()
+                if (tName.isNullOrEmpty() || aName.isNullOrEmpty()) return@mapNotNull null
+                SeedTrack(
+                    id = item.id?.toString() ?: item.link ?: "${aName}_$tName",
+                    title = tName,
+                    artist = aName,
+                    album = item.album?.title,
+                    durationMs = item.duration?.let { it * 1000L },
+                    coverUrl = item.album?.cover_medium,
+                    previewUrl = item.preview,
+                    targetUrl = item.link
+                )
+            }
+        } catch (c: CancellationException) {
+            throw c
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
     suspend fun getCandidates(
         title: String,
         artist: String,
@@ -71,71 +137,73 @@ class DisambiguationEngine(
 
             when (targetPlatformKey.lowercase()) {
                 "applemusic" -> {
-                    val resp = client.get("https://itunes.apple.com/search?term=$encoded&entity=song&limit=$limit")
-                    if (resp.status.isSuccess()) {
-                        val parsed = json.decodeFromString<ITunesSearchResponse>(resp.bodyAsText())
-                        parsed.results.forEach { item ->
-                            val tName = item.trackName?.trim()
-                            val aName = item.artistName?.trim()
-                            val url = item.trackViewUrl
-                            if (!tName.isNullOrEmpty() && !aName.isNullOrEmpty() && !url.isNullOrEmpty()) {
-                                val highResCover = item.artworkUrl100?.replace("100x100bb", "600x600bb")
-                                candidates.add(
-                                    DisambiguationCandidate(
-                                        id = item.trackId?.toString() ?: url,
-                                        title = tName,
-                                        artist = aName,
-                                        album = item.collectionName,
-                                        durationMs = item.trackTimeMillis,
-                                        targetUrl = url,
-                                        nativeAppUri = UrlUtils.toNativeAppUri(url, "appleMusic").takeIf { UrlUtils.isSafeNativeAppUri(it) },
-                                        coverUrl = highResCover ?: item.artworkUrl100,
-                                        previewUrl = item.previewUrl,
-                                        isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
-                                    )
-                                )
-                            }
-                        }
+                    fetchITunesSeeds(encoded, limit).forEach { seed ->
+                        val url = seed.targetUrl ?: return@forEach
+                        candidates.add(
+                            DisambiguationCandidate(
+                                id = seed.id,
+                                title = seed.title,
+                                artist = seed.artist,
+                                album = seed.album,
+                                durationMs = seed.durationMs,
+                                targetUrl = url,
+                                nativeAppUri = UrlUtils.toNativeAppUri(url, "appleMusic").takeIf { UrlUtils.isSafeNativeAppUri(it) },
+                                coverUrl = seed.coverUrl,
+                                previewUrl = seed.previewUrl,
+                                isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
+                            )
+                        )
                     }
                 }
                 "deezer" -> {
-                    val resp = client.get("https://api.deezer.com/search?q=$encoded&limit=$limit")
-                    if (resp.status.isSuccess()) {
-                        val parsed = json.decodeFromString<DeezerSearchResponse>(resp.bodyAsText())
-                        parsed.data.forEach { item ->
-                            val tName = item.title?.trim()
-                            val aName = item.artist?.name?.trim()
-                            val url = item.link
-                            if (!tName.isNullOrEmpty() && !aName.isNullOrEmpty() && !url.isNullOrEmpty()) {
-                                candidates.add(
-                                    DisambiguationCandidate(
-                                        id = item.id?.toString() ?: url,
-                                        title = tName,
-                                        artist = aName,
-                                        album = item.album?.title,
-                                        durationMs = item.duration?.let { it * 1000L },
-                                        targetUrl = url,
-                                        nativeAppUri = UrlUtils.toNativeAppUri(url, "deezer").takeIf { UrlUtils.isSafeNativeAppUri(it) },
-                                        coverUrl = item.album?.cover_medium,
-                                        previewUrl = item.preview,
-                                        isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
-                                    )
+                    val deezerSeeds = fetchDeezerSeeds(encoded, limit)
+                    if (deezerSeeds.isNotEmpty()) {
+                        deezerSeeds.forEach { seed ->
+                            val url = seed.targetUrl ?: return@forEach
+                            candidates.add(
+                                DisambiguationCandidate(
+                                    id = seed.id,
+                                    title = seed.title,
+                                    artist = seed.artist,
+                                    album = seed.album,
+                                    durationMs = seed.durationMs,
+                                    targetUrl = url,
+                                    nativeAppUri = UrlUtils.toNativeAppUri(url, "deezer").takeIf { UrlUtils.isSafeNativeAppUri(it) },
+                                    coverUrl = seed.coverUrl,
+                                    previewUrl = seed.previewUrl,
+                                    isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
                                 )
-                            }
+                            )
+                        }
+                    } else {
+                        // Fallback when api.deezer.com is unavailable (e.g. Jan 2027 public API sunset):
+                        // seed from iTunes and link to deezer.com/search.
+                        fetchITunesSeeds(encoded, limit).forEach { seed ->
+                            val url = UrlUtils.buildSearchUrl("${seed.artist} ${seed.title}", "deezer")
+                            candidates.add(
+                                DisambiguationCandidate(
+                                    id = seed.id,
+                                    title = seed.title,
+                                    artist = seed.artist,
+                                    album = seed.album,
+                                    durationMs = seed.durationMs,
+                                    targetUrl = url,
+                                    nativeAppUri = UrlUtils.toNativeAppUri(url, "deezer").takeIf { UrlUtils.isSafeNativeAppUri(it) },
+                                    coverUrl = seed.coverUrl,
+                                    previewUrl = seed.previewUrl,
+                                    isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
+                                )
+                            )
                         }
                     }
                 }
                 else -> {
-                    val resp = client.get("https://api.deezer.com/search?q=$encoded&limit=$limit")
-                    if (resp.status.isSuccess()) {
-                        val parsed = json.decodeFromString<DeezerSearchResponse>(resp.bodyAsText())
+                    val seeds = fetchITunesSeeds(encoded, limit).ifEmpty { fetchDeezerSeeds(encoded, limit) }
+                    if (seeds.isNotEmpty()) {
                         val resolvedItems = coroutineScope {
-                            parsed.data.mapIndexed { idx, item ->
+                            seeds.mapIndexed { idx, seed ->
                                 async {
-                                    val tName = item.title?.trim()
-                                    val aName = item.artist?.name?.trim()
-                                    if (tName.isNullOrEmpty() || aName.isNullOrEmpty()) return@async null
-                                    val query = "$aName $tName"
+                                    val query = "${seed.artist} ${seed.title}"
                                     val resolveDirect = idx < 4
                                     val url = when (targetPlatformKey.lowercase()) {
                                         "youtubemusic" -> (if (resolveDirect) youTubeMusicResolver.resolveTrack(query) else null)
@@ -152,19 +220,19 @@ class DisambiguationEngine(
                                     val nativeUri = UrlUtils.toNativeAppUri(url, targetPlatformKey)
                                         .takeIf { UrlUtils.isSafeNativeAppUri(it) }
                                     DisambiguationCandidate(
-                                        id = item.id?.toString() ?: "${aName}_$tName",
-                                        title = tName,
-                                        artist = aName,
-                                        album = item.album?.title,
-                                        durationMs = item.duration?.let { it * 1000L },
+                                        id = seed.id,
+                                        title = seed.title,
+                                        artist = seed.artist,
+                                        album = seed.album,
+                                        durationMs = seed.durationMs,
                                         targetUrl = url,
                                         nativeAppUri = nativeUri,
-                                        coverUrl = item.album?.cover_medium,
-                                        previewUrl = item.preview,
+                                        coverUrl = seed.coverUrl,
+                                        previewUrl = seed.previewUrl,
                                         isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
                                     )
                                 }
-                            }.awaitAll().filterNotNull()
+                            }.awaitAll()
                         }
                         candidates.addAll(resolvedItems)
                     }

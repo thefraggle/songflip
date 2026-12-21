@@ -14,10 +14,63 @@ struct SwiftPlaylistTrackItem: Codable, Identifiable {
     let targetId: String?
     let sourceUrl: String?
     let thumbnailUrl: String?
+    let matchConfidence: String?
 
     enum CodingKeys: String, CodingKey {
-        case title, artist, matched, targetUrl, targetId, sourceUrl, thumbnailUrl
+        case title, artist, matched, targetUrl, targetId, sourceUrl, thumbnailUrl, matchConfidence
     }
+
+    init(
+        title: String,
+        artist: String,
+        matched: Bool,
+        targetUrl: String?,
+        targetId: String?,
+        sourceUrl: String?,
+        thumbnailUrl: String?,
+        matchConfidence: String? = nil
+    ) {
+        self.title = title
+        self.artist = artist
+        self.matched = matched
+        self.targetUrl = targetUrl
+        self.targetId = targetId
+        self.sourceUrl = sourceUrl
+        self.thumbnailUrl = thumbnailUrl
+        self.matchConfidence = matchConfidence
+    }
+
+    var isSuspectedGhost: Bool {
+        PlaylistTrackItem(
+            title: title,
+            artist: artist,
+            matched: matched,
+            targetUrl: targetUrl,
+            targetId: targetId,
+            sourceUrl: sourceUrl,
+            thumbnailUrl: thumbnailUrl,
+            matchConfidence: matchConfidence
+        ).isSuspectedGhost()
+    }
+
+    var resolvedConfidenceKey: String {
+        PlaylistTrackItem(
+            title: title,
+            artist: artist,
+            matched: matched,
+            targetUrl: targetUrl,
+            targetId: targetId,
+            sourceUrl: sourceUrl,
+            thumbnailUrl: thumbnailUrl,
+            matchConfidence: matchConfidence
+        ).resolvedConfidenceKey()
+    }
+}
+
+struct DisambiguatingPlaylistTrack: Identifiable {
+    let id = UUID()
+    let baseIndex: Int
+    let track: SwiftPlaylistTrackItem
 }
 
 struct SwiftPlaylistChunk: Codable, Identifiable {
@@ -128,6 +181,8 @@ struct PlaylistConverterView: View {
     @State private var savedLibraryOpenUrl: String? = nil
     @State private var savedLibraryTrackCount = 0
     @State private var saveLibraryError: String? = nil
+    @State private var hideGhostTracks = false
+    @State private var disambiguatingTrack: DisambiguatingPlaylistTrack? = nil
 
     var lang: String { settings.selectedLanguage }
 
@@ -203,6 +258,17 @@ struct PlaylistConverterView: View {
             .navigationBarHidden(true)
             .sheet(item: $shareFileItem) { item in
                 ActivityViewController(activityItems: [item.url])
+            }
+            .sheet(item: $disambiguatingTrack) { target in
+                DisambiguationSheetView(
+                    title: target.track.title,
+                    artist: target.track.artist,
+                    targetPlatform: targetPlatformKey,
+                    currentMatchedUrl: target.track.targetUrl,
+                    thumbnailUrl: target.track.thumbnailUrl
+                ) { newTargetUrl, candidate in
+                    applyReplacedTrackMatch(baseIndex: target.baseIndex, newTargetUrl: newTargetUrl, candidate: candidate)
+                }
             }
             .onAppear {
                 if let fileUrl = importedFileUrl {
@@ -371,7 +437,7 @@ struct PlaylistConverterView: View {
                         .cornerRadius(12)
                 }
 
-                if type == .unsupportedPlatform, let onOpenFileImport = onOpenFileImport {
+                if (type == .unsupportedPlatform || type == .privateOrRestricted || type == .empty), let onOpenFileImport = onOpenFileImport {
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         dismissAction()
@@ -423,7 +489,37 @@ struct PlaylistConverterView: View {
 
     // MARK: - Success View
     @ViewBuilder
-    private func successView(result: SwiftPlaylistConversionResult) -> some View {
+    private func successView(result baseResult: SwiftPlaylistConversionResult) -> some View {
+        let suspectedGhostCount = baseResult.tracks.filter { $0.isSuspectedGhost }.count
+        let result: SwiftPlaylistConversionResult = {
+            guard hideGhostTracks, suspectedGhostCount > 0 else { return baseResult }
+            let visibleTracks = baseResult.tracks.filter { !$0.isSuspectedGhost }
+            let recomputedChunks = calculateChunks(
+                tracks: visibleTracks,
+                targetPlatform: targetPlatformKey,
+                playlistTitle: baseResult.title ?? ""
+            )
+            let recomputedZero = recomputedChunks.first?.zeroOAuthUrl ?? baseResult.zeroOAuthUrl
+            return SwiftPlaylistConversionResult(
+                status: baseResult.status,
+                playlistId: baseResult.playlistId,
+                title: baseResult.title,
+                sourcePlatform: baseResult.sourcePlatform,
+                targetPlatform: baseResult.targetPlatform,
+                thumbnailUrl: baseResult.thumbnailUrl,
+                totalTracks: baseResult.totalTracks,
+                originalTotalTracks: baseResult.originalTotalTracks,
+                convertedTracks: visibleTracks.count,
+                matchedCount: visibleTracks.filter { $0.matched }.count,
+                zeroOAuthUrl: recomputedZero,
+                webShareUrl: baseResult.webShareUrl,
+                isLimited: baseResult.isLimited,
+                isPartial: baseResult.isPartial,
+                ghostTracksFiltered: baseResult.tracks.count - visibleTracks.count,
+                tracks: visibleTracks,
+                parts: recomputedChunks.isEmpty ? nil : recomputedChunks
+            )
+        }()
         VStack(spacing: 12) {
             // Cover Artwork (if available)
             if let thumbStr = result.thumbnailUrl, let thumbUrl = URL(string: thumbStr) {
@@ -505,9 +601,11 @@ struct PlaylistConverterView: View {
             // Track list
             List {
                 ForEach(Array(displayedTracks.enumerated()), id: \.offset) { index, track in
-                    let canPlay = track.matched && (track.targetUrl?.isEmpty == false)
-                    let rowContent = HStack(spacing: 12) {
-                        Text("\(trackOffset + index + 1)")
+                    let visibleGlobalIdx = trackOffset + index
+                    let canPlay = track.targetUrl?.isEmpty == false
+                    let confKey = track.resolvedConfidenceKey
+                    let rowContent = HStack(spacing: 10) {
+                        Text("\(visibleGlobalIdx + 1)")
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .frame(width: 24, alignment: .trailing)
@@ -517,10 +615,33 @@ struct PlaylistConverterView: View {
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
-                            Text(track.artist)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
+                            HStack(spacing: 6) {
+                                Text(track.artist)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(1)
+
+                                if confKey == "isrc" {
+                                    Text(LocalizationManager.string(for: "playlist_confidence_isrc", lang: lang))
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundColor(SongFlipTheme.emerald)
+                                        .lineLimit(1)
+                                } else if confKey == "title" {
+                                    Text(LocalizationManager.string(for: "playlist_confidence_direct", lang: lang))
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(1)
+                                } else if confKey == "search_fallback" {
+                                    Text(LocalizationManager.string(for: "playlist_confidence_fallback", lang: lang))
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundColor(.orange)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(Color.orange.opacity(0.14))
+                                        .cornerRadius(4)
+                                        .lineLimit(1)
+                                }
+                            }
                         }
 
                         Spacer()
@@ -538,6 +659,24 @@ struct PlaylistConverterView: View {
                                 .foregroundColor(.secondary.opacity(0.6))
                                 .font(.subheadline)
                         }
+
+                        Button(action: {
+                            let baseIdx: Int
+                            if !hideGhostTracks {
+                                baseIdx = visibleGlobalIdx
+                            } else {
+                                let visibleBaseIndices = baseResult.tracks.indices.filter { !baseResult.tracks[$0].isSuspectedGhost }
+                                baseIdx = visibleBaseIndices.indices.contains(visibleGlobalIdx) ? visibleBaseIndices[visibleGlobalIdx] : visibleGlobalIdx
+                            }
+                            disambiguatingTrack = DisambiguatingPlaylistTrack(baseIndex: baseIdx, track: track)
+                        }) {
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                                .frame(width: 32, height: 32)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(LocalizationManager.string(for: "disambiguate_action", lang: lang))
                     }
                     .frame(minHeight: 40)
                     .contentShape(Rectangle())
@@ -563,19 +702,37 @@ struct PlaylistConverterView: View {
             .frame(minHeight: 150, maxHeight: .infinity)
             .layoutPriority(1)
 
-            // Ghost & AI Track Filter Notice Banner (#211)
-            if result.ghostTracksFiltered > 0 {
-                HStack(alignment: .center, spacing: 10) {
-                    Image(systemName: "sparkles")
+            // Opt-in Ghost & AI / Ambient Track Filter Toggle (#211, #302)
+            if suspectedGhostCount > 0 {
+                HStack(spacing: 10) {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
                         .font(.body)
-                        .foregroundColor(.purple)
-                    Text(String(format: LocalizationManager.string(for: "playlist_ghost_tracks_notice", lang: lang), result.ghostTracksFiltered))
-                        .font(.caption2.weight(.medium))
+                        .foregroundColor(SongFlipTheme.emerald)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(
+                            format: LocalizationManager.string(
+                                for: hideGhostTracks ? "playlist_ghost_filter_hidden" : "playlist_ghost_filter_detected",
+                                lang: lang
+                            ),
+                            suspectedGhostCount
+                        ))
+                        .font(.caption.weight(.semibold))
                         .foregroundColor(.primary)
+                        Text(LocalizationManager.string(for: "playlist_ghost_filter_toggle", lang: lang))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                     Spacer()
+                    Toggle("", isOn: $hideGhostTracks)
+                        .labelsHidden()
+                        .tint(SongFlipTheme.emerald)
+                        .onChange(of: hideGhostTracks) { _ in
+                            selectedPartIndex = 0
+                        }
                 }
-                .padding(12)
-                .background(Color.purple.opacity(0.12))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color(uiColor: .secondarySystemBackground))
                 .cornerRadius(12)
                 .padding(.horizontal, 20)
             }
@@ -960,7 +1117,8 @@ struct PlaylistConverterView: View {
                         targetUrl: t.targetUrl,
                         targetId: t.targetId,
                         sourceUrl: t.sourceUrl,
-                        thumbnailUrl: t.thumbnailUrl
+                        thumbnailUrl: t.thumbnailUrl,
+                        matchConfidence: t.matchConfidence
                     )
                 }
                 let mappedParts = kmpResult.parts.map { p in
@@ -1156,7 +1314,8 @@ struct PlaylistConverterView: View {
                         targetUrl: t.targetUrl,
                         targetId: t.targetId,
                         sourceUrl: t.sourceUrl,
-                        thumbnailUrl: t.thumbnailUrl
+                        thumbnailUrl: t.thumbnailUrl,
+                        matchConfidence: t.matchConfidence
                     )
                 }
                 let mappedParts = kmpResult.parts.map { p in
@@ -1224,9 +1383,96 @@ struct PlaylistConverterView: View {
         }
     }
 
+    private func applyReplacedTrackMatch(baseIndex: Int, newTargetUrl: String, candidate: DisambiguationCandidateItem) {
+        guard let current = conversionResult, current.tracks.indices.contains(baseIndex) else { return }
+        let kmpRes = PlaylistConversionResult(
+            status: current.status ?? "success",
+            playlistId: current.playlistId ?? "",
+            title: current.title ?? "",
+            sourcePlatform: current.sourcePlatform ?? "",
+            targetPlatform: current.targetPlatform ?? targetPlatformKey,
+            thumbnailUrl: current.thumbnailUrl,
+            totalTracks: Int32(current.totalTracks),
+            originalTotalTracks: Int32(current.originalTotalTracks ?? current.totalTracks),
+            convertedTracks: Int32(current.convertedTracks),
+            matchedCount: Int32(current.matchedCount),
+            zeroOAuthUrl: current.zeroOAuthUrl,
+            webShareUrl: current.webShareUrl,
+            isLimited: current.isLimited,
+            isPartial: current.isPartial ?? false,
+            tracks: toKmpTracks(current.tracks),
+            parts: (current.parts ?? []).map { p in
+                PlaylistChunk(
+                    partIndex: Int32(p.partIndex),
+                    rangeStart: Int32(p.rangeStart),
+                    rangeEnd: Int32(p.rangeEnd),
+                    zeroOAuthUrl: p.zeroOAuthUrl,
+                    matchedCount: Int32(p.matchedCount),
+                    totalTracks: Int32(p.totalTracks)
+                )
+            },
+            duplicateTracksRemoved: 0,
+            ghostTracksFiltered: Int32(current.ghostTracksFiltered)
+        ).replaceTrackMatch(
+            index: Int32(baseIndex),
+            newTargetUrl: newTargetUrl,
+            newTitle: candidate.title,
+            newArtist: candidate.artist,
+            newThumbnailUrl: candidate.coverUrl,
+            targetPlatformOverride: targetPlatformKey
+        )
+
+        let updatedTracks = kmpRes.tracks.map { t in
+            SwiftPlaylistTrackItem(
+                title: t.title,
+                artist: t.artist,
+                matched: t.matched,
+                targetUrl: t.targetUrl,
+                targetId: t.targetId,
+                sourceUrl: t.sourceUrl,
+                thumbnailUrl: t.thumbnailUrl,
+                matchConfidence: t.matchConfidence
+            )
+        }
+        let updatedParts = kmpRes.parts.map { p in
+            SwiftPlaylistChunk(
+                partIndex: Int(p.partIndex),
+                rangeStart: Int(p.rangeStart),
+                rangeEnd: Int(p.rangeEnd),
+                zeroOAuthUrl: p.zeroOAuthUrl,
+                matchedCount: Int(p.matchedCount),
+                totalTracks: Int(p.totalTracks)
+            )
+        }
+        let updated = SwiftPlaylistConversionResult(
+            status: current.status,
+            playlistId: current.playlistId,
+            title: current.title,
+            sourcePlatform: current.sourcePlatform,
+            targetPlatform: current.targetPlatform,
+            thumbnailUrl: current.thumbnailUrl,
+            totalTracks: current.totalTracks,
+            originalTotalTracks: current.originalTotalTracks,
+            convertedTracks: updatedTracks.count,
+            matchedCount: Int(kmpRes.matchedCount),
+            zeroOAuthUrl: kmpRes.zeroOAuthUrl,
+            webShareUrl: current.webShareUrl,
+            isLimited: current.isLimited,
+            isPartial: current.isPartial,
+            ghostTracksFiltered: current.ghostTracksFiltered,
+            tracks: updatedTracks,
+            parts: updatedParts.isEmpty ? nil : updatedParts
+        )
+        conversionResult = updated
+        ActivePlaylistModel.shared.current = ActivePlaylistData(
+            playlistUrl: playlistUrl,
+            targetPlatformKey: targetPlatformKey,
+            state: .success(result: updated)
+        )
+    }
+
     private func openTrackInTargetPlayer(_ track: SwiftPlaylistTrackItem) {
-        guard track.matched,
-              let raw = track.targetUrl,
+        guard let raw = track.targetUrl,
               UrlUtils.shared.isSafeTargetUrl(url: raw),
               let url = URL(string: raw) else {
             return
@@ -1260,7 +1506,8 @@ struct PlaylistConverterView: View {
                 targetUrl: t.targetUrl,
                 targetId: t.targetId,
                 sourceUrl: t.sourceUrl,
-                thumbnailUrl: t.thumbnailUrl
+                thumbnailUrl: t.thumbnailUrl,
+                matchConfidence: t.matchConfidence
             )
         }
     }

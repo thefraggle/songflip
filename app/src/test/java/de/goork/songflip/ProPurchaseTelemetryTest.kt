@@ -225,4 +225,35 @@ class ProPurchaseTelemetryTest {
             nudgeBlock.contains("initialShowPromoInPaywall = true")
         )
     }
+
+    @Test
+    fun suppressesStoreUnavailableOnSideloadedInstalls() {
+        assertFalse(
+            shouldTrackPurchaseError(
+                errorCode = PurchasesErrorCode.PurchaseNotAllowedError,
+                underlyingErrorMessage = "Billing Unavailable. ErrorCode: BILLING_UNAVAILABLE.",
+                isAutomatedTestEnv = false,
+                installerPackage = "sideload_or_unknown"
+            )
+        )
+        assertTrue(
+            shouldTrackPurchaseError(
+                errorCode = PurchasesErrorCode.StoreProblemError,
+                underlyingErrorMessage = "An internal error occurred.",
+                isAutomatedTestEnv = false,
+                installerPackage = "com.android.vending"
+            )
+        )
+    }
+
+    @Test
+    fun deduplicatesPaywallViewedPerSheetSession() {
+        val paywallFile = java.io.File("src/main/java/de/goork/songflip/ui/components/ProPaywallBottomSheet.kt")
+        val resolved = if (paywallFile.exists()) paywallFile else java.io.File("app/src/main/java/de/goork/songflip/ui/components/ProPaywallBottomSheet.kt")
+        val content = resolved.readText()
+        assertTrue(
+            "ProPaywallBottomSheet must guard trackPaywallViewed with hasTrackedPaywallView",
+            content.contains("hasTrackedPaywallView")
+        )
+    }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.11] - 2026-12-21
+- **Multi-Source Catalog & Playlist Resilience**: Expanded track, playlist, artist, and podcast resolution with multi-provider ISRC healing, faster batch catalog matching, and automatic web fallbacks for uninterrupted conversions.
+- **Smarter Playlist Controls & Instant Opening**: Added an optional ambient-noise filter toggle with per-track match-confidence indicators and 1-tap version switching inside playlists, plus smoother sheet transitions and faster link resolution.
+
 ## [1.16.10] - 2026-12-20
 - **Reliable Playlist Share Links & History**: Unified 16-character playlist share link generation across history, clipboard, and quick picker with automatic background conversion warm-up.
 - **Smoother Library Export & Sheet Presentation**: Fixed browser-tab authorization launch and back-navigation handling, instant first-tap playlist sheet opening, and bottom button clipping on compact screens.

@@ -404,19 +404,26 @@ def main():
         new_full = trim_description_if_needed(new_full, paras)
         new_full = strip_framing_quotes(new_full)
 
-        # Final assertion against framing quotes
-        assert new_full[0] not in QUOTE_CHARS, f"[{loc}] Full description still starts with quote: {new_full[:10]}"
-        assert new_full[-1] not in QUOTE_CHARS, f"[{loc}] Full description still ends with quote: {new_full[-10:]}"
-        assert title[0] not in QUOTE_CHARS and title[-1] not in QUOTE_CHARS, f"[{loc}] Title framed by quote: {title}"
-        assert short_desc[0] not in QUOTE_CHARS and short_desc[-1] not in QUOTE_CHARS, f"[{loc}] Short desc framed by quote: {short_desc}"
+        # Final validation against framing quotes (safe under python -O)
+        if new_full[0] in QUOTE_CHARS:
+            raise RuntimeError(f"[{loc}] Full description still starts with quote: {new_full[:10]}")
+        if new_full[-1] in QUOTE_CHARS:
+            raise RuntimeError(f"[{loc}] Full description still ends with quote: {new_full[-10:]}")
+        if title[0] in QUOTE_CHARS or title[-1] in QUOTE_CHARS:
+            raise RuntimeError(f"[{loc}] Title framed by quote: {title}")
+        if short_desc[0] in QUOTE_CHARS or short_desc[-1] in QUOTE_CHARS:
+            raise RuntimeError(f"[{loc}] Short desc framed by quote: {short_desc}")
 
         t_len = utf16_len(title)
         s_len = utf16_len(short_desc)
         f_len = utf16_len(new_full)
 
-        assert t_len <= 30, f"[{loc}] Title exceeds 30: {t_len}"
-        assert s_len <= 80, f"[{loc}] Short desc exceeds 80: {s_len}"
-        assert f_len <= 4000, f"[{loc}] Full desc exceeds 4000: {f_len}"
+        if t_len > 30:
+            raise RuntimeError(f"[{loc}] Title exceeds 30: {t_len}")
+        if s_len > 80:
+            raise RuntimeError(f"[{loc}] Short desc exceeds 80: {s_len}")
+        if f_len > 4000:
+            raise RuntimeError(f"[{loc}] Full desc exceeds 4000: {f_len}")
 
         print(f"✓ {loc:7s} | Title: {t_len:2d}/30 | Short: {s_len:2d}/80 | Full: {f_len:4d}/4000")
         updated_rows.append({

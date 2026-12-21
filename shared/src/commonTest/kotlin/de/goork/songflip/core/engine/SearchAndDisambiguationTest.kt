@@ -196,4 +196,58 @@ class SearchAndDisambiguationTest {
         assertNotNull(bestRemix)
         assertEquals("Blinding Lights (Major Lazer Remix)", bestRemix.title)
     }
+
+    @Test
+    fun testDisambiguationEnginePrefersITunesAndSurvivesDeezerApi403Shutdown() = runTest {
+        val mockEngine = MockEngine { request ->
+            val host = request.url.host
+            when {
+                host == "itunes.apple.com" -> respond(
+                    content = """
+                        {
+                          "results": [
+                            {
+                              "trackId": 9001,
+                              "trackName": "Midnight City",
+                              "artistName": "M83",
+                              "collectionName": "Hurry Up, We're Dreaming",
+                              "trackTimeMillis": 243000,
+                              "trackViewUrl": "https://music.apple.com/us/album/midnight-city/9001",
+                              "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/100x100bb.jpg",
+                              "previewUrl": "https://audio-ssl.itunes.apple.com/preview.m4a"
+                            }
+                          ]
+                        }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                host == "api.deezer.com" -> respond(
+                    content = """{"error":{"type":"Forbidden","message":"Public API disabled"}}""",
+                    status = HttpStatusCode.Forbidden,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                else -> respond(
+                    content = "{}",
+                    status = HttpStatusCode.NotFound
+                )
+            }
+        }
+
+        val engine = DisambiguationEngine(HttpClient(mockEngine))
+
+        // 1. Spotify / else targets must use iTunes seeds and succeed even when api.deezer.com returns 403
+        val spotifyCandidates = engine.getCandidates("Midnight City", "M83", "spotify").getOrThrow()
+        assertEquals(1, spotifyCandidates.size)
+        assertEquals("Midnight City", spotifyCandidates[0].title)
+        assertEquals("M83", spotifyCandidates[0].artist)
+        assertTrue(spotifyCandidates[0].targetUrl.contains("open.spotify.com/search"))
+
+        // 2. Deezer target must fall back to iTunes seeds + deezer.com/search URLs when api.deezer.com returns 403
+        val deezerCandidates = engine.getCandidates("Midnight City", "M83", "deezer").getOrThrow()
+        assertEquals(1, deezerCandidates.size)
+        assertEquals("Midnight City", deezerCandidates[0].title)
+        assertEquals("M83", deezerCandidates[0].artist)
+        assertTrue(deezerCandidates[0].targetUrl.contains("deezer.com/search/"))
+    }
 }

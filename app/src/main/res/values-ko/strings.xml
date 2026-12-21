@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">토큰은 이 기기 내부에만 암호화되어 저장됩니다.</string>
     <string name="settings_service_disconnect">연결 해제</string>
     <string name="settings_service_disconnected_toast">%1$s 연결이 해제되었습니다.</string>
+    <string name="playlist_ghost_filter_detected">의심되는 AI / 앰비언트 트랙 %1$d개</string>
+    <string name="playlist_ghost_filter_hidden">AI / 앰비언트 트랙 %1$d개 숨김</string>
+    <string name="playlist_ghost_filter_toggle">의심되는 AI 및 앰비언트 트랙 숨기기</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">제목 일치</string>
+    <string name="playlist_confidence_fallback">검색 대체</string>
 </resources>

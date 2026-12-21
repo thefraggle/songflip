@@ -185,4 +185,19 @@ object PlaylistExporter {
         val match = Regex("""(?:v=|youtu\.be/|watch\?v=)([a-zA-Z0-9_-]{11})""").find(url)
         return match?.groupValues?.get(1)
     }
+
+    fun extractTargetId(targetPlatform: String, targetUrl: String?): String? {
+        val url = targetUrl?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return when (targetPlatform.lowercase()) {
+            "spotify" -> extractSpotifyTrackId(url)
+            "youtubemusic", "youtube" -> extractYouTubeVideoId(url)
+            "applemusic" -> de.goork.songflip.core.engine.oauth.PlaylistLibraryWriter.shared
+                .extractTrackIdFromTargetUrl("appleMusic", url)
+            "tidal" -> de.goork.songflip.core.engine.oauth.PlaylistLibraryWriter.shared
+                .extractTrackIdFromTargetUrl("tidal", url)
+            "deezer" -> Regex("/track/(\\d+)").find(url)?.groupValues?.getOrNull(1)
+            "qobuz" -> Regex("/track/([a-zA-Z0-9]+)").find(url)?.groupValues?.getOrNull(1)
+            else -> null
+        }
+    }
 }

@@ -57,7 +57,7 @@ sealed class AcousticRecognitionState {
     data class Resolving(val title: String, val artist: String, val artworkUrl: String?) : AcousticRecognitionState()
     data class Matched(val result: AcousticFlipResult) : AcousticRecognitionState()
     data class OfflineQueued(val pendingCount: Int) : AcousticRecognitionState()
-    object NoMatch : AcousticRecognitionState()
+    data class NoMatch(val isLowSignal: Boolean = false) : AcousticRecognitionState()
     data class Error(val messageKey: String) : AcousticRecognitionState()
 }
 
@@ -226,9 +226,9 @@ object AcousticRecognizer {
         }
         val effectiveClient = if (liveScan) {
             httpClient.newBuilder()
-                .connectTimeout(4, TimeUnit.SECONDS)
-                .readTimeout(4, TimeUnit.SECONDS)
-                .callTimeout(4, TimeUnit.SECONDS)
+                .connectTimeout(6, TimeUnit.SECONDS)
+                .readTimeout(6, TimeUnit.SECONDS)
+                .callTimeout(6, TimeUnit.SECONDS)
                 .build()
         } else {
             httpClient
@@ -815,11 +815,18 @@ object AcousticRecognizer {
                     if (shouldReportTransientError(finalOutcome)) {
                         _state.value = AcousticRecognitionState.Error("listen_error_generic")
                     } else {
+                        val recordedDurationMs = (totalBytesRead * 1000L) / bytesPerSecond
+                        val noMatchReason = classifyNoMatchReason(maxRawPeakSeen, recordedDurationMs)
                         de.goork.songflip.core.analytics.AptabaseClient.shared.trackAcousticScanNoMatch(
                             target = targetPlatformKey,
-                            isPro = isPro
+                            isPro = isPro,
+                            reason = noMatchReason,
+                            maxRawPeak = maxRawPeakSeen,
+                            durationSec = (recordedDurationMs / 1000L).toInt()
                         )
-                        _state.value = AcousticRecognitionState.NoMatch
+                        _state.value = AcousticRecognitionState.NoMatch(
+                            isLowSignal = (noMatchReason == "silence_or_low_signal")
+                        )
                     }
                     return@launch
                 }
@@ -958,3 +965,9 @@ object AcousticRecognizer {
 
 internal fun shouldReportTransientError(outcome: OfflineMatchOutcome): Boolean =
     outcome is OfflineMatchOutcome.TransientError
+
+internal fun classifyNoMatchReason(maxRawPeak: Int, recordedDurationMs: Long): String = when {
+    maxRawPeak < 80 -> "silence_or_low_signal"
+    recordedDurationMs < 3_500L -> "short_recording"
+    else -> "shazam_no_match"
+}

@@ -10,6 +10,8 @@ struct ProPaywallSheetView: View {
 
     @State private var openedAsPro: Bool = ProManager.shared.isPro
     @State private var purchaseErrorAlertMessage: String? = nil
+    @State private var startedPackageId: String? = nil
+    @State private var hasTrackedPaywallView: Bool = false
 
     var offering: Offering? = nil
 
@@ -134,6 +136,9 @@ struct ProPaywallSheetView: View {
                     PaywallView(displayCloseButton: true)
                 }
             }
+            .onPurchaseStarted { rcPackage in
+                startedPackageId = rcPackage.storeProduct.productIdentifier
+            }
             .onPurchaseCompleted { customerInfo in
                 let activeEntitlement = customerInfo.entitlements["pro"] ?? customerInfo.entitlements["songflip_pro"]
                 if activeEntitlement?.isActive == true && activeEntitlement?.isSandbox == false {
@@ -186,7 +191,7 @@ struct ProPaywallSheetView: View {
                             error: nsError.localizedDescription,
                             errorCode: "\(nsError.domain):\(nsError.code)",
                             underlyingError: underlying,
-                            packageId: nil,
+                            packageId: startedPackageId,
                             installer: "app_store"
                         )
                     }
@@ -218,7 +223,8 @@ struct ProPaywallSheetView: View {
                 dismiss()
             }
             .task {
-                if !proManager.isPro {
+                if !proManager.isPro && !hasTrackedPaywallView {
+                    hasTrackedPaywallView = true
                     proManager.trackPaywallImpression()
                 }
             }

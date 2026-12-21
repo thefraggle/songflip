@@ -82,10 +82,14 @@ def truncate_to_bytes(text, max_bytes=495, suffix="..."):
     return truncate_release_notes(text, max_limit=max_bytes)
 
 def extract_changelog_for_version(version=None, filepath="CHANGELOG.md"):
-    full_path = os.path.join(BASE_DIR, filepath)
+    base_root = os.path.realpath(BASE_DIR)
+    full_path = os.path.realpath(os.path.join(base_root, filepath))
+    if not full_path.startswith(base_root + os.sep):
+        raise ValueError(f"Path escapes repository root: {filepath}")
     if not os.path.exists(full_path):
         return None
-    content = open(full_path, "r", encoding="utf-8").read()
+    with open(full_path, "r", encoding="utf-8") as fh:
+        content = fh.read()
     if version:
         clean_version = version.lstrip('v').strip()
         pattern = r'## \[' + re.escape(clean_version) + r'\].*?\n(.*?)(?=\n## \[|\Z)'

@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.11] - 2026-12-21
+- **Ausfallsichere Multi-Source-Auflösung**: Erweiterter Katalog- und Playlist-Abgleich mit mehrstufigem ISRC-Abgleich, gebündelter Katalogsuche und automatischen Web-Fallbacks für unterbrechungsfreie Konvertierungen.
+- **Smartere Playlist-Kontrolle & schnelleres Öffnen**: Neuer optionaler Ambient-Filter mit Treffer-Status pro Titel und 1-Tipp-Versionswechsel in Playlists, kombiniert mit verzögerungsfreien Ansichtenwechseln und schnellerer Link-Auflösung.
+
 ## [1.16.10] - 2026-12-20
 - **Zuverlässigere Playlist-Teilen-Links & Verlauf**: Geteilte Playlist-Links aus Verlauf, Zwischenablage und Schnellauswahl nutzen durchgehend die einheitliche 16-stellige Kurz-ID inklusive automatischer Hintergrund-Vorbereitung.
 - **Stabilerer Mediathek-Export & Darstellung**: Behebt einen Anmelde-Hänger im Browser-Tab, sorgt für sofortiges Öffnen der Playlist-Ansicht beim ersten Tippen und verhindert abgeschnittene Aktionsschaltflächen auf kompakten Bildschirmen.

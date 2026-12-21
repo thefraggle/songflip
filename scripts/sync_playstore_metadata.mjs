@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(SCRIPT_DIR, '..');
 const PACKAGE_NAME = process.env.PLAY_PACKAGE_NAME || 'de.goork.songflip';
 const METADATA_DIR = path.resolve(SCRIPT_DIR, '..', 'fastlane', 'metadata', 'android');
 const GRAPHICS_DIR = path.resolve(SCRIPT_DIR, '..', 'distribution', 'screenshots');
@@ -180,8 +182,13 @@ export async function uploadImageGroup(
         }
       }
 
+      const allowedRoots = [ROOT_DIR + path.sep, path.resolve(os.tmpdir()) + path.sep];
       for (const filePath of filePaths) {
-        const buf = fs.readFileSync(filePath);
+        const resolvedPath = path.resolve(filePath);
+        if (!allowedRoots.some((root) => resolvedPath.startsWith(root))) {
+          throw new Error(`Refusing to read asset outside allowed roots: ${resolvedPath}`);
+        }
+        const buf = fs.readFileSync(resolvedPath);
         await playApi(token, 'POST', uploadUrl, {
           body: buf,
           contentType: 'image/png',

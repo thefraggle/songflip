@@ -284,4 +284,22 @@ class AcousticRecognizerTest {
         assertEquals(1.0f, loudGain, 0.001f)
         assertTrue("Expected loud PCM to pass through unchanged", loudOut.contentEquals(loudBuf))
     }
+
+    @Test
+    fun `classifyNoMatchReason separates silence and short recordings from real shazam misses`() {
+        assertEquals(
+            "silence_or_low_signal",
+            de.goork.songflip.data.classifyNoMatchReason(maxRawPeak = 45, recordedDurationMs = 12_000L)
+        )
+        assertEquals(
+            "short_recording",
+            de.goork.songflip.data.classifyNoMatchReason(maxRawPeak = 400, recordedDurationMs = 2_400L)
+        )
+        assertEquals(
+            "shazam_no_match",
+            de.goork.songflip.data.classifyNoMatchReason(maxRawPeak = 400, recordedDurationMs = 12_000L)
+        )
+        val lowSignalState = de.goork.songflip.data.AcousticRecognitionState.NoMatch(isLowSignal = true)
+        assertTrue(lowSignalState.isLowSignal)
+    }
 }

@@ -180,12 +180,14 @@ private class DisambiguationPreviewController(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DisambiguationBottomSheet(
-    cacheKey: String,
+    cacheKey: String? = null,
     title: String,
     artist: String,
     targetPlatformKey: String,
     currentMatchedUrl: String,
     onDismissRequest: () -> Unit,
+    launchTargetOnSelect: Boolean = true,
+    onCandidateSelected: ((DisambiguationCandidate) -> Unit)? = null,
     onMatchUpdated: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -343,12 +345,16 @@ fun DisambiguationBottomSheet(
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     applyingCandidateId = candidate.id
                                     coroutineScope.launch {
-                                        val success = withContext(Dispatchers.IO) {
-                                            SongLinkEngine.shared.cache.updateTargetUrl(
-                                                cacheKey = cacheKey,
-                                                newTargetUrl = candidate.targetUrl,
-                                                newNativeAppUri = candidate.nativeAppUri
-                                            )
+                                        val success = if (cacheKey.isNullOrBlank()) {
+                                            true
+                                        } else {
+                                            withContext(Dispatchers.IO) {
+                                                SongLinkEngine.shared.cache.updateTargetUrl(
+                                                    cacheKey = cacheKey,
+                                                    newTargetUrl = candidate.targetUrl,
+                                                    newNativeAppUri = candidate.nativeAppUri
+                                                )
+                                            }
                                         }
                                         applyingCandidateId = null
                                         if (success) {
@@ -360,14 +366,17 @@ fun DisambiguationBottomSheet(
                                                     "artist" to candidate.artist
                                                 )
                                             )
+                                            onCandidateSelected?.invoke(candidate)
                                             onMatchUpdated(candidate.targetUrl)
                                             Toast.makeText(context, context.getString(R.string.disambiguate_success), Toast.LENGTH_SHORT).show()
-                                            PackageUtils.launchTargetOrFallback(
-                                                context,
-                                                candidate.targetUrl,
-                                                targetPlatformKey,
-                                                candidate.nativeAppUri
-                                            )
+                                            if (launchTargetOnSelect) {
+                                                PackageUtils.launchTargetOrFallback(
+                                                    context,
+                                                    candidate.targetUrl,
+                                                    targetPlatformKey,
+                                                    candidate.nativeAppUri
+                                                )
+                                            }
                                             onDismissRequest()
                                         } else {
                                             Toast.makeText(context, context.getString(R.string.redirect_error_toast), Toast.LENGTH_SHORT).show()

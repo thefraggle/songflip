@@ -27,8 +27,12 @@ function utf16Len(str) {
 }
 
 function readOptionalFile(filePath) {
-  if (!fs.existsSync(filePath)) return '';
-  return fs.readFileSync(filePath, 'utf8').trim();
+  const resolved = path.resolve(filePath);
+  if (!resolved.startsWith(ROOT_DIR + path.sep)) {
+    throw new Error(`Refusing to read path outside repository root: ${resolved}`);
+  }
+  if (!fs.existsSync(resolved)) return '';
+  return fs.readFileSync(resolved, 'utf8').trim();
 }
 
 export function resolveTargetVersion() {

@@ -470,4 +470,10 @@
     <string name="settings_connected_services_subtitle">Tokens are encrypted locally on this device only.</string>
     <string name="settings_service_disconnect">Disconnect</string>
     <string name="settings_service_disconnected_toast">Disconnected %1$s.</string>
+    <string name="playlist_ghost_filter_detected">แทร็ก AI / แอมเบียนต์ต้องสงสัย %1$d รายการ</string>
+    <string name="playlist_ghost_filter_hidden">ซ่อนแทร็ก AI / แอมเบียนต์ %1$d รายการแล้ว</string>
+    <string name="playlist_ghost_filter_toggle">ซ่อนแทร็ก AI และแอมเบียนต์ต้องสงสัย</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">ตรงตามชื่อเพลง</string>
+    <string name="playlist_confidence_fallback">ค้นหาสำรอง</string>
 </resources>

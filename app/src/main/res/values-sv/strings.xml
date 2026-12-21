@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Token krypteras endast lokalt på den här enheten.</string>
     <string name="settings_service_disconnect">Koppla från</string>
     <string name="settings_service_disconnected_toast">%1$s frånkopplad.</string>
+    <string name="playlist_ghost_filter_detected">%1$d misstänkta AI- / ambientspår</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI- / ambientspår dolda</string>
+    <string name="playlist_ghost_filter_toggle">Dölj misstänkta AI- och ambientspår</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Titelmatchning</string>
+    <string name="playlist_confidence_fallback">Sökreserv</string>
 </resources>

@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Les jetons sont chiffrés uniquement localement sur cet appareil.</string>
     <string name="settings_service_disconnect">Déconnecter</string>
     <string name="settings_service_disconnected_toast">%1$s déconnecté.</string>
+    <string name="playlist_ghost_filter_detected">%1$d titres IA / ambient suspects</string>
+    <string name="playlist_ghost_filter_hidden">%1$d titres IA / ambient masqués</string>
+    <string name="playlist_ghost_filter_toggle">Masquer les titres IA et ambient suspects</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Correspondance titre</string>
+    <string name="playlist_confidence_fallback">Recherche secours</string>
 </resources>

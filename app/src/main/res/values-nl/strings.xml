@@ -477,4 +477,10 @@
     <string name="settings_connected_services_subtitle">Tokens worden alleen lokaal versleuteld op dit apparaat.</string>
     <string name="settings_service_disconnect">Ontkoppelen</string>
     <string name="settings_service_disconnected_toast">%1$s ontkoppeld.</string>
+    <string name="playlist_ghost_filter_detected">%1$d verdachte AI- / ambientnummers</string>
+    <string name="playlist_ghost_filter_hidden">%1$d AI- / ambientnummers verborgen</string>
+    <string name="playlist_ghost_filter_toggle">Verdachte AI- en ambientnummers verbergen</string>
+    <string name="playlist_confidence_isrc">ISRC</string>
+    <string name="playlist_confidence_direct">Titelmatch</string>
+    <string name="playlist_confidence_fallback">Zoekfallback</string>
 </resources>

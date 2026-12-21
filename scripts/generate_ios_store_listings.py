@@ -148,11 +148,15 @@ def utf16_len(s):
     return len(s.encode('utf-16-le')) // 2
 
 def extract_changelog_for_version(version=None, filepath="CHANGELOG.md"):
-    changelog_path = os.path.join(BASE_DIR, filepath)
+    base_root = os.path.realpath(BASE_DIR)
+    changelog_path = os.path.realpath(os.path.join(base_root, filepath))
+    if not changelog_path.startswith(base_root + os.sep):
+        raise ValueError(f"Path escapes repository root: {filepath}")
     if not os.path.exists(changelog_path):
         return None
 
-    content = open(changelog_path, "r", encoding="utf-8").read()
+    with open(changelog_path, "r", encoding="utf-8") as fh:
+        content = fh.read()
 
     if version and version != "latest":
         clean_v = re.sub(r'^(?:ios-)?v?', '', version.strip())

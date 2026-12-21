@@ -120,4 +120,64 @@ class MetadataExtractorTest {
         assertNull(extractor.extractTrackInfo("https://naru09.bandcamp.com"))
         assertEquals("Naru", extractor.extractArtistInfo("https://naru09.bandcamp.com"))
     }
+
+    @Test
+    fun `extractTrackInfo extractArtistInfo and extractPlaylistInfo fall back to www deezer com __DZR_APP_STATE__ when api deezer com returns 403`() = runTest {
+        val trackHtml = """
+            <html><body>
+            <script>window.__DZR_APP_STATE__ = {"DATA":{"SNG_ID":"3135556","SNG_TITLE":"Harder, Better, Faster, Stronger","ART_NAME":"Daft Punk","ISRC":"GBDUW0000059"}};</script>
+            </body></html>
+        """.trimIndent()
+        val artistHtml = """
+            <html><body>
+            <script>window.__DZR_APP_STATE__ = {"DATA":{"ART_ID":"27","ART_NAME":"Daft Punk"}};</script>
+            </body></html>
+        """.trimIndent()
+        val playlistHtml = """
+            <html><body>
+            <script>window.__DZR_APP_STATE__ = {"DATA":{"PLAYLIST_ID":"3155776842","TITLE":"Daft Punk Essentials","NB_SONG":25}};</script>
+            </body></html>
+        """.trimIndent()
+
+        val engine = MockEngine { request ->
+            val url = request.url.toString()
+            when {
+                url.startsWith("https://api.deezer.com/") -> respond(
+                    content = """{"error":{"type":"Forbidden"}}""",
+                    status = HttpStatusCode.Forbidden,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                url.contains("www.deezer.com/track/3135556") -> respond(
+                    content = trackHtml,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                url.contains("www.deezer.com/artist/27") -> respond(
+                    content = artistHtml,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                url.contains("www.deezer.com/playlist/3155776842") -> respond(
+                    content = playlistHtml,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/html")
+                )
+                else -> respond(content = "", status = HttpStatusCode.NotFound)
+            }
+        }
+        val extractor = createExtractor(engine)
+
+        assertEquals(
+            "Daft Punk - Harder, Better, Faster, Stronger",
+            extractor.extractTrackInfo("https://www.deezer.com/track/3135556")
+        )
+        assertEquals(
+            "Daft Punk",
+            extractor.extractArtistInfo("https://www.deezer.com/artist/27")
+        )
+        assertEquals(
+            "Daft Punk Essentials",
+            extractor.extractPlaylistInfo("https://www.deezer.com/playlist/3155776842")
+        )
+    }
 }

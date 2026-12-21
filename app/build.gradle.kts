@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
 }
 
-val appVersionName = "1.16.10"
+val appVersionName = "1.16.11"
 val baseVersionCode = run {
     val cleanVersion = appVersionName.substringBefore("-").substringBefore("+")
     val parts = cleanVersion.split(".").mapNotNull { it.toIntOrNull() }
@@ -189,6 +189,15 @@ dependencies {
     implementation(libs.revenuecat.purchases)
     implementation(libs.revenuecat.purchases.ui)
 
+    constraints {
+        implementation("org.commonmark:commonmark:0.31.0") {
+            because("Transitive security fix for GHSA-vwrf-xrcv-x2rr / GHSA-cxq4-f84x-5ph8 / GHSA-cc3j-83v5-hqfg / GHSA-5g96-4gff-g8g2 (#322)")
+        }
+        implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.31.0") {
+            because("Keep strikethrough extension aligned with org.commonmark:commonmark 0.31.0 (#322)")
+        }
+    }
+
     // Google Play In-App Review & Firebase App Check (Play Integrity)
     implementation(libs.play.review)
     implementation(libs.firebase.appcheck.playintegrity)
@@ -203,4 +212,14 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+val lockedAndroidClasspaths = setOf(
+    "debugCompileClasspath",
+    "debugRuntimeClasspath",
+    "releaseCompileClasspath",
+    "releaseRuntimeClasspath"
+)
+configurations.matching { it.name in lockedAndroidClasspaths }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
 }

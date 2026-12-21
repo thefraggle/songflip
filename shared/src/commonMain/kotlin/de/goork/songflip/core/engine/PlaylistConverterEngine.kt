@@ -224,7 +224,7 @@ class PlaylistConverterEngine(
 
                 if (response.status.isSuccess()) {
                     val body = response.bodyAsText()
-                    val result = json.decodeFromString<PlaylistConversionResult>(body).deduplicated().cleanGhostAndAiTracks()
+                    val result = json.decodeFromString<PlaylistConversionResult>(body).deduplicated()
                     return Result.success(result)
                 } else {
                     val errorBody = response.bodyAsText()
