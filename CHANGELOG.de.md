@@ -2,7 +2,7 @@
 
 ## [1.16.10] - 2026-12-20
 - **Zuverlässigere Playlist-Teilen-Links & Verlauf**: Geteilte Playlist-Links aus Verlauf, Zwischenablage und Schnellauswahl nutzen durchgehend die einheitliche 16-stellige Kurz-ID inklusive automatischer Hintergrund-Vorbereitung.
-- **Stabilerer Mediathek-Export & Darstellung**: Behebt einen Anmelde-Hänger im Browser-Tab unter Android, das sofortige Öffnen der Playlist-Ansicht unter iOS sowie abgeschnittene Aktionsschaltflächen auf kompakten Bildschirmen.
+- **Stabilerer Mediathek-Export & Darstellung**: Behebt einen Anmelde-Hänger im Browser-Tab, sorgt für sofortiges Öffnen der Playlist-Ansicht beim ersten Tippen und verhindert abgeschnittene Aktionsschaltflächen auf kompakten Bildschirmen.
 
 ## [1.16.9] - 2026-12-19
 - **Direkter Playlist-Export in die Mediathek**: Speichere konvertierte Playlists bei unterstützten Musikdiensten direkt als eigene Playlist in deiner persönlichen Mediathek und öffne sie mit einem Tipp.
@@ -22,7 +22,7 @@
 
 ## [1.16.5] - 2026-12-17
 - **Portables lokales Backup (`.songflip`)**: Exportiere und importiere Verlauf, Favoriten und Player-Einstellungen als portable JSON-Datei ohne Konto – mit Größen-/URL-Prüfung und duplikatfreiem Abgleich.
-- **Hörproben in der Versionsauswahl & erweiterte Player-Erkennung**: Spiele 30-Sekunden-Hörproben inklusive Track-Dauer direkt beim Versionswechsel ab, ergänzt durch erweiterte Erkennung alternativer Musik-Player und gemeinsame Keychain-Speicherung für iOS-Extension-Tokens.
+- **Hörproben in der Versionsauswahl & erweiterte Player-Erkennung**: Spiele 30-Sekunden-Hörproben inklusive Track-Dauer direkt beim Versionswechsel ab, ergänzt durch erweiterte Erkennung alternativer Musik-Player und gemeinsame Keychain-Speicherung für Extension-Tokens.
 
 ## [1.16.4] - 2026-12-16
 - **Regionales Playlist-Matching & direkte Titel-Wiedergabe**: Katalogabgleich für regionale und Live-Aufnahmen bei Playlist-Konvertierungen verbessert, den primären Öffnen-Button für Dienste ohne externe Playlist-Warteschlange wiederhergestellt und gefundene Titel in der Playlist-Ansicht direkt per Tipp abspielbar gemacht.

@@ -2,7 +2,7 @@
 
 ## [1.16.10] - 2026-12-20
 - **Reliable Playlist Share Links & History**: Unified 16-character playlist share link generation across history, clipboard, and quick picker with automatic background conversion warm-up.
-- **Smoother Library Export & Sheet Presentation**: Fixed browser-tab authorization launch and back-navigation handling on Android, instant first-tap playlist sheet opening on iOS, and bottom button clipping on compact screens.
+- **Smoother Library Export & Sheet Presentation**: Fixed browser-tab authorization launch and back-navigation handling, instant first-tap playlist sheet opening, and bottom button clipping on compact screens.
 
 ## [1.16.9] - 2026-12-19
 - **Direct Playlist Library Export**: Save converted playlists directly into your personal streaming library on supported music services, with 1-tap launch of the newly created playlist.
@@ -22,7 +22,7 @@
 
 ## [1.16.5] - 2026-12-17
 - **Portable Local Backups (`.songflip`)**: Export and import conversion history, favorites, and player preferences as a portable JSON backup file without an account, with size/URL validation and duplicate-free merging.
-- **Audio Previews in Version Picker & Expanded Player Discovery**: Listen to 30-second audio previews and view track durations directly when switching song versions, alongside broader detection for open-source music players and shared keychain storage for iOS extension tokens.
+- **Audio Previews in Version Picker & Expanded Player Discovery**: Listen to 30-second audio previews and view track durations directly when switching song versions, alongside broader detection for open-source music players and shared keychain storage for extension tokens.
 
 ## [1.16.4] - 2026-12-16
 - **Regional Playlist Matching & Direct Track Playback**: Improved regional catalog matching for live and localized recordings during playlist conversions, restored the primary open action for services without external playlist queue links, and made matched tracks directly playable by tapping them in the playlist view.
