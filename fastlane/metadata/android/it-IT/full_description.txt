@@ -7,7 +7,7 @@ Che si tratti di passare da Spotify a YouTube Music, da Apple Podcasts a Pocket 
 🚀 CARATTERISTICHE PRINCIPALI:
 
 • 14 piattaforme di streaming, episodi e Shazam:
-Converti e reindirizza senza problemi link di canzoni, album e episodi su Spotify, YouTube Music, Apple Music, Apple Episodi, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp e Anghami. Include il supporto istantaneo per le tracce Shazam & Last.fm condivise!
+Converti e reindirizza senza problemi link di canzoni, album e episodi su Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp e Anghami. Include il supporto istantaneo per le tracce Shazam & Last.fm condivise!
 
 • Listen & Flip (Riconoscimento musicale):
 Riconosci la musica intorno a te in SongFlip. I brani vengono abbinati al tuo player preferito e salvati nella cronologia. Nessun segnale? Salva l'impronta audio offline e SongFlip riconoscerà il brano automaticamente appena torni online.

@@ -7,7 +7,7 @@ Ya sea para pasar playlist de Spotify a YouTube Music, cambiar de Apple Podcasts
 🚀 FUNCIONES PRINCIPALES:
 
 • 14 plataformas de streaming, episodios y Shazam:
-Convierte, abre y redirige sin problemas pistas, álbumes y episodios en Spotify, YouTube Music, Apple Music, Apple Episodios, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp y Anghami. ¡Incluye conversión instantánea para pistas compartidas de Shazam y Last.fm!
+Convierte, abre y redirige sin problemas pistas, álbumes y episodios en Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp y Anghami. ¡Incluye conversión instantánea para pistas compartidas de Shazam y Last.fm!
 
 • Listen & Flip (Reconocimiento musical e identificador de canciones):
 Identifica canciones y música a tu alrededor en SongFlip. Las canciones se adaptan a tu reproductor favorito y se guardan en el historial. ¿Sin cobertura? Guarda la huella de audio sin conexión y SongFlip identificará la canción automáticamente al volver a conectarte.

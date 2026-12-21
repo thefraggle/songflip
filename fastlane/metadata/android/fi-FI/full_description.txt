@@ -7,7 +7,7 @@ Vaihdoitpa sitten Spotifyn YouTube Musiciin, Apple Podcastit Pocket Castsiin, Sp
 🚀 TÄRKEIMMÄT OMINAISUUDET:
 
 • 14 suoratoistoalustaa, ohjelmat ja Shazam:
-Muunna ja ohjaa saumattomasti kappalelinkkejä ja ohjelmat Spotifyssa, YouTube Musicissa, Apple Musicissa, Apple Ohjelmat, Pocket Castsissa, Deezerissä, TIDALissa, Amazon Musicissa, Qobuzissa, Beatportissa, Audiomackissa, Idagiossa, SoundCloudissa, Bandcampissa ja Anghamissa. Sisältää välittömän musiikkilinkkimuuntimen tuen jaetuille Shazam & Last.fm-linkeille!
+Muunna ja ohjaa saumattomasti kappalelinkkejä ja ohjelmat Spotifyssa, YouTube Musicissa, Apple Musicissa, Apple Podcasts, Pocket Castsissa, Deezerissä, TIDALissa, Amazon Musicissa, Qobuzissa, Beatportissa, Audiomackissa, Idagiossa, SoundCloudissa, Bandcampissa ja Anghamissa. Sisältää välittömän musiikkilinkkimuuntimen tuen jaetuille Shazam & Last.fm-linkeille!
 
 • Listen & Flip (Musiikin tunnistus):
 Tunnista ympärilläsi soiva musiikki suoraan SongFlipissä. Kappaleet tallennetaan historiaan omalle soittimellesi. Ei verkkoa? Tallenna äänitunniste offline-tilassa ja SongFlip tunnistaa kappaleen automaattisesti, kun olet taas verkossa.
