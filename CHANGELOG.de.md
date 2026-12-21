@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.12] - 2026-12-21
+- **Zuverlässiges Öffnen gespeicherter Mediathek-Playlists**: Behebt das 1-Tipp-Öffnen neu exportierter privater Mediathek-Playlists, sodass diese ohne Katalog-Fehlermeldung direkt im Musik-Player geladen und geöffnet werden.
+- **Garantierte Vorbereitung für Teilen-Links & QR-Codes**: Ergänzt automatische Hintergrund-Vorbereitung mit öffentlichem Cache-Fallback in Verlauf, Suche, Musikerkennung, QR-Dialogen und Teilen-Menüs, damit geteilte `/s/...`-Seiten sofort beim ersten Aufruf laden.
+
 ## [1.16.11] - 2026-12-21
 - **Ausfallsichere Multi-Source-Auflösung**: Erweiterter Katalog- und Playlist-Abgleich mit mehrstufigem ISRC-Abgleich, gebündelter Katalogsuche und automatischen Web-Fallbacks für unterbrechungsfreie Konvertierungen.
 - **Smartere Playlist-Kontrolle & schnelleres Öffnen**: Neuer optionaler Ambient-Filter mit Treffer-Status pro Titel und 1-Tipp-Versionswechsel in Playlists, kombiniert mit verzögerungsfreien Ansichtenwechseln und schnellerer Link-Auflösung.

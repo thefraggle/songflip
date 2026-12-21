@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.12] - 2026-12-21
+- **Reliable Saved Library Playlist Launch**: Fixed 1-tap opening of newly exported private library playlists so they launch and preload directly in the native music player without catalog lookup errors, while preserving direct catalog links for public playlists.
+- **Guaranteed Universal Share & QR Link Warm-Up**: Added automatic background cache hydration with public ingestion fallback across history, search, ambient recognition, QR codes, and system share menus so shared `/s/...` pages load reliably on the first open.
+
 ## [1.16.11] - 2026-12-21
 - **Multi-Source Catalog & Playlist Resilience**: Expanded track, playlist, artist, and podcast resolution with multi-provider ISRC healing, faster batch catalog matching, and automatic web fallbacks for uninterrupted conversions.
 - **Smarter Playlist Controls & Instant Opening**: Added an optional ambient-noise filter toggle with per-track match-confidence indicators and 1-tap version switching inside playlists, plus smoother sheet transitions and faster link resolution.
