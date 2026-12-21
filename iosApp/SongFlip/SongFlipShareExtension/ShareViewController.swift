@@ -16,6 +16,7 @@ class ShareViewController: UIViewController {
     private let pickerContainerView = UIView()
     private var isPickerVisible = false
     private var delayTimer: DispatchWorkItem?
+    private var activeWarmupTask: Task<Void, Never>?
 
     private struct TargetPlatformItem {
         let key: String
@@ -698,7 +699,7 @@ class ShareViewController: UIViewController {
                 legacyDefaults: defaults,
                 legacyKey: "pro_auth_token"
             )
-            Task.detached(priority: .utility) { [engine] in
+            let warmupTask = Task.detached(priority: .utility) { [engine] in
                 if isPlaylistShare {
                     let maxTracks: Int32 = isProUser ? ProLimits.shared.MAX_PRO_PLAYLIST_TRACKS : ProLimits.shared.MAX_FREE_PLAYLIST_TRACKS
                     _ = try? await PlaylistConverterEngine.companion.shared.convertPlaylistOrThrow(
@@ -710,13 +711,27 @@ class ShareViewController: UIViewController {
                         forceRefresh: false
                     )
                 } else {
-                    _ = try? await engine.queryL2ServerCache(
-                        canonicalUrl: canonical,
-                        targetPlatformKey: "universal",
-                        authToken: authToken,
-                        forceRefresh: false
+                    await FlipCoordinator.shared.warmupUniversalShare(
+                        rawUrl: canonical,
+                        authToken: authToken
                     )
                 }
+                _ = engine
+            }
+            await MainActor.run {
+                self.activeWarmupTask = warmupTask
+            }
+
+            // Give warmup up to 1.8s before presenting the share sheet so the /s/ link is already live.
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask {
+                    await warmupTask.value
+                }
+                group.addTask {
+                    try? await Task.sleep(nanoseconds: 1_800_000_000)
+                }
+                await group.next()
+                group.cancelAll()
             }
 
             await MainActor.run {
@@ -744,7 +759,21 @@ class ShareViewController: UIViewController {
     }
 
     private func completeExtension() {
+        let warmupTask = self.activeWarmupTask
+        self.activeWarmupTask = nil
         Task {
+            if let warmupTask = warmupTask {
+                await withTaskGroup(of: Void.self) { group in
+                    group.addTask {
+                        await warmupTask.value
+                    }
+                    group.addTask {
+                        try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    }
+                    await group.next()
+                    group.cancelAll()
+                }
+            }
             _ = try? await AptabaseClient.shared.flush(timeoutMs: 1500)
             await MainActor.run {
                 self.extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)

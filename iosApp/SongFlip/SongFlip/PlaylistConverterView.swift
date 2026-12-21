@@ -179,6 +179,7 @@ struct PlaylistConverterView: View {
     @State private var conversionTask: Task<Void, Never>? = nil
     @State private var isSavingToLibrary = false
     @State private var savedLibraryOpenUrl: String? = nil
+    @State private var savedLibraryPlaylistId: String? = nil
     @State private var savedLibraryTrackCount = 0
     @State private var saveLibraryError: String? = nil
     @State private var hideGhostTracks = false
@@ -841,11 +842,19 @@ struct PlaylistConverterView: View {
                 if supportsDirectLibrarySave {
                     if let savedUrl = savedLibraryOpenUrl, !savedUrl.isEmpty {
                         Button(action: {
-                            if let url = URL(string: savedUrl) {
-                                UIApplication.shared.open(url)
+                            let targetKey = targetPlatformKey
+                            let pid = savedLibraryPlaylistId
+                            Task {
+                                await MusicLibrarySaveHelper.shared.openSavedLibraryPlaylist(
+                                    targetPlatformKey: targetKey,
+                                    openUrl: savedUrl,
+                                    playlistId: pid
+                                )
+                                await MainActor.run {
+                                    dismissAction()
+                                    dismiss()
+                                }
                             }
-                            dismissAction()
-                            dismiss()
                         }) {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.up.forward.app.fill")
@@ -882,8 +891,9 @@ struct PlaylistConverterView: View {
                                     await MainActor.run {
                                         isSavingToLibrary = false
                                         switch outcome {
-                                        case .success(let openUrl, let count):
+                                        case .success(let openUrl, let count, let playlistId):
                                             savedLibraryOpenUrl = openUrl
+                                            savedLibraryPlaylistId = playlistId
                                             savedLibraryTrackCount = count
                                         case .cancelled:
                                             break

@@ -801,7 +801,7 @@ object ProManager {
     fun warmupUniversalShare(rawUrl: String) {
         backgroundScope.launch {
             try {
-                de.goork.songflip.core.engine.SongLinkEngine.shared.queryL2ServerCache(rawUrl, "universal", getAuthToken())
+                de.goork.songflip.core.engine.SongLinkEngine.shared.warmupUniversalWebShare(rawUrl, getAuthToken())
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
                 // Warmup only pre-fills the cache; the share link works without it.

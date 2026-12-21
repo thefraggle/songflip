@@ -450,7 +450,14 @@ struct SearchSheetView: View {
                 Menu {
                     // 1. Teilen / FlipPage (mit 💎 bei Free)
                     if proManager.isPro, let validShareUrl = shareUrl {
-                        ShareLink(item: validShareUrl, message: Text(track.title)) {
+                        Button {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            ProManager.shared.presentUniversalShareSheet(
+                                rawUrl: track.sourceUrl,
+                                precomputedShareUrl: validShareUrl,
+                                trackingTarget: "ios_search"
+                            )
+                        } label: {
                             Label(LocalizationManager.string(for: "share_universal_link", lang: lang), systemImage: "square.and.arrow.up")
                         }
                     } else if ProManager.purchasesEnabled {
@@ -467,6 +474,7 @@ struct SearchSheetView: View {
                     if proManager.isPro, let validShareUrl = shareUrl {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            ProManager.shared.warmupUniversalShare(rawUrl: track.sourceUrl)
                             qrCodePayload = QRCodePayload(url: validShareUrl.absoluteString, title: track.title, artist: track.artist)
                         } label: {
                             Label(LocalizationManager.string(for: "history_qr_action", lang: lang), systemImage: "qrcode")

@@ -159,13 +159,14 @@ final class ProManager: NSObject, ObservableObject {
     }
 
     private func applyEntitlementState(_ state: EntitlementState) {
-        self.isPro = state.isPro
         self.proType = state.proType.isEmpty ? nil : state.proType
         if let expMs = state.expirationDateMs?.int64Value, expMs > 0 {
             self.expirationDate = Date(timeIntervalSince1970: Double(expMs) / 1000)
         } else {
             self.expirationDate = nil
         }
+        self.isPro = state.isPro
+        syncAuthTokenToGroupStorage()
         Self.writeVerifiedProState(
             defaults: defaults,
             isPro: state.isPro,
@@ -192,6 +193,51 @@ final class ProManager: NSObject, ObservableObject {
 
     var authToken: String {
         entitlementStore.resolveAuthToken(currentState: currentEntitlementState)
+    }
+
+    nonisolated static func universalShareUrlString(for rawUrl: String) -> String {
+        let normalized = UrlUtils.shared.normalizeUrl(url: rawUrl)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        let digest = SHA256.hash(data: Data(normalized.utf8))
+        let shortId = String(digest.map { String(format: "%02x", $0) }.joined().prefix(12))
+        return "https://songflip.link/s/\(shortId)"
+    }
+
+    func warmupUniversalShare(rawUrl: String) {
+        let trimmed = rawUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let token = self.authToken
+        Task.detached(priority: .utility) {
+            await FlipCoordinator.shared.warmupUniversalShare(rawUrl: trimmed, authToken: token)
+        }
+    }
+
+    func presentUniversalShareSheet(rawUrl: String, precomputedShareUrl: URL? = nil, trackingTarget: String) {
+        let trimmed = rawUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        let shareUrl = precomputedShareUrl ?? URL(string: Self.universalShareUrlString(for: trimmed))
+        guard let url = shareUrl else { return }
+
+        if !trimmed.isEmpty && !UrlUtils.shared.isPlaylistUrl(url: trimmed) {
+            warmupUniversalShare(rawUrl: trimmed)
+        }
+        AptabaseClient.shared.trackSharePageGenerated(target: trackingTarget)
+
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootVC = windowScene.windows.first?.rootViewController else {
+            return
+        }
+        var topVC = rootVC
+        while let presented = topVC.presentedViewController {
+            topVC = presented
+        }
+        let activityVC = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = activityVC.popoverPresentationController {
+            popover.sourceView = topVC.view
+            popover.sourceRect = CGRect(x: topVC.view.bounds.midX, y: topVC.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        topVC.present(activityVC, animated: true)
     }
 
     private override init() {
@@ -284,6 +330,7 @@ final class ProManager: NSObject, ObservableObject {
         Purchases.logLevel = isDebug ? .debug : .warn
         Purchases.configure(withAPIKey: key)
         Purchases.shared.delegate = self
+        syncAuthTokenToGroupStorage()
 
         Task {
             await refreshOfferings()

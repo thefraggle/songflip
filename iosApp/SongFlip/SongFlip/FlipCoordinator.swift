@@ -566,4 +566,49 @@ final class FlipCoordinator {
         let current = defaults.integer(forKey: key)
         defaults.set(current + 1, forKey: key)
     }
+
+    func warmupUniversalShare(rawUrl: String, authToken: String) async {
+        Self.ensureBackendConfigured()
+        let trimmed = rawUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
+        let canonical: String
+        if UrlUtils.shared.isShortLinkDomain(url: trimmed) {
+            canonical = (try? await SongLinkEngine.shared.resolveCanonicalUrl(url: trimmed)) ?? trimmed
+        } else {
+            canonical = trimmed
+        }
+        guard !canonical.isEmpty, !UrlUtils.shared.isSearchUrl(url: canonical) else { return }
+
+        let configuredBase = EngineConfig.shared.backendCacheBaseUrl
+        let cacheBase = configuredBase.isEmpty ? "https://cache.songflip.link" : configuredBase
+
+        if !authToken.isEmpty,
+           let encoded = canonical.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+           let resolveUrl = URL(string: "\(cacheBase)/resolve?url=\(encoded)&platform=universal") {
+            var request = URLRequest(url: resolveUrl)
+            request.httpMethod = "GET"
+            request.setValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.timeoutInterval = 10.0
+            if let (_, response) = try? await URLSession.shared.data(for: request),
+               let http = response as? HTTPURLResponse,
+               (200...299).contains(http.statusCode) {
+                return
+            }
+        }
+
+        guard let ingestUrl = URL(string: "\(cacheBase)/ingest"),
+              let body = try? JSONSerialization.data(withJSONObject: ["originalUrl": canonical]) else {
+            return
+        }
+        var ingestReq = URLRequest(url: ingestUrl)
+        ingestReq.httpMethod = "POST"
+        ingestReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        ingestReq.setValue("songflip-app", forHTTPHeaderField: "x-web-client")
+        ingestReq.setValue(EngineConfig.shared.APP_VERSION, forHTTPHeaderField: "x-app-version")
+        ingestReq.httpBody = body
+        ingestReq.timeoutInterval = 10.0
+        _ = try? await URLSession.shared.data(for: ingestReq)
+    }
 }

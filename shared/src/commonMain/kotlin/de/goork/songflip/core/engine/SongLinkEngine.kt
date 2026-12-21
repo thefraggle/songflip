@@ -231,6 +231,38 @@ class SongLinkEngine(
         countryCode = getSystemCountryCode()
     )
 
+    suspend fun warmupUniversalWebShare(
+        rawUrl: String,
+        authToken: String = ""
+    ): Boolean {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isBlank()) return false
+        val canonical = if (UrlUtils.isShortLinkDomain(trimmed)) {
+            resolveCanonicalUrl(trimmed)
+        } else {
+            trimmed
+        }
+        return l2CacheClient.warmupUniversalWebShare(
+            canonicalUrl = canonical,
+            authToken = authToken
+        )
+    }
+
+    fun warmupUniversalWebShareAsync(
+        rawUrl: String,
+        authToken: String = ""
+    ) {
+        if (rawUrl.isBlank()) return
+        backgroundScope.launch {
+            try {
+                warmupUniversalWebShare(rawUrl = rawUrl, authToken = authToken)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                SongFlipLogger.w("SongLinkEngine", "Universal share warmup failed for $rawUrl: ${e.message}")
+            }
+        }
+    }
+
     @Throws(CancellationException::class, Throwable::class)
     suspend fun resolveTargetUrl(
         inputUrl: String,

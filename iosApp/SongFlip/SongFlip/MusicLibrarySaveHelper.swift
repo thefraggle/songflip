@@ -5,7 +5,7 @@ import UIKit
 import SongFlipKit
 
 enum MusicSaveOutcome {
-    case success(openUrl: String, addedCount: Int)
+    case success(openUrl: String, addedCount: Int, playlistId: String?)
     case cancelled
     case permissionDenied
     case subscriptionRequired
@@ -126,11 +126,26 @@ final class MusicLibrarySaveHelper: NSObject, ASWebAuthenticationPresentationCon
             if (200...299).contains(statusCode) {
                 if let json = try? JSONSerialization.jsonObject(with: response.data) as? [String: Any],
                    let dataArray = json["data"] as? [[String: Any]],
-                   let playlistId = dataArray.first?["id"] as? String,
+                   let firstItem = dataArray.first,
+                   let playlistId = firstItem["id"] as? String,
                    !playlistId.isEmpty {
+                    let attrs = firstItem["attributes"] as? [String: Any]
+                    let playParams = attrs?["playParams"] as? [String: Any]
+                    let resolvedOpenUrl: String
+                    if let attrUrl = attrs?["url"] as? String,
+                       attrUrl.hasPrefix("https://music.apple.com/"),
+                       !attrUrl.localizedCaseInsensitiveContains("/library/playlist/p.") {
+                        resolvedOpenUrl = attrUrl.replacingOccurrences(of: "https://music.apple.com", with: "music://music.apple.com")
+                    } else if let globalId = playParams?["globalId"] as? String,
+                              globalId.hasPrefix("pl.") {
+                        resolvedOpenUrl = "music://music.apple.com/playlist/\(globalId)"
+                    } else {
+                        resolvedOpenUrl = "music://"
+                    }
                     return .success(
-                        openUrl: "music://music.apple.com/library/playlist/\(playlistId)",
-                        addedCount: trackEntries.count
+                        openUrl: resolvedOpenUrl,
+                        addedCount: trackEntries.count,
+                        playlistId: playlistId
                     )
                 }
                 return .failed
@@ -196,13 +211,59 @@ final class MusicLibrarySaveHelper: NSObject, ASWebAuthenticationPresentationCon
         }
 
         if let success = writeResult as? LibraryWriteResult.Success {
-            return .success(openUrl: success.openUrl, addedCount: Int(success.addedTracks))
+            return .success(openUrl: success.openUrl, addedCount: Int(success.addedTracks), playlistId: success.playlistId)
         }
         if let failure = writeResult as? LibraryWriteResult.Failure,
            failure.error == LibraryWriteError.subscriptionRequired {
             return .subscriptionRequired
         }
         return .failed
+    }
+
+    func openSavedLibraryPlaylist(targetPlatformKey: String, openUrl: String, playlistId: String?) async {
+        if targetPlatformKey == "appleMusic",
+           (openUrl == "music://" || openUrl.localizedCaseInsensitiveContains("/library/playlist/p.")) {
+            if let pid = playlistId, !pid.isEmpty {
+                let resolvedShareUrl: URL? = await withTaskGroup(of: URL?.self) { group in
+                    group.addTask {
+                        var request = MusicLibraryRequest<Playlist>()
+                        request.filter(matching: \.id, equalTo: MusicItemID(pid))
+                        guard let response = try? await request.response(),
+                              let pl = response.items.first else {
+                            return nil
+                        }
+                        await MainActor.run {
+                            SystemMusicPlayer.shared.queue = [pl]
+                        }
+                        try? await SystemMusicPlayer.shared.prepareToPlay()
+                        if let shareUrl = pl.url,
+                           !shareUrl.absoluteString.localizedCaseInsensitiveContains("/library/playlist/p.") {
+                            return shareUrl
+                        }
+                        return nil
+                    }
+                    group.addTask {
+                        try? await Task.sleep(nanoseconds: 800_000_000)
+                        return nil
+                    }
+                    let first = await group.next() ?? nil
+                    group.cancelAll()
+                    return first
+                }
+                if let shareUrl = resolvedShareUrl {
+                    await UIApplication.shared.open(shareUrl)
+                    return
+                }
+            }
+            if let musicRoot = URL(string: "music://") {
+                await UIApplication.shared.open(musicRoot)
+            }
+            return
+        }
+
+        if let url = URL(string: openUrl) {
+            await UIApplication.shared.open(url)
+        }
     }
 
     private func authorizeTidalViaWebSession(clientId: String) async -> OAuthProviderToken? {

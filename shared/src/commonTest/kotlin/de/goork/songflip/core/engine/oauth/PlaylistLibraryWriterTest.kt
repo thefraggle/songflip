@@ -112,6 +112,7 @@ class PlaylistLibraryWriterTest {
         )
         assertTrue(success is LibraryWriteResult.Success)
         assertEquals("p.abc123", success.playlistId)
+        assertEquals("https://music.apple.com/library/playlist/p.abc123", success.openUrl)
         assertEquals(2, success.addedTracks)
         assertEquals("Bearer dev_jwt_token", capturedAuth)
         assertEquals("valid_user_token", capturedUserToken)
@@ -137,6 +138,44 @@ class PlaylistLibraryWriterTest {
         )
         assertTrue(noSub is LibraryWriteResult.Failure)
         assertEquals(LibraryWriteError.SUBSCRIPTION_REQUIRED, noSub.error)
+    }
+
+    @Test
+    fun testCreateAppleMusicPlaylistUsesGlobalCatalogUrlWhenAvailable() = runTest {
+        var mode = "globalId"
+        val mockEngine = MockEngine {
+            val payload = when (mode) {
+                "globalId" -> """{"data":[{"id":"p.abc123","type":"library-playlists","attributes":{"playParams":{"id":"p.abc123","isLibrary":true,"globalId":"pl.u-KVXBD71"}}}]}"""
+                else -> """{"data":[{"id":"p.abc123","type":"library-playlists","attributes":{"url":"https://music.apple.com/de/playlist/roadtrip/pl.u-KVXBD71","playParams":{"id":"p.abc123","isLibrary":true,"globalId":"pl.u-KVXBD71"}}}]}"""
+            }
+            respond(
+                content = payload,
+                status = HttpStatusCode.Created,
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            )
+        }
+
+        val writer = PlaylistLibraryWriter(HttpClient(mockEngine))
+        val globalIdRes = writer.createAppleMusicPlaylist(
+            title = "Roadtrip",
+            description = null,
+            trackIds = listOf("1559885421"),
+            developerToken = "dev_jwt_token",
+            musicUserToken = "valid_user_token"
+        )
+        assertTrue(globalIdRes is LibraryWriteResult.Success)
+        assertEquals("https://music.apple.com/playlist/pl.u-KVXBD71", globalIdRes.openUrl)
+
+        mode = "attrUrl"
+        val attrUrlRes = writer.createAppleMusicPlaylist(
+            title = "Roadtrip",
+            description = null,
+            trackIds = listOf("1559885421"),
+            developerToken = "dev_jwt_token",
+            musicUserToken = "valid_user_token"
+        )
+        assertTrue(attrUrlRes is LibraryWriteResult.Success)
+        assertEquals("https://music.apple.com/de/playlist/roadtrip/pl.u-KVXBD71", attrUrlRes.openUrl)
     }
 
     @Test

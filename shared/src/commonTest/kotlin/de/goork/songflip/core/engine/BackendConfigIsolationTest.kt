@@ -11,6 +11,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -104,5 +105,56 @@ class BackendConfigIsolationTest {
             requestedHosts.none { it.contains("songflip.link") || it.contains("songflip-web.web.app") },
             "PodcastResolver must skip proprietary backend /resolve when unconfigured, saw hosts: $requestedHosts"
         )
+    }
+
+    @Test
+    fun warmupUniversalWebShareResolvesAndFallsBackToIngest() = runTest {
+        EngineConfig.configureBackend(
+            cacheBaseUrl = "https://cache.example.test",
+            webBaseUrl = "https://web.example.test"
+        )
+        val calls = mutableListOf<String>()
+        var resolveStatus = HttpStatusCode.OK
+        val mockClient = HttpClient(MockEngine { request ->
+            val path = request.url.encodedPath
+            calls += "${request.method.value} $path"
+            if (path == "/resolve") {
+                respond("""{"status":"success","item":{"title":"Plastic Heart","links":{"appleMusic":"https://music.apple.com/de/album/plastic-heart/1440725900?i=1440726131"}}}""", resolveStatus)
+            } else if (path == "/ingest") {
+                respond("""{"status":"ingested","hash":"9291bf2780e8"}""", HttpStatusCode.OK)
+            } else {
+                respond("{}", HttpStatusCode.NotFound)
+            }
+        })
+
+        val l2Client = L2CacheClient(mockClient, Json { ignoreUnknownKeys = true }, this)
+        assertTrue(
+            l2Client.warmupUniversalWebShare(
+                canonicalUrl = "https://music.apple.com/de/album/plastic-heart/1440725900?i=1440726131",
+                authToken = "pro_user_123"
+            )
+        )
+        assertEquals(listOf("GET /resolve"), calls)
+
+        calls.clear()
+        resolveStatus = HttpStatusCode.Unauthorized
+        assertTrue(
+            l2Client.warmupUniversalWebShare(
+                canonicalUrl = "https://music.apple.com/de/album/plastic-heart/1440725900?i=1440726131",
+                authToken = "invalid_token"
+            )
+        )
+        assertEquals(listOf("GET /resolve", "GET /resolve", "POST /ingest"), calls)
+
+        calls.clear()
+        assertTrue(
+            l2Client.warmupUniversalWebShare(
+                canonicalUrl = "https://music.apple.com/de/album/plastic-heart/1440725900?i=1440726131",
+                authToken = ""
+            )
+        )
+        assertEquals(listOf("POST /ingest"), calls)
+
+        assertFalse(l2Client.warmupUniversalWebShare(canonicalUrl = "", authToken = "pro_user_123"))
     }
 }

@@ -205,6 +205,11 @@ fun HistoryBottomSheet(
             } else {
                 de.goork.songflip.data.ProManager.getUniversalWebShareUrl(item.canonicalUrl)
             }
+            if (!isPl) {
+                LaunchedEffect(item.canonicalUrl) {
+                    de.goork.songflip.data.ProManager.warmupUniversalShare(item.canonicalUrl)
+                }
+            }
             QRCodeDialog(
                 url = shareUrl,
                 title = item.title,

@@ -1021,11 +1021,9 @@ struct ContentView: View {
                         forceRefresh: false
                     )
                 } else {
-                    _ = try? await engine.queryL2ServerCache(
-                        canonicalUrl: canonical,
-                        targetPlatformKey: "universal",
-                        authToken: authToken,
-                        forceRefresh: false
+                    await FlipCoordinator.shared.warmupUniversalShare(
+                        rawUrl: canonical,
+                        authToken: authToken
                     )
                 }
             }

@@ -120,7 +120,8 @@ class PlaylistLibraryWriter(
             val bodyText = response.bodyAsText()
             if (response.status.isSuccess()) {
                 val root = json.parseToJsonElement(bodyText).jsonObject
-                val playlistId = root["data"]?.jsonArray?.firstOrNull()?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull.orEmpty()
+                val firstItem = root["data"]?.jsonArray?.firstOrNull()?.jsonObject
+                val playlistId = firstItem?.get("id")?.jsonPrimitive?.contentOrNull.orEmpty()
                 if (playlistId.isBlank()) {
                     return LibraryWriteResult.Failure(
                         error = LibraryWriteError.API_ERROR,
@@ -128,9 +129,21 @@ class PlaylistLibraryWriter(
                         httpStatus = statusCode
                     )
                 }
+                val attrs = firstItem?.get("attributes")?.jsonObject
+                val attrUrl = attrs?.get("url")?.jsonPrimitive?.contentOrNull?.takeIf {
+                    it.startsWith("https://music.apple.com/") && !it.contains("/library/playlist/p.", ignoreCase = true)
+                }
+                val globalId = attrs?.get("playParams")?.jsonObject?.get("globalId")?.jsonPrimitive?.contentOrNull?.takeIf {
+                    it.startsWith("pl.")
+                }
+                val openUrl = attrUrl ?: if (globalId != null) {
+                    "https://music.apple.com/playlist/$globalId"
+                } else {
+                    "https://music.apple.com/library/playlist/$playlistId"
+                }
                 LibraryWriteResult.Success(
                     playlistId = playlistId,
-                    openUrl = "music://music.apple.com/library/playlist/$playlistId",
+                    openUrl = openUrl,
                     addedTracks = cleanIds.size
                 )
             } else {

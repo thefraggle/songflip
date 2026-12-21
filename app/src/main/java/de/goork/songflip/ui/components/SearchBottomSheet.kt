@@ -842,6 +842,9 @@ fun SearchBottomSheet(
         val sUrl = tr.sourceUrl
         if (!sUrl.isNullOrBlank()) {
             val shareUrl = ProManager.getUniversalWebShareUrl(sUrl)
+            LaunchedEffect(sUrl) {
+                ProManager.warmupUniversalShare(sUrl)
+            }
             QRCodeDialog(
                 url = shareUrl,
                 title = tr.title,

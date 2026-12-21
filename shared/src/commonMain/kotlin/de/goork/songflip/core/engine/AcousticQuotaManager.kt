@@ -233,6 +233,7 @@ class AcousticQuotaManager(
             } else {
                 recordSuccessfulScan(isPro = isPro, timestampMs = timestampMs)
             }
+            engine.warmupUniversalWebShareAsync(cleanTarget, if (isPro) authToken else "")
             return AcousticFlipResult(
                 cacheKey = cacheKey,
                 sourceUrl = sourceUrl,

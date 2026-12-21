@@ -409,7 +409,29 @@ struct HistorySheetView: View {
 
                                         // 1. Share FlipPage
                                         if proManager.isPro, let shareUrl = universalShareUrl(for: item) {
-                                            ShareLink(item: shareUrl, message: Text(item.title)) {
+                                            Button {
+                                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                                if isPlaylist && !item.targetUrl.hasPrefix("https://songflip.link/p/") {
+                                                    let authToken = proManager.authToken
+                                                    let isProUser = proManager.isPro
+                                                    let maxTracks: Int32 = isProUser ? ProLimits.shared.MAX_PRO_PLAYLIST_TRACKS : ProLimits.shared.MAX_FREE_PLAYLIST_TRACKS
+                                                    Task.detached(priority: .utility) {
+                                                        _ = try? await PlaylistConverterEngine.companion.shared.convertPlaylistOrThrow(
+                                                            url: item.sourceUrl,
+                                                            targetPlatformKey: cleanPlatform,
+                                                            isPro: isProUser,
+                                                            maxTracks: maxTracks,
+                                                            authToken: authToken.isEmpty ? nil : authToken,
+                                                            forceRefresh: false
+                                                        )
+                                                    }
+                                                }
+                                                ProManager.shared.presentUniversalShareSheet(
+                                                    rawUrl: item.sourceUrl,
+                                                    precomputedShareUrl: shareUrl,
+                                                    trackingTarget: "ios_history"
+                                                )
+                                            } label: {
                                                 Label(LocalizationManager.string(for: "share_universal_link", lang: lang), systemImage: "square.and.arrow.up")
                                             }
                                         } else if ProManager.purchasesEnabled {
@@ -426,6 +448,9 @@ struct HistorySheetView: View {
                                         if proManager.isPro, let shareUrl = universalShareUrl(for: item) {
                                             Button {
                                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                                if !isPlaylist {
+                                                    ProManager.shared.warmupUniversalShare(rawUrl: item.sourceUrl)
+                                                }
                                                 qrCodePayload = QRCodePayload(url: shareUrl.absoluteString, title: item.title, artist: item.artist)
                                             } label: {
                                                 Label(LocalizationManager.string(for: "history_qr_action", lang: lang), systemImage: "qrcode")

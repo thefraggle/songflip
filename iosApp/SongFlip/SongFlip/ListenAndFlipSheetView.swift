@@ -517,21 +517,49 @@ struct ListenAndFlipSheetView: View {
                     return result.targetUrl
                 }()
                 if let shareUrl = URL(string: shareUrlString) {
-                    ShareLink(item: shareUrl, message: Text("\(result.title) – \(result.artist)")) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "square.and.arrow.up")
-                            Text(LocalizationManager.string(for: "listen_share_action", lang: lang))
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
+                    if proManager.isPro && !result.sourceUrl.isEmpty {
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            ProManager.shared.presentUniversalShareSheet(
+                                rawUrl: result.sourceUrl,
+                                precomputedShareUrl: shareUrl,
+                                trackingTarget: "ios_listen_and_flip"
+                            )
+                        }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "square.and.arrow.up")
+                                Text(LocalizationManager.string(for: "listen_share_action", lang: lang))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .padding(.horizontal, 8)
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: 46)
+                            .background(Color(uiColor: .secondarySystemBackground))
+                            .cornerRadius(12)
                         }
-                        .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 46)
-                        .background(Color(uiColor: .secondarySystemBackground))
-                        .cornerRadius(12)
+                        .buttonStyle(.plain)
+                        .task(id: result.sourceUrl) {
+                            ProManager.shared.warmupUniversalShare(rawUrl: result.sourceUrl)
+                        }
+                    } else {
+                        ShareLink(item: shareUrl, message: Text("\(result.title) – \(result.artist)")) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "square.and.arrow.up")
+                                Text(LocalizationManager.string(for: "listen_share_action", lang: lang))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .padding(.horizontal, 8)
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: 46)
+                            .background(Color(uiColor: .secondarySystemBackground))
+                            .cornerRadius(12)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
 

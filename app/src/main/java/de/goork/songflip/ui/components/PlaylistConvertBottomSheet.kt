@@ -814,12 +814,23 @@ fun PlaylistConvertBottomSheet(
                         var launched = false
                         if (targetPkg != null) {
                             try {
-                                val appIntent = Intent(Intent.ACTION_VIEW, Uri.parse(urlToOpen)).apply {
-                                    setPackage(targetPkg)
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                val appIntent = if (
+                                    targetPlatform.key == "appleMusic" &&
+                                    urlToOpen.contains("/library/playlist/p.", ignoreCase = true)
+                                ) {
+                                    context.packageManager.getLaunchIntentForPackage(targetPkg)?.apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                    }
+                                } else {
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(urlToOpen)).apply {
+                                        setPackage(targetPkg)
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                    }
                                 }
-                                context.startActivity(appIntent)
-                                launched = true
+                                if (appIntent != null) {
+                                    context.startActivity(appIntent)
+                                    launched = true
+                                }
                             } catch (e: Exception) {
                                 Log.w("PlaylistConvert", "Failed to launch target app intent: ${e.message}")
                             }

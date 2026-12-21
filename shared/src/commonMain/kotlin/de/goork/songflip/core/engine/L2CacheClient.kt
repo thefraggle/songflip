@@ -190,4 +190,81 @@ class L2CacheClient(
         }
         return null
     }
+
+    /**
+     * Ensures a universal `/s/<id>` WebShare entry exists in the backend L2 cache.
+     * Tries authenticated `/resolve?platform=universal` first (when [authToken] is present)
+     * and falls back to public `POST /ingest` so share links never 404 even for Free users or
+     * transient token/redirect failures.
+     */
+    suspend fun warmupUniversalWebShare(
+        canonicalUrl: String,
+        authToken: String = ""
+    ): Boolean {
+        val cleanUrl = canonicalUrl.trim()
+        if (cleanUrl.isBlank() || UrlUtils.isSearchUrl(cleanUrl)) return false
+
+        if (authToken.isNotBlank()) {
+            val encodedUrl = cleanUrl.encodeURLParameter()
+            val endpoints = EngineConfig.buildBackendEndpoints("/resolve?url=$encodedUrl&platform=universal")
+            for (endpoint in endpoints) {
+                try {
+                    val resp = client.get(endpoint) {
+                        header("Authorization", "Bearer $authToken")
+                        header("Accept", "application/json")
+                        if (client.pluginOrNull(HttpTimeout) != null) {
+                            timeout {
+                                requestTimeoutMillis = 10_000L
+                                connectTimeoutMillis = 4_000L
+                                socketTimeoutMillis = 10_000L
+                            }
+                        }
+                    }
+                    if (resp.status.isSuccess()) {
+                        return true
+                    }
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    SongFlipLogger.w("L2CacheClient", "Universal share /resolve warmup failed for $endpoint: ${e.message}")
+                }
+            }
+        }
+
+        val ingestBase = EngineConfig.backendCacheBaseUrl
+        if (ingestBase.isBlank()) return false
+
+        return try {
+            val jsonPayload = buildJsonObject {
+                put("originalUrl", cleanUrl)
+            }.toString()
+            val resp = client.post("$ingestBase/ingest") {
+                header("Content-Type", "application/json")
+                header("x-web-client", "songflip-app")
+                header("x-app-version", EngineConfig.APP_VERSION)
+                setBody(jsonPayload)
+                if (client.pluginOrNull(HttpTimeout) != null) {
+                    timeout {
+                        requestTimeoutMillis = 10_000L
+                        connectTimeoutMillis = 4_000L
+                        socketTimeoutMillis = 10_000L
+                    }
+                }
+            }
+            resp.status.isSuccess()
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            SongFlipLogger.w("L2CacheClient", "Universal share /ingest warmup failed for $cleanUrl: ${e.message}")
+            false
+        }
+    }
+
+    fun warmupUniversalWebShareAsync(
+        canonicalUrl: String,
+        authToken: String = ""
+    ) {
+        if (canonicalUrl.isBlank()) return
+        backgroundScope.launch {
+            warmupUniversalWebShare(canonicalUrl = canonicalUrl, authToken = authToken)
+        }
+    }
 }
