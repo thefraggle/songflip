@@ -1,8 +1,5 @@
 # Changelog
 
-## [1.16.14] - 2026-12-22
-- **Foreground Sheet State Guard**: Fixed foreground sheet detection after background link conversions so active modals and file imports are never interrupted.
-
 ## [1.16.13] - 2026-12-22
 - **Expanded Shortlink & Structured JSON Import**: Unwrapped deepview app-link shortlinks and guarded non-playable navigation routes before lookup, and added structured artist-array/album-object JSON playlist import support.
 - **Hardened Auth, Version Picker & Feedback**: Upgraded local service authorization to RFC 3986 callback parsing and native cryptographic random tokens, fixed version-picker highlights, and refined review timing.
