@@ -119,7 +119,7 @@ https://songflip.link/privacy-policy.html
 ---
 
 ## Firefox Add-ons (AMO) Notes
-- Build package: `python3 scripts/build_extension.py` -> `extension/dist/songflip-firefox-v1.0.6.zip`
+- Build package: `python3 scripts/build_extension.py` -> `extension/dist/songflip-firefox-v1.0.7.zip`
 - Add-on ID: `extension@songflip.link` (`strict_min_version: 140.0`, `data_collection_permissions: { required: ["none"] }`, supports `optional_host_permissions` in MV3).
 - No minification or obfuscation is used; reviewers can inspect `background.js`, `popup.js`, and `shared.js` directly inside the XPI/ZIP package.
 
@@ -129,6 +129,7 @@ https://songflip.link/privacy-policy.html
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 1.0.7 | 2026-12-22 | Unwrap Branch.io app-link shortlinks (`spotify.app.link` / `spotify-alternate.app.link`) and guard non-playable catalog navigation routes before lookup. | Ready |
 | 1.0.6 | 2026-12-17 | Route Qobuz web-player fallback links directly to play.qobuz.com and parse album-embedded ?track= URLs as single tracks. | Ready |
 | 1.0.5 | 2026-12-17 | Added portable `.songflip` JSON backup export/import for conversion history and target player preference. | Ready |
 | 1.0.4 | 2026-12-11 | Strict host boundary matching, desktop protocol launch fallback, audiobook context-menu guard, and local history lookup before network calls. | Ready |

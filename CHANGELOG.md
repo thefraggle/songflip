@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.13] - 2026-12-22
+- **Expanded Shortlink & Structured JSON Import**: Unwrapped deepview app-link shortlinks and guarded non-playable navigation routes before lookup, and added structured artist-array/album-object JSON playlist import support.
+- **Hardened Auth, Version Picker & Feedback**: Upgraded local service authorization to RFC 3986 callback parsing and native cryptographic random tokens, fixed version-picker highlights, and refined review timing.
+
 ## [1.16.12] - 2026-12-21
 - **Reliable Saved Library Playlist Launch**: Fixed 1-tap opening of newly exported private library playlists so they launch and preload directly in the native music player without catalog lookup errors, while preserving direct catalog links for public playlists.
 - **Guaranteed Universal Share & QR Link Warm-Up**: Added automatic background cache hydration with public ingestion fallback across history, search, ambient recognition, QR codes, and system share menus so shared `/s/...` pages load reliably on the first open.
