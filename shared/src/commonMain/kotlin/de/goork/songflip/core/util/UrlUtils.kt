@@ -40,11 +40,12 @@ object UrlUtils {
             val parsed = Url(trimmed)
             val host = parsed.host.trim().lowercase()
             val path = parsed.encodedPath.trim().lowercase()
-            val candidate = when {
+            val candidate: String? = when {
                 isHostOrSubdomain(host, "youtube.com") && path == "/redirect" -> parsed.parameters["q"]
                 (host == "l.facebook.com" || host == "lm.facebook.com") && path == "/l.php" -> parsed.parameters["u"]
                 host == "l.instagram.com" -> parsed.parameters["u"]
                 host.endsWith(".app.goo.gl") || host.endsWith(".page.link") -> parsed.parameters["link"]
+                host.endsWith(".app.link") || host == "spotify.link" -> unwrapBranchParameters(parsed)
                 else -> null
             }?.trim()
             if (candidate != null && (candidate.startsWith("https://", ignoreCase = true) || candidate.startsWith("http://", ignoreCase = true))) {
@@ -55,6 +56,81 @@ object UrlUtils {
         } catch (_: Throwable) {
             trimmed
         }
+    }
+
+    private fun isAppStoreHost(host: String): Boolean {
+        val h = host.lowercase()
+        return h == "play.google.com" ||
+            h == "apps.apple.com" ||
+            h == "itunes.apple.com" ||
+            h == "microsoft.com" ||
+            h.endsWith(".microsoft.com")
+    }
+
+    private fun unwrapBranchParameters(parsed: Url, depth: Int = 0): String? {
+        val keys = listOf("\$full_url", "\$canonical_url", "\$desktop_url", "\$fallback_url", "\$android_url", "\$ios_url", "link")
+        for (key in keys) {
+            val raw = parsed.parameters[key]?.trim() ?: continue
+            if (raw.startsWith("https://", ignoreCase = true) || raw.startsWith("http://", ignoreCase = true)) {
+                val targetHost = extractDomain(raw)
+                if (targetHost == "unknown" || isAppStoreHost(targetHost)) continue
+                if (targetHost.endsWith(".app.link") && depth < 1) {
+                    val nested = try { unwrapBranchParameters(Url(raw), depth + 1) } catch (_: Throwable) { null }
+                    if (nested != null) return nested
+                    continue
+                }
+                return raw
+            }
+        }
+        val deeplinkPath = parsed.parameters["\$deeplink_path"]?.trim()
+        if (!deeplinkPath.isNullOrBlank()) {
+            val mapped = mapSpotifyDeeplinkPath(deeplinkPath)
+            if (mapped != null) return mapped
+        }
+        return null
+    }
+
+    private fun mapSpotifyDeeplinkPath(rawPath: String): String? {
+        val clean = rawPath.trim()
+        val uriMatch = Regex("""^spotify:(track|album|artist|playlist|show|episode|prerelease):([a-zA-Z0-9]+)$""", RegexOption.IGNORE_CASE).find(clean)
+        if (uriMatch != null) {
+            val type = uriMatch.groupValues[1].lowercase()
+            val id = uriMatch.groupValues[2]
+            return "https://open.spotify.com/$type/$id"
+        }
+        val pathMatch = Regex("""(?:^|/)?(track|album|artist|playlist|show|episode|prerelease)/([a-zA-Z0-9]+)(?:[/?#]|$)""", RegexOption.IGNORE_CASE).find(clean)
+        if (pathMatch != null) {
+            val type = pathMatch.groupValues[1].lowercase()
+            val id = pathMatch.groupValues[2]
+            return "https://open.spotify.com/$type/$id"
+        }
+        return null
+    }
+
+    private val branchEmbeddedParamRegex = Regex(
+        """(?:%24|\$|%2524)(?:full_url|canonical_url|desktop_url|fallback_url)(?:=|%3D|%253D)([^&"'\s;<>]+)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    internal fun extractEmbeddedBranchTarget(raw: String): String? {
+        if (raw.isBlank()) return null
+        for (match in branchEmbeddedParamRegex.findAll(raw)) {
+            var candidate = match.groupValues[1].trim()
+            repeat(2) {
+                if (candidate.contains("%")) {
+                    candidate = candidate.decodeUrl()
+                }
+            }
+            if (!candidate.startsWith("https://", ignoreCase = true) && !candidate.startsWith("http://", ignoreCase = true)) {
+                continue
+            }
+            val host = extractDomain(candidate)
+            if (host == "unknown" || isAppStoreHost(host) || isShortLinkDomain(candidate)) continue
+            if (isSafeTargetUrl(candidate)) {
+                return candidate
+            }
+        }
+        return null
     }
 
     /**
@@ -333,6 +409,7 @@ object UrlUtils {
             host,
             "spotify.link",
             "spotify.app.link",
+            "spotify-alternate.app.link",
             "spoti.fi",
             "deezer.page.link",
             "dzr.page.link",
@@ -448,6 +525,35 @@ object UrlUtils {
                 clean.contains("spotify.com/collection")
     }
 
+    private val spotifyIntlPrefixRegex = Regex("""^/intl-[a-z0-9-]+(?=/|$)""", RegexOption.IGNORE_CASE)
+    private val spotifyNonEntityPathRegex = Regex(
+        """^/(?:wrapped|home|download|downloads|concerts?|genres?|sections?|account|preferences|settings|notifications|content-feed|login|signup|premium|plans|legal|privacy|about)(?:/|$)""",
+        RegexOption.IGNORE_CASE
+    )
+
+    fun isNonConvertiblePlatformNavigationUrl(url: String): Boolean {
+        val trimmed = url.trim()
+        if (trimmed.isBlank()) return false
+        val host = extractDomain(trimmed)
+        if (!isHostOrSubdomain(host, "spotify.com")) return false
+        return try {
+            val normalizedInput = if (!trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) {
+                "https://$trimmed"
+            } else {
+                trimmed
+            }
+            val parsed = Url(normalizedInput)
+            var path = parsed.encodedPath.lowercase().trim()
+            path = spotifyIntlPrefixRegex.replace(path, "")
+            if (path.isEmpty() || path == "/") return true
+            if (spotifyNonEntityPathRegex.containsMatchIn(path)) return true
+            if ((path == "/search" || path == "/search/") && extractSearchQuery(trimmed) == null) return true
+            false
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     fun isPreReleaseUrl(url: String): Boolean {
         val clean = url.lowercase()
         return clean.contains("spotify.com/prerelease/") ||
@@ -551,7 +657,7 @@ object UrlUtils {
         val lower = url.trim().lowercase()
         val host = extractDomain(lower)
         return when {
-            isHostOrSubdomain(host, "spotify.com", "spotify.link", "spotify.app.link", "spoti.fi") || lower.startsWith("spotify:") -> MusicPlatform.SPOTIFY
+            isHostOrSubdomain(host, "spotify.com", "spotify.link", "spotify.app.link", "spotify-alternate.app.link", "spoti.fi") || lower.startsWith("spotify:") -> MusicPlatform.SPOTIFY
             isHostOrSubdomain(host, "apple.com", "apple.co", "itun.es") -> MusicPlatform.APPLE_MUSIC
             host == "music.youtube.com" -> MusicPlatform.YOUTUBE_MUSIC
             isHostOrSubdomain(host, "youtube.com", "youtu.be") -> MusicPlatform.YOUTUBE_MUSIC
@@ -776,9 +882,13 @@ object UrlUtils {
         val rawQuery: String? = when {
             // Spotify: open.spotify.com/search/Farin%20Urlaub%20Kein%20Pardon or /intl-de/search/...
             isHostOrSubdomain(host, "spotify.com") && lower.contains("/search") -> {
-                val afterSearch = clean.substringAfter("/search/").substringAfter("/search?")
+                val afterSearch = if (clean.contains("/search/")) {
+                    clean.substringAfter("/search/", "")
+                } else {
+                    clean.substringAfter("/search?", "")
+                }
                 if (afterSearch.startsWith("q=")) {
-                    afterSearch.substringAfter("q=").substringBefore("&").substringBefore("?")
+                    afterSearch.substringAfter("q=", "").substringBefore("&").substringBefore("?")
                 } else {
                     afterSearch.substringBefore("?").substringBefore("&")
                 }
@@ -786,11 +896,11 @@ object UrlUtils {
             // Apple Music: music.apple.com/de/search?term=Farin%20Urlaub
             isHostOrSubdomain(host, "apple.com") && lower.contains("/search") -> {
                 if (clean.contains("term=")) {
-                    clean.substringAfter("term=").substringBefore("&")
+                    clean.substringAfter("term=", "").substringBefore("&")
                 } else if (clean.contains("q=")) {
-                    clean.substringAfter("q=").substringBefore("&")
+                    clean.substringAfter("q=", "").substringBefore("&")
                 } else {
-                    clean.substringAfter("/search/").substringBefore("?").substringBefore("&")
+                    clean.substringAfter("/search/", "").substringBefore("?").substringBefore("&")
                 }
             }
             // YouTube Music: music.youtube.com/search?q=Farin+Urlaub
@@ -803,9 +913,13 @@ object UrlUtils {
             }
             // Deezer: deezer.com/search/Farin%20Urlaub or deezer.com/de/search/Farin%20Urlaub
             isHostOrSubdomain(host, "deezer.com") && lower.contains("/search") -> {
-                val afterSearch = clean.substringAfter("/search/").substringAfter("/search?")
+                val afterSearch = if (clean.contains("/search/")) {
+                    clean.substringAfter("/search/", "")
+                } else {
+                    clean.substringAfter("/search?", "")
+                }
                 if (afterSearch.startsWith("q=")) {
-                    afterSearch.substringAfter("q=").substringBefore("&")
+                    afterSearch.substringAfter("q=", "").substringBefore("&")
                 } else {
                     afterSearch.substringBefore("?").substringBefore("&")
                 }
@@ -813,19 +927,19 @@ object UrlUtils {
             // Tidal: tidal.com/search?q=Farin%20Urlaub or listen.tidal.com/search?q=...
             isHostOrSubdomain(host, "tidal.com") && lower.contains("/search") -> {
                 if (clean.contains("q=")) {
-                    clean.substringAfter("q=").substringBefore("&")
+                    clean.substringAfter("q=", "").substringBefore("&")
                 } else {
-                    clean.substringAfter("/search/").substringBefore("?").substringBefore("&")
+                    clean.substringAfter("/search/", "").substringBefore("?").substringBefore("&")
                 }
             }
             // Amazon Music: music.amazon.com/search/Farin%20Urlaub or ?k=...
             (host.contains("amazon.") || isHostOrSubdomain(host, "amzn.to")) && lower.contains("/search") -> {
                 if (clean.contains("k=")) {
-                    clean.substringAfter("k=").substringBefore("&")
+                    clean.substringAfter("k=", "").substringBefore("&")
                 } else if (clean.contains("keywords=")) {
-                    clean.substringAfter("keywords=").substringBefore("&")
+                    clean.substringAfter("keywords=", "").substringBefore("&")
                 } else {
-                    clean.substringAfter("/search/").substringBefore("?").substringBefore("&")
+                    clean.substringAfter("/search/", "").substringBefore("?").substringBefore("&")
                 }
             }
             // SoundCloud: soundcloud.com/search?q=...

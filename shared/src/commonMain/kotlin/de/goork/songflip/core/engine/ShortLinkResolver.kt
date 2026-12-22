@@ -78,7 +78,7 @@ class ShortLinkResolver(
                 return match.replace("&amp;", "&")
             }
         }
-        return null
+        return UrlUtils.extractEmbeddedBranchTarget(html)
     }
 
     private suspend fun resolveViaGetHop(originalUrl: String, currentUrl: String): GetHopOutcome {
@@ -86,6 +86,12 @@ class ShortLinkResolver(
             header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
         }
         val rawLocation = getResp.headers["Location"]
+        if (!rawLocation.isNullOrBlank() && (rawLocation.startsWith("intent://", ignoreCase = true) || rawLocation.startsWith("ms-windows-store://", ignoreCase = true))) {
+            val embedded = UrlUtils.extractEmbeddedBranchTarget(rawLocation)
+            if (!embedded.isNullOrBlank() && isAllowedRedirectTarget(embedded)) {
+                return GetHopOutcome.Done(cacheResolvedShortLink(originalUrl, UrlUtils.normalizeUrl(embedded)))
+            }
+        }
         var candidate = if (!rawLocation.isNullOrBlank()) {
             resolveRelativeUrl(currentUrl, rawLocation)
         } else {
@@ -155,6 +161,12 @@ class ShortLinkResolver(
 
                 val rawLocation = resp.headers["Location"]
                 if (!rawLocation.isNullOrBlank()) {
+                    if (rawLocation.startsWith("intent://", ignoreCase = true) || rawLocation.startsWith("ms-windows-store://", ignoreCase = true)) {
+                        val embedded = UrlUtils.extractEmbeddedBranchTarget(rawLocation)
+                        if (!embedded.isNullOrBlank() && isAllowedRedirectTarget(embedded)) {
+                            return cacheResolvedShortLink(url, UrlUtils.normalizeUrl(embedded))
+                        }
+                    }
                     val nextUrl = resolveRelativeUrl(currentUrl, rawLocation)
                     if (!isAllowedRedirectTarget(nextUrl)) {
                         return UrlUtils.normalizeUrl(url)

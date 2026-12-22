@@ -943,6 +943,92 @@ class UrlUtilsTest {
         assertEquals("https://music.apple.com/de/album/test/123", convertedPlural)
         assertTrue(UrlUtils.isSafeTargetUrl(convertedPlural))
     }
+
+    @Test
+    fun branchSpotifyAppLinkUnwrappingAndNonEntityNavigationGuards() {
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            UrlUtils.unwrapSocialRedirectUrl(
+                "https://spotify.app.link/?product=open&%24full_url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8"
+            )
+        )
+        assertEquals(
+            "https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3",
+            UrlUtils.unwrapSocialRedirectUrl(
+                "https://spotify-alternate.app.link/?__branch_flow_type=viewapp&%24canonical_url=https%3A%2F%2Fopen.spotify.com%2Falbum%2F1DFixLWuPkv3KT3TnV35m3"
+            )
+        )
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            UrlUtils.unwrapSocialRedirectUrl(
+                "https://spotify.app.link/?%24deeplink_path=track%2F4PTG3Z6ehGkBFwjybzWkR8"
+            )
+        )
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            UrlUtils.unwrapSocialRedirectUrl(
+                "https://spotify.link/?%24deeplink_path=spotify%3Atrack%3A4PTG3Z6ehGkBFwjybzWkR8"
+            )
+        )
+        // Store links must never be unwrapped as target music URLs
+        val storeFallback = "https://spotify.app.link/?%24fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.spotify.music"
+        assertEquals(storeFallback, UrlUtils.unwrapSocialRedirectUrl(storeFallback))
+
+        assertTrue(UrlUtils.isShortLinkDomain("https://spotify-alternate.app.link/abc"))
+        assertEquals(
+            de.goork.songflip.core.model.MusicPlatform.SPOTIFY,
+            UrlUtils.detectPlatform("https://spotify-alternate.app.link/abc")
+        )
+
+        // Bare /search without query must return null
+        assertEquals(null, UrlUtils.extractSearchQuery("https://open.spotify.com/search"))
+        assertEquals(null, UrlUtils.extractSearchQuery("https://open.spotify.com/search/"))
+        assertEquals(null, UrlUtils.extractSearchQuery("https://music.apple.com/de/search"))
+        assertEquals(null, UrlUtils.extractSearchQuery("https://www.deezer.com/search"))
+        assertEquals(null, UrlUtils.extractSearchQuery("https://tidal.com/search"))
+        assertEquals("Nirvana", UrlUtils.extractSearchQuery("https://open.spotify.com/search/Nirvana"))
+        assertEquals("Nirvana", UrlUtils.extractSearchQuery("https://open.spotify.com/search?q=Nirvana"))
+
+        // Non-entity Spotify navigation URLs
+        val nonEntityUrls = listOf(
+            "https://open.spotify.com",
+            "https://open.spotify.com/",
+            "https://open.spotify.com/intl-de",
+            "https://open.spotify.com/intl-de/",
+            "https://open.spotify.com/wrapped",
+            "https://open.spotify.com/wrapped/2026",
+            "https://open.spotify.com/home",
+            "https://open.spotify.com/download",
+            "https://open.spotify.com/concert/12345",
+            "https://open.spotify.com/concerts",
+            "https://open.spotify.com/genre/0JQ5DAqbMKFHOzuVTgTizF",
+            "https://open.spotify.com/section/0JQ5DAob0JCuWaGLU6ntFY",
+            "https://open.spotify.com/account",
+            "https://open.spotify.com/preferences",
+            "https://open.spotify.com/settings",
+            "https://open.spotify.com/notifications",
+            "https://open.spotify.com/content-feed",
+            "https://open.spotify.com/search"
+        )
+        for (url in nonEntityUrls) {
+            assertTrue(UrlUtils.isNonConvertiblePlatformNavigationUrl(url), "Expected true for $url")
+        }
+
+        val validSpotifyUrls = listOf(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            "https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3",
+            "https://open.spotify.com/artist/6olE6TJLqED3rqDCT0FyPh",
+            "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+            "https://open.spotify.com/show/4XPl3uEEL9hvqMkoZrzbx5",
+            "https://open.spotify.com/episode/12345",
+            "https://open.spotify.com/prerelease/12345",
+            "https://open.spotify.com/search/Nirvana",
+            "https://open.spotify.com/search?q=Nirvana"
+        )
+        for (url in validSpotifyUrls) {
+            assertFalse(UrlUtils.isNonConvertiblePlatformNavigationUrl(url), "Expected false for $url")
+        }
+    }
 }
 
 

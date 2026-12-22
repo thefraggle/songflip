@@ -375,3 +375,10 @@ test('Qobuz web player routing and ?track= extraction', () => {
     'qobuzapp://track/463624949'
   );
 });
+
+test('unwraps Branch spotify.app.link URLs in extractMusicUrl', () => {
+  assert.equal(
+    extractMusicUrl('https://spotify.app.link/?product=open&%24full_url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8&si=xyz'),
+    'https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8'
+  );
+});

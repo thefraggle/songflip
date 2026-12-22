@@ -352,6 +352,17 @@ class SongLinkEngine(
                 )
             }
 
+            // Non-convertible platform navigation pages (e.g. open.spotify.com/, /wrapped, /home, /concert)
+            if (UrlUtils.isNonConvertiblePlatformNavigationUrl(canonicalUrl)) {
+                val platformKey = UrlUtils.detectPlatform(canonicalUrl)?.key ?: "unknown"
+                return ResolutionResult.UnsupportedEntity(
+                    originalUrl = canonicalUrl,
+                    platform = platformKey,
+                    entityType = "platform_navigation",
+                    message = "PLATFORM_NAVIGATION_NOT_SUPPORTED"
+                )
+            }
+
             // Spotify Pre-Releases (Unreleased albums/singles with countdown)
             if (UrlUtils.isPreReleaseUrl(canonicalUrl)) {
                 if (targetPlatformKey == "spotify") {

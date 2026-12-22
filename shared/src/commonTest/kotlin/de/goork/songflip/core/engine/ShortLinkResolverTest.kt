@@ -231,4 +231,46 @@ class ShortLinkResolverTest {
             extractor.extractTrackInfo("https://www.shazam.com/song/6768755477/to-the-sun-deep-house")
         )
     }
+
+    @Test
+    fun branchDeepviewHtmlAndAndroidIntentRedirectResolveToSpotifyTrack() = runTest {
+        val branchHtml = """
+            <!DOCTYPE html>
+            <html>
+            <head><meta name="deepview-service" content="deepview-service"></head>
+            <body>
+              <a class="secondary-action" href="ms-windows-store://pdp/?PFN=SpotifyAB.SpotifyMusic_zpdnekdrzrea0&product=open&%24full_url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8&_branch_match_id=1">open in browser</a>
+              <a href="https://spotify-alternate.app.link/?__branch_flow_type=viewapp&%24full_url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8">Launch</a>
+            </body>
+            </html>
+        """.trimIndent()
+        val intentLocation = "intent://open?_branch_referrer=abc#Intent;scheme=spotify;package=com.spotify.music;S.market_referrer=link_click_id%3D1%26%24full_url%3Dhttps%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8;B.branch_intent=true;end"
+
+        val mockEngine = MockEngine { request ->
+            val u = request.url.toString()
+            when {
+                u.contains("spotify.app.link/abc123") -> respond(
+                    content = branchHtml,
+                    status = HttpStatusCode.OK
+                )
+                u.contains("spotify.app.link/xyz789") -> respond(
+                    content = "",
+                    status = HttpStatusCode.TemporaryRedirect,
+                    headers = headersOf("Location", listOf(intentLocation))
+                )
+                else -> respond("", status = HttpStatusCode.OK)
+            }
+        }
+        val client = HttpClient(mockEngine) { followRedirects = false }
+        val resolver = ShortLinkResolver(client) { null }
+
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            resolver.resolveCanonicalUrl("https://spotify.app.link/abc123")
+        )
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            resolver.resolveCanonicalUrl("https://spotify.app.link/xyz789")
+        )
+    }
 }

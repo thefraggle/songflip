@@ -991,5 +991,38 @@ class SongLinkEngineTest {
             )
         )
     }
+
+    @Test
+    fun `non-entity Spotify navigation URLs return UnsupportedEntity and Branch full_url unwraps`() = runTest {
+        val mockEngine = MockEngine { request ->
+            val u = request.url.toString()
+            if (u.contains("song.link/s/4PTG3Z6ehGkBFwjybzWkR8")) {
+                val html = """
+                    <html><body><script id="__NEXT_DATA__" type="application/json">
+                    {"props":{"pageProps":{"pageData":{"pageId":"s/4PTG3Z6ehGkBFwjybzWkR8","entityUniqueId":"SPOTIFY_SONG::4PTG3Z6ehGkBFwjybzWkR8","entityData":{"title":"Never Gonna Give You Up","artistName":"Rick Astley","type":"song"},"sections":[{"links":[{"platform":"tidal","url":"https://listen.tidal.com/track/105707768"}]}]}}}}
+                    </script></body></html>
+                """.trimIndent()
+                respond(html, status = HttpStatusCode.OK)
+            } else {
+                respond("", status = HttpStatusCode.NotFound)
+            }
+        }
+        val engine = SongLinkEngine(client = HttpClient(mockEngine), cache = LinkCache())
+
+        val rootResult = engine.resolveTargetUrl("https://open.spotify.com/", "tidal")
+        assertTrue(rootResult is ResolutionResult.UnsupportedEntity, "Expected UnsupportedEntity, got $rootResult")
+        assertEquals("platform_navigation", (rootResult as ResolutionResult.UnsupportedEntity).entityType)
+
+        val wrappedResult = engine.resolveTargetUrl("https://open.spotify.com/wrapped", "tidal")
+        assertTrue(wrappedResult is ResolutionResult.UnsupportedEntity, "Expected UnsupportedEntity, got $wrappedResult")
+        assertEquals("platform_navigation", (wrappedResult as ResolutionResult.UnsupportedEntity).entityType)
+
+        val branchResult = engine.resolveTargetUrl(
+            "https://spotify.app.link/?product=open&%24full_url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8",
+            "tidal"
+        )
+        assertTrue(branchResult is ResolutionResult.Success, "Expected Success, got $branchResult")
+        assertEquals("https://listen.tidal.com/track/105707768", (branchResult as ResolutionResult.Success).targetUrl)
+    }
 }
 

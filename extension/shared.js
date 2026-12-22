@@ -138,6 +138,25 @@ export function unwrapSocialRedirectUrl(rawUrl) {
       const u = parsed.searchParams.get('u');
       if (u && /^https?:\/\//i.test(u)) return u;
     }
+    if (host.endsWith('.app.link') || host === 'spotify.link') {
+      const keys = ['$full_url', '$canonical_url', '$desktop_url', '$fallback_url', '$android_url', '$ios_url', 'link'];
+      for (const key of keys) {
+        const val = (parsed.searchParams.get(key) || '').trim();
+        if (/^https?:\/\//i.test(val)) {
+          try {
+            const h = new URL(val).hostname.toLowerCase();
+            if (h !== 'play.google.com' && h !== 'apps.apple.com' && h !== 'itunes.apple.com' && !h.endsWith('microsoft.com') && !h.endsWith('.app.link')) {
+              return val;
+            }
+          } catch { /* ignore */ }
+        }
+      }
+      const dp = (parsed.searchParams.get('$deeplink_path') || '').trim();
+      const dpMatch = dp.match(/(?:spotify:|(?:^|\/)?)(track|album|artist|playlist|show|episode|prerelease)[:/]([a-zA-Z0-9]+)/i);
+      if (dpMatch) {
+        return `https://open.spotify.com/${dpMatch[1].toLowerCase()}/${dpMatch[2]}`;
+      }
+    }
   } catch {
     // Ignore invalid URL
   }
