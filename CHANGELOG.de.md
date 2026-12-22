@@ -1,5 +1,8 @@
 # Changelog (Deutsch)
 
+## [1.16.14] - 2026-12-22
+- **Prüfung offener Ansichten beim App-Wechsel**: Verbessert die Erkennung geöffneter Dialoge und Datei-Importe nach Hintergrund-Konvertierungen, damit laufende Aktionen ungestört bleiben.
+
 ## [1.16.13] - 2026-12-22
 - **Erweiterte Kurzlinks & JSON-Playlist-Import**: App-Link-Kurzlinks werden vor der Auflösung entpackt, nicht abspielbare Navigationsseiten frühzeitig abgefangen und strukturierte JSON-Exporte mit Künstlerlisten/Album-Objekten importiert.
 - **Gehärtete Anmeldung, Versionsauswahl & Feedback**: Rücksprung-Prüfung nach RFC 3986 sowie kryptografische Zufallswerte ergänzt, Versionsauswahl bei offenen Titeln korrigiert und Review-Timing verfeinert.
