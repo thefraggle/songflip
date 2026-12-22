@@ -18,17 +18,17 @@ Recherchez des chansons et des artistes dans SongFlip et démarrez la lecture su
 • Partage de chansons par code QR :
 Créez et scannez des codes QR universels pour les chansons et les albums sur n'importe quel service de streaming.
 
-• Convertisseur et redirection de émissions :
-Partagez des émissions ou des épisodes de émissions sur plusieurs plateformes.
+• Convertisseur et redirection d'émissions :
+Partagez des émissions ou des épisodes d'émissions sur plusieurs plateformes.
 
 • Convertisseur de playlist, import de fichiers (M3U) et transfert :
 Convertissez et transférez vos listes de lecture (transférer playlist Spotify vers Deezer, Qobuz, Apple Music, YouTube Music ou TIDAL) vers votre lecteur favori.
 
 • Qualité audiophile (Hi-Res & Lossless) et favoris :
-Privilégiez les masters studio, 24-bit Hi-Res, Lossless et Dolby Atmos aux versions radio et compilations. Épinglez vos titres favoris en 1 clic.
+Privilégiez les masters studio, 24-bit Hi-Res, Lossless (Qobuz, TIDAL) et Dolby Atmos aux versions radio et compilations. Épinglez vos titres favoris en 1 clic.
 
-• Sélecteur de joueur rapide :
-Choisissez votre lecteur audio cible à la volée chaque fois que vous ouvrez un lien de chanson partagé ou un lien de émissions.
+• Sélecteur de lecteur rapide :
+Choisissez votre lecteur audio cible à la volée chaque fois que vous ouvrez un lien de chanson partagé ou un lien d'émissions.
 
 • Assistant de redirection (Android 12+) :
 Configurez l'ouverture par défaut sur Android avec notre assistant interactif en 1 clic.
@@ -42,7 +42,7 @@ Créez des pages universelles neutres avec un lecteur intégré pour que vos ami
 • Paramètres rapides et raccourcis :
 Suspendez la redirection du lien pendant 15 minutes, 1 heure ou jusqu'à demain via les paramètres rapides.
 
-• Matériel Vous et mode sombre AMOLED :
+• Material You et mode sombre AMOLED :
 Suit les couleurs dynamiques du système avec le mode sombre AMOLED complet et l’icône thématique.
 
 • Codes promotionnels et bons :

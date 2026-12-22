@@ -19,16 +19,16 @@ Cerca brani e artisti in SongFlip e avvia la riproduzione nel tuo lettore prefer
 Crea e scansiona codici QR universali per tracce e album su qualsiasi servizio di streaming.
 
 • Convertitore di episodi e motore di reindirizzamento episodi:
-Condividi programmi o episodi episodi completi su tutte le piattaforme.
+Condividi programmi o episodi completi su tutte le piattaforme.
 
 • Convertitore playlist, importazione file (M3U) e trasferimento:
 Converti e trasferisci playlist di canzoni e brani da Spotify a YouTube Music, Apple Music, TIDAL, Qobuz e Deezer (trasferire playlist Spotify). Importa elenchi di tracce da file .m3u, .m3u8, .csv e di testo direttamente nelle playlist di streaming (fino a 200 brani con pulizia duplicati).
 
 • Qualità audiofila (Hi-Res & Lossless) e preferiti:
-Preferisci master in studio, 24-bit Hi-Res, Lossless e Dolby Atmos rispetto a radio edit e compilation. Scegli tra versioni live o studio e fissa i preferiti con 1 tocco.
+Preferisci master in studio, 24-bit Hi-Res, Lossless (Qobuz, TIDAL) e Dolby Atmos rispetto a radio edit e compilation. Scegli tra versioni live o studio e fissa i preferiti con 1 tocco.
 
 • Scelta rapida del lettore:
-Scegli al volo il tuo lettore audio di destinazione ogni volta che apri una canzone, un brano o un episodi condiviso.
+Scegli al volo il tuo lettore audio di destinazione ogni volta che apri una canzone, un brano o un episodio condiviso.
 
 • Assistente di reindirizzamento (Android 12+):
 Configura l'apertura predefinita su Android con il nostro assistente di configurazione in un solo tocco.
@@ -42,7 +42,7 @@ Crea pagine Web universali con un player incorporato in modo che gli amici possa
 • Impostazioni rapide e scorciatoie:
 Metti in pausa il reindirizzamento del collegamento per 15 minuti, 1 ora o fino a domani tramite le Impostazioni rapide.
 
-• Materiale Tu e modalità oscura AMOLED:
+• Material You e modalità oscura AMOLED:
 Segue i colori dinamici del sistema con modalità scura AMOLED completa e icona a tema.
 
 • Codici promozionali e voucher:
@@ -54,4 +54,4 @@ Riscatta i codici promozionali nelle impostazioni per sbloccare vantaggi PRO e c
 • Completamente senza pubblicità per sempre
 • Nessun tracker pubblicitario, nessuna profilazione personale
 
-Compatibile con i protocolli di link musicali universali tra cui Songlink/Odesli. Scarica subito SongFlip: il reindirizzamento automatico e convertitore per aprire tracce, canzoni e episodi su tutti i servizi de streaming senza sforzo!
+Compatibile con i protocolli di link musicali universali tra cui Songlink/Odesli. Scarica subito SongFlip: il reindirizzamento automatico e convertitore per aprire tracce, canzoni e episodi su tutti i servizi di streaming senza sforzo!

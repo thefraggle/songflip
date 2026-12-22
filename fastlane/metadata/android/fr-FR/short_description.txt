@@ -1,1 +1,1 @@
-Convertisseur de liens Spotify, transfert de playlist et partage musical.
+Convertisseur Spotify, Deezer & Qobuz : transfert de playlist et partage.

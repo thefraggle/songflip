@@ -1,1 +1,1 @@
-Convierte enlaces de Spotify, transfiere playlists e identifica música.
+Convierte canciones y álbumes de Spotify, transfiere tu playlist y temas.

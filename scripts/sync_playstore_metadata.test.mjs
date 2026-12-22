@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { playApi, uploadImageGroup } from './sync_playstore_metadata.mjs';
+import { playApi, uploadImageGroup, readLocalPlayListings, utf16Len } from './sync_playstore_metadata.mjs';
 
 function mockResponse(status, body = '', headers = {}) {
   return {
@@ -124,5 +124,45 @@ test('uploadImageGroup retries atomically from DELETE on transient 503 mid-batch
     ]);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('fastlane Android listings satisfy UTF-16 limits and ASO invariants for JP, PL, FR, IT, ES', () => {
+  const listings = readLocalPlayListings();
+
+  const ja = listings['ja-JP'];
+  assert.ok(ja, 'ja-JP listing must exist');
+  assert.ok(utf16Len(ja.title) >= 24, `ja-JP title too short: ${utf16Len(ja.title)}`);
+  assert.ok(utf16Len(ja.shortDescription) >= 60, `ja-JP shortDescription too short: ${utf16Len(ja.shortDescription)}`);
+  assert.ok((ja.fullDescription.match(/移行/g) || []).length >= 3, 'ja-JP fullDescription must contain 移行 >= 3x');
+  assert.ok((ja.fullDescription.match(/リンク/g) || []).length <= 10, 'ja-JP fullDescription must reduce リンク <= 10x');
+  assert.ok(!ja.fullDescription.includes('Anghami、Anghami'), 'ja-JP fullDescription must not duplicate Anghami');
+
+  const pl = listings['pl-PL'];
+  assert.ok(pl, 'pl-PL listing must exist');
+  assert.ok(pl.title.includes('Linki') && !pl.title.includes('Linków'), 'pl-PL title must use Linki instead of Linków');
+  assert.ok((pl.fullDescription.match(/qobuz/gi) || []).length >= 3, 'pl-PL fullDescription must mention Qobuz >= 3x');
+  assert.ok(!pl.fullDescription.includes('wybór gracza') && !pl.fullDescription.includes('audycje:'), 'pl-PL grammar fixes required');
+
+  const fr = listings['fr-FR'];
+  assert.ok(fr, 'fr-FR listing must exist');
+  assert.ok(fr.shortDescription.includes('Qobuz'), 'fr-FR shortDescription must include Qobuz');
+  assert.ok(!fr.shortDescription.toLowerCase().includes('liens'), 'fr-FR shortDescription must not duplicate liens');
+  assert.ok((fr.fullDescription.match(/qobuz/gi) || []).length >= 3, 'fr-FR fullDescription must mention Qobuz >= 3x');
+  assert.ok(!fr.fullDescription.includes('Matériel Vous'), 'fr-FR fullDescription must use Material You');
+
+  const it = listings['it-IT'];
+  assert.ok(it, 'it-IT listing must exist');
+  assert.ok(it.shortDescription.includes('Qobuz'), 'it-IT shortDescription must include Qobuz');
+  assert.ok(!it.shortDescription.toLowerCase().includes('link'), 'it-IT shortDescription must not duplicate link');
+  assert.ok((it.fullDescription.match(/qobuz/gi) || []).length >= 3, 'it-IT fullDescription must mention Qobuz >= 3x');
+  assert.ok(!it.fullDescription.includes('Materiale Tu'), 'it-IT fullDescription must use Material You');
+
+  for (const loc of ['es-ES', 'es-419']) {
+    const es = listings[loc];
+    assert.ok(es, `${loc} listing must exist`);
+    assert.ok(es.shortDescription.includes('álbumes'), `${loc} shortDescription must include álbumes`);
+    assert.ok(/\bplaylist\b/i.test(es.shortDescription), `${loc} shortDescription must include singular playlist`);
+    assert.ok(!es.shortDescription.toLowerCase().includes('música'), `${loc} shortDescription must not duplicate música`);
   }
 });

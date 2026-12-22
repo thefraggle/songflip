@@ -24,11 +24,11 @@ const LIMITS = {
   fullDescription: 4000,
 };
 
-function utf16Len(str) {
+export function utf16Len(str) {
   return Buffer.byteLength(str, 'utf16le') / 2;
 }
 
-function readLocalPlayListings() {
+export function readLocalPlayListings() {
   if (!fs.existsSync(METADATA_DIR)) {
     throw new Error(`Missing fastlane metadata directory: ${METADATA_DIR}`);
   }
