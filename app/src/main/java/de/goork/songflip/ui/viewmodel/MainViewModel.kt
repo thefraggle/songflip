@@ -245,6 +245,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             if (result.isSuccess) {
                 val data = result.getOrThrow()
+                if (data.matchedCount > 0) {
+                    settingsRepository.incrementSuccessfulFlips()
+                }
                 _activePlaylistConversion.value = ActivePlaylistConversion(
                     playlistUrl = playlistUrl,
                     targetPlatformKey = targetPlatformKey,

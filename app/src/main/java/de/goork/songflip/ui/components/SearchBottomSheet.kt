@@ -70,7 +70,8 @@ fun SearchBottomSheet(
     onDismissRequest: () -> Unit,
     onOpenProPaywall: () -> Unit = {},
     onImportPlaylistFile: () -> Unit = {},
-    onOpenPlaylistConversion: ((String) -> Unit)? = null
+    onOpenPlaylistConversion: ((String) -> Unit)? = null,
+    canRequestReview: Boolean = true
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -192,6 +193,13 @@ fun SearchBottomSheet(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     SongLinkEngine.shared.cache.markAsHistory(sourceUrl, targetPlatformKey)
                     settingsRepository.incrementSuccessfulFlips()
+                    if (canRequestReview) {
+                        // Defer to next ON_RESUME so Play Core does not race external player trampoline (#142)
+                        de.goork.songflip.data.ReviewHelper.deferReviewUntilNextResume(
+                            settingsRepository = settingsRepository,
+                            trigger = "search_flip_success"
+                        )
+                    }
                     AptabaseClient.shared.trackLinkFlipped(
                         target = targetPlatformKey,
                         isAlbum = res.isAlbum,
@@ -421,6 +429,13 @@ fun SearchBottomSheet(
                                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                 SongLinkEngine.shared.cache.markAsHistory(trimmedQuery, targetPlatformKey)
                                                 settingsRepository.incrementSuccessfulFlips()
+                                                if (canRequestReview) {
+                                                    // Defer to next ON_RESUME so Play Core does not race external player trampoline (#142)
+                                                    de.goork.songflip.data.ReviewHelper.deferReviewUntilNextResume(
+                                                        settingsRepository = settingsRepository,
+                                                        trigger = "search_flip_success"
+                                                    )
+                                                }
                                                 AptabaseClient.shared.trackLinkFlipped(
                                                     target = targetPlatformKey,
                                                     isAlbum = res.isAlbum,
@@ -824,6 +839,16 @@ fun SearchBottomSheet(
                                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                                     clipboard.setPrimaryClip(ClipData.newPlainText("SongFlip Link", sUrl))
                                                     Toast.makeText(context, context.getString(R.string.link_copied), Toast.LENGTH_SHORT).show()
+                                                    if (canRequestReview) {
+                                                        (context as? android.app.Activity)?.let { act ->
+                                                            de.goork.songflip.data.ReviewHelper.maybeRequestReview(
+                                                                activity = act,
+                                                                settingsRepository = settingsRepository,
+                                                                trigger = "search_action_success",
+                                                                canRequestInSession = canRequestReview
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                         )
@@ -849,7 +874,19 @@ fun SearchBottomSheet(
                 url = shareUrl,
                 title = tr.title,
                 artist = tr.artist,
-                onDismissRequest = { qrCodeTrack = null }
+                onDismissRequest = {
+                    qrCodeTrack = null
+                    if (canRequestReview) {
+                        (context as? android.app.Activity)?.let { act ->
+                            de.goork.songflip.data.ReviewHelper.maybeRequestReview(
+                                activity = act,
+                                settingsRepository = settingsRepository,
+                                trigger = "search_action_success",
+                                canRequestInSession = canRequestReview
+                            )
+                        }
+                    }
+                }
             )
         }
     }
@@ -883,6 +920,13 @@ fun SearchBottomSheet(
                         if (res is ResolutionResult.Success) {
                             SongLinkEngine.shared.cache.markAsHistory(sUrl, pickedTarget)
                             settingsRepository.incrementSuccessfulFlips()
+                            if (canRequestReview) {
+                                // Defer to next ON_RESUME so Play Core does not race external player trampoline (#142)
+                                de.goork.songflip.data.ReviewHelper.deferReviewUntilNextResume(
+                                    settingsRepository = settingsRepository,
+                                    trigger = "search_flip_success"
+                                )
+                            }
                             AptabaseClient.shared.trackLinkFlipped(
                                 target = pickedTarget,
                                 isAlbum = res.isAlbum,

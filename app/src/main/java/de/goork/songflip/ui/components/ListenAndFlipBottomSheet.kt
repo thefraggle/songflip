@@ -82,7 +82,8 @@ fun ListenAndFlipBottomSheet(
     isPro: Boolean,
     onDismissRequest: () -> Unit,
     onOpenProPaywall: (String) -> Unit,
-    onOpenSearch: (() -> Unit)? = null
+    onOpenSearch: (() -> Unit)? = null,
+    canRequestReview: Boolean = true
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -147,11 +148,21 @@ fun ListenAndFlipBottomSheet(
         }
     }
 
-    // Update remaining free scans when a match occurs
+    // Update remaining free scans and trigger in-app review inside SongFlip on match (#142: never on external player launch)
     LaunchedEffect(recognitionState) {
         val current = recognitionState
         if (current is AcousticRecognitionState.Matched) {
             remainingFreeScans = current.result.remainingFreeScans
+            if (canRequestReview) {
+                (context as? android.app.Activity)?.let { act ->
+                    de.goork.songflip.data.ReviewHelper.maybeRequestReview(
+                        activity = act,
+                        settingsRepository = settingsRepository,
+                        trigger = "listen_match_success",
+                        canRequestInSession = canRequestReview
+                    )
+                }
+            }
         }
     }
 

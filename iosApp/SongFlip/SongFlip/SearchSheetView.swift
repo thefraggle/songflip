@@ -19,6 +19,7 @@ struct SearchTrackItem: Identifiable, Equatable {
 }
 
 struct SearchSheetView: View {
+    var canRequestReview: Bool = true
     var onImportPlaylistFile: (() -> Void)? = nil
     var onOpenPlaylistConversion: ((String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
@@ -37,6 +38,7 @@ struct SearchSheetView: View {
 
     // Sheets
     @State private var showingPaywallSheet: Bool = false
+    @State private var paywallShownInSheet: Bool = false
     @State private var qrCodePayload: QRCodePayload? = nil
     @State private var pickerTrack: SearchTrackItem? = nil
 
@@ -357,7 +359,13 @@ struct SearchSheetView: View {
                     .environmentObject(settings)
                     .preferredColorScheme(settings.colorScheme)
             }
-            .sheet(item: $qrCodePayload) { payload in
+            .sheet(item: $qrCodePayload, onDismiss: {
+                ReviewManager.shared.maybeRequestReview(
+                    trigger: "search_action_success",
+                    settings: settings,
+                    canRequestInSession: canRequestReview && !showingPaywallSheet && !paywallShownInSheet
+                )
+            }) { payload in
                 QRCodeSheetView(url: payload.url, title: payload.title, artist: payload.artist, lang: lang)
                     .preferredColorScheme(settings.colorScheme)
             }
@@ -464,6 +472,7 @@ struct SearchSheetView: View {
                         Button {
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                             AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "search_universal_share"])
+                            paywallShownInSheet = true
                             showingPaywallSheet = true
                         } label: {
                             Label("\(LocalizationManager.string(for: "share_universal_link", lang: lang)) 💎", systemImage: "square.and.arrow.up")
@@ -493,6 +502,11 @@ struct SearchSheetView: View {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         UIPasteboard.general.string = track.sourceUrl
+                        ReviewManager.shared.maybeRequestReview(
+                            trigger: "search_action_success",
+                            settings: settings,
+                            canRequestInSession: canRequestReview && !showingPaywallSheet && !paywallShownInSheet
+                        )
                     } label: {
                         Label(LocalizationManager.string(for: "action_copy", lang: lang), systemImage: "doc.on.doc")
                     }
@@ -634,6 +648,9 @@ struct SearchSheetView: View {
                         )
 
                         settings.incrementSuccessfulFlipCount()
+                        if canRequestReview && !showingPaywallSheet && !paywallShownInSheet {
+                            ReviewManager.shared.deferReviewUntilNextActive(trigger: "search_flip_success", settings: settings)
+                        }
 
                         // Save to History
                         HistoryModel.shared.add(
@@ -708,6 +725,9 @@ struct SearchSheetView: View {
                             source: "in_app_search_url"
                         )
                         settings.incrementSuccessfulFlipCount()
+                        if canRequestReview && !showingPaywallSheet && !paywallShownInSheet {
+                            ReviewManager.shared.deferReviewUntilNextActive(trigger: "search_flip_success", settings: settings)
+                        }
                         HistoryModel.shared.add(
                             title: success.title ?? "SongFlip Track",
                             artist: success.artist ?? "",

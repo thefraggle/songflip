@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import com.google.android.play.core.review.ReviewManagerFactory
 
 /**
@@ -14,6 +16,9 @@ object ReviewHelper {
     private const val MIN_FLIPS_FOR_REVIEW = 3
     private const val MIN_DAYS_AFTER_INSTALL_MS = 1 * 24 * 60 * 60 * 1000L // 1 day
     private const val PROMPT_COOLDOWN_MS = 21 * 24 * 60 * 60 * 1000L // 21 days (aligned with healthy store quotas)
+
+    @Volatile
+    private var isRequestInFlight = false
 
     fun isEligibleForReview(
         now: Long,
@@ -27,22 +32,66 @@ object ReviewHelper {
         return hasEnoughFlips && isInstalledLongEnough && isCooldownPassed
     }
 
+    fun canAutoRequestReviewInSession(
+        showProPaywall: Boolean,
+        paywallShownThisSession: Boolean
+    ): Boolean = !showProPaywall && !paywallShownThisSession
+
+    fun resolveResumeTrigger(
+        pendingTrigger: String?,
+        defaultTrigger: String = "resume_milestone_idle"
+    ): String = pendingTrigger?.trim()?.takeIf { it.isNotBlank() } ?: defaultTrigger
+
+    fun deferReviewUntilNextResume(
+        settingsRepository: SettingsRepository,
+        trigger: String
+    ) {
+        if (trigger.isNotBlank()) {
+            settingsRepository.pendingReviewTrigger = trigger
+        }
+    }
+
+    private fun isActivityResumedAndAlive(activity: Activity): Boolean {
+        if (activity.isFinishing || activity.isDestroyed) return false
+        val lifecycleState = (activity as? LifecycleOwner)?.lifecycle?.currentState
+        return lifecycleState == null || lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+    }
+
     /**
      * Checks activity and timing criteria before requesting Google Play In-App Review.
+     * Commits lastReviewPromptTimestamp only after requestReviewFlow() succeeds while SongFlip
+     * is still resumed, avoiding 21-day quota burn on failed requests or external player jumps (#142).
      */
     fun maybeRequestReview(
         activity: Activity,
         settingsRepository: SettingsRepository,
-        trigger: String = "auto_criteria_met"
+        trigger: String = "auto_criteria_met",
+        canRequestInSession: Boolean = true
     ) {
+        if (!canRequestInSession || isRequestInFlight || !isActivityResumedAndAlive(activity)) return
+
         val now = System.currentTimeMillis()
         val flips = settingsRepository.successfulFlipCount
         val installTime = settingsRepository.firstInstallTimestamp
         val lastPrompt = settingsRepository.lastReviewPromptTimestamp
 
-        if (isEligibleForReview(now, flips, installTime, lastPrompt)) {
-            settingsRepository.lastReviewPromptTimestamp = now
-            launchReviewFlow(activity, trigger = trigger)
+        if (!isEligibleForReview(now, flips, installTime, lastPrompt)) return
+
+        settingsRepository.pendingReviewTrigger = null
+        isRequestInFlight = true
+        try {
+            val manager = ReviewManagerFactory.create(activity)
+            val request = manager.requestReviewFlow()
+            request.addOnCompleteListener { task ->
+                isRequestInFlight = false
+                if (task.isSuccessful && isActivityResumedAndAlive(activity)) {
+                    settingsRepository.lastReviewPromptTimestamp = System.currentTimeMillis()
+                    de.goork.songflip.core.analytics.AptabaseClient.shared.trackReviewPromptTriggered(trigger)
+                    manager.launchReviewFlow(activity, task.result)
+                }
+            }
+        } catch (_: Throwable) {
+            isRequestInFlight = false
         }
     }
 

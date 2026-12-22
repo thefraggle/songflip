@@ -25,7 +25,20 @@ final class ReviewManager {
         return hasEnoughFlips && isInstalledLongEnough && isCooldownPassed
     }
 
-    func maybeRequestReview(trigger: String, settings: SettingsModel) {
+    func canAutoRequestReviewInSession(
+        showingPaywallSheet: Bool,
+        paywallShownThisSession: Bool
+    ) -> Bool {
+        !showingPaywallSheet && !paywallShownThisSession
+    }
+
+    func deferReviewUntilNextActive(trigger: String, settings: SettingsModel) {
+        guard !trigger.isEmpty else { return }
+        settings.setPendingReviewTrigger(trigger)
+    }
+
+    func maybeRequestReview(trigger: String, settings: SettingsModel, canRequestInSession: Bool = true) {
+        guard canRequestInSession else { return }
         let now = Date().timeIntervalSince1970 * 1000
         let flips = settings.successfulFlipCount
         let installTs = settings.firstInstallTimestamp
@@ -35,8 +48,16 @@ final class ReviewManager {
             return
         }
 
+        guard let windowScene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive }) else {
+            return
+        }
+
+        _ = settings.consumePendingReviewTrigger()
         settings.lastReviewPromptTimestamp = now
-        requestReview(trigger: trigger)
+        AptabaseClient.shared.trackEvent(eventName: "review_prompt_triggered", props: ["trigger": trigger])
+        SKStoreReviewController.requestReview(in: windowScene)
     }
 
     func requestReview(trigger: String) {

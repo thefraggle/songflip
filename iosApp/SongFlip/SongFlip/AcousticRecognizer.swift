@@ -386,6 +386,7 @@ final class AcousticRecognizer: ObservableObject {
             )
 
             await HistoryModel.shared.syncFromKmpStore()
+            FlipCoordinator.incrementSuccessfulFlipCount()
 
             AptabaseClient.shared.trackAcousticScanMatched(
                 target: targetPlatformKey,

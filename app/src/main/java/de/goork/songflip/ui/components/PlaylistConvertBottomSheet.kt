@@ -86,7 +86,8 @@ fun PlaylistConvertBottomSheet(
     onRetryConversion: (() -> Unit)? = null,
     importedTracks: List<ParsedImportTrack>? = null,
     importedPlaylistTitle: String? = null,
-    onOpenFileImport: (() -> Unit)? = null
+    onOpenFileImport: (() -> Unit)? = null,
+    canRequestReview: Boolean = true
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -119,6 +120,7 @@ fun PlaylistConvertBottomSheet(
     val conversionState = externalConversionState ?: internalConversionState
     var conversionProgressStep by remember { mutableIntStateOf(0) }
     var retryCooldownSeconds by remember { mutableIntStateOf(0) }
+    var reviewRequestedForConversion by remember(playlistUrl, targetPlatformKey) { mutableStateOf(false) }
 
     LaunchedEffect(retryCooldownSeconds) {
         if (retryCooldownSeconds > 0) {
@@ -172,6 +174,9 @@ fun PlaylistConvertBottomSheet(
                     ),
                     isHistory = true
                 )
+                if (data.matchedCount > 0) {
+                    de.goork.songflip.data.SettingsRepository(context).incrementSuccessfulFlips()
+                }
                 de.goork.songflip.core.analytics.AptabaseClient.shared.trackPlaylistConversionCompleted(
                     sourcePlatform = "file",
                     targetPlatform = targetPlatformKey,
@@ -273,23 +278,15 @@ fun PlaylistConvertBottomSheet(
                     isBatch = data.totalTracks > 50
                 )
 
+                if (data.matchedCount > 0) {
+                    de.goork.songflip.data.SettingsRepository(context).incrementSuccessfulFlips()
+                }
                 de.goork.songflip.core.analytics.AptabaseClient.shared.trackLinkFlipped(
                     target = targetPlatformKey,
                     isAlbum = false,
                     isSearch = false,
                     source = sourceTelemetryKey
                 )
-
-                // Request In-App Review at this happy moment if eligible
-                if (data.matchedCount > 0) {
-                    context.findActivity()?.let { act ->
-                        de.goork.songflip.data.ReviewHelper.maybeRequestReview(
-                            activity = act,
-                            settingsRepository = de.goork.songflip.data.SettingsRepository(context),
-                            trigger = "playlist_success"
-                        )
-                    }
-                }
             } else {
                 val exception = result.exceptionOrNull()
                 val playlistEx = exception as? de.goork.songflip.core.model.PlaylistConversionException
@@ -313,6 +310,20 @@ fun PlaylistConvertBottomSheet(
     }
 
     LaunchedEffect(conversionState) {
+        val successState = conversionState as? PlaylistConversionState.Success
+        if (successState != null && successState.result.matchedCount > 0 && !reviewRequestedForConversion) {
+            reviewRequestedForConversion = true
+            if (canRequestReview) {
+                context.findActivity()?.let { act ->
+                    de.goork.songflip.data.ReviewHelper.maybeRequestReview(
+                        activity = act,
+                        settingsRepository = de.goork.songflip.data.SettingsRepository(context),
+                        trigger = "playlist_success",
+                        canRequestInSession = canRequestReview
+                    )
+                }
+            }
+        }
         if (conversionState is PlaylistConversionState.Loading || conversionState is PlaylistConversionState.Converting) {
             conversionProgressStep = 0
             while (true) {

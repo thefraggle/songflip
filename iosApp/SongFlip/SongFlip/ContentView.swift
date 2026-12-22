@@ -202,6 +202,10 @@ struct ContentView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingSearchSheet, onDismiss: flushPendingRootModal) {
                 SearchSheetView(
+                    canRequestReview: ReviewManager.shared.canAutoRequestReviewInSession(
+                        showingPaywallSheet: showingPaywallSheet,
+                        paywallShownThisSession: paywallShownThisSession
+                    ),
                     onImportPlaylistFile: {
                         presentRootModal(.fileImporter)
                     },
@@ -214,6 +218,10 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingListenSheet, onDismiss: flushPendingRootModal) {
                 ListenAndFlipSheetView(
+                    canRequestReview: ReviewManager.shared.canAutoRequestReviewInSession(
+                        showingPaywallSheet: showingPaywallSheet,
+                        paywallShownThisSession: paywallShownThisSession
+                    ),
                     onOpenPaywall: {
                         presentRootModal(.paywall)
                     },
@@ -260,7 +268,11 @@ struct ContentView: View {
                     importedFileUrl: sheet.importedFileUrl,
                     onOpenFileImport: {
                         presentRootModal(.fileImporter)
-                    }
+                    },
+                    canRequestReview: ReviewManager.shared.canAutoRequestReviewInSession(
+                        showingPaywallSheet: showingPaywallSheet,
+                        paywallShownThisSession: paywallShownThisSession
+                    )
                 )
                 .id("\(sheet.url)|\(effectiveTarget)")
                 .environmentObject(settings)
@@ -349,6 +361,7 @@ struct ContentView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     checkClipboard()
                 }
+                scheduleForegroundReviewOrPaywallCheck()
             }
             // Single foreground hook: a parallel didBecomeActive observer caused double reloads
             // and duplicate pasteboard access prompts (#116).
@@ -376,6 +389,7 @@ struct ContentView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         checkClipboard()
                     }
+                    scheduleForegroundReviewOrPaywallCheck()
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: .openListenAndFlip)) { _ in
@@ -1135,8 +1149,11 @@ struct ContentView: View {
                         settings.hasShownPostFlipPaywall = true
                         paywallShownThisSession = true
                         presentRootModal(.paywall)
-                    } else if activeMilestone == 0 && !showingPaywallSheet && !paywallShownThisSession {
-                        ReviewManager.shared.maybeRequestReview(trigger: "flip_success", settings: settings)
+                    } else if ReviewManager.shared.canAutoRequestReviewInSession(
+                        showingPaywallSheet: showingPaywallSheet,
+                        paywallShownThisSession: paywallShownThisSession
+                    ) {
+                        ReviewManager.shared.deferReviewUntilNextActive(trigger: "flip_success", settings: settings)
                     }
 
                 case .openPodcast(let targetUrl, let nativeAppUri, _):
@@ -1187,6 +1204,27 @@ struct ContentView: View {
                     dismissedClipboardUrl = urlToConvert
                     detectedClipboardUrl = nil
                 }
+            }
+        }
+    }
+
+    private func scheduleForegroundReviewOrPaywallCheck(delay: TimeInterval = 0.35) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard scenePhase == .active,
+                  activeRootModal == nil,
+                  activeQuickPickerSheet == nil else {
+                return
+            }
+            if ProManager.purchasesEnabled && settings.shouldTriggerPostFlipPaywall(isPro: proManager.isPro) && !showingPaywallSheet {
+                settings.hasShownPostFlipPaywall = true
+                paywallShownThisSession = true
+                presentRootModal(.paywall)
+            } else if ReviewManager.shared.canAutoRequestReviewInSession(
+                showingPaywallSheet: showingPaywallSheet,
+                paywallShownThisSession: paywallShownThisSession
+            ) {
+                let trigger = settings.consumePendingReviewTrigger() ?? "resume_milestone_idle"
+                ReviewManager.shared.maybeRequestReview(trigger: trigger, settings: settings, canRequestInSession: true)
             }
         }
     }

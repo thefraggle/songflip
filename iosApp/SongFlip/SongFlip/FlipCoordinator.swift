@@ -562,6 +562,10 @@ final class FlipCoordinator {
     static func incrementSuccessfulFlipCount(
         defaults: UserDefaults = UserDefaults(suiteName: "group.de.goork.songflip") ?? .standard
     ) {
+        let installKey = "first_install_timestamp"
+        if defaults.double(forKey: installKey) == 0 {
+            defaults.set(Date().timeIntervalSince1970 * 1000, forKey: installKey)
+        }
         let key = "successful_flip_count"
         let current = defaults.integer(forKey: key)
         defaults.set(current + 1, forKey: key)

@@ -144,6 +144,25 @@ class SettingsRepository(context: Context) {
             prefs.edit().putLong(KEY_LAST_REVIEW_PROMPT_TS, value).apply()
         }
 
+    var pendingReviewTrigger: String?
+        get() = prefs.getString(KEY_PENDING_REVIEW_TRIGGER, null)?.trim()?.takeIf { it.isNotBlank() }
+        set(value) = synchronized(GLOBAL_LOCK) {
+            val cleaned = value?.trim()?.takeIf { it.isNotBlank() }
+            if (cleaned == null) {
+                prefs.edit().remove(KEY_PENDING_REVIEW_TRIGGER).apply()
+            } else {
+                prefs.edit().putString(KEY_PENDING_REVIEW_TRIGGER, cleaned).apply()
+            }
+        }
+
+    fun consumePendingReviewTrigger(): String? = synchronized(GLOBAL_LOCK) {
+        val current = prefs.getString(KEY_PENDING_REVIEW_TRIGGER, null)?.trim()?.takeIf { it.isNotBlank() }
+        if (current != null) {
+            prefs.edit().remove(KEY_PENDING_REVIEW_TRIGGER).apply()
+        }
+        current
+    }
+
     var autoClipboardDetect: Boolean
         get() = prefs.getBoolean(KEY_AUTO_CLIPBOARD_DETECT, true)
         set(value) {
@@ -229,6 +248,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_SUCCESSFUL_FLIP_COUNT = "successful_flip_count"
         private const val KEY_FIRST_INSTALL_TS = "first_install_timestamp"
         private const val KEY_LAST_REVIEW_PROMPT_TS = "last_review_prompt_timestamp"
+        private const val KEY_PENDING_REVIEW_TRIGGER = "pending_review_trigger"
         private const val KEY_AUTO_CLIPBOARD_DETECT = "auto_clipboard_detect"
         private const val KEY_TELEMETRY_ENABLED = "telemetry_enabled"
         private const val KEY_ASK_EVERY_TIME = "ask_every_time"

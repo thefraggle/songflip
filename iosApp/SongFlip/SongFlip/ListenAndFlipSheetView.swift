@@ -15,11 +15,13 @@ struct ListenAndFlipSheetView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    var canRequestReview: Bool = true
     var onOpenPaywall: () -> Void
     var onOpenSearch: (() -> Void)? = nil
 
     @State private var isFavorited = false
     @State private var showingFavoriteLimitAlert = false
+    @State private var paywallShownInSheet = false
     @State private var pulseScale: CGFloat = 1.0
     @State private var activeQuickPicker: ListenQuickPickerItem? = nil
     @State private var isResolvingAlternative = false
@@ -85,6 +87,7 @@ struct ListenAndFlipSheetView: View {
                 if ProManager.purchasesEnabled {
                     Button(LocalizationManager.string(for: "listen_unlock_pro", lang: lang)) {
                         recognizer.stopListening()
+                        paywallShownInSheet = true
                         onOpenPaywall()
                     }
                     Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
@@ -103,6 +106,16 @@ struct ListenAndFlipSheetView: View {
             }
             .onDisappear {
                 recognizer.stopListening()
+            }
+            .onChange(of: recognizer.state) { newState in
+                if case .matched = newState {
+                    settings.reloadSharedCounters()
+                    ReviewManager.shared.maybeRequestReview(
+                        trigger: "listen_match_success",
+                        settings: settings,
+                        canRequestInSession: canRequestReview && !paywallShownInSheet
+                    )
+                }
             }
             .sheet(item: $activeQuickPicker) { pickerItem in
                 let pUrl = pickerItem.url
@@ -153,7 +166,6 @@ struct ListenAndFlipSheetView: View {
                                         title: title,
                                         artist: artist
                                     )
-                                    ReviewManager.shared.maybeRequestReview(trigger: "listen_success", settings: settings)
                                 default:
                                     let fallbackUrl = UrlUtils.shared.toWebFallbackUrl(rawUrl: pUrl, targetPlatformKey: chosenPlatform)
                                     settings.openResolvedTarget(
@@ -423,7 +435,6 @@ struct ListenAndFlipSheetView: View {
                     title: result.title,
                     artist: result.artist
                 )
-                ReviewManager.shared.maybeRequestReview(trigger: "listen_success", settings: settings)
             }) {
                 HStack(spacing: 8) {
                     Image(systemName: "play.fill")

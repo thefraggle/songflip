@@ -554,9 +554,17 @@ fun MainScreen(
                     paywallShownThisSession = true
                     proPaywallSource = "post_flip_2"
                     showProPaywall = true
-                } else if (activeMilestone <= 0 && !showProPaywall && !paywallShownThisSession) {
+                } else if (de.goork.songflip.data.ReviewHelper.canAutoRequestReviewInSession(showProPaywall, paywallShownThisSession)) {
+                    val resumeTrigger = de.goork.songflip.data.ReviewHelper.resolveResumeTrigger(
+                        settingsRepository.consumePendingReviewTrigger()
+                    )
                     context.findActivity()?.let { act ->
-                        de.goork.songflip.data.ReviewHelper.maybeRequestReview(act, settingsRepository, trigger = "resume_milestone_idle")
+                        de.goork.songflip.data.ReviewHelper.maybeRequestReview(
+                            activity = act,
+                            settingsRepository = settingsRepository,
+                            trigger = resumeTrigger,
+                            canRequestInSession = true
+                        )
                     }
                 }
                 de.goork.songflip.data.ShortcutHelper.updateShortcuts(context)
@@ -794,6 +802,7 @@ fun MainScreen(
     if (showSearchBottomSheet) {
         SearchBottomSheet(
             targetPlatformKey = selectedTargetKey,
+            canRequestReview = de.goork.songflip.data.ReviewHelper.canAutoRequestReviewInSession(showProPaywall, paywallShownThisSession),
             onDismissRequest = {
                 showSearchBottomSheet = false
                 refreshStatus()
@@ -826,6 +835,7 @@ fun MainScreen(
         ListenAndFlipBottomSheet(
             targetPlatformKey = selectedTargetKey,
             isPro = proState.isPro,
+            canRequestReview = de.goork.songflip.data.ReviewHelper.canAutoRequestReviewInSession(showProPaywall, paywallShownThisSession),
             onDismissRequest = {
                 showListenBottomSheet = false
                 refreshStatus()
@@ -854,6 +864,7 @@ fun MainScreen(
         PlaylistConvertBottomSheet(
             playlistUrl = playlistUrl,
             targetPlatformKey = effectiveTargetKey,
+            canRequestReview = de.goork.songflip.data.ReviewHelper.canAutoRequestReviewInSession(showProPaywall, paywallShownThisSession),
             onDismiss = {
                 showPlaylistConvertSheet = null
                 showPlaylistTargetKey = null

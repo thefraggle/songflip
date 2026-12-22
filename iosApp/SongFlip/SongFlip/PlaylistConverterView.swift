@@ -159,6 +159,8 @@ struct PlaylistConverterView: View {
     var onOpenPaywall: () -> Void
     var importedFileUrl: URL? = nil
     var onOpenFileImport: (() -> Void)? = nil
+    var canRequestReview: Bool = true
+    @State private var paywallShownInSheet: Bool = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1204,7 +1206,12 @@ struct PlaylistConverterView: View {
                         "total": "\(decoded.totalTracks)"
                     ])
                     if decoded.matchedCount > 0 {
-                        ReviewManager.shared.maybeRequestReview(trigger: "playlist_success", settings: self.settings)
+                        self.settings.incrementSuccessfulFlipCount()
+                        ReviewManager.shared.maybeRequestReview(
+                            trigger: "playlist_success",
+                            settings: self.settings,
+                            canRequestInSession: self.canRequestReview && !self.paywallShownInSheet
+                        )
                     }
                 }
             } catch {
@@ -1379,6 +1386,14 @@ struct PlaylistConverterView: View {
                         isAlbum: false,
                         thumbnailUrl: decoded.thumbnailUrl
                     )
+                    if decoded.matchedCount > 0 {
+                        self.settings.incrementSuccessfulFlipCount()
+                        ReviewManager.shared.maybeRequestReview(
+                            trigger: "playlist_success",
+                            settings: self.settings,
+                            canRequestInSession: self.canRequestReview && !self.paywallShownInSheet
+                        )
+                    }
                 }
             } catch {
                 let nsError = error as NSError

@@ -381,6 +381,7 @@ class SettingsModel: ObservableObject {
     static let keyLastDismissedProNudgeMilestone = "last_dismissed_pro_nudge_milestone"
     static let keyFirstInstallTimestamp = "first_install_timestamp"
     static let keyLastReviewPromptTimestamp = "last_review_prompt_timestamp"
+    static let keyPendingReviewTrigger = "pending_review_trigger"
     static let keyHasShownPostFlipPaywall = "has_shown_post_flip_paywall"
 
     @Published var successfulFlipCount: Int {
@@ -410,6 +411,26 @@ class SettingsModel: ObservableObject {
         if latest != successfulFlipCount {
             successfulFlipCount = latest
         }
+        let savedInstall = defaults.double(forKey: Self.keyFirstInstallTimestamp)
+        if savedInstall > 0 && savedInstall != firstInstallTimestamp {
+            firstInstallTimestamp = savedInstall
+        }
+    }
+
+    func setPendingReviewTrigger(_ trigger: String) {
+        let trimmed = trigger.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        defaults.set(trimmed, forKey: Self.keyPendingReviewTrigger)
+    }
+
+    func consumePendingReviewTrigger() -> String? {
+        guard let raw = defaults.string(forKey: Self.keyPendingReviewTrigger)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+            !raw.isEmpty else {
+            return nil
+        }
+        defaults.removeObject(forKey: Self.keyPendingReviewTrigger)
+        return raw
     }
 
     func shouldTriggerPostFlipPaywall(isPro: Bool) -> Bool {

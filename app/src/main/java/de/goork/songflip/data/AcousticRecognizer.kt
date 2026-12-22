@@ -854,6 +854,8 @@ object AcousticRecognizer {
                     audiophileMode = isPro && SettingsRepository(appCtx).audiophileMode
                 )
 
+                SettingsRepository(appCtx).incrementSuccessfulFlips()
+
                 de.goork.songflip.core.analytics.AptabaseClient.shared.trackAcousticScanMatched(
                     target = targetPlatformKey,
                     isPro = isPro,
@@ -948,7 +950,9 @@ object AcousticRecognizer {
                         authToken = authToken,
                         audiophileMode = audiophileMode
                     )
-                    de.goork.songflip.core.analytics.AptabaseClient.shared.trackAcousticScanMatched(
+                    SettingsRepository(appCtx).incrementSuccessfulFlips()
+
+                de.goork.songflip.core.analytics.AptabaseClient.shared.trackAcousticScanMatched(
                         target = targetPlatformKey,
                         isPro = isPro,
                         isOfflineQueue = true

@@ -49,6 +49,7 @@ class ListenAndFlipActivity : AppCompatActivity() {
             }
             val proState by ProManager.proState.collectAsState()
             var showPaywall by remember { mutableStateOf(false) }
+            var paywallShownThisSession by remember { mutableStateOf(false) }
             var paywallSource by remember { mutableStateOf("listen_quick_tile") }
 
             SongFlipTheme(darkTheme = darkTheme) {
@@ -67,11 +68,16 @@ class ListenAndFlipActivity : AppCompatActivity() {
                     ListenAndFlipBottomSheet(
                         targetPlatformKey = settingsRepo.targetPlatform,
                         isPro = proState.isPro,
+                        canRequestReview = de.goork.songflip.data.ReviewHelper.canAutoRequestReviewInSession(
+                            showProPaywall = showPaywall,
+                            paywallShownThisSession = paywallShownThisSession
+                        ),
                         onDismissRequest = {
                             finishQuietly()
                         },
                         onOpenProPaywall = { source ->
                             paywallSource = source
+                            paywallShownThisSession = true
                             showPaywall = true
                         },
                         onOpenSearch = {
