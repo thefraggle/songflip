@@ -334,19 +334,20 @@ struct DisambiguationSheetView: View {
 
         Task {
             do {
+                let trimmedMatchedUrl = currentMatchedUrl.trimmingCharacters(in: .whitespacesAndNewlines)
                 let kmpCandidates = try await DisambiguationEngine.companion.shared.getCandidatesOrThrow(
                     title: trackTitle,
                     artist: trackArtist ?? "",
                     targetPlatformKey: cleanPlatform,
-                    currentMatchedUrl: currentMatchedUrl,
+                    currentMatchedUrl: trimmedMatchedUrl.isEmpty ? nil : trimmedMatchedUrl,
                     limit: 10
                 )
 
                 var list: [DisambiguationCandidateItem] = kmpCandidates.map { c in
                     let durationSec = Int((c.durationMs?.int64Value ?? 0) / 1000)
-                    let isCurrent = c.isCurrentMatch || (!currentMatchedUrl.isEmpty && (
-                        c.targetUrl == currentMatchedUrl ||
-                        currentMatchedUrl.contains(c.id)
+                    let isCurrent = c.isCurrentMatch || (!trimmedMatchedUrl.isEmpty && (
+                        c.targetUrl == trimmedMatchedUrl ||
+                        (!c.id.isEmpty && trimmedMatchedUrl.contains(c.id))
                     ))
                     return DisambiguationCandidateItem(
                         id: c.id,

@@ -43,6 +43,23 @@ class DisambiguationEngine(
 
     companion object {
         val shared: DisambiguationEngine by lazy { DisambiguationEngine() }
+
+        internal fun isCandidateCurrentMatch(candidateUrl: String, currentMatchedUrl: String?): Boolean {
+            val candidate = candidateUrl.trim().trimEnd('/')
+            val matched = currentMatchedUrl?.trim()?.trimEnd('/').orEmpty()
+            if (candidate.isEmpty() || matched.isEmpty()) return false
+            if (matched.contains("://")) {
+                val matchedPath = matched.substringAfter("://").substringAfter('/', "")
+                if (matchedPath.isEmpty()) return false
+            } else if (matched.length < 4) {
+                return false
+            }
+            if (candidate.contains("://")) {
+                val candidatePath = candidate.substringAfter("://").substringAfter('/', "")
+                if (candidatePath.isEmpty()) return false
+            }
+            return candidate.contains(matched) || matched.contains(candidate)
+        }
     }
 
     @Throws(Throwable::class)
@@ -150,7 +167,7 @@ class DisambiguationEngine(
                                 nativeAppUri = UrlUtils.toNativeAppUri(url, "appleMusic").takeIf { UrlUtils.isSafeNativeAppUri(it) },
                                 coverUrl = seed.coverUrl,
                                 previewUrl = seed.previewUrl,
-                                isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
+                                isCurrentMatch = isCandidateCurrentMatch(url, currentMatchedUrl)
                             )
                         )
                     }
@@ -171,7 +188,7 @@ class DisambiguationEngine(
                                     nativeAppUri = UrlUtils.toNativeAppUri(url, "deezer").takeIf { UrlUtils.isSafeNativeAppUri(it) },
                                     coverUrl = seed.coverUrl,
                                     previewUrl = seed.previewUrl,
-                                    isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
+                                    isCurrentMatch = isCandidateCurrentMatch(url, currentMatchedUrl)
                                 )
                             )
                         }
@@ -191,7 +208,7 @@ class DisambiguationEngine(
                                     nativeAppUri = UrlUtils.toNativeAppUri(url, "deezer").takeIf { UrlUtils.isSafeNativeAppUri(it) },
                                     coverUrl = seed.coverUrl,
                                     previewUrl = seed.previewUrl,
-                                    isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
+                                    isCurrentMatch = isCandidateCurrentMatch(url, currentMatchedUrl)
                                 )
                             )
                         }
@@ -229,7 +246,7 @@ class DisambiguationEngine(
                                         nativeAppUri = nativeUri,
                                         coverUrl = seed.coverUrl,
                                         previewUrl = seed.previewUrl,
-                                        isCurrentMatch = currentMatchedUrl != null && (url.contains(currentMatchedUrl) || currentMatchedUrl.contains(url))
+                                        isCurrentMatch = isCandidateCurrentMatch(url, currentMatchedUrl)
                                     )
                                 }
                             }.awaitAll()

@@ -250,4 +250,72 @@ class SearchAndDisambiguationTest {
         assertEquals("M83", deezerCandidates[0].artist)
         assertTrue(deezerCandidates[0].targetUrl.contains("deezer.com/search/"))
     }
+
+    @Test
+    fun testDisambiguationEngineEmptyOrBlankCurrentMatchedUrlNeverMatchesAllCandidates() = runTest {
+        val mockEngine = MockEngine { request ->
+            val host = request.url.host
+            when (host) {
+                "itunes.apple.com" -> respond(
+                    content = """
+                        {
+                          "results": [
+                            {
+                              "trackId": 9001,
+                              "trackName": "Midnight City",
+                              "artistName": "M83",
+                              "collectionName": "Hurry Up, We're Dreaming",
+                              "trackViewUrl": "https://music.apple.com/us/album/midnight-city/9001"
+                            },
+                            {
+                              "trackId": 9002,
+                              "trackName": "Midnight City (Remix)",
+                              "artistName": "M83",
+                              "collectionName": "Midnight City Remixes",
+                              "trackViewUrl": "https://music.apple.com/us/album/midnight-city-remix/9002"
+                            }
+                          ]
+                        }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                "api.deezer.com" -> respond(
+                    content = """
+                        {
+                          "data": [
+                            {"id": 1001, "title": "Midnight City", "link": "https://www.deezer.com/track/1001", "artist": {"name": "M83"}},
+                            {"id": 1002, "title": "Midnight City (Live)", "link": "https://www.deezer.com/track/1002", "artist": {"name": "M83"}}
+                          ]
+                        }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+                else -> respond(content = "{}", status = HttpStatusCode.NotFound)
+            }
+        }
+
+        val engine = DisambiguationEngine(HttpClient(mockEngine))
+
+        for (platform in listOf("appleMusic", "deezer", "spotify")) {
+            for (emptyUrl in listOf("", "   ", "https://music.apple.com/", "https://www.deezer.com")) {
+                val res = engine.getCandidates("Midnight City", "M83", platform, currentMatchedUrl = emptyUrl).getOrThrow()
+                assertEquals(2, res.size)
+                assertTrue(
+                    res.none { it.isCurrentMatch },
+                    "Expected no candidate matched for platform=$platform with currentMatchedUrl='$emptyUrl'"
+                )
+            }
+        }
+
+        val appleMatched = engine.getCandidates(
+            "Midnight City",
+            "M83",
+            "appleMusic",
+            currentMatchedUrl = "https://music.apple.com/us/album/midnight-city/9001"
+        ).getOrThrow()
+        assertEquals(1, appleMatched.count { it.isCurrentMatch })
+        assertTrue(appleMatched.first { it.id == "9001" }.isCurrentMatch)
+    }
 }

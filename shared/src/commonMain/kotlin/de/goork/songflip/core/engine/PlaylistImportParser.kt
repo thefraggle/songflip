@@ -1,12 +1,12 @@
 package de.goork.songflip.core.engine
 
+import de.goork.songflip.core.util.SongFlipLogger
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Parsed song item extracted from a playlist file (.m3u8, .csv, .xml, .json, plain text).
@@ -28,6 +28,11 @@ data class ParsedImportTrack(
  */
 object PlaylistImportParser {
     private val jsonParser = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val BRACKET_NUMBERED_LINE_REGEX = Regex("""^\[\d+\]\s+\S""")
+
+    private fun isLikelyJson(trimmed: String): Boolean {
+        return trimmed.startsWith("{") || (trimmed.startsWith("[") && !BRACKET_NUMBERED_LINE_REGEX.containsMatchIn(trimmed))
+    }
 
     /**
      * Parses raw playlist file content based on content or optional file name extension.
@@ -41,7 +46,7 @@ object PlaylistImportParser {
         return when {
             ext == "m3u" || ext == "m3u8" || trimmed.startsWith("#EXTM3U") -> parseM3u(trimmed)
             ext == "xml" || ext == "plist" || isLikelyItunesXml(trimmed) -> parseItunesXml(trimmed)
-            ext == "json" || trimmed.startsWith("{") || trimmed.startsWith("[") -> parseSpotifyOrGenericJson(trimmed)
+            ext == "json" || (ext != "txt" && isLikelyJson(trimmed)) -> parseSpotifyOrGenericJson(trimmed)
             ext == "csv" || isLikelyCsv(trimmed) -> parseCsv(trimmed)
             else -> parsePlainText(trimmed)
         }
@@ -129,86 +134,124 @@ object PlaylistImportParser {
         return result
     }
 
+    private fun extractPrimitiveString(el: JsonElement?): String? {
+        return (el as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    private fun extractNamedString(el: JsonElement?, vararg keys: String): String? {
+        extractPrimitiveString(el)?.let { return it }
+        val obj = el as? JsonObject ?: return null
+        for (k in keys) {
+            extractPrimitiveString(obj[k])?.let { return it }
+        }
+        return null
+    }
+
+    private fun extractArtists(el: JsonElement?): String? {
+        return when (el) {
+            is JsonPrimitive -> extractPrimitiveString(el)
+            is JsonObject -> extractNamedString(el, "name", "artistName", "title")
+            is JsonArray -> el.mapNotNull { item ->
+                extractNamedString(item, "name", "artistName", "title")
+            }.takeIf { it.isNotEmpty() }?.joinToString(", ")
+            else -> null
+        }
+    }
+
     /**
-     * Parses Spotify GDPR export files (Playlist1.json, YourLibrary.json) and generic JSON track arrays.
+     * Parses Spotify GDPR export files (Playlist1.json, YourLibrary.json), Spotify Web API / Exportify
+     * JSON structures, and generic JSON track arrays. Never falls back to plain-text parsing on JSON errors.
      */
     fun parseSpotifyOrGenericJson(content: String): List<ParsedImportTrack> {
-        return try {
-            val root = jsonParser.parseToJsonElement(content)
-            val tracks = mutableListOf<ParsedImportTrack>()
-
-            fun addTrackObj(obj: JsonObject) {
-                val nested = obj["track"] as? JsonObject
-                val source = nested ?: obj
-                val title = (
-                    source["trackName"]?.jsonPrimitive?.contentOrNull
-                        ?: source["title"]?.jsonPrimitive?.contentOrNull
-                        ?: source["name"]?.jsonPrimitive?.contentOrNull
-                        ?: source["track"]?.jsonPrimitive?.contentOrNull
-                    )?.trim().orEmpty()
-                if (title.isBlank()) return
-
-                val artist = (
-                    source["artistName"]?.jsonPrimitive?.contentOrNull
-                        ?: source["artist"]?.jsonPrimitive?.contentOrNull
-                        ?: source["artists"]?.jsonPrimitive?.contentOrNull
-                    )?.trim().orEmpty()
-                val album = (
-                    source["albumName"]?.jsonPrimitive?.contentOrNull
-                        ?: source["album"]?.jsonPrimitive?.contentOrNull
-                    )?.trim()?.ifBlank { null }
-                val isrc = source["isrc"]?.jsonPrimitive?.contentOrNull?.trim()?.ifBlank { null }
-                val rawUri = (
-                    source["trackUri"]?.jsonPrimitive?.contentOrNull
-                        ?: source["uri"]?.jsonPrimitive?.contentOrNull
-                        ?: source["url"]?.jsonPrimitive?.contentOrNull
-                        ?: source["originalUrl"]?.jsonPrimitive?.contentOrNull
-                    )?.trim()?.ifBlank { null }
-                val normalizedUrl = normalizeSpotifyExportUri(rawUri)
-                tracks.add(
-                    ParsedImportTrack(
-                        title = title,
-                        artist = artist,
-                        album = album,
-                        isrc = isrc,
-                        originalUrl = normalizedUrl
-                    )
-                )
-            }
-
-            when (root) {
-                is JsonArray -> {
-                    root.forEach { el -> (el as? JsonObject)?.let(::addTrackObj) }
-                }
-                is JsonObject -> {
-                    val playlists = root["playlists"] as? JsonArray
-                    if (playlists != null) {
-                        for (pl in playlists) {
-                            val items = (pl as? JsonObject)?.get("items") as? JsonArray ?: continue
-                            for (item in items) {
-                                (item as? JsonObject)?.let(::addTrackObj)
-                            }
-                        }
-                    }
-                    val libTracks = root["tracks"] as? JsonArray
-                    if (libTracks != null) {
-                        for (item in libTracks) {
-                            (item as? JsonObject)?.let(::addTrackObj)
-                        }
-                    }
-                    val genericItems = root["items"] as? JsonArray
-                    if (genericItems != null) {
-                        for (item in genericItems) {
-                            (item as? JsonObject)?.let(::addTrackObj)
-                        }
-                    }
-                }
-                else -> Unit
-            }
-            tracks
-        } catch (_: Throwable) {
-            parsePlainText(content)
+        val root = try {
+            jsonParser.parseToJsonElement(content)
+        } catch (t: Throwable) {
+            SongFlipLogger.w("PlaylistImportParser", "Failed to parse JSON playlist import (${t::class.simpleName})", t)
+            return emptyList()
         }
+
+        val tracks = mutableListOf<ParsedImportTrack>()
+
+        fun addTrackObj(obj: JsonObject) {
+            val nested = obj["track"] as? JsonObject
+            val source = nested ?: obj
+            val title = (
+                extractPrimitiveString(source["trackName"])
+                    ?: extractPrimitiveString(source["title"])
+                    ?: extractPrimitiveString(source["name"])
+                    ?: extractPrimitiveString(source["track"])
+                ).orEmpty()
+            if (title.isBlank()) return
+
+            val artist = (
+                extractArtists(source["artistName"])
+                    ?: extractArtists(source["artist"])
+                    ?: extractArtists(source["artists"])
+                    ?: extractArtists(source["performer"])
+                ).orEmpty()
+            val album = (
+                extractNamedString(source["albumName"], "name", "albumName", "title")
+                    ?: extractNamedString(source["album"], "name", "albumName", "title")
+                )
+            val isrc = (
+                extractPrimitiveString(source["isrc"])
+                    ?: extractNamedString(source["external_ids"], "isrc")
+                    ?: extractNamedString(source["externalIds"], "isrc")
+                )
+            val rawUri = (
+                extractPrimitiveString(source["trackUri"])
+                    ?: extractPrimitiveString(source["uri"])
+                    ?: extractPrimitiveString(source["url"])
+                    ?: extractPrimitiveString(source["originalUrl"])
+                    ?: extractNamedString(source["external_urls"], "spotify", "url")
+                )
+            val normalizedUrl = normalizeSpotifyExportUri(rawUri)
+            tracks.add(
+                ParsedImportTrack(
+                    title = title,
+                    artist = artist,
+                    album = album,
+                    isrc = isrc,
+                    originalUrl = normalizedUrl
+                )
+            )
+        }
+
+        fun collectFromArray(arr: JsonArray?) {
+            if (arr == null) return
+            for (el in arr) {
+                val obj = el as? JsonObject ?: continue
+                runCatching { addTrackObj(obj) }.onFailure { err ->
+                    SongFlipLogger.w("PlaylistImportParser", "Skipped malformed JSON track entry (${err::class.simpleName})", err)
+                }
+            }
+        }
+
+        when (root) {
+            is JsonArray -> collectFromArray(root)
+            is JsonObject -> {
+                val playlists = root["playlists"] as? JsonArray
+                if (playlists != null) {
+                    for (pl in playlists) {
+                        val plObj = pl as? JsonObject ?: continue
+                        collectFromArray(plObj["items"] as? JsonArray)
+                        collectFromArray(plObj["tracks"] as? JsonArray)
+                        collectFromArray((plObj["tracks"] as? JsonObject)?.get("items") as? JsonArray)
+                    }
+                }
+                collectFromArray(root["tracks"] as? JsonArray)
+                collectFromArray((root["tracks"] as? JsonObject)?.get("items") as? JsonArray)
+                collectFromArray(root["items"] as? JsonArray)
+                collectFromArray(root["data"] as? JsonArray)
+                if (tracks.isEmpty() && playlists == null && root["tracks"] == null && root["items"] == null && root["data"] == null) {
+                    runCatching { addTrackObj(root) }.onFailure { err ->
+                        SongFlipLogger.w("PlaylistImportParser", "Skipped malformed JSON track object (${err::class.simpleName})", err)
+                    }
+                }
+            }
+            else -> Unit
+        }
+        return tracks
     }
 
     private fun normalizeSpotifyExportUri(raw: String?): String? {

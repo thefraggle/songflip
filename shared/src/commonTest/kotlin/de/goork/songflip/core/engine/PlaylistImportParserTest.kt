@@ -1,5 +1,6 @@
 package de.goork.songflip.core.engine
 
+import de.goork.songflip.core.util.SongFlipLogger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -212,5 +213,87 @@ class PlaylistImportParserTest {
         assertEquals("Blinding Lights", libTracks[0].title)
         assertEquals("The Weeknd", libTracks[0].artist)
         assertEquals("https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b", libTracks[0].originalUrl)
+    }
+
+    @Test
+    fun testParseSpotifyWebApiJsonWithArtistsArrayAlbumObjectAndExternalIds() {
+        val spotifyWebApiJson = """
+            {
+              "tracks": {
+                "items": [
+                  {
+                    "track": {
+                      "name": "Get Lucky",
+                      "artists": [
+                        {"name": "Daft Punk"},
+                        {"name": "Pharrell Williams"}
+                      ],
+                      "album": {
+                        "name": "Random Access Memories"
+                      },
+                      "external_ids": {
+                        "isrc": "USQX91300108"
+                      },
+                      "external_urls": {
+                        "spotify": "https://open.spotify.com/track/69kOkLUCkxIZYexIgSG8rq"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val webApiTracks = PlaylistImportParser.parse(spotifyWebApiJson, fileNameHint = "spotify_export.json")
+        assertEquals(1, webApiTracks.size)
+        assertEquals("Get Lucky", webApiTracks[0].title)
+        assertEquals("Daft Punk, Pharrell Williams", webApiTracks[0].artist)
+        assertEquals("Random Access Memories", webApiTracks[0].album)
+        assertEquals("USQX91300108", webApiTracks[0].isrc)
+        assertEquals("https://open.spotify.com/track/69kOkLUCkxIZYexIgSG8rq", webApiTracks[0].originalUrl)
+
+        val stringArrayArtistsJson = """
+            [
+              {
+                "title": "We Are Your Friends",
+                "artists": ["Justice", "Simian"],
+                "album": {"name": "Cross"}
+              }
+            ]
+        """.trimIndent()
+        val arrayTracks = PlaylistImportParser.parse(stringArrayArtistsJson, fileNameHint = "export.json")
+        assertEquals(1, arrayTracks.size)
+        assertEquals("We Are Your Friends", arrayTracks[0].title)
+        assertEquals("Justice, Simian", arrayTracks[0].artist)
+        assertEquals("Cross", arrayTracks[0].album)
+    }
+
+    @Test
+    fun testJsonImportDoesNotFallbackToPlainTextAndLogsParseFailures() {
+        val emptyValidJson = """{"playlists": [{"name": "Empty", "items": []}]}"""
+        assertTrue(PlaylistImportParser.parse(emptyValidJson, fileNameHint = "empty.json").isEmpty())
+
+        val originalHandler = SongFlipLogger.handler
+        val warnings = mutableListOf<String>()
+        SongFlipLogger.handler = { level, tag, message, _ ->
+            if (level == SongFlipLogger.Level.WARN) {
+                warnings.add("$tag:$message")
+            }
+        }
+        try {
+            val malformedJson = """{"playlists": [broken"""
+            val parsed = PlaylistImportParser.parse(malformedJson, fileNameHint = "Playlist1.json")
+            assertTrue(parsed.isEmpty(), "Malformed JSON must not fall back to parsePlainText")
+            assertTrue(warnings.isNotEmpty(), "Malformed JSON must log a warning")
+        } finally {
+            SongFlipLogger.handler = originalHandler
+        }
+
+        // Plain-text tracklists starting with [1] must still parse via parsePlainText (not JSON)
+        val bracketNumberedPlainText = "[1] Kavinsky - Nightcall\n[2] Phoenix - 1901"
+        val plainTracks = PlaylistImportParser.parse(bracketNumberedPlainText)
+        assertEquals(2, plainTracks.size)
+        assertEquals("Nightcall", plainTracks[0].title)
+        assertEquals("Kavinsky", plainTracks[0].artist)
     }
 }
