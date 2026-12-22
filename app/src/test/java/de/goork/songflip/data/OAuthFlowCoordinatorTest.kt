@@ -1,8 +1,11 @@
 package de.goork.songflip.data
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import de.goork.songflip.core.engine.oauth.OAuthProviderToken
+import de.goork.songflip.core.util.SongFlipLogger
+import de.goork.songflip.ui.OAuthCallbackActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -191,5 +194,59 @@ class OAuthFlowCoordinatorTest {
         } finally {
             OAuthFlowCoordinator.browserLauncher = originalLauncher
         }
+    }
+
+    @Test
+    fun parseOAuthCallbackUri_doesNotCrashOnMalformedPercentEncodingAndLogsWarning() {
+        val originalHandler = SongFlipLogger.handler
+        val warnings = mutableListOf<String>()
+        SongFlipLogger.handler = { level, tag, message, _ ->
+            if (level == SongFlipLogger.Level.WARN) {
+                warnings.add("$tag:$message")
+            }
+        }
+        val deferred = OAuthFlowCoordinator.beginPendingAuth("expected_state_safe")
+        try {
+            val malformedPercentUris = listOf(
+                "songflip://oauth/callback?state=%ZZ&code=secret_abc",
+                "songflip://oauth/callback?state=abc%",
+                "songflip://oauth/callback?state=%2",
+                "songflip://oauth/callback#music_user_token=%GG&state=st",
+                "songflip://oauth/callback?state=%FF"
+            )
+            for (uri in malformedPercentUris) {
+                warnings.clear()
+                val parsed = OAuthFlowCoordinator.parseOAuthCallbackUri(uri)
+                assertTrue("Expected emptyMap for malformed URI: $uri", parsed.isEmpty())
+                assertTrue("Expected WARN log for malformed URI: $uri", warnings.isNotEmpty())
+                assertFalse("Warning must not leak raw secret/token", warnings.any { it.contains("secret_abc") })
+                assertFalse(OAuthFlowCoordinator.onCallbackReceived(uri))
+            }
+
+            val evilPrefix = OAuthFlowCoordinator.parseOAuthCallbackUri("songflip://oauth/callback_evil?code=1&state=2")
+            assertTrue("Must reject path-prefix bypass", evilPrefix.isEmpty())
+            assertFalse(deferred.isCompleted)
+        } finally {
+            SongFlipLogger.handler = originalHandler
+            OAuthFlowCoordinator.clearPendingAuth("expected_state_safe")
+        }
+    }
+
+    @Test
+    fun parseOAuthCallbackUri_preservesLiteralPlusWhileDecodingPercent2B() {
+        val params = OAuthFlowCoordinator.parseOAuthCallbackUri(
+            "songflip://oauth/callback#provider=appleMusic&music_user_token=abc+def%2Bghi%20jkl%2F1==&state=nonce+1"
+        )
+        assertEquals("appleMusic", params["provider"])
+        assertEquals("abc+def+ghi jkl/1==", params["music_user_token"])
+        assertEquals("nonce+1", params["state"])
+    }
+
+    @Test
+    fun oauthCallbackActivity_bringToFrontFlagsIncludeNewTaskClearTopSingleTop() {
+        val flags = OAuthCallbackActivity.MAIN_ACTIVITY_BRING_TO_FRONT_FLAGS
+        assertTrue((flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
+        assertTrue((flags and Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0)
+        assertTrue((flags and Intent.FLAG_ACTIVITY_SINGLE_TOP) != 0)
     }
 }

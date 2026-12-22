@@ -1,30 +1,51 @@
 package de.goork.songflip.core.engine.oauth
 
 import io.ktor.http.encodeURLParameter
-import kotlin.random.Random
 
 /**
- * Pure Kotlin RFC 7636 PKCE helper (SHA-256 + Base64Url) and OAuth2 authorize URL builder.
- * Zero platform-specific crypto dependencies so Android and iOS Kotlin/Native behave identically.
+ * RFC 7636 PKCE helper (CSPRNG + SHA-256 + Base64Url) and OAuth2 authorize URL builder.
+ * Uses platform CSPRNG (`java.security.SecureRandom` on Android, `SecRandomCopyBytes` on iOS)
+ * with unbiased rejection sampling for PKCE `code_verifier` (RFC 7636 §4.1) and OAuth `state` (RFC 6749 §10.12).
  */
 object OAuthPkceHelper {
     private const val UNRESERVED_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+    private const val STATE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
     private const val BASE64URL_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
     fun generateCodeVerifier(length: Int = 64): String {
         val safeLen = length.coerceIn(43, 128)
-        return buildString(safeLen) {
-            repeat(safeLen) {
-                append(UNRESERVED_CHARS[Random.nextInt(UNRESERVED_CHARS.length)])
-            }
-        }
+        return generateSecureRandomString(safeLen, UNRESERVED_CHARS)
     }
 
     fun generateStateNonce(length: Int = 24): String {
         val safeLen = length.coerceIn(16, 64)
-        return buildString(safeLen) {
-            repeat(safeLen) {
-                append(UNRESERVED_CHARS[Random.nextInt(62)])
+        return generateSecureRandomString(safeLen, STATE_ALPHABET)
+    }
+
+    internal fun generateSecureRandomString(
+        length: Int,
+        alphabet: String,
+        byteSource: (Int) -> ByteArray = ::secureRandomBytes
+    ): String {
+        require(length >= 0) { "Length must be non-negative: $length" }
+        require(alphabet.isNotEmpty() && alphabet.length <= 256) {
+            "Alphabet size must be in 1..256: ${alphabet.length}"
+        }
+        if (length == 0) return ""
+        // Rejection limit eliminates modulo bias (256 % alphabet.length)
+        val acceptLimit = 256 - (256 % alphabet.length)
+        return buildString(length) {
+            while (this.length < length) {
+                val remaining = length - this.length
+                val drawSize = (remaining * 2).coerceAtLeast(16)
+                val randomBytes = byteSource(drawSize)
+                for (b in randomBytes) {
+                    val unsigned = b.toInt() and 0xFF
+                    if (unsigned < acceptLimit) {
+                        append(alphabet[unsigned % alphabet.length])
+                        if (this.length == length) break
+                    }
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ import de.goork.songflip.core.engine.oauth.OAuthPkceHelper
 import de.goork.songflip.core.engine.oauth.OAuthProviderToken
 import de.goork.songflip.core.engine.oauth.PlaylistLibraryWriter
 import de.goork.songflip.core.model.PlaylistTrackItem
+import de.goork.songflip.core.util.SongFlipLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -17,8 +18,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.net.URLDecoder
+import java.io.ByteArrayOutputStream
 import java.net.URLEncoder
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
 import java.util.concurrent.atomic.AtomicReference
 
 sealed class LibrarySaveUiOutcome {
@@ -118,37 +121,91 @@ object OAuthFlowCoordinator {
     }
 
     /**
+     * Strict RFC 3986 percent-decoding (UTF-8) without `application/x-www-form-urlencoded` `+` -> `' '`
+     * conversion so unencoded `+` characters (e.g. Base64 / Apple Music user tokens) are preserved.
+     * Throws [IllegalArgumentException] on truncated/non-hex `%` escapes or invalid UTF-8 sequences.
+     */
+    internal fun decodeRfc3986Component(encoded: String): String {
+        if ('%' !in encoded) return encoded
+        val out = ByteArrayOutputStream(encoded.length)
+        var i = 0
+        while (i < encoded.length) {
+            val c = encoded[i]
+            if (c == '%') {
+                if (i + 2 >= encoded.length) {
+                    throw IllegalArgumentException("Truncated percent-encoding at index $i")
+                }
+                val hi = encoded[i + 1].digitToIntOrNull(16)
+                    ?: throw IllegalArgumentException("Invalid hex digit in percent-encoding at index $i")
+                val lo = encoded[i + 2].digitToIntOrNull(16)
+                    ?: throw IllegalArgumentException("Invalid hex digit in percent-encoding at index $i")
+                out.write((hi shl 4) or lo)
+                i += 3
+            } else if (c.code < 0x80) {
+                out.write(c.code)
+                i++
+            } else {
+                val cp = Character.codePointAt(encoded, i)
+                val charCount = Character.charCount(cp)
+                val utf8 = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8)
+                out.write(utf8)
+                i += charCount
+            }
+        }
+        val decoder = Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+        return runCatching {
+            decoder.decode(ByteBuffer.wrap(out.toByteArray())).toString()
+        }.getOrElse { err ->
+            throw IllegalArgumentException("Invalid UTF-8 byte sequence in OAuth callback", err)
+        }
+    }
+
+    /**
      * Parses both `?query` and `#fragment` parameters from `songflip://oauth/callback` without android.net.Uri.
+     * Never throws on malformed external intent URIs; returns `emptyMap()` with a warning log instead.
      */
     internal fun parseOAuthCallbackUri(rawUri: String?): Map<String, String> {
         val raw = rawUri?.trim()?.takeIf { it.isNotEmpty() } ?: return emptyMap()
         if (!raw.startsWith(REDIRECT_URI)) return emptyMap()
 
-        val result = LinkedHashMap<String, String>()
-        val afterPrefix = raw.removePrefix(REDIRECT_URI)
-        val hashIdx = afterPrefix.indexOf('#')
-        val queryPart = (if (hashIdx >= 0) afterPrefix.substring(0, hashIdx) else afterPrefix)
-            .removePrefix("?")
-        val fragmentPart = if (hashIdx >= 0) afterPrefix.substring(hashIdx + 1) else ""
-
-        fun parseSegment(segment: String) {
-            if (segment.isBlank()) return
-            for (pair in segment.split('&')) {
-                if (pair.isBlank()) continue
-                val eqIdx = pair.indexOf('=')
-                val rawKey = if (eqIdx >= 0) pair.substring(0, eqIdx) else pair
-                val rawVal = if (eqIdx >= 0) pair.substring(eqIdx + 1) else ""
-                val key = URLDecoder.decode(rawKey, "UTF-8").trim()
-                val value = URLDecoder.decode(rawVal, "UTF-8")
-                if (key.isNotEmpty()) {
-                    result[key] = value
-                }
-            }
+        val afterPrefix = raw.removePrefix(REDIRECT_URI).let {
+            if (it.startsWith("/")) it.substring(1) else it
+        }
+        if (afterPrefix.isNotEmpty() && afterPrefix[0] != '?' && afterPrefix[0] != '#') {
+            return emptyMap()
         }
 
-        parseSegment(queryPart)
-        parseSegment(fragmentPart)
-        return result
+        return runCatching {
+            val result = LinkedHashMap<String, String>()
+            val hashIdx = afterPrefix.indexOf('#')
+            val queryPart = (if (hashIdx >= 0) afterPrefix.substring(0, hashIdx) else afterPrefix)
+                .removePrefix("?")
+            val fragmentPart = if (hashIdx >= 0) afterPrefix.substring(hashIdx + 1) else ""
+
+            fun parseSegment(segment: String) {
+                if (segment.isBlank()) return
+                for (pair in segment.split('&')) {
+                    if (pair.isBlank()) continue
+                    val eqIdx = pair.indexOf('=')
+                    val rawKey = if (eqIdx >= 0) pair.substring(0, eqIdx) else pair
+                    val rawVal = if (eqIdx >= 0) pair.substring(eqIdx + 1) else ""
+                    val key = decodeRfc3986Component(rawKey).trim()
+                    val value = decodeRfc3986Component(rawVal)
+                    if (key.isNotEmpty()) {
+                        result[key] = value
+                    }
+                }
+            }
+
+            parseSegment(queryPart)
+            parseSegment(fragmentPart)
+            result
+        }.getOrElse { err ->
+            SongFlipLogger.w("OAuthFlowCoordinator", "Rejected malformed OAuth callback URI (${err::class.simpleName})")
+            emptyMap()
+        }
     }
 
     /**

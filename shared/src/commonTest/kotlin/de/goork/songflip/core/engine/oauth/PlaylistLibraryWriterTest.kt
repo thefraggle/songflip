@@ -313,4 +313,45 @@ class PlaylistLibraryWriterTest {
         assertEquals("app_chk_xyz", capturedAppCheck)
         assertEquals("songflip-app", capturedClient)
     }
+
+    @Test
+    fun testPkceAndStateUsePlatformCsprngAndUnbiasedRejectionSampling() {
+        val draw1 = secureRandomBytes(32)
+        val draw2 = secureRandomBytes(32)
+        assertEquals(32, draw1.size)
+        assertEquals(32, draw2.size)
+        assertFalse(draw1.contentEquals(draw2), "Two 32-byte CSPRNG draws must not be equal")
+
+        val unreserved = Regex("^[A-Za-z0-9\\-._~]+$")
+        val verifiers = (1..50).map { OAuthPkceHelper.generateCodeVerifier(64) }
+        verifiers.forEach { v ->
+            assertEquals(64, v.length)
+            assertTrue(unreserved.matches(v), "Invalid PKCE verifier char in: $v")
+        }
+        assertEquals(50, verifiers.toSet().size, "Expected 50 unique CSPRNG PKCE verifiers")
+
+        val stateRegex = Regex("^[A-Za-z0-9]+$")
+        val states = (1..50).map { OAuthPkceHelper.generateStateNonce(24) }
+        states.forEach { s ->
+            assertEquals(24, s.length)
+            assertTrue(stateRegex.matches(s), "Invalid OAuth state char in: $s")
+        }
+        assertEquals(50, states.toSet().size, "Expected 50 unique CSPRNG OAuth states")
+
+        // Rejection sampling check: for alphabet length 66, acceptLimit = 256 - (256 % 66) = 198.
+        // Bytes 198, 255 must be rejected; 0 -> 'A', 65 -> '~'.
+        var callCount = 0
+        val sampled = OAuthPkceHelper.generateSecureRandomString(
+            length = 2,
+            alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+        ) { _ ->
+            callCount++
+            if (callCount == 1) {
+                byteArrayOf(198.toByte(), 255.toByte(), 0.toByte(), 65.toByte())
+            } else {
+                byteArrayOf(0.toByte())
+            }
+        }
+        assertEquals("A~", sampled)
+    }
 }
