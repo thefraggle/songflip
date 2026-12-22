@@ -1211,8 +1211,9 @@ struct ContentView: View {
     private func scheduleForegroundReviewOrPaywallCheck(delay: TimeInterval = 0.35) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             guard scenePhase == .active,
-                  activeRootModal == nil,
-                  activeQuickPickerSheet == nil else {
+                  !hasAnyRootSheetOpen,
+                  pendingRootModal == nil,
+                  !showingPlaylistFileImporter else {
                 return
             }
             if ProManager.purchasesEnabled && settings.shouldTriggerPostFlipPaywall(isPro: proManager.isPro) && !showingPaywallSheet {
