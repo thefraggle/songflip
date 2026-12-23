@@ -407,11 +407,11 @@ struct SettingsSheetView: View {
                             maxFreeFavorites: ProLimits.shared.MAX_FREE_FAVORITES,
                             currentTimeMs: Int64(Date().timeIntervalSince1970 * 1000)
                         )
+                        await HistoryModel.shared.syncFromKmpStore()
                         await MainActor.run {
                             if PlatformChoice(rawValue: res.targetPlatform) != nil {
                                 settings.targetPlatform = res.targetPlatform
                             }
-                            HistoryModel.shared.syncFromKmpStore()
                             backupAlertMessage = lang == "de"
                                 ? "\(res.importedCount) Einträge importiert."
                                 : "\(res.importedCount) entries imported."
