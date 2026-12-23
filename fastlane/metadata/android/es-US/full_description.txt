@@ -22,7 +22,7 @@ Cree y escanee códigos QR universales para temas y álbumes en cualquier servic
 Comparta programas o episodios completos de episodios en todas las plataformas.
 
 • Convertidor de listas, importación (M3U) y transferencia:
-Convierta y transfiera listas de reproducción entre Spotify, Apple Music, YouTube Music, TIDAL y Deezer. Importe listas desde archivos .m3u, .m3u8, .csv y texto directamente a sus listas de streaming (con limpieza de duplicados y hasta 200 pistas).
+Convierta y transfiera listas de reproducción entre Spotify, Apple Music, YouTube Music, TIDAL y Deezer. Importe listas desde archivos .m3u, .m3u8, .csv y texto directamente a sus listas de streaming (con limpieza de duplicados y hasta 200 pistas) (primeras 5 pistas gratis; hasta 200 con SongFlip PRO).
 
 • Calidad audiófila (Hi-Res y Lossless) y favoritos:
 Prioriza masters de estudio, 24-bit Hi-Res, Lossless y Dolby Atmos frente a ediciones de radio y recopilatorios. Elige versiones y fija favoritos con 1 toque.

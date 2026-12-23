@@ -18,8 +18,8 @@ Search for tracks and artists directly inside SongFlip and trigger playback inst
 • QR Code Track Sharing & Scanning:
 Generate and scan universal QR codes for songs and albums.
 
-• Universal Playlist Converter, File Import (M3U) & Playlist Transfer App (Free):
-Convert playlists, import liked songs, and transfer playlists track-by-track between Spotify, Apple Music, YouTube Music, TIDAL, Qobuz, and Deezer. Import local tracklists from .m3u, .m3u8, .csv, and plain text files directly into streaming queues—with duplicate cleaning, up to 200 tracks, and fast caching.
+• Universal Playlist Converter & File Importer (M3U / CSV / JSON / XML):
+Convert playlists, import liked songs, and transfer playlists track-by-track between Spotify, Apple Music, YouTube Music, TIDAL, Qobuz, and Deezer (first 5 tracks free; up to 200 tracks with SongFlip PRO). Import local tracklists from .m3u, .m3u8, .csv, .xml, .json, and plain text files directly into streaming queues—with duplicate cleaning and fast caching.
 
 • Podcast Converter & Link Redirect Engine:
 Share full shows or episodes across platforms. SongFlip resolves episode titles automatically to convert and open podcast links right inside your favorite player.

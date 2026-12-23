@@ -22,7 +22,7 @@ Hozzon létre és olvasson be univerzális QR-kódokat dalokhoz és albumokhoz b
 Oszd meg a teljes műsorok-műsorokat vagy epizódokat különböző platformokon.
 
 • Lejátszási lista konvertáló, fájlimport (M3U) és átvitel:
-Konvertálj és vigyél át lejátszási listákat a Spotify, Apple Music, YouTube Music, TIDAL és Deezer között. Importálj helyi zenelistákat .m3u, .m3u8, .csv és szöveges fájlokból közvetlenül a streaming listákba (akár 200 számmal).
+Konvertálj és vigyél át lejátszási listákat a Spotify, Apple Music, YouTube Music, TIDAL és Deezer között. Importálj helyi zenelistákat .m3u, .m3u8, .csv és szöveges fájlokból a listákba (első 5 ingyenes; akár 200 a PRO-val).
 
 • Audiofil minőség (Hi-Res & Lossless) és kedvencek:
 Stúdió masterek, 24-bit Hi-Res, Lossless és Dolby Atmos előnyben részesítése a rádióverziókkal és válogatásokkal szemben. Kedvencek rögzítése 1 érintéssel.

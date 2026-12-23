@@ -22,7 +22,7 @@ Crea e scansiona codici QR universali per tracce e album su qualsiasi servizio d
 Condividi programmi o episodi completi su tutte le piattaforme.
 
 • Convertitore playlist, importazione file (M3U) e trasferimento:
-Converti e trasferisci playlist di canzoni e brani da Spotify a YouTube Music, Apple Music, TIDAL, Qobuz e Deezer (trasferire playlist Spotify). Importa elenchi di tracce da file .m3u, .m3u8, .csv e di testo direttamente nelle playlist di streaming (fino a 200 brani con pulizia duplicati).
+Converti e trasferisci playlist di canzoni e brani da Spotify a YouTube Music, Apple Music, TIDAL, Qobuz e Deezer (trasferire playlist Spotify). Importa elenchi di tracce da file .m3u, .m3u8, .csv e di testo direttamente nelle playlist di streaming (fino a 200 brani con pulizia duplicati) (primi 5 brani gratis; fino a 200 con SongFlip PRO).
 
 • Qualità audiofila (Hi-Res & Lossless) e preferiti:
 Preferisci master in studio, 24-bit Hi-Res, Lossless (Qobuz, TIDAL) e Dolby Atmos rispetto a radio edit e compilation. Scegli tra versioni live o studio e fissa i preferiti con 1 tocco.

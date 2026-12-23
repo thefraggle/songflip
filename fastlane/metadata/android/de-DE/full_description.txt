@@ -19,7 +19,7 @@ Suche Songs & Interpreten direkt in SongFlip und starte die Wiedergabe per Fast 
 Generiere und scanne universelle QR-Codes für Audio & Songs.
 
 • Universal Playlist Converter, Datei-Import (M3U) & Musik Transfer:
-Playlists konvertieren, Playlist übertragen kostenlos & Spotify zu Apple Playlist transferieren – zwischen Spotify, Apple Music, YouTube Music, TIDAL und Deezer. Importiere lokale Tracklisten (.m3u, .m3u8, .csv, Text) direkt in deine Playlists – inklusive Duplikat-Bereinigung, Ghost-Track-Filter, bis zu 200 Tracks und Cache.
+Playlists konvertieren, Playlist übertragen kostenlos & Spotify zu Apple Playlist transferieren – zwischen Spotify, Apple Music, YouTube Music, TIDAL und Deezer. Importiere lokale Tracklisten (.m3u, .m3u8, .csv, Text) direkt in deine Playlists – inklusive Duplikat-Bereinigung, Ghost-Track-Filter, bis zu 200 Tracks und Cache (erste 5 Tracks kostenlos; bis zu 200 mit SongFlip PRO).
 
 • Podcast-Converter & Link-Weiterleitung:
 Teile Sendungen und Episoden plattformübergreifend. SongFlip löst Episodentitel für die Podcast-Umleitung automatisch auf und startet sie direkt im bevorzugten Player.

@@ -22,7 +22,7 @@ Generera och skanna universella QR-koder för låtar och album. Dela enkelt musi
 Dela hela program eller avsnitt på olika plattformar. SongFlip löser avsnitttitlar automatiskt för att konvertera och öppna poddlänkar genast i din favoritpoddspelare.
 
 • Spellistkonverterare, filimport (M3U) & överföring:
-Konvertera och överför spellistor mellan Spotify, Apple Music, YouTube Music, TIDAL och Deezer. Importera lokala spårlistor från .m3u-, .m3u8-, .csv- och textfiler till strömningsspellistor – med dubblettrensning, upp till 200 spår och snabb cachelagring.
+Konvertera och överför spellistor mellan Spotify, Apple Music, YouTube Music, TIDAL och Deezer. Importera lokala spårlistor från .m3u-, .m3u8-, .csv- och textfiler till strömningsspellistor – med dubblettrensning och snabb cachelagring (5 spår gratis; upp till 200 med PRO).
 
 • Audiofil kvalitet (Hi-Res & Lossless) och favoriter:
 Föredra studiomasters, 24-bit Hi-Res, Lossless & Dolby Atmos framför radio-edits och samlingar. Fäst dina favoritlåtar i historiken med 1 tryck.

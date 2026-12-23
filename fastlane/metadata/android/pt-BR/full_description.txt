@@ -22,7 +22,7 @@ Crie e digitalize códigos QR universais para músicas e álbuns em qualquer ser
 Compartilhe programas ou episódios completos de episódios entre plataformas.
 
 • Conversor de playlists, importação de arquivos (M3U) e transferência:
-Converta e transfira playlists ou passe sua playlist do Spotify para YouTube Music, Apple Music, TIDAL, Qobuz e Deezer. Importe canções e listas locais de arquivos .m3u, .m3u8, .csv e texto diretamente para suas playlists de streaming (com limpeza de duplicatas e até 200 faixas).
+Converta e transfira playlists ou passe sua playlist do Spotify para YouTube Music, Apple Music, TIDAL, Qobuz e Deezer. Importe canções e listas locais de arquivos .m3u, .m3u8, .csv e texto para suas playlists (limpeza de duplicatas; 5 faixas grátis, até 200 com PRO).
 
 • Qualidade audiófila (Hi-Res e Lossless) e favoritos:
 Priorize masters de estúdio, 24-bit Hi-Res, Lossless e Dolby Atmos em vez de edições de rádio e coletâneas. Escolha versões e fixe favoritos com 1 toque.

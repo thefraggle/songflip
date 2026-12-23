@@ -22,7 +22,7 @@ Hasilkan dan pindai kode QR universal untuk trek dan album.
 Bagikan acara atau episode acara lengkap di seluruh platform. SongFlip mencocokkan judul episode secara otomatis untuk mengonversi dan membuka acara langsung di pemutar favorit Anda.
 
 • Konverter Playlist, Impor Berkas (M3U) & Transfer:
-Konversi, pindah playlist Spotify ke YouTube Music, dan transfer daftar putar antara Spotify, Apple Music, YouTube Music, TIDAL, Qobuz, dan Deezer. Impor daftar lagu dari file .m3u, .m3u8, .csv, dan teks langsung ke playlist streaming — dengan pembersihan duplikat dan hingga 200 trek.
+Konversi, pindah playlist Spotify ke YouTube Music, dan transfer daftar putar antara Spotify, Apple Music, YouTube Music, TIDAL, Qobuz, dan Deezer. Impor daftar lagu dari file .m3u, .m3u8, .csv, dan teks langsung ke playlist streaming — dengan pembersihan duplikat dan hingga 200 trek (5 trek pertama gratis; hingga 200 dengan SongFlip PRO).
 
 • Kualitas Audiofil (Hi-Res & Lossless) & Favorit:
 Utamakan master studio, 24-bit Hi-Res, Lossless & Dolby Atmos dibanding radio edit dan kompilasi. Pilih versi lagu dan sematkan favorit dengan 1 ketukan.
