@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud মূলত রিমিক্স ও ইন্ডি ট্র্যাকের জন্য পরিচিত। সরাসরি মিল না থাকা গানগুলো স্বয়ংক্রিয়ভাবে SoundCloud অনুসন্ধানে খুলবে।</string>
     <string name="status_installed">অ্যাপ ইনস্টল করা আছে</string>
     <string name="status_browser">ওয়েব ব্রাউজার</string>
-    <string name="test_section_title">লিঙ্ক রূপান্তরকারী পরীক্ষা করুন</string>
-    <string name="test_subtitle">সরাসরি অ্যাপের ভেতরে লিঙ্ক রিডাইরেকশন পরীক্ষা করুন</string>
-    <string name="test_placeholder">মিউজিক লিঙ্ক পেস্ট করুন (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">লিঙ্ক রূপান্তর করুন</string>
-    <string name="test_converting">Odesli API এর মাধ্যমে সমাধান করা হচ্ছে...</string>
-    <string name="test_result">টার্গেট লিঙ্ক: %1$s</string>
-    <string name="test_error">লিঙ্ক সমাধান করা যায়নি: %1$s</string>
+    <string name="test_converting">মিউজিক লিংক সমাধান করা হচ্ছে...</string>
     <string name="action_open">লিঙ্ক খুলুন</string>
     <string name="action_copy">লিঙ্ক কপি করুন</string>
     <string name="link_copied">লিঙ্ক ক্লিপবোর্ডে কপি করা হয়েছে</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">হালকা</string>
     <string name="theme_dark">গাঢ়</string>
     <string name="nav_settings">সেটিংস</string>
-    <string name="nav_test_studio">টেস্ট স্টুডিও</string>
     <string name="section_sources_header">ইনকামিং মিউজিক লিঙ্ক</string>
     <string name="section_advanced_header">কাস্টম ওয়েবহুক / এআই এন্ডপয়েন্ট</string>
     <string name="section_about_header">SongFlip সম্পর্কে</string>

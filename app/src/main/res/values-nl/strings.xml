@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud richt zich op remixes en indietracks. Nummers zonder directe match worden automatisch geopend in de SoundCloud-zoekopdracht.</string>
     <string name="status_installed">App geïnstalleerd</string>
     <string name="status_browser">Webbrowser</string>
-    <string name="test_section_title">Test linkconverter</string>
-    <string name="test_subtitle">Test linkomleiding direct in de app</string>
-    <string name="test_placeholder">Plak muzieklink (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Link omzetten</string>
-    <string name="test_converting">Omzetten via Odesli API...</string>
-    <string name="test_result">Doellink: %1$s</string>
-    <string name="test_error">Kon link niet omzetten: %1$s</string>
+    <string name="test_converting">Muzieklink omzetten...</string>
     <string name="action_open">Link openen</string>
     <string name="action_copy">Link kopiëren</string>
     <string name="link_copied">Link gekopieerd naar klembord</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
     <string name="nav_settings">Instellingen</string>
-    <string name="nav_test_studio">Test Studio</string>
     <string name="section_sources_header">Inkomende muzieklinks</string>
     <string name="section_advanced_header">Aangepaste Webhook / AI-eindpunt</string>
     <string name="section_about_header">Over SongFlip</string>

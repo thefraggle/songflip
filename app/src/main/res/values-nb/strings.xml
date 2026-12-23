@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud fokuserer på remikser og indie-låter. Sanger uten direkte treff åpnes automatisk i SoundCloud-søket.</string>
     <string name="status_installed">App installert</string>
     <string name="status_browser">Nettleser</string>
-    <string name="test_section_title">Test lenkekonvertering</string>
-    <string name="test_subtitle">Test lenkeomdirigering direkte i appen</string>
-    <string name="test_placeholder">Lim inn musikklenke (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Konverter lenke</string>
-    <string name="test_converting">Omdirigerer via Odesli API...</string>
-    <string name="test_result">Mållenke: %1$s</string>
-    <string name="test_error">Kunne ikke omdirigere lenke: %1$s</string>
+    <string name="test_converting">Løser musikklenke...</string>
     <string name="action_open">Åpne lenke</string>
     <string name="action_copy">Kopier lenke</string>
     <string name="link_copied">Lenke kopiert til utklippstavlen</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Lyst</string>
     <string name="theme_dark">Mørkt</string>
     <string name="nav_settings">Innstillinger</string>
-    <string name="nav_test_studio">Teststudio</string>
     <string name="section_sources_header">Innkommende musikklenker</string>
     <string name="section_advanced_header">Egendefinert webhook / AI-endepunkt</string>
     <string name="section_about_header">Om SongFlip</string>

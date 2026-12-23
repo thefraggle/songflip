@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { playApi, uploadImageGroup, readLocalPlayListings, utf16Len } from './sync_playstore_metadata.mjs';
+import {
+  playApi,
+  uploadImageGroup,
+  readLocalPlayListings,
+  utf16Len,
+  collectLocaleScreenshotGroups,
+} from './sync_playstore_metadata.mjs';
 
 function mockResponse(status, body = '', headers = {}) {
   return {
@@ -161,8 +167,69 @@ test('fastlane Android listings satisfy UTF-16 limits and ASO invariants for JP,
   for (const loc of ['es-ES', 'es-419']) {
     const es = listings[loc];
     assert.ok(es, `${loc} listing must exist`);
-    assert.ok(es.shortDescription.includes('álbumes'), `${loc} shortDescription must include álbumes`);
-    assert.ok(/\bplaylist\b/i.test(es.shortDescription), `${loc} shortDescription must include singular playlist`);
+    const esCombined = `${es.title} ${es.shortDescription}`.toLowerCase();
+    assert.ok(esCombined.includes('álbumes'), `${loc} title/shortDescription must include álbumes`);
+    assert.ok(/\bplaylist\b/i.test(esCombined), `${loc} title/shortDescription must include singular playlist`);
     assert.ok(!es.shortDescription.toLowerCase().includes('música'), `${loc} shortDescription must not duplicate música`);
+  }
+});
+
+test('collectLocaleScreenshotGroups separates phoneScreenshots (max 8) and tablet slots', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-shots-test-'));
+  try {
+    for (let i = 1; i <= 9; i++) {
+      fs.writeFileSync(path.join(tmpDir, `screen_${i}.png`), Buffer.from(`s${i}`));
+    }
+    for (let i = 1; i <= 4; i++) {
+      fs.writeFileSync(path.join(tmpDir, `tablet_${i}.png`), Buffer.from(`t${i}`));
+    }
+    const groups = collectLocaleScreenshotGroups(tmpDir);
+    assert.equal(groups.phoneScreenshots.length, 8);
+    assert.ok(groups.phoneScreenshots.every((p) => path.basename(p).startsWith('screen_')));
+    assert.ok(!groups.phoneScreenshots.some((p) => path.basename(p) === 'screen_9.png'));
+    assert.equal(groups.sevenInchScreenshots.length, 4);
+    assert.equal(groups.tenInchScreenshots.length, 4);
+    assert.ok(groups.sevenInchScreenshots.every((p) => path.basename(p).startsWith('tablet_')));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('mobile localization files have no dead test-studio keys and no Odesli in test_converting', () => {
+  const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const resDir = path.join(rootDir, 'app', 'src', 'main', 'res');
+  const deadKeys = [
+    'nav_test_studio',
+    'test_section_title',
+    'test_subtitle',
+    'test_placeholder',
+    'test_button',
+    'test_result',
+    'test_error',
+  ];
+
+  const valueDirs = fs.readdirSync(resDir).filter((d) => d === 'values' || d.startsWith('values-'));
+  for (const d of valueDirs) {
+    const xmlPath = path.join(resDir, d, 'strings.xml');
+    if (!fs.existsSync(xmlPath)) continue;
+    const xml = fs.readFileSync(xmlPath, 'utf8');
+    for (const k of deadKeys) {
+      assert.equal(xml.includes(`name="${k}"`), false, `${d}/strings.xml still contains dead key ${k}`);
+    }
+    const convMatch = xml.match(/<string name="test_converting">(.*?)<\/string>/);
+    if (convMatch) {
+      assert.equal(/odesli/i.test(convMatch[1]), false, `${d}/strings.xml test_converting still mentions Odesli`);
+    }
+  }
+
+  const xcPath = path.join(rootDir, 'iosApp', 'SongFlip', 'SongFlip', 'Localizable.xcstrings');
+  const xc = JSON.parse(fs.readFileSync(xcPath, 'utf8'));
+  for (const k of deadKeys) {
+    assert.equal(Object.hasOwn(xc.strings, k), false, `Localizable.xcstrings still contains dead key ${k}`);
+  }
+  assert.ok(xc.strings.test_converting, 'Localizable.xcstrings must keep test_converting');
+  for (const [loc, entry] of Object.entries(xc.strings.test_converting.localizations || {})) {
+    const val = entry?.stringUnit?.value || '';
+    assert.equal(/odesli/i.test(val), false, `Localizable.xcstrings test_converting.${loc} still mentions Odesli`);
   }
 });

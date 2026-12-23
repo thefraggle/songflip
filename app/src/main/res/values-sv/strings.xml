@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud fokuserar på remixar och indielåtar. Låtar utan direkt träff öppnas automatiskt i SoundCloud-sökningen.</string>
     <string name="status_installed">App installerad</string>
     <string name="status_browser">Webbläsare</string>
-    <string name="test_section_title">Testa länkkonvertering</string>
-    <string name="test_subtitle">Testa länkomdirigering direkt i appen</string>
-    <string name="test_placeholder">Klistra in musiklänk (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Konvertera länk</string>
-    <string name="test_converting">Omdirigerar via Odesli API...</string>
-    <string name="test_result">Mållänk: %1$s</string>
-    <string name="test_error">Kunde inte omdirigera länk: %1$s</string>
+    <string name="test_converting">Löser musiklänk...</string>
     <string name="action_open">Öppna länk</string>
     <string name="action_copy">Kopiera länk</string>
     <string name="link_copied">Länk kopierad till urklipp</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Ljust</string>
     <string name="theme_dark">Mörkt</string>
     <string name="nav_settings">Inställningar</string>
-    <string name="nav_test_studio">Teststudio</string>
     <string name="section_sources_header">Inkommande musiklänkar</string>
     <string name="section_advanced_header">Anpassad webhook / AI-slutpunkt</string>
     <string name="section_about_header">Om SongFlip</string>

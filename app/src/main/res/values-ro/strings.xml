@@ -61,17 +61,10 @@
     <string name="status_installed">Aplicație instalată</string>
     <string name="status_browser">Browser web</string>
     <string name="nav_settings">Setări</string>
-    <string name="nav_test_studio">Test Studio</string>
     <string name="section_sources_header">Linkuri muzicale primite</string>
     <string name="section_advanced_header">Webhook personalizat / Punct final AI</string>
     <string name="section_about_header">Despre SongFlip</string>
-    <string name="test_section_title">Testare convertor linkuri</string>
-    <string name="test_subtitle">Testați conversia linkurilor direct în aplicație</string>
-    <string name="test_placeholder">Inserați un link muzical (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Convertește linkul</string>
     <string name="test_converting">Se rezolvă linkul muzical...</string>
-    <string name="test_result">Link țintă: %1$s</string>
-    <string name="test_error">Linkul nu a putut fi rezolvat: %1$s</string>
     <string name="action_open">Deschide linkul</string>
     <string name="action_copy">Copiază linkul</string>
     <string name="link_copied">Link copiat în clipboard</string>

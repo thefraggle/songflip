@@ -61,17 +61,10 @@
     <string name="status_installed">Sovellus asennettu</string>
     <string name="status_browser">Verkkoselain</string>
     <string name="nav_settings">Asetukset</string>
-    <string name="nav_test_studio">Testistudio</string>
     <string name="section_sources_header">Saapuvat musiikkilinkit</string>
     <string name="section_advanced_header">Mukautettu Webhook / AI-päätepiste</string>
     <string name="section_about_header">Tietoja SongFlipistä</string>
-    <string name="test_section_title">Testaa linkinmuunninta</string>
-    <string name="test_subtitle">Kokeile linkkien muuntamista suoraan sovelluksessa</string>
-    <string name="test_placeholder">Liitä musiikkilinkki (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Muunna linkki</string>
     <string name="test_converting">Selvitetään musiikkilinkkiä...</string>
-    <string name="test_result">Kohdelinkki: %1$s</string>
-    <string name="test_error">Linkkiä ei voitu selvittää: %1$s</string>
     <string name="action_open">Avaa linkki</string>
     <string name="action_copy">Kopioi linkki</string>
     <string name="link_copied">Linkki kopioitu leikepöydälle</string>

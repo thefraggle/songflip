@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud skupia się na remiksach i utworach indie. Utwory bez bezpośredniego odpowiednika otwierają się w wyszukiwarce SoundCloud.</string>
     <string name="status_installed">Aplikacja zainstalowana</string>
     <string name="status_browser">Przeglądarka internetowa</string>
-    <string name="test_section_title">Przetestuj konwerter linków</string>
-    <string name="test_subtitle">Przetestuj przekierowanie linków bezpośrednio w aplikacji</string>
-    <string name="test_placeholder">Wklej link muzyczny (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Konwertuj link</string>
-    <string name="test_converting">Rozwiązywanie przez Odesli API...</string>
-    <string name="test_result">Link docelowy: %1$s</string>
-    <string name="test_error">Nie udało się rozpoznać linku: %1$s</string>
+    <string name="test_converting">Rozwiązywanie linku muzycznego...</string>
     <string name="action_open">Otwórz link</string>
     <string name="action_copy">Kopiuj link</string>
     <string name="link_copied">Link skopiowany do schowka</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="nav_settings">Ustawienia</string>
-    <string name="nav_test_studio">Studio testowe</string>
     <string name="section_sources_header">Przychodzące linki muzyczne</string>
     <string name="section_advanced_header">Niestandardowy webhook / Punkt końcowy AI</string>
     <string name="section_about_header">O aplikacji SongFlip</string>

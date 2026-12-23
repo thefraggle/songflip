@@ -38225,221 +38225,6 @@
         }
       }
     },
-    "nav_test_studio": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teststudio"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teststudio"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teststudio"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Studio de test"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estudio de prueba"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estúdio de Teste"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Studio testowe"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тестовая студия"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Stüdyosu"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тестова студія"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テストスタジオ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "테스트 스튜디오"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试工作室"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试工作室"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "測試工作室"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Studio Uji"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Studio Uji"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phòng thử nghiệm"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "টেস্ট স্টুডিও"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "टेस्ट स्टूडियो"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "चाचणी स्टुडिओ"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testovací studio"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testistudio"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teszt Stúdió"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "สตูดิโอทดสอบ"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estúdio de Teste"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estúdio de Teste"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Studio"
-          }
-        }
-      }
-    },
     "offline_waiting_cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -90808,221 +90593,6 @@
         }
       }
     },
-    "test_button": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link umwandeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convert Link"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konverter link"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konverter lenke"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konverter lenke"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konvertera länk"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link omzetten"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertir le lien"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertir enlace"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Converti link"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Converter link"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konwertuj link"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Преобразовать ссылку"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlantıyı Dönüştür"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетворити посилання"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リンクを変換"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크 변환"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "转换链接"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "转换链接"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轉換鏈接"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konversi Tautan"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konversi Tautan"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển đổi liên kết"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "লিঙ্ক রূপান্তর করুন"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लिंक बदलें"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लिंक बदला"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Převést odkaz"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Μετατροπή συνδέσμου"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muunna linkki"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link konvertálása"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertește linkul"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "แปลงลิงก์"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Converter link"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Converter link"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convert Link"
-          }
-        }
-      }
-    },
     "test_converting": {
       "extractionState": "manual",
       "localizations": {
@@ -91041,145 +90611,145 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omdirigerer via Odesli API..."
+            "value": "Løser musiklink..."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omdirigerer via Odesli API..."
+            "value": "Løser musikklenke..."
           }
         },
         "no": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omdirigerer via Odesli API..."
+            "value": "Løser musikklenke..."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omdirigerar via Odesli API..."
+            "value": "Löser musiklänk..."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omzetten via Odesli API..."
+            "value": "Muzieklink omzetten..."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Résolution via l'API Odesli..."
+            "value": "Résolution du lien musical..."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resolviendo mediante la API de Odesli..."
+            "value": "Resolviendo enlace de música..."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Risoluzione tramite API Odesli..."
+            "value": "Risoluzione del link musicale..."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A resolver via API Odesli..."
+            "value": "A resolver link de música..."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rozwiązywanie przez Odesli API..."
+            "value": "Rozwiązywanie linku muzycznego..."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обработка через Odesli API..."
+            "value": "Обработка музыкальной ссылки..."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesli API ile çözülüyor..."
+            "value": "Müzik bağlantısı çözülüyor..."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обробка через Odesli API..."
+            "value": "Обробка музичного посилання..."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesli API で解決中..."
+            "value": "音楽リンクを解析中..."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesli API를 통해 확인 중..."
+            "value": "음악 링크 확인 중..."
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 Odesli API 解析中..."
+            "value": "正在解析音乐链接..."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 Odesli API 解析中..."
+            "value": "正在解析音乐链接..."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 Odesli API 解析中..."
+            "value": "正在解析音乐链接..."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menyelesaikan melalui Odesli API..."
+            "value": "Mengurai tautan musik..."
           }
         },
         "in": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menyelesaikan melalui Odesli API..."
+            "value": "Mengurai tautan musik..."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang phân giải qua Odesli API..."
+            "value": "Đang phân giải liên kết nhạc..."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesli API এর মাধ্যমে সমাধান করা হচ্ছে..."
+            "value": "মিউজিক লিংক সমাধান করা হচ্ছে..."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesli API के माध्यम से समाधान हो रहा है..."
+            "value": "म्यूज़िक लिंक हल हो रहा है..."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesli API द्वारे शोधत आहे..."
+            "value": "संगीत लिंक शोधत आहे..."
           }
         },
         "cs": {
@@ -91221,1094 +90791,19 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A resolver via API Odesli..."
+            "value": "Resolvendo link de música..."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A resolver via API Odesli..."
+            "value": "A resolver link de música..."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "Resolving music link..."
-          }
-        }
-      }
-    },
-    "test_error": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fehler beim Auflösen des Links: %1$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not resolve link: %1$@"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunne ikke omdirigere link: %1$@"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunne ikke omdirigere lenke: %1$@"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunne ikke omdirigere lenke: %1$@"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunde inte omdirigera länk: %1$@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kon link niet omzetten: %1$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de résoudre le lien : %1$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo resolver el enlace: %1$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile risolvere il link: %1$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível resolver o link: %1$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się rozpoznać linku: %1$@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось распознать ссылку: %1$@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlantı çözülemedi: %1$@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не вдалося розпізнати посилання: %1$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リンクを解決できませんでした: %1$@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크를 확인할 수 없음: %1$@"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法解析链接：%1$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法解析链接：%1$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法解析鏈接：%1$@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gagal menyelesaikan tautan: %1$@"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gagal menyelesaikan tautan: %1$@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không thể phân giải liên kết: %1$@"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "লিঙ্ক সমাধান করা যায়নি: %1$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लिंक का समाधान नहीं हो सका: %1$@"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लिंक सोडवता आली नाही: %1$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odkaz se nepodařilo převést: %1$@"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δεν ήταν δυνατή η επίλυση του συνδέσμου: %1$@"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Linkkiä ei voitu selvittää: %1$@"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nem sikerült feloldani a linket: %1$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Linkul nu a putut fi rezolvat: %1$@"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ไม่สามารถแปลงลิงก์ได้: %1$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível resolver o link: %1$@"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível resolver o link: %1$@"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not resolve link: %1$@"
-          }
-        }
-      }
-    },
-    "test_placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musik-Link einfügen (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste music link (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indsæt musiklink (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lim inn musikklenke (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lim inn musikklenke (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klistra in musiklänk (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plak muzieklink (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collez un lien musical (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pega un enlace de música (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incolla link musicale (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cole o link de música (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wklej link muzyczny (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставьте ссылку (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Müzik bağlantısını yapıştırın (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставте посилання (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音楽リンクを貼り付け (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음악 링크 붙여넣기 (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "粘贴音乐链接 (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "粘贴音乐链接 (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "貼貼音樂鏈接 (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempel tautan musik (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempel tautan musik (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dán liên kết âm nhạc (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "মিউজিক লিঙ্ক পেস্ট করুন (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "संगीत लिंक पेस्ट करें (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "संगीत लिंक पेस्ट करा (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vložte hudební odkaz (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Επικολλήστε σύνδεσμο μουσικής (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liitä musiikkilinkki (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Illesszen be zenei linket (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inserați un link muzical (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "วางลิงก์เพลง (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cole o link de música (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cole o link de música (Spotify, Apple, YT Music, Tidal...)"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste music link (Spotify, Apple, YT Music, Tidal...)"
-          }
-        }
-      }
-    },
-    "test_result": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziel-Link: %1$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Target Link: %1$@"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mållink: %1$@"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mållenke: %1$@"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mållenke: %1$@"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mållänk: %1$@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doellink: %1$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lien cible : %1$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enlace de destino: %1$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link di destinazione: %1$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link de destino: %1$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link docelowy: %1$@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Целевая ссылка: %1$@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hedef Bağlantı: %1$@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Цільове посилання: %1$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "変換先リンク: %1$@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대상 링크: %1$@"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目标链接：%1$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目标链接：%1$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標鏈接：%1$@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tautan Tujuan: %1$@"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tautan Tujuan: %1$@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liên kết đích: %1$@"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "টার্গেট লিঙ্ক: %1$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लक्ष्य लिंक: %1$@"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "टार्गेट लिंक: %1$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cílový odkaz: %1$@"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Σύνδεσμος προορισμού: %1$@"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kohdelinkki: %1$@"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cél link: %1$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link țintă: %1$@"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ลิงก์เป้าหมาย: %1$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link de destino: %1$@"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link de destino: %1$@"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Target Link: %1$@"
-          }
-        }
-      }
-    },
-    "test_section_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link-Konverter Testen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Link Converter"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test link-konvertering"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test lenkekonvertering"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test lenkekonvertering"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testa länkkonvertering"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test linkconverter"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tester le convertisseur de liens"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar conversor de enlaces"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testa convertitore link"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testar conversor de links"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przetestuj konwerter linków"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тестирование конвертера"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlantı Dönüştürücüyü Test Et"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тестування конвертера"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リンク変換テスト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크 변환기 테스트"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试链接转换器"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试链接转换器"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "測試鏈接轉換器"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uji Pengonversi Tautan"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uji Pengonversi Tautan"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kiểm tra chuyển đổi liên kết"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "লিঙ্ক রূপান্তরকারী পরীক্ষা করুন"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लिंक कनवर्टर का परीक्षण करें"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लिंक कन्व्हर्टर तपासा"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test převodníku odkazů"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δοκιμή μετατροπέα συνδέσμων"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testaa linkinmuunninta"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link-konvertáló tesztelése"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testare convertor linkuri"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ทดสอบตัวแปลงลิงก์"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testar conversor de links"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testar conversor de links"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test Link Converter"
-          }
-        }
-      }
-    },
-    "test_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfe die Link-Umwandlung direkt in der App"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test link conversion directly inside the app"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test linkomdirigering direkte i appen"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test lenkeomdirigering direkte i appen"
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test lenkeomdirigering direkte i appen"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testa länkomdirigering direkt i appen"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test linkomleiding direct in de app"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testez la redirection de liens directement dans l'application"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prueba la redirección de enlaces directamente en la app"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica il reindirizzamento dei link direttamente nell'app"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teste o redirecionamento de links diretamente na aplicação"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przetestuj przekierowanie linków bezpośrednio w aplikacji"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверьте перенаправление ссылок прямо в приложении"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlantı yönlendirmesini doğrudan uygulama içinde test edin"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перевірте перенаправлення посилань безпосередньо в додатку"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アプリ内で直接リンクの変換をテスト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앱 내에서 직접 링크 변환 테스트"
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直接在应用内测试链接重定向"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直接在应用内测试链接重定向"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直接在應用内測試鏈接重定向"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uji pengalihan tautan langsung di dalam aplikasi"
-          }
-        },
-        "in": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uji pengalihan tautan langsung di dalam aplikasi"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thử nghiệm chuyển hướng liên kết trực tiếp trong ứng dụng"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "সরাসরি অ্যাপের ভেতরে লিঙ্ক রিডাইরেকশন পরীক্ষা করুন"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ऐप के अंदर सीधे लिंक रीडायरेक्शन का परीक्षण करें"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ॲपमध्येच थेट लिंक पुनर्निर्देशनाची चाचणी घ्या"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vyzkoušejte převod odkazů přímo v aplikaci"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Δοκιμάστε τη μετατροπή συνδέσμων απευθείας μέσα στην εφαρμογή"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kokeile linkkien muuntamista suoraan sovelluksessa"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tesztelje a linkfeloldást közvetlenül az appban"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testați conversia linkurilor direct în aplicație"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ทดสอบการแปลงลิงก์ได้โดยตรงในแอป"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teste o redirecionamento de links diretamente na aplicação"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teste o redirecionamento de links diretamente na aplicação"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test link conversion directly inside the app"
           }
         }
       }

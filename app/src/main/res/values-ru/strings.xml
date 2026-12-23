@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud ориентирован на ремиксы и инди-треки. Песни без прямого совпадения открываются в поиске SoundCloud.</string>
     <string name="status_installed">Приложение установлено</string>
     <string name="status_browser">Веб-браузер</string>
-    <string name="test_section_title">Тестирование конвертера</string>
-    <string name="test_subtitle">Проверьте перенаправление ссылок прямо в приложении</string>
-    <string name="test_placeholder">Вставьте ссылку (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Преобразовать ссылку</string>
-    <string name="test_converting">Обработка через Odesli API...</string>
-    <string name="test_result">Целевая ссылка: %1$s</string>
-    <string name="test_error">Не удалось распознать ссылку: %1$s</string>
+    <string name="test_converting">Обработка музыкальной ссылки...</string>
     <string name="action_open">Открыть ссылку</string>
     <string name="action_copy">Копировать ссылку</string>
     <string name="link_copied">Ссылка скопирована в буфер обмена</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="nav_settings">Настройки</string>
-    <string name="nav_test_studio">Тестовая студия</string>
     <string name="section_sources_header">Входящие музыкальные ссылки</string>
     <string name="section_advanced_header">Собственный вебхук / ИИ-эндпоинт</string>
     <string name="section_about_header">О SongFlip</string>

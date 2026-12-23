@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud ağırlıklı olarak remiks ve bağımsız parçalar sunar. Doğrudan eşleşmeyen şarkılar SoundCloud aramasında açılır.</string>
     <string name="status_installed">Uygulama Yüklü</string>
     <string name="status_browser">Web Tarayıcısı</string>
-    <string name="test_section_title">Bağlantı Dönüştürücüyü Test Et</string>
-    <string name="test_subtitle">Bağlantı yönlendirmesini doğrudan uygulama içinde test edin</string>
-    <string name="test_placeholder">Müzik bağlantısını yapıştırın (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Bağlantıyı Dönüştür</string>
-    <string name="test_converting">Odesli API ile çözülüyor...</string>
-    <string name="test_result">Hedef Bağlantı: %1$s</string>
-    <string name="test_error">Bağlantı çözülemedi: %1$s</string>
+    <string name="test_converting">Müzik bağlantısı çözülüyor...</string>
     <string name="action_open">Bağlantıyı Aç</string>
     <string name="action_copy">Bağlantıyı Kopyala</string>
     <string name="link_copied">Bağlantı panoya kopyalandı</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
     <string name="nav_settings">Ayarlar</string>
-    <string name="nav_test_studio">Test Stüdyosu</string>
     <string name="section_sources_header">Gelen Müzik Bağlantıları</string>
     <string name="section_advanced_header">Özel Webhook / Yapay Zeka Uç Noktası</string>
     <string name="section_about_header">SongFlip Hakkında</string>

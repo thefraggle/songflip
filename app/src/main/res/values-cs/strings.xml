@@ -61,17 +61,10 @@
     <string name="status_installed">Aplikace nainstalována</string>
     <string name="status_browser">Webový prohlížeč</string>
     <string name="nav_settings">Nastavení</string>
-    <string name="nav_test_studio">Testovací studio</string>
     <string name="section_sources_header">Příchozí hudební odkazy</string>
     <string name="section_advanced_header">Vlastní Webhook / AI koncový bod</string>
     <string name="section_about_header">O aplikaci SongFlip</string>
-    <string name="test_section_title">Test převodníku odkazů</string>
-    <string name="test_subtitle">Vyzkoušejte převod odkazů přímo v aplikaci</string>
-    <string name="test_placeholder">Vložte hudební odkaz (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Převést odkaz</string>
     <string name="test_converting">Převádím hudební odkaz...</string>
-    <string name="test_result">Cílový odkaz: %1$s</string>
-    <string name="test_error">Odkaz se nepodařilo převést: %1$s</string>
     <string name="action_open">Otevřít odkaz</string>
     <string name="action_copy">Kopírovat odkaz</string>
     <string name="link_copied">Odkaz zkopírován do schránky</string>

@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">O SoundCloud foca-se em remixes e faixas indie. Músicas sem correspondência direta abrem automaticamente na pesquisa do SoundCloud.</string>
     <string name="status_installed">App instalada</string>
     <string name="status_browser">Navegador Web</string>
-    <string name="test_section_title">Testar conversor de links</string>
-    <string name="test_subtitle">Teste o redirecionamento de links diretamente na aplicação</string>
-    <string name="test_placeholder">Cole o link de música (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Converter link</string>
-    <string name="test_converting">A resolver via API Odesli...</string>
-    <string name="test_result">Link de destino: %1$s</string>
-    <string name="test_error">Não foi possível resolver o link: %1$s</string>
+    <string name="test_converting">A resolver link de música...</string>
     <string name="action_open">Abrir link</string>
     <string name="action_copy">Copiar link</string>
     <string name="link_copied">Link copiado para a área de transferência</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="nav_settings">Configurações</string>
-    <string name="nav_test_studio">Estúdio de Teste</string>
     <string name="section_sources_header">Links de música recebidos</string>
     <string name="section_advanced_header">Webhook personalizado / Endpoint IA</string>
     <string name="section_about_header">Sobre o SongFlip</string>

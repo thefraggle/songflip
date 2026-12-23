@@ -61,17 +61,10 @@
     <string name="status_installed">ติดตั้งแอปแล้ว</string>
     <string name="status_browser">เว็บเบราว์เซอร์</string>
     <string name="nav_settings">การตั้งค่า</string>
-    <string name="nav_test_studio">สตูดิโอทดสอบ</string>
     <string name="section_sources_header">ลิงก์เพลงขาเข้า</string>
     <string name="section_advanced_header">Webhook / ปลายทาง AI ที่กำหนดเอง</string>
     <string name="section_about_header">เกี่ยวกับ SongFlip</string>
-    <string name="test_section_title">ทดสอบตัวแปลงลิงก์</string>
-    <string name="test_subtitle">ทดสอบการแปลงลิงก์ได้โดยตรงในแอป</string>
-    <string name="test_placeholder">วางลิงก์เพลง (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">แปลงลิงก์</string>
     <string name="test_converting">กำลังแปลงลิงก์เพลง...</string>
-    <string name="test_result">ลิงก์เป้าหมาย: %1$s</string>
-    <string name="test_error">ไม่สามารถแปลงลิงก์ได้: %1$s</string>
     <string name="action_open">เปิดลิงก์</string>
     <string name="action_copy">คัดลอกลิงก์</string>
     <string name="link_copied">คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว</string>

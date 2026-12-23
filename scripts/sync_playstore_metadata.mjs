@@ -228,6 +228,28 @@ async function commitEdit(token, baseUrl, editId) {
   }
 }
 
+export function collectLocaleScreenshotGroups(localeShotsDir) {
+  if (!fs.existsSync(localeShotsDir)) {
+    return { phoneScreenshots: [], sevenInchScreenshots: [], tenInchScreenshots: [] };
+  }
+  const files = fs.readdirSync(localeShotsDir);
+  const phoneScreenshots = files
+    .filter((f) => f.startsWith('screen_') && f.endsWith('.png'))
+    .sort()
+    .slice(0, 8)
+    .map((f) => path.join(localeShotsDir, f));
+  const tabletShots = files
+    .filter((f) => f.startsWith('tablet_') && f.endsWith('.png'))
+    .sort()
+    .slice(0, 8)
+    .map((f) => path.join(localeShotsDir, f));
+  return {
+    phoneScreenshots,
+    sevenInchScreenshots: tabletShots,
+    tenInchScreenshots: tabletShots,
+  };
+}
+
 export async function runSync() {
   const dryRun = process.argv.includes('--dry-run');
   const uploadGraphics = process.env.UPLOAD_GRAPHICS === 'true';
@@ -298,15 +320,15 @@ export async function runSync() {
         continue;
       }
       const localeShotsDir = path.join(GRAPHICS_DIR, locale);
-      if (fs.existsSync(localeShotsDir)) {
-        const shots = fs
-          .readdirSync(localeShotsDir)
-          .filter((f) => f.startsWith('screen_') && f.endsWith('.png'))
-          .sort()
-          .map((f) => path.join(localeShotsDir, f));
-        if (shots.length > 0) {
-          await uploadImageGroup(token, baseUrl, editId, locale, 'phoneScreenshots', shots);
-        }
+      const { phoneScreenshots, sevenInchScreenshots, tenInchScreenshots } = collectLocaleScreenshotGroups(localeShotsDir);
+      if (phoneScreenshots.length > 0) {
+        await uploadImageGroup(token, baseUrl, editId, locale, 'phoneScreenshots', phoneScreenshots);
+      }
+      if (sevenInchScreenshots.length > 0) {
+        await uploadImageGroup(token, baseUrl, editId, locale, 'sevenInchScreenshots', sevenInchScreenshots);
+      }
+      if (tenInchScreenshots.length > 0) {
+        await uploadImageGroup(token, baseUrl, editId, locale, 'tenInchScreenshots', tenInchScreenshots);
       }
       const fastlaneFgPath = path.join(METADATA_DIR, locale, 'images', 'featureGraphic.png');
       const exportFgPath = path.join(FEATURE_GRAPHICS_DIR, locale, 'feature_graphic.png');

@@ -61,17 +61,10 @@
     <string name="status_installed">已安裝應用</string>
     <string name="status_browser">網頁瀏覽器</string>
     <string name="nav_settings">設定</string>
-    <string name="nav_test_studio">測試工作台</string>
     <string name="section_sources_header">傳入音樂連結</string>
     <string name="section_advanced_header">自訂 Webhook / AI 端點</string>
     <string name="section_about_header">關於 SongFlip</string>
-    <string name="test_section_title">測試連結轉換器</string>
-    <string name="test_subtitle">直接在應用內測試連結解析</string>
-    <string name="test_placeholder">貼上音樂連結 (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">轉換連結</string>
     <string name="test_converting">正在解析音樂連結...</string>
-    <string name="test_result">目標連結：%1$s</string>
-    <string name="test_error">無法解析連結：%1$s</string>
     <string name="action_open">打開連結</string>
     <string name="action_copy">複製連結</string>
     <string name="link_copied">連結已複製到剪貼簿</string>

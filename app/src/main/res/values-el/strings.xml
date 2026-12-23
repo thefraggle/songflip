@@ -61,17 +61,10 @@
     <string name="status_installed">Εφαρμογή εγκατεστημένη</string>
     <string name="status_browser">Πρόγραμμα περιήγησης</string>
     <string name="nav_settings">Ρυθμίσεις</string>
-    <string name="nav_test_studio">Test Studio</string>
     <string name="section_sources_header">Εισερχόμενοι σύνδεσμοι μουσικής</string>
     <string name="section_advanced_header">Προσαρμοσμένο Webhook / AI Endpoint</string>
     <string name="section_about_header">Σχετικά με το SongFlip</string>
-    <string name="test_section_title">Δοκιμή μετατροπέα συνδέσμων</string>
-    <string name="test_subtitle">Δοκιμάστε τη μετατροπή συνδέσμων απευθείας μέσα στην εφαρμογή</string>
-    <string name="test_placeholder">Επικολλήστε σύνδεσμο μουσικής (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Μετατροπή συνδέσμου</string>
     <string name="test_converting">Επίλυση συνδέσμου μουσικής...</string>
-    <string name="test_result">Σύνδεσμος προορισμού: %1$s</string>
-    <string name="test_error">Δεν ήταν δυνατή η επίλυση του συνδέσμου: %1$s</string>
     <string name="action_open">Άνοιγμα συνδέσμου</string>
     <string name="action_copy">Αντιγραφή συνδέσμου</string>
     <string name="link_copied">Ο σύνδεσμος αντιγράφηκε στο πρόχειρο</string>

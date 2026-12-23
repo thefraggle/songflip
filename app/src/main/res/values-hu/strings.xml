@@ -61,17 +61,10 @@
     <string name="status_installed">App telepítve</string>
     <string name="status_browser">Webböngésző</string>
     <string name="nav_settings">Beállítások</string>
-    <string name="nav_test_studio">Teszt Stúdió</string>
     <string name="section_sources_header">Bejövő zenei linkek</string>
     <string name="section_advanced_header">Egyéni Webhook / AI végpont</string>
     <string name="section_about_header">A SongFlip névjegye</string>
-    <string name="test_section_title">Link-konvertáló tesztelése</string>
-    <string name="test_subtitle">Tesztelje a linkfeloldást közvetlenül az appban</string>
-    <string name="test_placeholder">Illesszen be zenei linket (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Link konvertálása</string>
     <string name="test_converting">Zenei link feloldása folyamatban...</string>
-    <string name="test_result">Cél link: %1$s</string>
-    <string name="test_error">Nem sikerült feloldani a linket: %1$s</string>
     <string name="action_open">Link megnyitása</string>
     <string name="action_copy">Link másolása</string>
     <string name="link_copied">Link vágólapra másolva</string>

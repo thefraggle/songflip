@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud मुख्य रूप से रीमिक्स और इंडी ट्रैक पर केंद्रित है। सीधे मिलान न होने वाले गाने SoundCloud खोज में खुलते हैं।</string>
     <string name="status_installed">ऐप इंस्टॉल है</string>
     <string name="status_browser">वेब ब्राउज़र</string>
-    <string name="test_section_title">लिंक कनवर्टर का परीक्षण करें</string>
-    <string name="test_subtitle">ऐप के अंदर सीधे लिंक रीडायरेक्शन का परीक्षण करें</string>
-    <string name="test_placeholder">संगीत लिंक पेस्ट करें (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">लिंक बदलें</string>
-    <string name="test_converting">Odesli API के माध्यम से समाधान हो रहा है...</string>
-    <string name="test_result">लक्ष्य लिंक: %1$s</string>
-    <string name="test_error">लिंक का समाधान नहीं हो सका: %1$s</string>
+    <string name="test_converting">म्यूज़िक लिंक हल हो रहा है...</string>
     <string name="action_open">लिंक खोलें</string>
     <string name="action_copy">लिंक कॉपी करें</string>
     <string name="link_copied">लिंक क्लिपबोर्ड पर कॉपी किया गया</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">लाइट</string>
     <string name="theme_dark">डार्क</string>
     <string name="nav_settings">सेटिंग्स</string>
-    <string name="nav_test_studio">टेस्ट स्टूडियो</string>
     <string name="section_sources_header">आने वाले संगीत लिंक</string>
     <string name="section_advanced_header">कस्टम वेबहुक / एआई एंडपॉइंट</string>
     <string name="section_about_header">SongFlip के बारे में</string>

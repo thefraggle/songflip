@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud tập trung vào bản phối lại và nhạc indie. Bài hát không khớp trực tiếp sẽ tự động mở trong tìm kiếm SoundCloud.</string>
     <string name="status_installed">Đã cài đặt ứng dụng</string>
     <string name="status_browser">Trình duyệt web</string>
-    <string name="test_section_title">Kiểm tra chuyển đổi liên kết</string>
-    <string name="test_subtitle">Thử nghiệm chuyển hướng liên kết trực tiếp trong ứng dụng</string>
-    <string name="test_placeholder">Dán liên kết âm nhạc (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">Chuyển đổi liên kết</string>
-    <string name="test_converting">Đang phân giải qua Odesli API...</string>
-    <string name="test_result">Liên kết đích: %1$s</string>
-    <string name="test_error">Không thể phân giải liên kết: %1$s</string>
+    <string name="test_converting">Đang phân giải liên kết nhạc...</string>
     <string name="action_open">Mở liên kết</string>
     <string name="action_copy">Sao chép liên kết</string>
     <string name="link_copied">Đã sao chép liên kết vào khay nhớ tạm</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
     <string name="nav_settings">Cài đặt</string>
-    <string name="nav_test_studio">Phòng thử nghiệm</string>
     <string name="section_sources_header">Liên kết nhạc đến</string>
     <string name="section_advanced_header">Webhook tùy chỉnh / Điểm cuối AI</string>
     <string name="section_about_header">Giới thiệu về SongFlip</string>

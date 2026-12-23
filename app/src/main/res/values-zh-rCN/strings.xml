@@ -68,13 +68,7 @@
     <string name="soundcloud_target_hint">SoundCloud 主打混音与独立音乐。未直接匹配的歌曲将自动在 SoundCloud 搜索中打开。</string>
     <string name="status_installed">已安装应用</string>
     <string name="status_browser">网页浏览器</string>
-    <string name="test_section_title">测试链接转换器</string>
-    <string name="test_subtitle">直接在应用内测试链接重定向</string>
-    <string name="test_placeholder">粘贴音乐链接 (Spotify, Apple, YT Music, Tidal...)</string>
-    <string name="test_button">转换链接</string>
-    <string name="test_converting">通过 Odesli API 解析中...</string>
-    <string name="test_result">目标链接：%1$s</string>
-    <string name="test_error">无法解析链接：%1$s</string>
+    <string name="test_converting">正在解析音乐链接...</string>
     <string name="action_open">打开链接</string>
     <string name="action_copy">复制链接</string>
     <string name="link_copied">链接已复制到剪贴板</string>
@@ -112,7 +106,6 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="nav_settings">设置</string>
-    <string name="nav_test_studio">测试工作室</string>
     <string name="section_sources_header">传入的音乐链接</string>
     <string name="section_advanced_header">自定义 Webhook / AI 端点</string>
     <string name="section_about_header">关于 SongFlip</string>
