@@ -8,7 +8,7 @@
 
 - **Website & Web Converter:** [songflip.link](https://songflip.link)
 - **Android (Google Play):** [Google Play Store](https://play.google.com/store/apps/details?id=de.goork.songflip)
-- **iOS (App Store & Beta):** [App Store](https://apps.apple.com/app/id6760849514) · [TestFlight Beta](https://testflight.apple.com/join/c2ceF8ZK)
+- **iOS (TestFlight Beta):** [Join TestFlight Beta](https://testflight.apple.com/join/c2ceF8ZK)
 - **Desktop Browser Extensions:** [Chrome](https://chromewebstore.google.com/detail/nloohflhncnpknknfnmehflaeoihpkmg) · [Firefox](https://addons.mozilla.org/addon/songflip/) · [Edge](https://microsoftedge.microsoft.com/addons/detail/songflip-music-link-redi/fkcmdipeifnpnehleanndcmhjdeedklg)
 
 SongFlip runs completely in the background: set it up in 30 seconds, and whenever a friend shares a music link in WhatsApp, Telegram, Instagram, Shazam, or your browser, SongFlip instantly intercepts and converts it to open directly in your preferred music player without any intermediate UI or manual searching.
@@ -151,7 +151,7 @@ For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/S
 If you love SongFlip and want to support its privacy-first, open-source development:
 
 - **[Sponsor @thefraggle on GitHub](https://github.com/sponsors/thefraggle)**
-- Download or leave a review on [Google Play](https://play.google.com/store/apps/details?id=de.goork.songflip) or iOS ([App Store](https://apps.apple.com/app/id6760849514) / [TestFlight beta](https://testflight.apple.com/join/c2ceF8ZK))!
+- Leave a review on [Google Play](https://play.google.com/store/apps/details?id=de.goork.songflip) or join the [iOS TestFlight beta](https://testflight.apple.com/join/c2ceF8ZK)!
 
 ---
 
