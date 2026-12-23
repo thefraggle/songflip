@@ -579,11 +579,14 @@ class ShareViewController: UIViewController {
                 }
                 group.cancelAll()
                 return FlipExecutionOutcome(
-                    action: .error(
-                        message: LocalizationManager.string(for: "error_generic"),
-                        detail: "ShareExtension timeout"
+                    action: .failure(
+                        reason: LocalizationManager.string(for: "error_generic"),
+                        errorReason: "timeout",
+                        errorDetail: "ShareExtension timeout"
                     ),
-                    errorDetail: "ShareExtension timeout"
+                    targetPlatform: targetPlatform,
+                    primaryUrl: nil,
+                    fallbackUrl: nil
                 )
             }
             let action = outcome.action

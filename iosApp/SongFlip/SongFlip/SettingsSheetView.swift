@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import UniformTypeIdentifiers
 import SongFlipKit
 
@@ -117,7 +118,7 @@ struct SettingsSheetView: View {
                     .offerCodeRedemption(isPresented: $showingOfferCodeSheet) { result in
                         if case .success = result {
                             Task {
-                                await proManager.refreshProStatus()
+                                await proManager.refreshCustomerInfo()
                             }
                         }
                     }
