@@ -135,6 +135,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val diagnosis = LinkDiagnosisManager.runDiagnosis(app, currentPlatform)
             val recent = try {
                 SongLinkEngine.shared.cache.getHistoryEntries(limit = 3)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (_: Exception) {
                 emptyList()
             }

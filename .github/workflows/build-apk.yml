@@ -136,7 +136,7 @@ jobs:
             const major = parts[0] ?? 1;
             const minor = parts[1] ?? 0;
             const patch = parts[2] ?? 0;
-            return (major * 10000) + (minor * 100) + patch + 2;
+            return (major * 10000) + (minor * 100) + patch + 3;
           }
 
           async function getMaxPlayVersionCode() {

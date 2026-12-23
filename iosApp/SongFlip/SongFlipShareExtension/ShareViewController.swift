@@ -490,7 +490,7 @@ class ShareViewController: UIViewController {
             #if DEBUG
             return true
             #else
-            return false
+            return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
             #endif
         }()
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
@@ -558,14 +558,34 @@ class ShareViewController: UIViewController {
         customToken: String
     ) {
         Task {
-            let outcome = await FlipCoordinator.shared.executeFlip(
-                FlipExecutionRequest(
-                    inputUrl: inputUrl,
-                    targetPlatformOverride: targetPlatform,
-                    customApiUrlOverride: customUrl,
-                    customApiTokenOverride: customToken
+            let outcome: FlipExecutionOutcome = await withTaskGroup(of: FlipExecutionOutcome?.self) { group in
+                group.addTask {
+                    await FlipCoordinator.shared.executeFlip(
+                        FlipExecutionRequest(
+                            inputUrl: inputUrl,
+                            targetPlatformOverride: targetPlatform,
+                            customApiUrlOverride: customUrl,
+                            customApiTokenOverride: customToken
+                        )
+                    )
+                }
+                group.addTask {
+                    try? await Task.sleep(nanoseconds: 14_000_000_000)
+                    return nil
+                }
+                if let first = await group.next(), let resolvedOutcome = first {
+                    group.cancelAll()
+                    return resolvedOutcome
+                }
+                group.cancelAll()
+                return FlipExecutionOutcome(
+                    action: .error(
+                        message: LocalizationManager.string(for: "error_generic"),
+                        detail: "ShareExtension timeout"
+                    ),
+                    errorDetail: "ShareExtension timeout"
                 )
-            )
+            }
             let action = outcome.action
 
             if case .openResolved(let targetUrl, _, let platformKey, let title, let artist, let isAlbum, _, _, let thumb) = action {

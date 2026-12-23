@@ -271,7 +271,7 @@ object ResolverUtils {
         // 2. Penalize tribute / cover / karaoke traps unless explicitly requested
         val coverIndicators = listOf(
             "originally performed by", "tribute", "karaoke", "in the style of",
-            "8-bit", "chiptune", "lullaby", "made famous by", "cover"
+            "8-bit", "chiptune", "lullaby", "made famous by"
         )
         for (indicator in coverIndicators) {
             if ((combinedMeta.contains(indicator) || lowerArtist.contains(indicator)) && !lowerQuery.contains(indicator)) {
@@ -287,10 +287,9 @@ object ResolverUtils {
             }
         }
 
-        // 4. Penalize unrequested remixes / live / instrumental / sped up versions
-        val wantsVariant = VARIANT_INDICATORS.any { lowerQuery.contains(it) }
+        // 4. Penalize unrequested remixes / live / instrumental / sped up versions per indicator
         for (indicator in VARIANT_INDICATORS) {
-            if (combinedMeta.contains(indicator) && !wantsVariant) {
+            if (combinedMeta.contains(indicator) && !lowerQuery.contains(indicator)) {
                 score -= 100
             }
         }

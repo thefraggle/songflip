@@ -706,8 +706,9 @@ copyright law for the use of the trade names, trademarks, service marks,
 app icons, logos, package identifiers ("de.goork.songflip"), or promotional
 graphics associated with "SongFlip" or "SongFlip PRO".
 
-All visual brand assets (including app launcher icons and promotional store
-assets in docs/assets/store/) remain the exclusive property of Daniel Notthoff
+All visual brand assets (including app launcher icons, extension icons, and
+promotional store assets/metadata in docs/assets/store/, fastlane/metadata/,
+and distribution/) remain the exclusive property of Daniel Notthoff
 (All Rights Reserved). Any redistribution of modified or unmodified versions
 by third parties must comply with the rebranding requirements set forth in
 TRADEMARK.md.

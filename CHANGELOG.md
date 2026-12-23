@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.14] - 2026-12-23
+- **Matching, Filter & Backup Hardening**: Fixed word-boundary detection in the opt-in playlist AI/ghost filter (`"Studio"`/`"Audio"` tracks stay untouched), kept remix/sped-up penalties intact on titles containing `"flip"` or `"cover"`, enforced exact path/query matching in the version picker, tightened client shortlink redirect & Tidal thread safety, and sped up `.songflip` backup imports (`O(N)`).
+- **Platform Lifecycle, Paywall & Browser Extension v1.0.8**: Added a 14s watchdog timeout and sandbox telemetry guard to the iOS Share Extension, native App Store Offer Code redemption in iOS Settings, server-time quota floor protection, lockscreen Quick Settings tile handling on Android, and `spotify-alternate.app.link` + `amazon.*/music` support with MV3 service-worker race fixes in Browser Extension v1.0.8.
+
 ## [1.16.13] - 2026-12-22
 - **Expanded Shortlink & Structured JSON Import**: Unwrapped deepview app-link shortlinks and guarded non-playable navigation routes before lookup, and added structured artist-array/album-object JSON playlist import support.
 - **Hardened Auth, Version Picker & Feedback**: Upgraded local service authorization to RFC 3986 callback parsing and native cryptographic random tokens, fixed version-picker highlights, and refined review timing.

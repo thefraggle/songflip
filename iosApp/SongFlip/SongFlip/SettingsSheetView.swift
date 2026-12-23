@@ -31,6 +31,7 @@ struct SettingsSheetView: View {
     @Environment(\.dismiss) var dismiss
     @State private var showingLanguagePicker = false
     @State private var showingPaywallSheet = false
+    @State private var showingOfferCodeSheet = false
     @State private var showingFeedbackSheet = false
     @State private var showingBackupExporter = false
     @State private var showingBackupImporter = false
@@ -99,6 +100,25 @@ struct SettingsSheetView: View {
                                     .foregroundColor(.secondary)
                             }
                             .padding(.vertical, 4)
+                        }
+
+                        if ProManager.purchasesEnabled && !proManager.isPro {
+                            Button(action: {
+                                showingOfferCodeSheet = true
+                            }) {
+                                Label(
+                                    lang.starts(with: "de") ? "App Store Angebotscode einlösen" : "Redeem Offer Code",
+                                    systemImage: "ticket"
+                                )
+                            }
+                            .foregroundColor(.primary)
+                        }
+                    }
+                    .offerCodeRedemption(isPresented: $showingOfferCodeSheet) { result in
+                        if case .success = result {
+                            Task {
+                                await proManager.refreshProStatus()
+                            }
                         }
                     }
                 }
@@ -390,6 +410,7 @@ struct SettingsSheetView: View {
                             if PlatformChoice(rawValue: res.targetPlatform) != nil {
                                 settings.targetPlatform = res.targetPlatform
                             }
+                            HistoryModel.shared.syncFromKmpStore()
                             backupAlertMessage = lang == "de"
                                 ? "\(res.importedCount) Einträge importiert."
                                 : "\(res.importedCount) entries imported."

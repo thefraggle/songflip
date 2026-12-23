@@ -34,6 +34,7 @@ export const OPTIONAL_MUSIC_ORIGINS = [
   '*://open.spotify.com/*',
   '*://spotify.link/*',
   '*://spotify.app.link/*',
+  '*://spotify-alternate.app.link/*',
   '*://spoti.fi/*',
   '*://music.apple.com/*',
   '*://geo.music.apple.com/*',
@@ -81,6 +82,7 @@ const SUPPORTED_DOMAIN_PATTERNS = [
   /(^|\.)spotify\.com$/i,
   /^spotify\.link$/i,
   /^spotify\.app\.link$/i,
+  /^spotify-alternate\.app\.link$/i,
   /^spoti\.fi$/i,
   /^music\.apple\.com$/i,
   /^geo\.music\.apple\.com$/i,
@@ -98,7 +100,6 @@ const SUPPORTED_DOMAIN_PATTERNS = [
   /^deezer\.page\.link$/i,
   /^link\.deezer\.com$/i,
   /^music\.amazon\.[a-z.]+$/i,
-  /^amazon\.[a-z.]+\/music/i,
   /^amzn\.(?:to|eu|asia)$/i,
   /^a\.co$/i,
   /(^|\.)soundcloud\.com$/i,
@@ -223,7 +224,7 @@ export function detectPlatformFromUrl(url) {
     const host = parsed.hostname.toLowerCase();
     const path = parsed.pathname.toLowerCase();
 
-    if (hostMatches(host, 'spotify.com') || host === 'spotify.link' || host === 'spotify.app.link' || host === 'spoti.fi') return 'spotify';
+    if (hostMatches(host, 'spotify.com') || host === 'spotify.link' || host === 'spotify.app.link' || host === 'spotify-alternate.app.link' || host === 'spoti.fi') return 'spotify';
     if (host === 'podcasts.apple.com') return 'applePodcasts';
     if (host === 'pca.st' || hostMatches(host, 'pocketcasts.com') || host === 'castbox.fm' || host === 'overcast.fm') return 'pocketCasts';
     if (hostMatches(host, 'apple.com') || host === 'apple.co' || host === 'itun.es') return 'appleMusic';
@@ -291,6 +292,9 @@ export function isSupportedMusicUrl(url) {
     if (hostMatches(host, 'youtube.com')) {
       const path = parsed.pathname.toLowerCase();
       return path.startsWith('/watch') || path.startsWith('/shorts/') || path.startsWith('/playlist') || path.startsWith('/browse/') || path.startsWith('/@') || path.startsWith('/channel/');
+    }
+    if (/^amazon\.[a-z.]+$/i.test(host) && parsed.pathname.toLowerCase().includes('/music')) {
+      return true;
     }
     return SUPPORTED_DOMAIN_PATTERNS.some((pattern) => pattern.test(host));
   } catch {

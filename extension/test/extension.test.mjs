@@ -183,7 +183,7 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
 
   for (const file of ['manifest.json', 'manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
-    assert.equal(manifest.version, '1.0.7');
+    assert.equal(manifest.version, '1.0.8');
     assert.ok(manifest.description.length > 20 && manifest.description.length <= 132);
     assert.equal(bannedBrandPattern.test(manifest.description), false, `${file} description contains brand keyword spam`);
   }
@@ -316,7 +316,10 @@ test('v1.0.3: resolveMusicUrl attaches AbortSignal timeout and background/popup 
 test('Audit Paket C: strict host matching, podcast applePodcasts target, search fallbacks, and audiobook guard', () => {
   assert.equal(detectPlatformFromUrl('https://evil-spotify.com/track/123'), 'unknown');
   assert.equal(detectPlatformFromUrl('https://podcasts.apple.com/us/podcast/test/id123'), 'applePodcasts');
+  assert.equal(detectPlatformFromUrl('https://spotify-alternate.app.link/abc123'), 'spotify');
   assert.equal(isSupportedMusicUrl('https://spotify.app.link/abc123'), true);
+  assert.equal(isSupportedMusicUrl('https://spotify-alternate.app.link/abc123'), true);
+  assert.equal(isSupportedMusicUrl('https://amazon.de/music/player/tracks/B00123'), true);
   assert.equal(isSupportedMusicUrl('https://www.youtube.com/@daftpunk'), true);
 
   const podTarget = getTargetUrlFromResult(

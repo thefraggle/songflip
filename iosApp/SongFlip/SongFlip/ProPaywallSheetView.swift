@@ -225,6 +225,7 @@ struct ProPaywallSheetView: View {
             .task {
                 if !proManager.isPro && !hasTrackedPaywallView {
                     hasTrackedPaywallView = true
+                    AptabaseClient.shared.trackPaywallViewed(source: "paywall_sheet", layout: nil, isSale: nil)
                     proManager.trackPaywallImpression()
                 }
             }

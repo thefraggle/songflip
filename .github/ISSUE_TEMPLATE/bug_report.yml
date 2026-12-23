@@ -21,6 +21,7 @@ body:
       options:
         - Android (App)
         - iOS (App / Share Sheet / Shortcut)
+        - Browser Extension (Chrome / Firefox / Edge)
         - Web (songflip.link)
     validations:
       required: true
@@ -28,7 +29,7 @@ body:
     id: app_version
     attributes:
       label: SongFlip Version
-      placeholder: 1.15.2
+      placeholder: 1.16.14
     validations:
       required: true
   - type: textarea

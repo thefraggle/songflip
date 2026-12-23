@@ -221,7 +221,7 @@ struct DefaultFlipAnalyticsAdapter: FlipAnalyticsPort {
             #if DEBUG
             return true
             #else
-            return false
+            return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
             #endif
         }()
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"

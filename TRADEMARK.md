@@ -1,6 +1,6 @@
 # SongFlip Trademark & Brand Assets Policy
 
-**Last Updated:** November 2026  
+**Last Updated:** December 2026  
 **Owner:** Daniel Notthoff ([songflip.link](https://songflip.link) / [goork.de](https://goork.de))
 
 While the **SongFlip** client source code is publicly available under the [GNU General Public License v3.0 (GPLv3)](LICENSE), **the GPLv3 does not grant any rights to use the SongFlip trademarks, service marks, trade names, logos, app icons, or promotional store graphics** (see GNU GPLv3, Section 7(e)).
@@ -15,12 +15,12 @@ The following assets are the exclusive property of **Daniel Notthoff** (*All Rig
 
 1. **Word Marks & Names:**
    - **"SongFlip"** and **"SongFlip PRO"**
-   - The package and bundle identifiers **`de.goork.songflip`** (Android `applicationId` and iOS Bundle IDs)
+   - The package, bundle, and add-on identifiers **`de.goork.songflip`**, **`de.goork.SongFlip`**, **`de.goork.SongFlip.ShareExtension`**, **`group.de.goork.songflip`**, and **`extension@songflip.link`**
    - Official domain names including **`songflip.link`**, **`songflip.de`**, **`songflip.eu`**, **`songflip.io`**, **`songflip.net`**, and all associated subdomains (`cache.songflip.link`, `download.songflip.link`, etc.)
 
 2. **Logos, App Icons & Promotional Graphics:**
-   - The official SongFlip app icons and vector drawables (`ic_launcher*`, `AppIcon.appiconset`, `/images/favicon*`, `/images/apple-touch-icon.png`)
-   - Promotional graphics, feature graphics, and store screenshots located in `docs/assets/store/`
+   - The official SongFlip app icons and vector drawables (`ic_launcher*`, `AppIcon.appiconset`, `ic_songflip_mark*`, `extension/icons/*`, `/images/favicon*`, `/images/apple-touch-icon.png`)
+   - Promotional graphics, feature graphics, listing copy, and store screenshots located in `docs/assets/store/`, `fastlane/metadata/**`, `distribution/whatsnew/*`, and `distribution/merchandising/*`
 
 ---
 

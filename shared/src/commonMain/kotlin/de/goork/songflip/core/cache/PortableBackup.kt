@@ -143,18 +143,13 @@ object PortableBackupCodec {
             )
 
             if (entry.isFavorite) {
-                val updated = cache.getHistoryEntries(limit = MAX_IMPORT_ENTRIES, currentTimeMs = currentTimeMs)
-                val inserted = updated.firstOrNull {
-                    it.canonicalUrl == entry.canonicalUrl && it.targetPlatformKey == entry.targetPlatform
-                }
-                if (inserted != null && !inserted.isFavorite) {
-                    cache.toggleFavoriteWithLimit(
-                        cacheKey = inserted.cacheKey,
-                        isPro = isPro,
-                        maxFreeFavorites = maxFreeFavorites,
-                        currentTimeMs = currentTimeMs
-                    )
-                }
+                val cacheKey = cache.buildKey(entry.canonicalUrl, entry.targetPlatform)
+                cache.toggleFavoriteWithLimit(
+                    cacheKey = cacheKey,
+                    isPro = isPro,
+                    maxFreeFavorites = maxFreeFavorites,
+                    currentTimeMs = currentTimeMs
+                )
             }
             imported += 1
         }

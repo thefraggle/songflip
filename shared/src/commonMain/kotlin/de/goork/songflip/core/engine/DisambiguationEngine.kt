@@ -48,17 +48,21 @@ class DisambiguationEngine(
             val candidate = candidateUrl.trim().trimEnd('/')
             val matched = currentMatchedUrl?.trim()?.trimEnd('/').orEmpty()
             if (candidate.isEmpty() || matched.isEmpty()) return false
+            if (candidate == matched) return true
             if (matched.contains("://")) {
-                val matchedPath = matched.substringAfter("://").substringAfter('/', "")
+                val matchedPath = matched.substringAfter("://").substringAfter('/', "").substringBefore('?')
                 if (matchedPath.isEmpty()) return false
+                if (candidate.contains("://")) {
+                    val candidatePath = candidate.substringAfter("://").substringAfter('/', "").substringBefore('?')
+                    if (candidatePath.isEmpty()) return false
+                    return candidatePath == matchedPath &&
+                        candidate.substringAfter('?', "") == matched.substringAfter('?', "")
+                }
+                return false
             } else if (matched.length < 4) {
                 return false
             }
-            if (candidate.contains("://")) {
-                val candidatePath = candidate.substringAfter("://").substringAfter('/', "")
-                if (candidatePath.isEmpty()) return false
-            }
-            return candidate.contains(matched) || matched.contains(candidate)
+            return candidate == matched
         }
     }
 

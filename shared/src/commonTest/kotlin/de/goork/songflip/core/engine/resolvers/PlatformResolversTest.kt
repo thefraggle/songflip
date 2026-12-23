@@ -844,4 +844,34 @@ class PlatformResolversTest {
         assertEquals("https://www.deezer.com/album/302127", resolver.resolveAlbum("Daft Punk Discovery"))
         assertEquals("https://www.deezer.com/artist/27", resolver.resolveArtist("Daft Punk"))
     }
+
+    @Test
+    fun testScoreAudiophileCandidateKeepsRemixPenaltyOnFlipTitlesAndExactDisambiguationMatch() {
+        val originalScore = ResolverUtils.scoreAudiophileCandidate(
+            query = "Artist Flip Song",
+            candidateTitle = "Flip Song",
+            candidateArtist = "Artist",
+            isHiRes = false
+        )
+        val remixScore = ResolverUtils.scoreAudiophileCandidate(
+            query = "Artist Flip Song",
+            candidateTitle = "Flip Song (Sped Up Remix)",
+            candidateArtist = "Artist",
+            isHiRes = false
+        )
+        assertTrue(originalScore > remixScore + 50, "Expected remix/sped up penalty even when query contains 'Flip'")
+
+        assertFalse(
+            de.goork.songflip.core.engine.DisambiguationEngine.isCandidateCurrentMatch(
+                candidateUrl = "https://www.deezer.com/track/123",
+                currentMatchedUrl = "https://www.deezer.com/track/1234"
+            )
+        )
+        assertTrue(
+            de.goork.songflip.core.engine.DisambiguationEngine.isCandidateCurrentMatch(
+                candidateUrl = "https://www.deezer.com/track/1234/",
+                currentMatchedUrl = "https://www.deezer.com/track/1234"
+            )
+        )
+    }
 }

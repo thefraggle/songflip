@@ -160,10 +160,15 @@ object AcousticRecognizer {
                     android.util.Log.w("AcousticRecognizer", "Token endpoint HTTP ${resp.code}")
                     return cached.orEmpty()
                 }
+                val serverDateMs = resp.headers.getDate("Date")?.time ?: 0L
                 val body = resp.body?.string().orEmpty()
                 val json = JSONObject(body)
                 val token = json.optString("token", "")
                 val exp = json.optLong("expiresAt", now + 86_400_000L)
+                val observedServerMs = if (serverDateMs > 0L) serverDateMs else (exp - 7L * 86_400_000L).coerceAtLeast(0L)
+                if (observedServerMs > 0L) {
+                    AcousticQuotaManager.shared.recordObservedServerTime(observedServerMs)
+                }
                 if (token.isNotBlank()) {
                     prefs.edit()
                         .putString(KEY_TOKEN, token)

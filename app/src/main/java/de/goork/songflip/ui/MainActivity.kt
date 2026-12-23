@@ -103,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         intent?.removeExtra("open_playlist_url")
         intent?.removeExtra("show_pause_sheet")
         intent?.removeExtra("show_pro_paywall")
+        intent?.removeExtra("open_search")
         if (intent?.action == Intent.ACTION_SEND) {
             intent?.action = null
             intent?.removeExtra(Intent.EXTRA_TEXT)

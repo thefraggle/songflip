@@ -4,9 +4,12 @@
   <img src="docs/assets/store/og-image-en.png" alt="SongFlip Feature Graphic" width="100%">
 </p>
 
-**SongFlip** is an automatic, zero-click music link redirector for Android & iOS (Spotify ⇄ Apple Music ⇄ YouTube Music ⇄ Tidal ⇄ Deezer ⇄ Amazon Music ⇄ SoundCloud ⇄ Bandcamp ⇄ Qobuz ⇄ Beatport ⇄ Audiomack ⇄ Idagio ⇄ Anghami).
+**SongFlip** is an automatic, zero-click music link redirector for Android & iOS (11 Target Players: Spotify, Apple Music, YouTube Music, Tidal, Deezer, Amazon Music, SoundCloud, Qobuz, Audiomack, Idagio, Anghami — plus source support for Bandcamp, Beatport, Shazam, Last.fm, and Podcasts).
 
-Official Website: [songflip.link](https://songflip.link)
+- **Website & Web Converter:** [songflip.link](https://songflip.link)
+- **Android (Google Play):** [Google Play Store](https://play.google.com/store/apps/details?id=de.goork.songflip)
+- **iOS (App Store & Beta):** [App Store](https://apps.apple.com/app/id6760849514) · [TestFlight Beta](https://testflight.apple.com/join/c2ceF8ZK)
+- **Desktop Browser Extensions:** [Chrome](https://chromewebstore.google.com/detail/nloohflhncnpknknfnmehflaeoihpkmg) · [Firefox](https://addons.mozilla.org/addon/songflip/) · [Edge](https://microsoftedge.microsoft.com/addons/detail/songflip-music-link-redi/fkcmdipeifnpnehleanndcmhjdeedklg)
 
 SongFlip runs completely in the background: set it up in 30 seconds, and whenever a friend shares a music link in WhatsApp, Telegram, Instagram, Shazam, or your browser, SongFlip instantly intercepts and converts it to open directly in your preferred music player without any intermediate UI or manual searching.
 
@@ -23,7 +26,7 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 - **📱 Multi-Player Discovery & Alternative Clients**: Detects installed players (including manufacturer store editions like Samsung Galaxy Store Amazon Music and audiophile/FOSS clients like UAPP, BubbleUPnP, Musify, AntennaPod, Podcast Addict) with verified App-Link handoff, native `MEDIA_PLAY_FROM_SEARCH` auto-play fallbacks, and an optional "Ask every time" Quick Picker.
 - **🛡️ Smart Safeguards & Emergency Scrapers**: Strips video clutter (`[Official Video]`, `4K`) while protecting original studio versions from unwanted remixes, validates non-playable catalog/account links early, supports localized artist profile URLs (including Qobuz `/interpreter/`), extracts `?track=` parameters and routes Qobuz web fallbacks to `play.qobuz.com`, and falls back to client-side scrapers when third-party APIs rate-limit.
 - **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), deep-link routing (`songflip://listen`, `songflip://clipboard`, `songflip://playlist`, `songflip://oauth/callback`), bounded background-trimmed image caching, and density-scoped Material You themed icons.
-- **📜 Permanent History, Portable Backups & 34+ Languages**: Start-screen recent flips and offline history with cover art, portable `.songflip` local JSON backup export/import, crisp vector service icons in a unified dark-first night-slate & emerald design system, 1-tap favorites, WCAG AA accessible controls, 34+ in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
+- **📜 History, Favorites, Portable Backups & 30+ Languages**: Start-screen recent flips and offline history with cover art (Free: up to 10 visible entries & 10 favorites; PRO: up to 100 visible entries & unlimited favorites; DB retains up to 1,000 non-favorite entries), portable `.songflip` local JSON backup export/import, crisp vector service icons in a unified dark-first night-slate & emerald design system, WCAG AA accessible controls, 30+ in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
 
 ---
 
@@ -34,7 +37,7 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 SongFlip is built as a modern **Kotlin Multiplatform (KMP)** project with a modular architecture:
 - **`app/`**: Native Android app (Jetpack Compose, MVVM architecture with ViewModels & StateFlow, Material 3, Quick Settings Tile, Overlay & Notification handling).
 - **`iosApp/`**: Native iOS app (SwiftUI, Share Extension, App Intents for 0-click Siri Shortcuts & Action Button).
-- **`extension/`**: Desktop browser extension v1.0.7 (Chrome, Firefox & Edge Manifest V3) for 1-click, 0-click auto-redirect, & context-menu single-link redirection via `songflip.link` (free without Pro/account) — live on the [Chrome Web Store](https://chromewebstore.google.com/detail/nloohflhncnpknknfnmehflaeoihpkmg), [Firefox Add-ons](https://addons.mozilla.org/addon/songflip/), and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/songflip-music-link-redi/fkcmdipeifnpnehleanndcmhjdeedklg).
+- **`extension/`**: Desktop browser extension v1.0.8 (Chrome, Firefox & Edge Manifest V3) for 1-click, 0-click auto-redirect, & context-menu single-link redirection via `songflip.link` (free without Pro/account) — live on the [Chrome Web Store](https://chromewebstore.google.com/detail/nloohflhncnpknknfnmehflaeoihpkmg), [Firefox Add-ons](https://addons.mozilla.org/addon/songflip/), and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/songflip-music-link-redi/fkcmdipeifnpnehleanndcmhjdeedklg).
 - **`shared/`**: Shared KMP core engine (platform parsing, universal URL sanitizing, modular resolution engine (`SongLinkEngine`, `ShortLinkResolver`, `PodcastResolver`, `MetadataExtractor`, `L2CacheClient`, `ProEntitlementStore`), SQLDelight transactional SQLite cache, playlist conversion client, Ktor HTTP client, strict Structured Concurrency).
 - **Cloud Backend** *(Private / Closed Source)*: Proprietary hosted cloud service (Firebase Cloud Functions by Daniel Notthoff) powering token verification, SSR web-share landing pages, playlist batch scrapers, and global L2 link caching. The client applications (Android, iOS & shared KMP core) are 100% autonomous and compile/run completely standalone.
 
@@ -86,7 +89,7 @@ Purchases are powered by **RevenueCat** with native store backends:
 ### 2. Apple ShazamKit SDK for Android (Optional / Dual-Mode)
 - **iOS**: Uses Apple's native system framework (`import ShazamKit`). No external binaries or credentials required.
 - **Android**: SongFlip uses a dual-mode architecture to maintain 100% open-source buildability:
-  - **Open-Source Mode (Default for Forks & Public Clones)**: If `app/libs/shazamkit-android-release.aar` is omitted, Gradle automatically compiles against an internal open-source stub (`src/stub/java`). The Android app builds and runs without any proprietary binaries out of the box.
+  - **Open-Source Mode (Default for Forks & Public Clones)**: If `app/libs/shazamkit-android-release.aar` is omitted, Gradle automatically compiles against an internal open-source stub (`app/src/stub/java`). The Android app builds and runs without any proprietary binaries out of the box.
   - **Production / Full Recognition Mode**: To enable acoustic music recognition on Android, download `shazamkit-android-release.aar` from the official [Apple Developer Portal (ShazamKit for Android)](https://developer.apple.com/shazamkit/) and place it in `app/libs/shazamkit-android-release.aar` (which is git-ignored). Gradle detects the file automatically and links the official Apple SDK.
   - **Official Release Builds**: Official production releases fetch the proprietary vendor SDK from the private backend repository via CI token (`SONGFLIP_API_READ_TOKEN`), keeping the public repository 100% clean of proprietary binary assets.
 
@@ -148,7 +151,7 @@ For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/S
 If you love SongFlip and want to support its privacy-first, open-source development:
 
 - **[Sponsor @thefraggle on GitHub](https://github.com/sponsors/thefraggle)**
-- Leave a review on Google Play or join the [iOS TestFlight beta](https://testflight.apple.com/join/c2ceF8ZK)!
+- Download or leave a review on [Google Play](https://play.google.com/store/apps/details?id=de.goork.songflip) or iOS ([App Store](https://apps.apple.com/app/id6760849514) / [TestFlight beta](https://testflight.apple.com/join/c2ceF8ZK))!
 
 ---
 

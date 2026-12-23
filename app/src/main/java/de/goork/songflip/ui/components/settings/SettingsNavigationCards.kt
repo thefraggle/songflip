@@ -254,6 +254,8 @@ fun SettingsBackupCard(
                         os.write(json.toByteArray(Charsets.UTF_8))
                     } ?: return@withContext false
                     true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (_: Exception) {
                     false
                 }
@@ -303,6 +305,8 @@ fun SettingsBackupCard(
                         }
                     }
                     res.importedCount
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (_: Exception) {
                     null
                 }

@@ -22,6 +22,9 @@ class ShortLinkResolver(
 ) {
     private val shortLinkResolutionCache = mutableMapOf<String, String>()
     private val shortLinkLock = PlatformLock()
+    private val noRedirectClient: HttpClient by lazy {
+        client.config { followRedirects = false }
+    }
 
     private fun isAllowedRedirectTarget(targetUrl: String): Boolean {
         if (!targetUrl.startsWith("https://", ignoreCase = true)) return false
@@ -82,7 +85,10 @@ class ShortLinkResolver(
     }
 
     private suspend fun resolveViaGetHop(originalUrl: String, currentUrl: String): GetHopOutcome {
-        val getResp = client.get(currentUrl) {
+        if (!isAllowedRedirectTarget(currentUrl)) {
+            return GetHopOutcome.Done(UrlUtils.normalizeUrl(originalUrl))
+        }
+        val getResp = noRedirectClient.get(currentUrl) {
             header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
         }
         val rawLocation = getResp.headers["Location"]
@@ -142,8 +148,11 @@ class ShortLinkResolver(
                 return cacheResolvedShortLink(url, normalized)
             }
 
+            if (!isAllowedRedirectTarget(currentUrl)) {
+                return UrlUtils.normalizeUrl(url)
+            }
             try {
-                val resp = client.head(currentUrl) {
+                val resp = noRedirectClient.head(currentUrl) {
                     header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
                     if (client.pluginOrNull(HttpTimeout) != null) {
                         timeout {

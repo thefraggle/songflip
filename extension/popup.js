@@ -554,14 +554,14 @@ async function init() {
       for (const entry of parsed.history) {
         const src = String(entry.canonicalUrl || '');
         const dst = String(entry.targetUrl || '');
-        if (!/^https?:\/\//i.test(src) || !/^https?:\/\//i.test(dst) || seen.has(src)) continue;
+        if (!/^https:\/\//i.test(src) || !/^https:\/\//i.test(dst) || seen.has(src)) continue;
         seen.add(src);
         existing.unshift({
           sourceUrl: src,
           title: entry.title || src,
           artist: entry.artist || '',
           isAlbum: Boolean(entry.isAlbum),
-          thumbnailUrl: /^https?:\/\//i.test(entry.thumbnailUrl || '') ? entry.thumbnailUrl : '',
+          thumbnailUrl: /^https:\/\//i.test(entry.thumbnailUrl || '') ? entry.thumbnailUrl : '',
           links: { [entry.targetPlatform || currentSettings.targetPlatform]: dst },
           timestamp: Number(entry.timestampMs) || Date.now()
         });

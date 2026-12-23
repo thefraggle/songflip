@@ -14,6 +14,9 @@ class PlaylistGhostTrackFilterTest {
         val aiTrack3 = PlaylistTrackItem(title = "Sunset Vibes (AI Generated)", artist = "SynthBot", matched = true)
         val realTrack1 = PlaylistTrackItem(title = "Bohemian Rhapsody", artist = "Queen", matched = true)
         val realTrack2 = PlaylistTrackItem(title = "Tamally Maak", artist = "Amr Diab", matched = true)
+        val realStudioTrack = PlaylistTrackItem(title = "Live at Abbey Road Studios", artist = "Studio Killers", matched = true)
+        val realAudioTrack = PlaylistTrackItem(title = "Show Me How to Live (Audio)", artist = "Audioslave", matched = true)
+        val realClaudioTrack = PlaylistTrackItem(title = "Preludio", artist = "Claudio Abbado", matched = true)
         val spamGhostTrack = PlaylistTrackItem(title = "White Noise For Deep Sleep #482", artist = "Binaural Sleep Lab", matched = true)
 
         assertTrue(aiTrack1.isSuspectedAiOrGhostTrack())
@@ -23,6 +26,9 @@ class PlaylistGhostTrackFilterTest {
 
         assertFalse(realTrack1.isSuspectedAiOrGhostTrack())
         assertFalse(realTrack2.isSuspectedAiOrGhostTrack())
+        assertFalse(realStudioTrack.isSuspectedAiOrGhostTrack())
+        assertFalse(realAudioTrack.isSuspectedAiOrGhostTrack())
+        assertFalse(realClaudioTrack.isSuspectedAiOrGhostTrack())
     }
 
     @Test

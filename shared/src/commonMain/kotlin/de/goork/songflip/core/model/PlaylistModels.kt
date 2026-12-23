@@ -144,7 +144,7 @@ data class PlaylistConversionResult(
 }
 
 private val SUSPECTED_AI_REGEX = Regex(
-    "(?i)(?:[\\[(]?(?:suno(?:\\s+ai)?|udio(?:\\s+ai)?|generative\\s+ai|ai\\s+generated|ai\\s+music)[\\])]?)"
+    "(?i)\\b(?:suno(?:\\s+ai)?|udio(?:\\s+ai)?|generative\\s+ai|ai\\s+generated|ai\\s+music)\\b"
 )
 
 private val SUSPECTED_GHOST_SPAM_REGEX = Regex(

@@ -68,27 +68,32 @@ async function flashBadge(text, color = '#10B981') {
   }
 }
 
-async function setupContextMenus() {
-  const { targetPlatform } = await getSettings();
-  const targetMeta = TARGET_PLATFORMS[targetPlatform] || TARGET_PLATFORMS.spotify;
+let contextMenuSetupChain = Promise.resolve();
 
-  try {
-    await chrome.contextMenus.removeAll();
-  } catch {
-    // Ignore if empty
-  }
+function setupContextMenus() {
+  contextMenuSetupChain = contextMenuSetupChain.then(async () => {
+    const { targetPlatform } = await getSettings();
+    const targetMeta = TARGET_PLATFORMS[targetPlatform] || TARGET_PLATFORMS.spotify;
 
-  chrome.contextMenus.create({
-    id: MENU_OPEN_TARGET,
-    title: `Open in ${targetMeta.name} (SongFlip)`,
-    contexts: ['link', 'selection', 'page']
-  });
+    try {
+      await chrome.contextMenus.removeAll();
+    } catch {
+      // Ignore if empty
+    }
 
-  chrome.contextMenus.create({
-    id: MENU_OPEN_FLIPPAGE,
-    title: 'Open Universal Flippage (songflip.link)',
-    contexts: ['link', 'selection', 'page']
-  });
+    chrome.contextMenus.create({
+      id: MENU_OPEN_TARGET,
+      title: `Open in ${targetMeta.name} (SongFlip)`,
+      contexts: ['link', 'selection', 'page']
+    });
+
+    chrome.contextMenus.create({
+      id: MENU_OPEN_FLIPPAGE,
+      title: 'Open Universal Flippage (songflip.link)',
+      contexts: ['link', 'selection', 'page']
+    });
+  }).catch(() => {});
+  return contextMenuSetupChain;
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -161,6 +166,10 @@ async function openTabWithFallback(preferredUrl, webFallbackUrl, tabId = null) {
 }
 
 const tabAutoRedirectGuard = new Map();
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  tabAutoRedirectGuard.delete(tabId);
+});
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const rawCandidate = info.linkUrl || info.selectionText || info.pageUrl || tab?.url || '';
@@ -256,8 +265,17 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     return;
   }
 
+  const tabGuard = tabAutoRedirectGuard.get(tabId);
+  if (tabGuard && tabGuard.url === candidateUrl && Date.now() - tabGuard.ts < 5000) {
+    return;
+  }
+  tabAutoRedirectGuard.set(tabId, { url: candidateUrl, ts: Date.now() });
+
   const settings = await getSettings();
-  if (!settings.autoRedirect) return;
+  if (!settings.autoRedirect) {
+    tabAutoRedirectGuard.delete(tabId);
+    return;
+  }
 
   const sourcePlatform = detectPlatformFromUrl(candidateUrl);
   if (sourcePlatform === 'unknown' || sourcePlatform === settings.targetPlatform) {
@@ -267,11 +285,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (await wasRecentlyRedirected(candidateUrl)) {
     return;
   }
-  const tabGuard = tabAutoRedirectGuard.get(tabId);
-  if (tabGuard && tabGuard.url === candidateUrl && Date.now() - tabGuard.ts < 5000) {
-    return;
-  }
-  tabAutoRedirectGuard.set(tabId, { url: candidateUrl, ts: Date.now() });
 
   try {
     await markRecentlyRedirected(candidateUrl);

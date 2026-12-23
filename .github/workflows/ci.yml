@@ -70,3 +70,19 @@ jobs:
             app/build/reports/tests/
           retention-days: 7
 
+  test-extension:
+    name: Test & Build Browser Extension
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Extension Unit Tests
+        run: node --test extension/test/extension.test.mjs
+
+      - name: Build Extension Archives
+        run: python3 scripts/build_extension.py
+

@@ -367,11 +367,8 @@ class RedirectViewModel : ViewModel() {
                     is ResolutionResult.Success -> {
                         val feedback = formatLaunchFeedbackText(result, targetDisplayName)
                         settingsRepository?.incrementSuccessfulFlips()
-                        val cleanPodcastUrl = UrlUtils.extractCleanUrl(incomingUrl) ?: incomingUrl
-                        SongLinkEngine.shared.cache.markAsHistory(UrlUtils.normalizeUrl(cleanPodcastUrl), targetPlatform)
-                        UrlUtils.extractCleanUrl(incomingUrl)?.let { clean ->
-                            SongLinkEngine.shared.cache.markAsHistory(UrlUtils.normalizeUrl(clean), targetPlatform)
-                        }
+                        val cleanUrl = UrlUtils.extractCleanUrl(incomingUrl) ?: incomingUrl
+                        SongLinkEngine.shared.cache.markAsHistory(UrlUtils.normalizeUrl(cleanUrl), targetPlatform)
 
                         val sourcePlatformKey = UrlUtils.detectPlatform(incomingUrl)?.key ?: "unknown"
                         de.goork.songflip.core.analytics.AptabaseClient.shared.trackLinkFlipped(
