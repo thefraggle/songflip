@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.15] - 2026-12-28
+- **Faster Lossless Catalog Fallback & Artist Resolution**: Removed retired legacy search redirects, cached unauthorized catalog endpoints across track, album, and artist lookups, and fixed multi-entity relationship parameters so cross-service fallback matching completes without timeouts.
+- **Backup History Sync & Metadata Refinements**: Completed asynchronous history synchronization after local backup imports and refined localized descriptions for song recognition.
+
 ## [1.16.14] - 2026-12-23
 - **Matching, Filter & Backup Hardening**: Fixed word-boundary detection in the opt-in playlist AI/ghost filter (`"Studio"`/`"Audio"` tracks stay untouched), kept remix/sped-up penalties intact on titles containing `"flip"` or `"cover"`, enforced exact path/query matching in the version picker, tightened client shortlink redirect & Tidal thread safety, and sped up `.songflip` backup imports (`O(N)`).
 - **Platform Lifecycle, Paywall & Browser Extension v1.0.8**: Added a 14s watchdog timeout and sandbox telemetry guard to the iOS Share Extension, native App Store Offer Code redemption in iOS Settings, server-time quota floor protection, lockscreen Quick Settings tile handling on Android, and `spotify-alternate.app.link` + `amazon.*/music` support with MV3 service-worker race fixes in Browser Extension v1.0.8.
