@@ -1,4 +1,4 @@
-Um amigo lhe envia um link de música ou podcast no Spotify, mas você ouve no YouTube Music, Apple Podcasts ou Deezer?
+Um amigo lhe envia uma URL de música ou podcast no Spotify, mas você ouve no YouTube Music, Apple Podcasts ou Deezer?
 
 SongFlip é o seu redirecionamento de links de música e conversor de canções sem clique para Android. Uma vez ativado, converte e abre canções, faixas e podcasts recebidos diretamente no seu player favorito – sem pesquisa manual, sem anúncios, sem desvios do navegador.
 
@@ -7,7 +7,7 @@ Seja mudando do Spotify para YouTube Music, do Apple Podcasts para Pocket Casts,
 🚀 PRINCIPAIS RECURSOS:
 
 • 14 plataformas de streaming, episódios e Shazam:
-Converta e redirecione facilmente links de músicas e episódios no Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp e Anghami. Inclui suporte para conversor instantâneo de links de música para links compartilhados do Shazam & Last.fm!
+Converta e redirecione facilmente faixas e episódios no Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud Bandcamp e Anghami. Inclui suporte para conversor instantâneo de URLs compartilhadas do Shazam & Last.fm!
 
 • Listen & Flip (Reconhecimento musical e identificador de músicas):
 Identifique músicas ao seu redor no SongFlip. As faixas são convertidas para o seu player favorito e salvas no histórico. Sem sinal? Salve a assinatura de áudio offline e o SongFlip identificará a música automaticamente quando você voltar a ficar online.
@@ -34,10 +34,10 @@ Escolha seu reprodutor de áudio de destino instantaneamente sempre que abrir um
 Verifique e configure facilmente a abertura padrão do Android com nosso assistente interativo de 1 toque.
 
 • Smart-Banner da área de transferência e compartilhamento nativo:
-Converta e abra-o instantaneamente por meio do banner do painel inteligente ou compartilhe links diretamente do WhatsApp, Telegram, Reddit ou Instagram no SongFlip.
+Converta e abra-o instantaneamente por meio do banner do painel inteligente ou compartilhe URLs diretamente do WhatsApp, Telegram, Reddit ou Instagram no SongFlip.
 
-• Links Inteligentes da Web (songflip.link):
-Crie links da web neutros com um player incorporado para que os amigos possam ouvir em qualquer navegador.
+• Endereços Inteligentes da Web (songflip.link):
+Crie páginas da web neutras com um player incorporado para que os amigos possam ouvir em qualquer navegador.
 
 • Configurações rápidas e atalhos:
 Pause o redirecionamento por 15 minutos, 1 hora ou até amanhã por meio das Configurações rápidas.

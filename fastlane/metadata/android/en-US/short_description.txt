@@ -1,1 +1,1 @@
-Convert Spotify & song links, transfer playlists & identify music fast.
+Convert Spotify & song links, transfer playlists, song recognizer.

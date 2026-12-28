@@ -1,16 +1,16 @@
-Ein Freund schickt dir einen Song- oder Podcast-Link auf Spotify, du nutzt aber YouTube Music, Apple Podcasts oder Deezer?
+Ein Freund schickt dir eine Song- oder Podcast-URL auf Spotify, du nutzt aber YouTube Music, Apple Podcasts oder Deezer?
 
-SongFlip ist dein smarter 0-Klick Musik-Link Redirect sowie Song- und Podcast-Link Converter für Android. Einmal eingerichtet, lassen sich empfangene Musik-Links und Podcasts automatisch konvertieren und direkt im Wunsch-Player öffnen – ohne Zwischenseiten, Wartezeit oder manuelle Suche.
+SongFlip ist dein smarter 0-Klick Musik-Link Redirect und Song-Converter für Android. Einmal eingerichtet, lassen sich empfangene Musik-URLs und Podcasts automatisch konvertieren und direkt im Wunsch-Player öffnen – ohne Zwischenseiten oder manuelle Suche.
 
-Egal ob Spotify zu YouTube Music, Apple Podcasts zu Spotify, Spotify zu Apple Music oder geteilte Shazam-Tracks: SongFlip erkennt jeden Song-Link und Episoden blitzschnell als dein universeller Music Converter und Link Redirect.
+Egal ob Spotify zu YouTube Music, Apple Podcasts zu Spotify, Spotify zu Apple Music oder geteilte Shazam-Tracks: SongFlip erkennt jede Song-URL und Episoden blitzschnell als dein universeller Music Converter und Redirect – perfekt zum Spotify Link öffnen.
 
 🚀 DIE WICHTIGSTEN FUNKTIONEN:
 
 • 14 Streaming- & Podcast-Plattformen:
 Songs und Podcasts automatisch konvertieren und weiterleiten zwischen Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp und Anghami. Erkennt auch Shazam & Last.fm sofort!
 
-• Listen & Flip – Lieder & Musik erkennen kostenlos (auch offline):
-Lieder erkennen, Musik erkennen & Tracks identifizieren in Bars, Clubs oder im Radio: Songs im Verlauf speichern und direkt im Wunsch-Player öffnen. Dank Signalqualitäts-Feedback und Offline-Modus werden Audio-Fingerabdrücke ohne Empfang gesichert und automatisch erkannt, sobald du wieder online bist.
+• Listen & Flip – Lied erkennen & Musik identifizieren (auch offline):
+Lied erkennen, Musik erkennen & Tracks identifizieren in Bars, Clubs oder im Radio: Songs im Verlauf speichern und direkt im Wunsch-Player öffnen. Dank Signalqualitäts-Feedback und Offline-Modus werden Audio-Fingerabdrücke ohne Empfang gesichert und automatisch erkannt, sobald du wieder online bist.
 
 • Direkte Titelsuche & Sofort-Wiedergabe:
 Suche Songs & Interpreten direkt in SongFlip und starte die Wiedergabe per Fast Flip sofort im Ziel-Player – ganz ohne bestehende Web-URL oder leere Suchseiten.
@@ -21,7 +21,7 @@ Generiere und scanne universelle QR-Codes für Audio & Songs.
 • Universal Playlist Converter, Datei-Import (M3U) & Musik Transfer:
 Playlists konvertieren, Playlist übertragen kostenlos & Spotify zu Apple Playlist transferieren – zwischen Spotify, Apple Music, YouTube Music, TIDAL und Deezer. Importiere lokale Tracklisten (.m3u, .m3u8, .csv, Text) direkt in deine Playlists – inklusive Duplikat-Bereinigung, Ghost-Track-Filter, bis zu 200 Tracks und Cache (erste 5 Tracks kostenlos; bis zu 200 mit SongFlip PRO).
 
-• Podcast-Converter & Link-Weiterleitung:
+• Podcast-Converter & Weiterleitung:
 Teile Sendungen und Episoden plattformübergreifend. SongFlip löst Episodentitel für die Podcast-Umleitung automatisch auf und startet sie direkt im bevorzugten Player.
 
 • Audiophile Qualität (Hi-Res & Lossless) & Favoriten:
@@ -36,8 +36,8 @@ Prüft deine Audio-Apps und hilft dir mit einem Fingertipp, Standard-Apps konfli
 • Clipboard Smart-Banner & Share-Menü:
 Direkt über das Smart-Banner konvertieren und öffnen oder URLs aus WhatsApp, Telegram, Instagram oder Reddit mit SongFlip teilen.
 
-• Universelle Web-Links & Webplayer (Smart Links):
-Erstelle neutrale Smart-Links (songflip.link) mit Webplayer, die Freunde auf jedem Gerät und Browser direkt anhören können.
+• Universelle Web-URLs & Webplayer (Smart-Player):
+Erstelle neutrale Web-Freigaben (songflip.link) mit Webplayer, die Freunde auf jedem Gerät und Browser direkt anhören können.
 
 • Schnelleinstellungen & App-Shortcuts:
 Pausiere die automatische Umleitung flexibel für 15 Minuten, 1 Stunde oder bis morgen früh über die Quick-Settings-Kachel oder per Long-Press.
@@ -51,4 +51,4 @@ An dein Android-Farbschema angepasst (Dynamic Color, AMOLED-Dark-Mode, Monochrom
 • Absolut werbefrei – für immer
 • Keine Werbe-Tracker, kein Musik-Profiling deines Hörverhaltens
 
-Kompatibel mit universellen Streaming-Protokollen wie Songlink / Odesli. Hol dir SongFlip – deinen autonomen Link Converter und Musik-Link Redirect für Android!
+Kompatibel mit universellen Streaming-Protokollen wie Songlink / Odesli. Hol dir SongFlip – deinen autonomen URL-Converter und Musik-Link Redirect für Android!
