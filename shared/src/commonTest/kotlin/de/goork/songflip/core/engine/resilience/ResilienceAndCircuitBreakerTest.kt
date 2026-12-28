@@ -187,7 +187,58 @@ class ResilienceAndCircuitBreakerTest {
         assertTrue(outcome is ResolutionOutcome.Success)
         assertEquals("https://tidal.com/browse/track/998877", outcome.getOrNull())
         assertTrue(capturedUrl.startsWith("https://openapi.tidal.com/v2/searchResults?filter%5Bquery%5D="))
+        assertTrue(capturedUrl.contains("include=tracks%2Cartists"))
         assertEquals("Bearer oauth-bearer-123", capturedAuth)
+    }
+
+    @Test
+    fun testTidalResolverSkipsRetiredV1EndpointsWhenLegacyDisabledAndNoBearer() = runTest {
+        var callCount = 0
+        val mockEngine = MockEngine {
+            callCount++
+            respond(
+                content = "Unauthorized",
+                status = HttpStatusCode.Unauthorized
+            )
+        }
+        val resolver = TidalResolver(
+            client = HttpClient(mockEngine),
+            bearerTokenProvider = { null },
+            enableLegacyV1Search = false
+        )
+
+        val trackOutcome = resolver.resolveTrackDetailed("Daft Punk - Around the World")
+        val albumOutcome = resolver.resolveAlbumDetailed("Daft Punk - Discovery")
+        val artistResult = resolver.resolveArtist("Daft Punk")
+
+        assertTrue(trackOutcome is ResolutionOutcome.NotFound)
+        assertTrue(albumOutcome is ResolutionOutcome.NotFound)
+        assertNull(artistResult)
+        assertEquals(0, callCount)
+    }
+
+    @Test
+    fun testTidalResolverArtistCachesUnauthorizedHosts() = runTest {
+        var callCount = 0
+        val mockEngine = MockEngine {
+            callCount++
+            respond(
+                content = "Unauthorized",
+                status = HttpStatusCode.Unauthorized
+            )
+        }
+        val resolver = TidalResolver(
+            client = HttpClient(mockEngine),
+            bearerTokenProvider = { null },
+            enableLegacyV1Search = true
+        )
+
+        assertNull(resolver.resolveArtist("Daft Punk"))
+        assertEquals(1, callCount)
+
+        // Second call must skip cached unauthorized v1 host
+        assertNull(resolver.resolveArtist("Justice"))
+        assertEquals(1, callCount)
     }
 
     @Test

@@ -72,7 +72,8 @@ class TidalResolver(
     private val countryCodeProvider: () -> String = { "DE" },
     private val circuitBreaker: PlatformCircuitBreaker = PlatformCircuitBreaker.shared,
     private val tokenProvider: () -> String = { DynamicTokenRegistry.getTidalToken() },
-    private val bearerTokenProvider: () -> String? = { DynamicTokenRegistry.getTidalBearerToken() }
+    private val bearerTokenProvider: () -> String? = { DynamicTokenRegistry.getTidalBearerToken() },
+    private val enableLegacyV1Search: Boolean = true
 ) : PlatformResolver {
     private val unauthorizedHosts = mutableSetOf<String>()
     private val unauthorizedHostsLock = de.goork.songflip.core.util.PlatformLock()
@@ -80,8 +81,7 @@ class TidalResolver(
     override val platform: MusicPlatform = MusicPlatform.TIDAL
 
     private val searchBaseUrls = listOf(
-        "https://api.tidal.com/v1/search",
-        "https://listen.tidal.com/v1/search"
+        "https://api.tidal.com/v1/search"
     )
 
     private fun getCountryCode(): String {
@@ -238,7 +238,7 @@ class TidalResolver(
                     retryAfterSeconds = circuitBreaker.getCooldownRemainingSeconds(host) ?: 300L
                 )
             }
-            val includeType = if (isAlbum) "albums.artists" else "tracks.artists"
+            val includeType = if (isAlbum) "albums,artists" else "tracks,artists"
             val v2Url = "https://openapi.tidal.com/v2/searchResults?filter%5Bquery%5D=$encoded&countryCode=$countryCode&include=${includeType.encodeURLParameter()}"
             try {
                 val resp = client.get(v2Url) {
@@ -270,6 +270,10 @@ class TidalResolver(
             return ResolutionOutcome.NotFound
         }
 
+        if (!enableLegacyV1Search) {
+            return ResolutionOutcome.NotFound
+        }
+
         for (baseUrl in searchBaseUrls) {
             val host = if (baseUrl.contains("listen.tidal.com")) "listen.tidal.com" else "api.tidal.com"
             if (unauthorizedHostsLock.withLock { host in unauthorizedHosts }) continue
@@ -291,13 +295,17 @@ class TidalResolver(
                     lastRateLimitRetryAfter = retryAfter
                     continue
                 }
-                if (resp.status.value == 401 || resp.status.value == 403) {
+                if (resp.status.value in setOf(401, 403, 404, 410)) {
                     unauthorizedHostsLock.withLock { unauthorizedHosts.add(host) }
                     continue
                 }
                 if (resp.status.isSuccess()) {
                     val body = resp.bodyAsText()
                     if (body.isBlank()) continue
+                    if (body.trimStart().startsWith("<")) {
+                        unauthorizedHostsLock.withLock { unauthorizedHosts.add(host) }
+                        continue
+                    }
                     circuitBreaker.recordSuccess(host)
                     val parsed = json.decodeFromString<TidalSearchResponse>(body)
                     val container = if (isAlbum) parsed.albums else parsed.tracks
@@ -412,6 +420,10 @@ class TidalResolver(
             }
             return null
         }
+        if (!enableLegacyV1Search) {
+            return null
+        }
+
         val effectiveToken = if (tidalAppToken != DynamicTokenRegistry.DEFAULT_TIDAL_TOKEN) {
             tidalAppToken
         } else {
@@ -420,6 +432,7 @@ class TidalResolver(
 
         for (baseUrl in searchBaseUrls) {
             val host = if (baseUrl.contains("listen.tidal.com")) "listen.tidal.com" else "api.tidal.com"
+            if (unauthorizedHostsLock.withLock { host in unauthorizedHosts }) continue
             if (!circuitBreaker.canExecute(host)) continue
 
             try {
@@ -432,9 +445,17 @@ class TidalResolver(
                     circuitBreaker.recordRateLimit(host, retryAfter)
                     continue
                 }
+                if (resp.status.value in setOf(401, 403, 404, 410)) {
+                    unauthorizedHostsLock.withLock { unauthorizedHosts.add(host) }
+                    continue
+                }
                 if (resp.status.isSuccess()) {
                     val body = resp.bodyAsText()
                     if (body.isBlank()) continue
+                    if (body.trimStart().startsWith("<")) {
+                        unauthorizedHostsLock.withLock { unauthorizedHosts.add(host) }
+                        continue
+                    }
                     circuitBreaker.recordSuccess(host)
                     val parsed = json.decodeFromString<TidalSearchResponse>(body)
                     val items = parsed.artists?.items
