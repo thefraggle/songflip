@@ -285,4 +285,27 @@ class UiDesignParityTest {
         assertFalse("ListenAndFlipSheetView must not use .sheet(isPresented: \$showingQuickPicker)", iosListen.contains(".sheet(isPresented: \$showingQuickPicker)"))
         assertFalse("ListenAndFlipSheetView must not use asyncAfter timers for paywall handover", iosListen.contains("asyncAfter"))
     }
+
+    @Test
+    fun iosAcousticRecognizer_retainsShazamSessionEnforcesTimeoutAndCancellation() {
+        val acousticSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/AcousticRecognizer.swift").readText()
+        assertTrue("ShazamSessionBox must retain SHSession explicitly", acousticSwift.contains("private var retainedSession: SHSession?"))
+        assertTrue("ShazamSessionBox must expose retainSession(", acousticSwift.contains("func retainSession("))
+        assertTrue("ShazamSessionBox must clear retainedSession on completion", acousticSwift.contains("retainedSession = nil"))
+        assertTrue("ShazamSessionBox must clear session delegate on completion", acousticSwift.contains("session?.delegate = nil"))
+        assertFalse(
+            "AcousticRecognizer must not rely on objc_setAssociatedObject for session retention",
+            acousticSwift.contains("objc_setAssociatedObject(session, \"box\"")
+        )
+        assertTrue("AcousticRecognizer must track active single-match boxes", acousticSwift.contains("activeSingleMatchBoxes"))
+        assertTrue("matchSingleSignatureOutcome must use withTaskCancellationHandler", acousticSwift.contains("withTaskCancellationHandler"))
+        assertTrue(
+            "matchSingleSignatureOutcome must enforce a bounded timeout",
+            acousticSwift.contains("singleMatchTimeoutSeconds") && acousticSwift.contains("shazam_match_timeout")
+        )
+        assertTrue(
+            "ShazamSessionBox must resume continuation atomically",
+            acousticSwift.contains("tryResumeContinuation") && acousticSwift.contains("tryMarkResumed")
+        )
+    }
 }

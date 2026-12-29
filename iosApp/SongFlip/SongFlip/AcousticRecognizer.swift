@@ -79,15 +79,87 @@ private enum OfflineMatchOutcome: Sendable {
 private nonisolated final class ShazamSessionBox: NSObject, SHSessionDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private var hasResumed = false
+    private var retainedSession: SHSession?
+    private var timeoutTask: Task<Void, Never>?
+    private var continuation: CheckedContinuation<OfflineMatchOutcome, Never>?
+    private var pendingOutcome: OfflineMatchOutcome?
     var onMatch: (@Sendable (MatchedTrackInfo) -> Void)?
     var onNoMatch: (@Sendable (Error?) -> Void)?
 
-    nonisolated func tryMarkResumed() -> Bool {
+    nonisolated func retainSession(_ session: SHSession) {
         lock.lock()
-        defer { lock.unlock() }
-        if hasResumed { return false }
-        hasResumed = true
+        if hasResumed {
+            lock.unlock()
+            session.delegate = nil
+            return
+        }
+        retainedSession = session
+        lock.unlock()
+    }
+
+    nonisolated func setTimeoutTask(_ task: Task<Void, Never>) {
+        lock.lock()
+        if hasResumed {
+            lock.unlock()
+            task.cancel()
+            return
+        }
+        timeoutTask = task
+        lock.unlock()
+    }
+
+    nonisolated func bindContinuation(_ cont: CheckedContinuation<OfflineMatchOutcome, Never>) -> Bool {
+        lock.lock()
+        if hasResumed {
+            let outcome = pendingOutcome ?? .transientError("shazam_match_cancelled")
+            pendingOutcome = nil
+            let session = retainedSession
+            let timer = timeoutTask
+            retainedSession = nil
+            timeoutTask = nil
+            onMatch = nil
+            onNoMatch = nil
+            lock.unlock()
+            timer?.cancel()
+            session?.delegate = nil
+            cont.resume(returning: outcome)
+            return false
+        }
+        continuation = cont
+        lock.unlock()
         return true
+    }
+
+    @discardableResult
+    nonisolated func tryResumeContinuation(_ outcome: OfflineMatchOutcome) -> Bool {
+        lock.lock()
+        if hasResumed {
+            lock.unlock()
+            return false
+        }
+        hasResumed = true
+        let cont = continuation
+        continuation = nil
+        if cont == nil {
+            pendingOutcome = outcome
+        }
+        let session = retainedSession
+        let timer = timeoutTask
+        retainedSession = nil
+        timeoutTask = nil
+        onMatch = nil
+        onNoMatch = nil
+        lock.unlock()
+
+        timer?.cancel()
+        session?.delegate = nil
+        cont?.resume(returning: outcome)
+        return true
+    }
+
+    @discardableResult
+    nonisolated func tryMarkResumed() -> Bool {
+        tryResumeContinuation(.transientError("shazam_match_aborted"))
     }
 
     nonisolated func session(_ session: SHSession, didFind match: SHMatch) {
@@ -122,6 +194,7 @@ final class AcousticRecognizer: ObservableObject {
     private var audioEngine: AVAudioEngine?
     private var shazamSession: SHSession?
     private var sessionBox: ShazamSessionBox?
+    private var activeSingleMatchBoxes: Set<ShazamSessionBox> = []
     private var signatureGenerator: SHSignatureGenerator?
     private var listeningTask: Task<Void, Never>?
     private let pathMonitor = NWPathMonitor()
@@ -129,6 +202,8 @@ final class AcousticRecognizer: ObservableObject {
     /// Prevents overlapping queue runs (onAppear + scenePhase .active fire together on launch),
     /// which would match the same scans twice before either run deletes them.
     private var isProcessingPendingScans = false
+    private static let singleMatchTimeoutSeconds: TimeInterval = 8.0
+    private static let liveSnapshotMatchTimeoutSeconds: TimeInterval = 4.0
     private static let logger = Logger(subsystem: "de.goork.songflip", category: "AcousticRecognizer")
 
     private init() {
@@ -317,7 +392,7 @@ final class AcousticRecognizer: ObservableObject {
                     let snapSignature = sigGen.signature()
                     sigLock.unlock()
                     if snapSignature.duration >= 2.2 {
-                        if let sessionMatch = await matchSingleSignature(snapSignature) {
+                        if let sessionMatch = await matchSingleSignature(snapSignature, timeoutSeconds: Self.liveSnapshotMatchTimeoutSeconds) {
                             matchedItem = sessionMatch
                             break
                         }
@@ -503,30 +578,54 @@ final class AcousticRecognizer: ObservableObject {
         return (ProManager.shared.authToken, audiophile)
     }
 
-    private func matchSingleSignatureOutcome(_ signature: SHSignature) async -> OfflineMatchOutcome {
-        await withCheckedContinuation { continuation in
-            let session = SHSession()
-            let box = ShazamSessionBox()
-            box.onMatch = { item in
-                guard box.tryMarkResumed() else { return }
-                continuation.resume(returning: .matched(item))
-            }
-            box.onNoMatch = { err in
-                guard box.tryMarkResumed() else { return }
-                if let err = err {
-                    continuation.resume(returning: .transientError(err.localizedDescription))
-                } else {
-                    continuation.resume(returning: .noMatch)
+    private func matchSingleSignatureOutcome(
+        _ signature: SHSignature,
+        timeoutSeconds: TimeInterval = AcousticRecognizer.singleMatchTimeoutSeconds
+    ) async -> OfflineMatchOutcome {
+        let box = ShazamSessionBox()
+        activeSingleMatchBoxes.insert(box)
+        defer {
+            activeSingleMatchBoxes.remove(box)
+        }
+
+        let timeoutNs = UInt64(max(0.5, timeoutSeconds) * 1_000_000_000)
+        let timeoutTask = Task.detached { [box] in
+            try? await Task.sleep(nanoseconds: timeoutNs)
+            guard !Task.isCancelled else { return }
+            _ = box.tryResumeContinuation(.transientError("shazam_match_timeout"))
+        }
+        box.setTimeoutTask(timeoutTask)
+
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                let session = SHSession()
+                box.onMatch = { [box] item in
+                    _ = box.tryResumeContinuation(.matched(item))
                 }
+                box.onNoMatch = { [box] err in
+                    if let err = err {
+                        _ = box.tryResumeContinuation(.transientError(err.localizedDescription))
+                    } else {
+                        _ = box.tryResumeContinuation(.noMatch)
+                    }
+                }
+                session.delegate = box
+                box.retainSession(session)
+                guard box.bindContinuation(continuation) else {
+                    return
+                }
+                session.match(signature)
             }
-            session.delegate = box
-            objc_setAssociatedObject(session, "box", box, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            session.match(signature)
+        } onCancel: {
+            _ = box.tryResumeContinuation(.transientError("shazam_match_cancelled"))
         }
     }
 
-    private func matchSingleSignature(_ signature: SHSignature) async -> MatchedTrackInfo? {
-        if case .matched(let info) = await matchSingleSignatureOutcome(signature) {
+    private func matchSingleSignature(
+        _ signature: SHSignature,
+        timeoutSeconds: TimeInterval = AcousticRecognizer.singleMatchTimeoutSeconds
+    ) async -> MatchedTrackInfo? {
+        if case .matched(let info) = await matchSingleSignatureOutcome(signature, timeoutSeconds: timeoutSeconds) {
             return info
         }
         return nil
