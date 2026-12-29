@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [1.16.16] - 2026-12-29
+- **Playlist-Teilen-Links & saubere Link-Normalisierung**: `/playlist/`-Teilen-Seiten wiederhergestellt, Zusatzparameter aus Watch-Links bereinigt und verhindert, dass `?si=`-Teilen-Parameter Album-IDs überschreiben.
+- **Weiterleitungs-Schutz & stabile Musikerkennung**: Mehrstufige Redirect-Prüfung bei Server-Abfragen gehärtet und Sitzungs-Speicherung samt Timeout ergänzt, damit die Offline-Erkennungswarteschlange nie blockiert.
+
 ## [1.16.15] - 2026-12-28
 - **Schnellerer Hi-Res-Katalog-Fallback & Künstler-Auflösung**: Veraltete Such-Weiterleitungen entfernt, abgewiesene Katalog-Endpunkte über Titel-, Album- und Künstlerabfragen hinweg zwischengespeichert und Beziehungsparameter korrigiert, damit der dienstübergreifende Fallback ohne Zeitüberschreitung auflöst.
 - **Verlaufs-Abgleich nach Backup-Import & Textschärfung**: Asynchronen Verlaufsabgleich nach lokalem Backup-Import vervollständigt und lokalisierte Beschreibungen für die Musikerkennung geschärft.

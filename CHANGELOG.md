@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.16] - 2026-12-29
+- **Playlist Share Links & Clean URL Normalization**: Restored `/playlist/` web-share links, stripped extra queue/timestamp query parameters from watch links, and kept `?si=` share tokens from overriding album IDs.
+- **Redirect Security & Audio Recognition Stability**: Hardened multi-hop social-redirect validation and upstream redirect guards, and added session retention with timeouts so offline recognition queues never stall.
+
 ## [1.16.15] - 2026-12-28
 - **Faster Lossless Catalog Fallback & Artist Resolution**: Removed retired legacy search redirects, cached unauthorized catalog endpoints across track, album, and artist lookups, and fixed multi-entity relationship parameters so cross-service fallback matching completes without timeouts.
 - **Backup History Sync & Metadata Refinements**: Completed asynchronous history synchronization after local backup imports and refined localized descriptions for song recognition.
