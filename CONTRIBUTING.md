@@ -11,18 +11,18 @@ SongFlip is built as a Kotlin Multiplatform (KMP) project:
 - **`iosApp/`**: Native iOS app (SwiftUI, Share Extension, App Intents for Siri Shortcuts & Action Button).
 - **`extension/`**: Desktop browser extension (Chrome, Firefox & Edge Manifest V3) for desktop link conversion & universal share pages.
 - **`shared/`**: Shared KMP core engine (`SongLinkEngine`, platform resolvers, `UrlUtils`, SQLDelight `LinkCache`, `AptabaseClient`).
-- **`functions/`** *(Private / Closed Source)*: Proprietary hosted cloud backend (Firebase Cloud Functions by Daniel Notthoff) powering token verification, SSR web-share landing pages, playlist batch scrapers, and global L2 link caching. The client applications (Android, iOS & shared KMP core) are 100% autonomous and compile/run completely without this backend.
+- **Cloud Backend** *(Private / Closed Source)*: Proprietary hosted cloud service (Firebase Cloud Functions by Daniel Notthoff) powering token verification, SSR web-share landing pages, playlist batch scrapers, and global L2 link caching. The client applications (Android, iOS & shared KMP core) are 100% autonomous and compile/run completely without this backend.
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **JDK 17** (Temurin or OpenJDK)
-- **Android Studio** (Koala / Ladybug or newer) with Android SDK 26–36
-- **Xcode 16+** (for building the iOS target on macOS)
+- **JDK 17+** (Temurin or OpenJDK 17 recommended)
+- **Android Studio** (Ladybug / Meerkat or newer) with Android SDK 26–36
+- **Xcode 16+ / Xcode 26** (for building the iOS target on macOS)
 
-> 💡 **Backend Notice**: The `functions/` folder (git-ignored in this public repository) points to a separate private backend project. You do **not** need this backend to build, test, or contribute to SongFlip. A standard clone (`git clone https://github.com/thefraggle/songflip.git`) builds both Android and iOS targets out of the box.
+> 💡 **Backend Notice**: The hosted cloud backend is a separate private service. You do **not** need its source code to build, test, or contribute to SongFlip. A standard clone (`git clone https://github.com/thefraggle/songflip.git`) builds both Android and iOS targets out of the box.
 
 ### Local Setup
 1. Clone the repository:
@@ -31,16 +31,21 @@ SongFlip is built as a Kotlin Multiplatform (KMP) project:
    cd songflip
    ```
 
-2. Optional Configuration (`local.properties`):
-   Copy `local.properties.example` to `local.properties` if you wish to configure custom test keys:
-   ```bash
-   cp local.properties.example local.properties
-   ```
+2. Optional Configuration:
+   - **Android (`local.properties`):** Copy `local.properties.example` to `local.properties` if you wish to configure custom test keys:
+     ```bash
+     cp local.properties.example local.properties
+     ```
+   - **iOS (`Config.xcconfig`):** Copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/SongFlip/Config.xcconfig` if needed:
+     ```bash
+     cp iosApp/SongFlip/Config.example.xcconfig iosApp/SongFlip/Config.xcconfig
+     ```
    If omitted, safe defaults are used automatically.
 
 3. Run Tests:
    ```bash
    ./gradlew test
+   node --test extension/test/extension.test.mjs
    ```
 
 4. Build Debug APK:
@@ -53,6 +58,11 @@ SongFlip is built as a Kotlin Multiplatform (KMP) project:
    ./gradlew :shared:assembleSongFlipKitReleaseXCFramework
    ```
 
+6. Build Browser Extension Archives *(Optional)*:
+   ```bash
+   python3 scripts/build_extension.py
+   ```
+
 ### 🎵 Apple ShazamKit Android SDK (Dual-Mode & Open Source Builds)
 
 SongFlip uses a **zero-friction dual-mode setup** for Apple ShazamKit on Android:
@@ -63,7 +73,7 @@ SongFlip uses a **zero-friction dual-mode setup** for Apple ShazamKit on Android
 
 ## 🌍 Adding or Updating Translations
 
-SongFlip supports 34+ in-app languages!
+SongFlip supports 30 in-app languages (32 Android `values*` resource folders including legacy `values-in` and `values-no` aliases)!
 - **Android**: Add or update strings in `app/src/main/res/values-<lang>/strings.xml`.
 - **iOS**: Add or update entries in `iosApp/SongFlip/SongFlip/Localizable.xcstrings` (and keep `iosApp/SongFlip/SongFlipShareExtension/Localizable.xcstrings` in sync).
 
@@ -78,7 +88,7 @@ Please ensure all string keys present in `app/src/main/res/values/strings.xml` a
    - `fix(android): resolve orientation glitch on tablet`
    - `docs: update translation guide`
 2. **Clean Commits**: Run `git diff` before submitting to ensure no temporary logs or keys are committed.
-3. **Tests**: Ensure `./gradlew test` passes cleanly.
+3. **Tests**: Ensure `./gradlew test` (and `node --test extension/test/extension.test.mjs` when modifying `extension/`) passes cleanly.
 
 ---
 

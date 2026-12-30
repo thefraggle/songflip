@@ -17,16 +17,16 @@ SongFlip runs completely in the background: set it up in 30 seconds, and wheneve
 
 ## ✨ Key Features
 
-- **⚡ 0-Click Background Redirect**: Intercepts shared music links transparently (350ms zero-flicker threshold) and launches direct playback in your preferred player—with guided conflict diagnosis if another app hijacks links and cold-start parent-album recovery when a player drops a single-track deep link on launch.
-- **🎵 Listen & Flip & Offline Club Mode**: Identify music around you via Quick Settings tile, app shortcut, iPhone Action Button, or Siri Shortcuts with cancellation-safe retained recognition sessions and bounded timeouts so offline queues never stall (3 free scans/month; unlimited + offline signature queueing in PRO).
-- **🔎 In-App Search, Disambiguation & Audiophile Matcher**: Search catalogs directly with compilation deduplication, pick alternative versions/remixes with 30s audio previews (`[PRO]`), or prioritize 24-bit Hi-Res, Lossless, and Dolby Atmos studio masters (`[PRO]`).
-- **📑 Universal Playlist Converter & File Importer [PRO]**: Convert playlists (up to 200 tracks) with ISRC-first & regional storefront catalog matching, opt-in ambient/AI noise filter with per-track match-confidence badges and 1-tap version switching, direct local-first playlist creation in **Apple Music** & **TIDAL** libraries (OAuth 2.0 PKCE with platform CSPRNG / MusicKit, RFC 3986 callback hardening, encrypted on-device tokens via Android Keystore / iOS Keychain, zero server token storage, 1-tap disconnect, and reliable 1-tap saved library playlist launch with preloaded queue), 1-tap track playback & Zero-OAuth queue launch, `.M3U8`/`.CSV`/`.XML`/`.JSON` (Spotify GDPR & Exportify/Web API)/`.TXT` import & export, duplicate cleaning, and multi-platform shareable web pages (`songflip.link/p/...` & `/playlist/...`, [demo](https://songflip.link/p/76176a1354)).
-- **🔗 Universal Smart Share Links & QR Codes [PRO]**: Generate responsive 2-column desktop multi-platform landing pages (`songflip.link/s/...`, [demo](https://songflip.link/s/rickroll)) with oEmbed/30s previews, podcast Overcast & RSS feed links, and in-app QR codes — backed by automatic background `/s/...` L2 cache warm-up with `/ingest` fallback across history, search, recognition, QR dialogs, and share menus.
+- **⚡ 0-Click Background Redirect**: Intercepts shared music links transparently (350 ms zero-flicker threshold) and launches direct playback in your preferred player—with guided conflict diagnosis if another app hijacks links and cold-start album recovery when a player drops a single-track deep link.
+- **🎵 Listen & Flip & Offline Club Mode**: Identify music around you via Quick Settings tile, app shortcut, iPhone Action Button, or Siri Shortcuts with timeout-safe offline signature queueing (3 free scans/month; unlimited + offline mode in PRO).
+- **🔎 In-App Search, Disambiguation & Audiophile Matcher**: Search catalogs directly with compilation deduplication, pick alternative versions/remixes with 30-second audio previews (`[PRO]`), or prioritize 24-bit Hi-Res, Lossless, and Dolby Atmos studio masters (`[PRO]`).
+- **📑 Universal Playlist Converter & File Importer [PRO]**: Convert playlists (up to 200 tracks) with ISRC-first & regional storefront matching, opt-in ambient/AI noise filtering with match-confidence badges, direct local-first library export into **Apple Music** & **TIDAL** (encrypted on-device tokens via Android Keystore / iOS Keychain, zero server token storage), 1-tap queue launch, `.M3U8`/`.CSV`/`.XML`/`.JSON`/`.TXT` import & export, and shareable web pages (`songflip.link/p/...`, [demo](https://songflip.link/p/76176a1354)).
+- **🔗 Universal Smart Share Links & QR Codes [PRO]**: Generate responsive multi-platform landing pages (`songflip.link/s/...`, [demo](https://songflip.link/s/rickroll)) with 30-second audio previews, podcast RSS/Overcast links, and scannable in-app QR codes.
 - **🎙️ Podcasts & Broad Multi-Service Support**: Cross-platform routing for tracks, albums, artists, and podcasts across **Spotify**, **YouTube / YouTube Music**, **Apple Music & Podcasts**, **Tidal**, **Deezer**, **Amazon Music**, **Pocket Casts**, **SoundCloud**, **Bandcamp**, **Qobuz**, **Beatport**, **Audiomack**, **Idagio**, **Anghami**, **Shazam**, and **Last.fm**.
-- **📱 Multi-Player Discovery & Alternative Clients**: Detects installed players (including manufacturer store editions like Samsung Galaxy Store Amazon Music and audiophile/FOSS clients like UAPP, BubbleUPnP, Musify, AntennaPod, Podcast Addict) with verified App-Link handoff, native `MEDIA_PLAY_FROM_SEARCH` auto-play fallbacks, and an optional "Ask every time" Quick Picker.
-- **🛡️ Smart Safeguards & Emergency Scrapers**: Strips video clutter (`[Official Video]`, `4K`) while protecting original studio versions from unwanted remixes, unwraps bounded multi-hop social redirects with strict query-parameter boundary canonicalization (`?i=` vs `?si=`, clean `watch?v=` extraction), validates non-playable catalog/account links early, supports localized artist profile URLs (including Qobuz `/interpreter/`), extracts `?track=` parameters and routes Qobuz web fallbacks to `play.qobuz.com`, short-circuits retired legacy catalog endpoints (`unauthorizedHosts`), and falls back to client-side scrapers when third-party APIs rate-limit.
-- **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), deep-link routing (`songflip://listen`, `songflip://clipboard`, `songflip://playlist`, `songflip://oauth/callback`), bounded background-trimmed image caching, and density-scoped Material You themed icons.
-- **📜 History, Favorites, Portable Backups & 30+ Languages**: Start-screen recent flips and offline history with cover art (Free: up to 10 visible entries & 10 favorites; PRO: up to 100 visible entries & unlimited favorites; DB retains up to 1,000 non-favorite entries), portable `.songflip` local JSON backup export/import, crisp vector service icons in a unified dark-first night-slate & emerald design system, WCAG AA accessible controls, 30+ in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
+- **📱 Multi-Player Discovery & Alternative Clients**: Detects installed players (including manufacturer store editions and audiophile/FOSS clients like UAPP, BubbleUPnP, Musify, AntennaPod, and Podcast Addict) with verified App-Link handoff, native playback fallbacks, and an optional "Ask every time" Quick Picker.
+- **🛡️ Smart Safeguards & Emergency Scrapers**: Strips video clutter (`[Official Video]`, `4K`) while protecting original studio versions from unwanted remixes, unwraps multi-hop social redirects, filters non-playable navigation/account links early, and falls back to client-side scrapers when third-party APIs rate-limit.
+- **📶 Offline Resilience & Native OS Integration**: Auto-retry queue for spotty connections, Clipboard Smart-Banner, iOS Share Extension & App Intents, Android Quick Settings tiles (Listen, Clipboard, Smart Pause), deep-link routing, and Material You themed icons.
+- **📜 History, Favorites, Portable Backups & 30 Languages**: Start-screen recent flips and offline history with cover art (Free: up to 10 visible entries & 10 favorites; PRO: up to 100 visible entries & unlimited favorites), portable `.songflip` local JSON backup export/import, crisp vector service icons in a dark-first night-slate & emerald design system, WCAG AA accessible controls, 30 in-app languages, and **privacy-first architecture** (no accounts, no ad trackers, no listening profiles).
 
 ---
 
@@ -46,7 +46,7 @@ SongFlip is built as a modern **Kotlin Multiplatform (KMP)** project with a modu
 2. **Tier 2 (L2 Server-Side Cloud Cache) [PRO]**: High-speed Firebase edge cache with 30-day TTL for zero-latency (<50ms) global conversions and web-share landing page generation (gracefully bypassed on network misses or local builds).
 3. **Tier 3 (Direct 0-Redirect SongLink Engine)**: Normalizes incoming URLs into direct internal IDs for instant HTTP responses without redirect loops.
 4. **Tier 4 (Direct Playback Extractor)**: Background video/track ID regex extraction for YouTube Music instant play.
-5. **Tier 5 (Shazam & Catalog Discovery APIs)**: Shazam Discovery REST API (`amp.shazam.com`) for direct Apple Music IDs, iTunes Search & Lookup, Deezer Catalog API, Qobuz Public Catalog API, SoundCloud Web Scraper, and YouTube oEmbed — reinforced by multi-source ISRC batch healing and SSR catalog fallbacks (`www.deezer.com` `__DZR_APP_STATE__`, Spotify Embed `__NEXT_DATA__`).
+5. **Tier 5 (Shazam & Catalog Discovery APIs)**: Shazam Discovery REST API (`amp.shazam.com`) for direct Apple Music IDs, iTunes Search & Lookup, Deezer Catalog API, Qobuz Public Catalog API, SoundCloud Web Scraper, and YouTube oEmbed — reinforced by multi-source ISRC batch healing and SSR catalog fallbacks.
 6. **Tier 6 (Target Catalog Deep-Search Fallback)**: Intelligent 2-tier search routing (remaster/edit noise stripped) for obscure releases and regional variants.
 
 ---
@@ -73,7 +73,7 @@ Purchases are powered by **RevenueCat** with native store backends:
 - **Android**: Google Play Billing Library 8+ via `com.revenuecat.purchases:purchases` (`ProManager.kt`)
 - **iOS**: StoreKit 2 via RevenueCat iOS SDK v5 (`ProManager.swift`)
 - **Options**: Non-consumable Lifetime purchase (`songflip_pro_lifetime`), Annual subscription (`songflip_pro_annual`), and Monthly subscription (`songflip_pro_monthly`).
-- **Security & Offline Caching**: Asymmetric Ed25519 signature verification (`sct_v3_` / `sct_v2_`), hardware-backed Keystore/Keychain storage, and monotonic `lastSeenServerTime` clock-rollback protection to safeguard offline entitlements across app restarts.
+- **Security & Offline Caching**: Asymmetric Ed25519 signature verification (`sct_v2_` with pinned key rotation), hardware-backed Keystore/Keychain storage, and monotonic `lastSeenServerTime` clock-rollback protection to safeguard offline entitlements across app restarts.
 - **Purchase Recovery & Installer Diagnostics**: Automatic live entitlement resynchronization (`FETCH_CURRENT` + receipt sync) silently activates background-completed purchases after transient store or network errors, while sideloaded or billing-disabled devices surface clear localized availability feedback.
 
 
@@ -142,6 +142,9 @@ For iOS development, copy `iosApp/SongFlip/Config.example.xcconfig` to `iosApp/S
 ```bash
 # Android & Shared KMP Test Suites (all debug & release unit tests)
 ./gradlew test
+
+# Desktop Browser Extension Test Suite
+node --test extension/test/extension.test.mjs
 ```
 
 ---

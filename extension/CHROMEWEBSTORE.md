@@ -4,13 +4,13 @@
 
 ## Store Listing
 
-**Extension Name** [REQUIRED]
+**Extension Name**
 SongFlip: Music Link Redirector & Converter
 
-**Short Description** [REQUIRED]
+**Short Description**
 Open shared music, album, and podcast links in your preferred streaming player or copy a universal share link in one click.
 
-**Detailed Description** [REQUIRED]
+**Detailed Description**
 SongFlip converts shared music, album, and podcast links between streaming services in one click—free, open-source (GPLv3), and without user accounts or tracking.
 
 Key Features:
@@ -34,28 +34,28 @@ Full source code is publicly available under GPLv3 at https://github.com/thefrag
 Support & Feedback:
 https://songflip.link | https://github.com/thefraggle/songflip/issues | https://www.reddit.com/r/SongFlip
 
-**Category** [REQUIRED]
+**Category**
 Productivity
 
-**Single Purpose** [REQUIRED]
+**Single Purpose**
 Converts and redirects music, album, and podcast links between streaming platforms into the user's chosen music player or a universal SongFlip share page.
 
-**Primary Language** [REQUIRED]
+**Primary Language**
 English
 
 ---
 
 ## Graphics & Assets
 
-| Asset | Dimensions | Status | Filename |
-|-------|-----------|--------|----------|
-| Store Icon [REQUIRED] | 128×128 PNG | ✅ Ready | `extension/icons/icon-128.png` |
-| Screenshot 1 [REQUIRED] | 1280×800 PNG (no alpha) | ✅ Ready | `extension/dist/screenshots/01-instant-track-conversion.png` |
-| Screenshot 2 [RECOMMENDED] | 1280×800 PNG (no alpha) | ✅ Ready | `extension/dist/screenshots/02-11-target-players.png` |
-| Screenshot 3 [RECOMMENDED] | 1280×800 PNG (no alpha) | ✅ Ready | `extension/dist/screenshots/03-context-menu-flip.png` |
-| Screenshot 4 [RECOMMENDED] | 1280×800 PNG (no alpha) | ✅ Ready | `extension/dist/screenshots/04-mobile-app-playlist-qr.png` |
-| Small Promo Tile [RECOMMENDED] | 440×280 PNG (no alpha) | ✅ Ready | `extension/dist/screenshots/promo-small-440x280.png` |
-| Marquee Promo Tile | 1400×560 PNG (no alpha) | ✅ Ready | `extension/dist/screenshots/promo-marquee-1400x560.png` |
+| Asset | Dimensions | Filename |
+|-------|-----------|----------|
+| Store Icon | 128×128 PNG | `extension/icons/icon-128.png` |
+| Screenshot 1 | 1280×800 PNG (no alpha) | `extension/dist/screenshots/01-instant-track-conversion.png` |
+| Screenshot 2 | 1280×800 PNG (no alpha) | `extension/dist/screenshots/02-11-target-players.png` |
+| Screenshot 3 | 1280×800 PNG (no alpha) | `extension/dist/screenshots/03-context-menu-flip.png` |
+| Screenshot 4 | 1280×800 PNG (no alpha) | `extension/dist/screenshots/04-mobile-app-playlist-qr.png` |
+| Small Promo Tile | 440×280 PNG (no alpha) | `extension/dist/screenshots/promo-small-440x280.png` |
+| Marquee Promo Tile | 1400×560 PNG (no alpha) | `extension/dist/screenshots/promo-marquee-1400x560.png` |
 
 ---
 
@@ -99,7 +99,7 @@ English
 
 ## Privacy Policy
 
-**Privacy Policy URL** [REQUIRED]
+**Privacy Policy URL**
 https://songflip.link/privacy-policy.html
 
 ---
@@ -112,7 +112,7 @@ https://songflip.link/privacy-policy.html
 ## Developer Info
 
 **Publisher Name**: Daniel Notthoff / Goork
-**Contact Email**: (Use verified Chrome Web Store developer email)
+**Contact Email**: songflip@goork.de
 **Support URL**: https://github.com/thefraggle/songflip/issues
 **Homepage URL**: https://songflip.link
 
@@ -127,14 +127,14 @@ https://songflip.link/privacy-policy.html
 
 ## Version History
 
-| Version | Date | Changes | Status |
-|---------|------|---------|--------|
-| 1.0.8 | 2026-12-23 | Add explicit `spotify-alternate.app.link` host & permission support, fix `amazon.*/music` URL matching, harden MV3 context-menu & auto-redirect race conditions, and enforce HTTPS on `.songflip` backup imports. | Ready |
-| 1.0.7 | 2026-12-22 | Unwrap Branch.io app-link shortlinks (`spotify.app.link` / `spotify-alternate.app.link`) and guard non-playable catalog navigation routes before lookup. | Live |
-| 1.0.6 | 2026-12-17 | Route Qobuz web-player fallback links directly to play.qobuz.com and parse album-embedded ?track= URLs as single tracks. | Ready |
-| 1.0.5 | 2026-12-17 | Added portable `.songflip` JSON backup export/import for conversion history and target player preference. | Ready |
-| 1.0.4 | 2026-12-11 | Strict host boundary matching, desktop protocol launch fallback, audiobook context-menu guard, and local history lookup before network calls. | Ready |
-| 1.0.3 | 2026-12-08 | Expand optional host permissions for shortlinks/podcasts, regional storefront localization, AbortSignal timeout guard, strict host matching, and Firefox desktop protocol fallback. | Submitted |
-| 1.0.2 | 2026-12-01 | Harden cover art error fallback, preserve user-gesture token for optional host permissions in Firefox/Chrome popups, and make Recent Flips items clickable to reload results. | Published |
-| 1.0.1 | 2026-11-27 | Fix Chrome Web Store Yellow Argon keyword-spam rejection by removing third-party brand enumerations from manifest and store description. | Published |
-| 1.0.0 | 2026-11-27 | Initial release: active-tab conversion, context menu actions, optional Desktop App URIs, optional Auto-Redirect, Flippage copy, and mobile app QR funnel for playlists. | Rejected (`Yellow Argon`) |
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0.8 | 2026-12-23 | Add explicit `spotify-alternate.app.link` host & permission support, fix `amazon.*/music` URL matching, harden MV3 context-menu & auto-redirect race conditions, and enforce HTTPS on `.songflip` backup imports. |
+| 1.0.7 | 2026-12-22 | Unwrap Branch.io app-link shortlinks (`spotify.app.link` / `spotify-alternate.app.link`) and guard non-playable catalog navigation routes before lookup. |
+| 1.0.6 | 2026-12-17 | Route Qobuz web-player fallback links directly to play.qobuz.com and parse album-embedded ?track= URLs as single tracks. |
+| 1.0.5 | 2026-12-17 | Added portable `.songflip` JSON backup export/import for conversion history and target player preference. |
+| 1.0.4 | 2026-12-11 | Strict host boundary matching, desktop protocol launch fallback, audiobook context-menu guard, and local history lookup before network calls. |
+| 1.0.3 | 2026-12-08 | Expand optional host permissions for shortlinks/podcasts, regional storefront localization, AbortSignal timeout guard, strict host matching, and Firefox desktop protocol fallback. |
+| 1.0.2 | 2026-12-01 | Harden cover art error fallback, preserve user-gesture token for optional host permissions in Firefox/Chrome popups, and make Recent Flips items clickable to reload results. |
+| 1.0.1 | 2026-11-27 | Fix store keyword-spam rejection by removing third-party brand enumerations from manifest and store description. |
+| 1.0.0 | 2026-11-27 | Initial release: active-tab conversion, context menu actions, optional Desktop App URIs, optional Auto-Redirect, Flippage copy, and mobile app QR funnel for playlists. |
