@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+- **Regional Storefront & Transliteration Matching**: Prioritized SIM and mobile-network country detection on Android for accurate regional catalog lookups regardless of system UI language, and added guarded phonetic transliteration matching across on-device and playlist resolvers.
+- **Meld Open-Source Player Support**: Added native zero-click discovery and verified App-Link handoff for the open-source YouTube Music client Meld (`com.meld.app`).
+
 ## [1.16.16] - 2026-12-29
 - **Playlist Share Links & Clean URL Normalization**: Restored `/playlist/` web-share links, stripped extra queue/timestamp query parameters from watch links, and kept `?si=` share tokens from overriding album IDs.
 - **Redirect Security & Audio Recognition Stability**: Hardened multi-hop social-redirect validation and upstream redirect guards, and added session retention with timeouts so offline recognition queues never stall.

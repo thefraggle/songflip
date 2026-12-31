@@ -21,9 +21,12 @@ class AndroidSharedPreferencesCacheStorage(
         private const val DB_NAME = "songflip_store.db"
         private const val MIGRATION_KEY_ANDROID = "android_prefs_v1"
 
+        @Volatile
         private var appContext: Context? = null
         private var sharedPrefs: SharedPreferences? = null
         private var sqlDelightStorage: SqlDelightCacheStorage? = null
+
+        internal fun getApplicationContextOrNull(): Context? = appContext
 
         @Synchronized
         fun init(context: Context) {

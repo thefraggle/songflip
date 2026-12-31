@@ -79,6 +79,7 @@ object PackageUtils {
             "com.music.bitchord",
             "com.dev.bitchord",
             "com.metrolist.music",
+            "com.meld.app",
             "com.dd3boh.outertune",
             "me.knighthat.kreate",
             "com.anandnet.harmonymusic",

@@ -183,6 +183,8 @@ class PackageUtilsTest {
         assertTrue(ytPackages.contains("com.music.bitchord"))
         assertTrue(ytPackages.contains("com.dev.bitchord"))
         assertTrue(ytPackages.contains("com.metrolist.music"))
+        assertTrue(ytPackages.contains("com.meld.app"))
+        assertTrue(PackageUtils.isKnownPlayerPackage("com.meld.app"))
         assertTrue(ytPackages.contains("com.dd3boh.outertune"))
         assertTrue(ytPackages.contains("me.knighthat.kreate"))
         assertTrue(ytPackages.contains("com.anandnet.harmonymusic"))
@@ -194,12 +196,14 @@ class PackageUtilsTest {
         val newtubeIndex = ytPackages.indexOf("io.github.aleixrodriala.arc")
         val bitchordIndex = ytPackages.indexOf("com.music.bitchord")
         val metrolistIndex = ytPackages.indexOf("com.metrolist.music")
+        val meldIndex = ytPackages.indexOf("com.meld.app")
         val outertuneIndex = ytPackages.indexOf("com.dd3boh.outertune")
         assertTrue(officialIndex > morpheIndex)
         assertTrue(officialIndex > anddeaIndex)
         assertTrue(officialIndex > newtubeIndex)
         assertTrue(officialIndex > bitchordIndex)
         assertTrue(officialIndex > metrolistIndex)
+        assertTrue(officialIndex > meldIndex)
         assertTrue(officialIndex > outertuneIndex)
     }
 

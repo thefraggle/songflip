@@ -3,6 +3,11 @@ package de.goork.songflip.core.engine.resolvers
 object ResolverUtils {
     private val STOP_WORDS = setOf("the", "a", "an", "and", "und", "feat", "ft", "featuring", "with")
     private val WHITESPACE_SPLIT_REGEX = Regex("\\s+")
+    private val ROMAN_NUMERAL_TOKENS = setOf(
+        "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x",
+        "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx",
+        "xxi", "xxii", "xxiii", "xxiv", "xxv", "xxvi", "xxvii", "xxviii", "xxix", "xxx"
+    )
 
     /**
      * Retains only Unicode letters and digits without relying on Unicode property regex classes
@@ -87,6 +92,63 @@ object ResolverUtils {
     }
 
     /**
+     * Guarded phonetic transliteration matcher for single normalized lowercase ASCII tokens
+     * (e.g. "gabhru" <-> "gabru", "mehbooba" <-> "mahbooba", "kesariya" <-> "kesaria").
+     * Strictly rejects digits, Roman numerals, differing initial letters, and English word collisions.
+     */
+    fun isTransliterationTokenMatch(a: String, b: String): Boolean {
+        if (a == b) return false
+        val minLen = minOf(a.length, b.length)
+        val maxLen = maxOf(a.length, b.length)
+        if (minLen < 5 || maxLen - minLen > 1) return false
+        if (!a.all { it in 'a'..'z' } || !b.all { it in 'a'..'z' }) return false
+        if (a in ROMAN_NUMERAL_TOKENS || b in ROMAN_NUMERAL_TOKENS) return false
+        if (a[0] != b[0]) return false
+
+        fun isVowelOrGlide(c: Char): Boolean = c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y'
+
+        if (a.length == b.length) {
+            if (a.length < 6) return false
+            var diffIdx = -1
+            for (i in a.indices) {
+                if (a[i] != b[i]) {
+                    if (diffIdx != -1) return false
+                    diffIdx = i
+                }
+            }
+            return diffIdx >= 1 && isVowelOrGlide(a[diffIdx]) && isVowelOrGlide(b[diffIdx])
+        }
+
+        val shorter = if (a.length < b.length) a else b
+        val longer = if (a.length < b.length) b else a
+        var i = 0
+        while (i < shorter.length && shorter[i] == longer[i]) {
+            i++
+        }
+        if (longer.substring(i + 1) != shorter.substring(i)) return false
+        val ch = longer[i]
+        if (ch == 'h' || ch == 'y' || ch == 'w') return true
+        val isGemination = (i > 0 && ch == longer[i - 1]) || (i + 1 < longer.length && ch == longer[i + 1])
+        if (isGemination) return true
+        val isInternalVowel = (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') && i < longer.length - 1
+        return isInternalVowel
+    }
+
+    private fun extractDigitTokens(text: String): Set<String> =
+        replaceNonAlphanumericKeepSpaces(foldDiacritics(text))
+            .split(WHITESPACE_SPLIT_REGEX)
+            .map { it.trim() }
+            .filter { tok -> tok.isNotEmpty() && tok.any { it.isDigit() } }
+            .toSet()
+
+    private fun extractRomanTokens(text: String): Set<String> =
+        replaceNonAlphanumericKeepSpaces(foldDiacritics(text))
+            .split(WHITESPACE_SPLIT_REGEX)
+            .map { it.trim() }
+            .filter { it in ROMAN_NUMERAL_TOKENS }
+            .toSet()
+
+    /**
      * Validates whether candidate metadata matches the search query to prevent blind redirects
      * to completely unrelated tracks or albums when the streaming catalog lacks the item (#194).
      */
@@ -106,6 +168,9 @@ object ResolverUtils {
         val allowShortPrefix = queryTokens.size > 1
         fun tokenMatches(qTok: String, cTok: String): Boolean {
             if (cTok == qTok) return true
+            if (queryTokens.size == 1 && candidateTitleTokens.size == 1 && kotlin.math.abs(cTok.length - qTok.length) <= 1) {
+                return false
+            }
             val minPrefixLen = if (allowShortPrefix) 4 else 6
             return qTok.length >= minPrefixLen && (cTok.startsWith(qTok) || qTok.startsWith(cTok))
         }
@@ -113,10 +178,39 @@ object ResolverUtils {
         // 1. If candidate has a title, require at least one token match with the query
         // to prevent matching an unrelated track from the same artist (#194)
         if (candidateTitleTokens.isNotEmpty()) {
-            val hasTitleMatch = candidateTitleTokens.any { cTok ->
+            // Numeric & Roman-numeral tokens in query & candidate title must not contradict each other
+            val queryNumbers = extractDigitTokens(query)
+            val candNumbers = candidateTitle?.let { extractDigitTokens(it) } ?: emptySet()
+            if (queryNumbers.isNotEmpty() && candNumbers.isNotEmpty() && queryNumbers != candNumbers) {
+                return false
+            }
+            val queryRomans = extractRomanTokens(query)
+            val candRomans = candidateTitle?.let { extractRomanTokens(it) } ?: emptySet()
+            if (queryRomans.isNotEmpty() && candRomans.isNotEmpty() && queryRomans != candRomans) {
+                return false
+            }
+
+            val hasExactTitleMatch = candidateTitleTokens.any { cTok ->
                 queryTokens.any { qTok -> tokenMatches(qTok, cTok) }
             }
-            if (!hasTitleMatch) return false
+            if (!hasExactTitleMatch) {
+                val hasTranslitTitleMatch = candidateTitleTokens.any { cTok ->
+                    queryTokens.any { qTok -> isTransliterationTokenMatch(qTok, cTok) }
+                }
+                if (!hasTranslitTitleMatch) return false
+
+                // If query includes words beyond the title and candidate specifies an artist, require artist overlap
+                val hasExtraQueryTokens = queryTokens.any { q ->
+                    candidateTitleTokens.none { c -> tokenMatches(q, c) || isTransliterationTokenMatch(q, c) }
+                }
+                if (hasExtraQueryTokens && candidateArtistTokens.isNotEmpty()) {
+                    val hasArtistMatch = candidateArtistTokens.any { aTok ->
+                        queryTokens.any { qTok -> tokenMatches(qTok, aTok) || isTransliterationTokenMatch(qTok, aTok) }
+                    }
+                    if (!hasArtistMatch) return false
+                }
+                return true
+            }
         }
 
         // 2. Token overlap: Ensure at least one query token matches candidate tokens
@@ -201,11 +295,18 @@ object ResolverUtils {
             if (!wantsLofi && isCandLofi) s -= 100
             if (wantsLofi && !isCandLofi) s -= 60
 
-            // Reward exact title matches
-            val normTitle = normalizeTokens(title).joinToString(" ")
-            val normQuery = normalizeTokens(query).joinToString(" ")
+            // Reward exact title matches (+40); guarded transliteration matches get a smaller bonus (+15)
+            val candTitleTokens = normalizeTokens(title)
+            val queryNormTokens = normalizeTokens(query)
+            val normTitle = candTitleTokens.joinToString(" ")
+            val normQuery = queryNormTokens.joinToString(" ")
             if (normQuery.contains(normTitle) || normTitle == normQuery) {
                 s += 40
+            } else if (candTitleTokens.isNotEmpty() && candTitleTokens.all { cTok ->
+                    queryNormTokens.any { qTok -> qTok == cTok || isTransliterationTokenMatch(qTok, cTok) }
+                }
+            ) {
+                s += 15
             }
 
             // Prefer original studio releases over "Best of" / compilation albums when not explicitly requested

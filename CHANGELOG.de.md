@@ -1,5 +1,9 @@
 # Changelog (Deutsch)
 
+## [Unreleased]
+- **Regionale Storefront-Erkennung & Transliterations-Matching**: Ländererkennung unter Android priorisiert nun SIM- und Mobilfunk-Land vor der Systemsprache für treffsichere regionale Katalogabfragen, ergänzt um fehlertolerantes phonetisches Transliterations-Matching in App und Playlist-Konvertierung.
+- **Unterstützung für Open-Source-Player Meld**: Automatische Player-Erkennung und direkte 0-Klick-Übergabe für den freien YouTube-Music-Client Meld (`com.meld.app`) ergänzt.
+
 ## [1.16.16] - 2026-12-29
 - **Playlist-Teilen-Links & saubere Link-Normalisierung**: `/playlist/`-Teilen-Seiten wiederhergestellt, Zusatzparameter aus Watch-Links bereinigt und verhindert, dass `?si=`-Teilen-Parameter Album-IDs überschreiben.
 - **Weiterleitungs-Schutz & stabile Musikerkennung**: Mehrstufige Redirect-Prüfung bei Server-Abfragen gehärtet und Sitzungs-Speicherung samt Timeout ergänzt, damit die Offline-Erkennungswarteschlange nie blockiert.

@@ -162,6 +162,7 @@
         <package android:name="com.music.bitchord" />
         <package android:name="com.dev.bitchord" />
         <package android:name="com.metrolist.music" />
+        <package android:name="com.meld.app" />
         <package android:name="com.dd3boh.outertune" />
         <package android:name="me.knighthat.kreate" />
         <package android:name="com.anandnet.harmonymusic" />
