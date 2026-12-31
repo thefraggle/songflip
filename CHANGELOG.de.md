@@ -1,6 +1,6 @@
 # Changelog (Deutsch)
 
-## [Unreleased]
+## [1.16.17] - 2026-12-31
 - **Regionale Storefront-Erkennung & Transliterations-Matching**: Ländererkennung unter Android priorisiert nun SIM- und Mobilfunk-Land vor der Systemsprache für treffsichere regionale Katalogabfragen, ergänzt um fehlertolerantes phonetisches Transliterations-Matching in App und Playlist-Konvertierung.
 - **Unterstützung für Open-Source-Player Meld**: Automatische Player-Erkennung und direkte 0-Klick-Übergabe für den freien YouTube-Music-Client Meld (`com.meld.app`) ergänzt.
 

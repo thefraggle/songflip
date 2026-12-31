@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.16.17] - 2026-12-31
 - **Regional Storefront & Transliteration Matching**: Prioritized SIM and mobile-network country detection on Android for accurate regional catalog lookups regardless of system UI language, and added guarded phonetic transliteration matching across on-device and playlist resolvers.
 - **Meld Open-Source Player Support**: Added native zero-click discovery and verified App-Link handoff for the open-source YouTube Music client Meld (`com.meld.app`).
 
