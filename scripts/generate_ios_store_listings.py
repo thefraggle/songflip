@@ -32,15 +32,15 @@ Supported Audio & Podcast Services (11 Target Players & 16+ Sources):
 - Bandcamp & Shazam
 
 Key Features:
-- Seamless iOS Integration: Convert music links and open Spotify links from WhatsApp, Telegram, iMessage, Instagram, or Safari directly via the native Share Sheet.
+- Seamless iOS Integration: Convert music links, promo smart links (lnk.to, ffm.to, song.link), and Spotify links from WhatsApp, Telegram, iMessage, Instagram, or Safari directly via the native Share Sheet.
 - Listen & Flip (Audio Recognition & Offline Mode): Identify songs playing around you in clubs, bars, or on the radio with real-time acoustic signal guidance, instant haptic confirmation, save them to your history, and open them directly in your favorite player (3 free recognitions/month; unlimited + Offline Mode with SongFlip PRO).
 - Direct Song Search: Search for tracks and artists directly inside SongFlip and launch playback instantly in your favorite player with 1-tap Fast Flip – no existing song link required.
 - QR Code Music Sharing: Generate and scan universal QR codes for songs and albums – perfect for sharing music links in person across different streaming services.
-- Universal Playlist Converter, File Import (M3U) & Playlist Transfer: Convert playlists, import local .m3u, .m3u8, .csv, .xml, .json, and plain text files, and transfer playlists across Spotify, Apple Music, YouTube Music, TIDAL, and Deezer (first 5 tracks free; up to 200 tracks with SongFlip PRO) – featuring duplicate cleaning and AI ghost-track filtering.
+- Universal Playlist Converter, File Import & Direct Library Export: Convert playlists across Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Qobuz, and SoundCloud, save directly into your Apple Music or TIDAL library (encrypted on-device, zero server token storage), or import local .m3u, .m3u8, .csv, .xml, .json, .zip (my_spotify_data.zip), and plain text files (first 5 tracks free; up to 200 tracks with SongFlip PRO) – with duplicate cleaning and AI ghost-track filtering.
 - Audiophile Quality (Hi-Res & Lossless) & Favorites: Prioritize studio masters, 24-bit Hi-Res, Lossless, and Dolby Atmos over radio edits and compilations. Choose between live, remaster, or studio versions and pin favorite songs in history with a single tap.
 - Podcast Converter & Podcast Redirect Engine: Cross-platform resolution to convert and open podcast links for full shows and episodes in your favorite podcast player.
 - Direct Playback Engine: Instantly launches exact track, episode, and video IDs in your target player.
-- Quick Player Chooser & History: Choose your target player on the fly when multiple apps are installed, and revisit your recent music converter history anytime.
+- Configurable Quick Picker & History: Filter which streaming apps appear in the quick player chooser and revisit your recent music converter history anytime.
 - Shortcuts & Action Button Support: Integrate SongFlip into iOS Shortcuts or trigger instant music link redirect with the Action Button.
 - 100% Privacy & No Account: No account, no login required. SongFlip uses no ad tracking IDs, no ad trackers, and builds no personal listening profile.
 
@@ -76,15 +76,15 @@ Unterstützte Musik- & Podcastdienste (11 Ziel-Player & 16+ Quellen):
 - Bandcamp & Shazam
 
 Hauptfunktionen:
-- Nahtlose iOS-Integration: Musik- und Podcast-Links sowie Spotify-Links aus WhatsApp, Telegram, iMessage, Instagram oder Safari direkt über das Teilen-Menü (Share Sheet) konvertieren und öffnen.
+- Nahtlose iOS-Integration: Musik-, Podcast- und Promo-Smart-Links (lnk.to, ffm.to, song.link) sowie Spotify-Links aus WhatsApp, Telegram, iMessage, Instagram oder Safari direkt über das Teilen-Menü (Share Sheet) konvertieren und öffnen.
 - Listen & Flip (Musikerkennung & Offline-Modus): Erkenne laufende Songs in Bars, Clubs oder im Radio per Mikrofon mit Signalqualitäts-Feedback und haptischer Bestätigung, speichere sie im Verlauf und öffne sie direkt in deinem Lieblings-Player (3 kostenlose Erkennungen/Monat; unbegrenzt + Offline-Modus mit SongFlip PRO).
 - Direkte Titelsuche: Suche Songs und Künstler direkt in SongFlip und starte sie mit einem Fingertipp (Fast Flip) sofort in deinem Lieblings-Player – auch ohne bestehenden Song-Link.
 - Musik per QR-Code teilen: Erstelle und scanne universelle QR-Codes für Songs und Alben – ideal zum Teilen von Musik-Links vor Ort über alle Streamingdienste hinweg.
-- Universal Playlist Converter, Datei-Import (M3U) & Playlist-Transfer: Playlists konvertieren, lokale .m3u-, .m3u8-, .csv-, .xml-, .json- und Textdateien importieren und Playlists zwischen Spotify, Apple Music, YouTube Music, TIDAL und Deezer umziehen (erste 5 Titel kostenlos; bis zu 200 Titel mit SongFlip PRO) – inklusive Duplikat-Bereinigung und Ghost-Track-Filter.
+- Universal Playlist Converter, Datei-Import & Mediathek-Export: Playlists zwischen Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Qobuz und SoundCloud konvertieren, lokal verschlüsselt direkt in Apple Music oder TIDAL speichern oder .m3u-, .m3u8-, .csv-, .xml-, .json-, .zip- (my_spotify_data.zip) und Textdateien importieren (erste 5 Titel kostenlos; bis zu 200 Titel mit SongFlip PRO) – inklusive Duplikat-Bereinigung und Ghost-Track-Filter.
 - Audiophile Qualität (Hi-Res & Lossless) & Favoriten: Bevorzuge Studio-Originale, 24-Bit Hi-Res, Lossless & Dolby Atmos statt Radio-Edits und Compilations. Wähle gezielt zwischen Live-, Remaster- oder Studio-Versionen und pinne Lieblings-Songs mit 1-Tap als Favorit an.
 - Podcast Converter & Podcast-Weiterleitung: Plattformübergreifende Podcast-Umleitung für Shows und Einzelepisoden direkt in deinem bevorzugten Podcast-Player.
 - Direkte Wiedergabe: Startet exakte Titel, Episoden und Videos sofort im gewünschten Player.
-- Schnellauswahl & Verlauf: Wähle bei mehreren installierten Apps flexibel deinen Ziel-Player und greife jederzeit auf deinen Verlauf kürzlich geöffneter Links zu.
+- Anpassbare Schnellauswahl & Verlauf: Filtere frei, welche Dienste in der Schnellauswahl erscheinen, und greife jederzeit auf deinen Verlauf kürzlich geöffneter Links zu.
 - Kurzbefehle & Action Button: Integriere SongFlip direkt in deine iOS-Kurzbefehle oder lege den Musik-Link Redirect auf den Action Button.
 - 100 % Privatsphäre & Ohne Konto: Kein Account, kein Login. SongFlip nutzt keine Werbe-IDs, keine Werbe-Tracker und erstellt kein Musik-Profil.
 
@@ -120,10 +120,10 @@ SongFlip uses a Zero-Auth architecture with no account registration, no login wa
 - Direct Song Search: Tap "Search song or artist..." -> search any track (e.g., "Daft Punk Get Lucky") -> tap a result to open it directly in the selected target player.
 - Clipboard / Link Conversion: Copy any public streaming URL (e.g., https://open.spotify.com/track/6rqhFgbbKwnb9MLmUQDhG6) and return to SongFlip, or share any music/podcast link via the iOS Share Sheet ("SongFlip"). Tap the detected link banner to resolve and redirect immediately.
 - Listen & Flip (Audio Recognition): Tap "Listen & Flip" next to the search bar to test microphone-based ShazamKit song recognition (requests microphone permission only on tap; works online and queues offline).
-- Playlist File Import: Open Settings (gear icon, top right) -> "Import Playlist File (.m3u8, .csv)" to convert local tracklists (Free tier converts up to 5 tracks; PRO unlocks up to 200 tracks).
+- Playlist File Import: Open Settings (gear icon, top right) -> "Import Playlist File (.m3u8, .csv, .xml, .json, .zip)" to convert local tracklists (Free tier converts up to 5 tracks; PRO unlocks up to 200 tracks).
 
 2. App Purpose & Target Audience:
-SongFlip is a universal music & podcast link converter and redirector across 14 streaming and podcast platforms. It solves the friction of receiving shared links from friends who use a different streaming service.
+SongFlip is a universal music & podcast link converter and redirector across 16+ streaming and podcast platforms. It solves the friction of receiving shared links from friends who use a different streaming service.
 
 3. In-App Purchases & Subscriptions (4 Attached Items):
 All 4 items are attached to this submission: SongFlip Pro Lifetime (non-consumable), SongFlip Pro Subscriptions (subscription group), SongFlip Pro (Annual), and SongFlip Pro (Monthly).
@@ -138,7 +138,7 @@ All 4 items are attached to this submission: SongFlip Pro Lifetime (non-consumab
 - Anonymous Diagnostics: Self-hosted, cookie-free Aptabase instance at https://telemetry-apps.goork.de (anonymous OS/app version and aggregate feature counters only; no personal data, no ad SDKs, no IDFA).
 
 5. Regional Differences:
-The app functions identically across all App Store storefronts worldwide (localized in 28 languages).
+The app functions identically across all App Store storefronts worldwide (localized in 30 languages).
 
 6. Regulated Industry & Third-Party Material:
 SongFlip does not operate in a regulated industry and does not host, stream, or redistribute copyrighted audio. It strictly resolves public links and metadata to open tracks in the user's chosen licensed streaming app.""",

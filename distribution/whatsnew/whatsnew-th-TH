@@ -1,1 +1,2 @@
-- ลิงก์แชร์เพลย์ลิสต์และประวัติที่เชื่อถือได้: สร้างลิงก์แชร์เพลย์ลิสต์ 16 ตัวอักษรแบบครบวงจรในประวัติ คลิปบอร์ด และตัวเลือกด่วน พร้อมการเตรียมการแปลงเบื้องหลังอัตโนมัติ
+- Smart-Link Hubs & More Accurate Song Matching: Promo and universal music links (`lnk.to`, `ffm.to`, `song.link`, and more) now open directly in your player, while improved duration checks and catalog fallbacks prevent mismatched snippets or missing new releases.
+- Direct `.zip` Playlist Import & Configurable Quick Picker: Import exported `.zip` music library archives directly without unpacking first, and choose which streaming apps appear in the quick picker.

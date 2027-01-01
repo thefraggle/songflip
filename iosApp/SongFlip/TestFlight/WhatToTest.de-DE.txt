@@ -1,2 +1,1 @@
-- Zuverlässigere Playlist-Teilen-Links & Verlauf: Geteilte Playlist-Links aus Verlauf, Zwischenablage und Schnellauswahl nutzen durchgehend die einheitliche 16-stellige Kurz-ID inklusive automatischer Hintergrund-Vorbereitung.
-- Stabilerer Mediathek-Export & Darstellung: Behebt einen Anmelde-Hänger im Browser-Tab unter Android, das sofortige Öffnen der Playlist-Ansicht unter iOS sowie abgeschnittene Aktionsschaltflächen auf kompakten Bildschirmen.
+- Promo-Smart-Links & treffsicheres Matching: Promo- und Universal-Musiklinks (`lnk.to`, `ffm.to`, `song.link` u. a.) werden jetzt direkt weitergeleitet; verbesserte Songlängen-Prüfung und Katalog-Fallbacks verhindern falsche Kurz-Versionen oder fehlende Neuerscheinungen.

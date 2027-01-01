@@ -16,8 +16,8 @@ SongFlip converts shared music, album, and podcast links between streaming servi
 Key Features:
 - Active-Tab Detection: Convert the music link from your current browser tab automatically when opening the SongFlip popup.
 - Right-Click Context Menu: Right-click any supported music or podcast link on social media, chat apps, or anywhere on the web to open it directly in your preferred streaming player or open its universal Flippage (songflip.link/s/...).
-- Desktop App or Web Player: Optionally switch converted links to launch straight in your installed desktop music application instead of a browser tab.
-- 0-Click Auto-Redirect: Optionally redirect newly opened music streaming links automatically to your chosen default player.
+- Desktop App or Web Player: Optionally convert links to OS-adapted desktop app launch URIs instead of browser tabs, with optional automatic redirect-tab cleanup.
+- 0-Click Auto-Redirect: Optionally redirect newly opened streaming tabs and promo/universal smart-links (`lnk.to`, `ffm.to`, `orcd.co`, `bfan.link`, `hyperfollow.com`, `song.link`) automatically to your chosen default player.
 - Universal Share Links: Copy a clean Flippage URL (songflip.link) so friends can open the track or album on their own preferred service.
 - Local Recent History: Access your last 5 converted tracks locally in the popup for quick re-opening or sharing.
 - Mobile Playlist Handoff: Detect playlist URLs automatically and jump to the SongFlip mobile app via QR code for zero-login playlist transfers.

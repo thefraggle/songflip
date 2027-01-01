@@ -4,10 +4,10 @@ SongFlip uses a Zero-Auth architecture with no account registration, no login wa
 - Direct Song Search: Tap "Search song or artist..." -> search any track (e.g., "Daft Punk Get Lucky") -> tap a result to open it directly in the selected target player.
 - Clipboard / Link Conversion: Copy any public streaming URL (e.g., https://open.spotify.com/track/6rqhFgbbKwnb9MLmUQDhG6) and return to SongFlip, or share any music/podcast link via the iOS Share Sheet ("SongFlip"). Tap the detected link banner to resolve and redirect immediately.
 - Listen & Flip (Audio Recognition): Tap "Listen & Flip" next to the search bar to test microphone-based ShazamKit song recognition (requests microphone permission only on tap; works online and queues offline).
-- Playlist File Import: Open Settings (gear icon, top right) -> "Import Playlist File (.m3u8, .csv)" to convert local tracklists (Free tier converts up to 5 tracks; PRO unlocks up to 200 tracks).
+- Playlist File Import: Open Settings (gear icon, top right) -> "Import Playlist File (.m3u8, .csv, .xml, .json, .zip)" to convert local tracklists (Free tier converts up to 5 tracks; PRO unlocks up to 200 tracks).
 
 2. App Purpose & Target Audience:
-SongFlip is a universal music & podcast link converter and redirector across 14 streaming and podcast platforms. It solves the friction of receiving shared links from friends who use a different streaming service.
+SongFlip is a universal music & podcast link converter and redirector across 16+ streaming and podcast platforms. It solves the friction of receiving shared links from friends who use a different streaming service.
 
 3. In-App Purchases & Subscriptions (4 Attached Items):
 All 4 items are attached to this submission: SongFlip Pro Lifetime (non-consumable), SongFlip Pro Subscriptions (subscription group), SongFlip Pro (Annual), and SongFlip Pro (Monthly).
@@ -22,7 +22,7 @@ All 4 items are attached to this submission: SongFlip Pro Lifetime (non-consumab
 - Anonymous Diagnostics: Self-hosted, cookie-free Aptabase instance at https://telemetry-apps.goork.de (anonymous OS/app version and aggregate feature counters only; no personal data, no ad SDKs, no IDFA).
 
 5. Regional Differences:
-The app functions identically across all App Store storefronts worldwide (localized in 28 languages).
+The app functions identically across all App Store storefronts worldwide (localized in 30 languages).
 
 6. Regulated Industry & Third-Party Material:
 SongFlip does not operate in a regulated industry and does not host, stream, or redistribute copyrighted audio. It strictly resolves public links and metadata to open tracks in the user's chosen licensed streaming app.

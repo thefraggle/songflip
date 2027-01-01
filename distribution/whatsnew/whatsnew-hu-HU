@@ -1,1 +1,2 @@
-- Megbízható lejátszási lista megosztási linkek és előzmények: Egységes, 16 karakterből álló lejátszási lista megosztási linkek generálása az előzményekben, a vágólapon és a gyorsválasztóban, automatikus háttérkonverziós előkészítéssel.
+- Smart-Link Hubs & More Accurate Song Matching: Promo and universal music links (`lnk.to`, `ffm.to`, `song.link`, and more) now open directly in your player, while improved duration checks and catalog fallbacks prevent mismatched snippets or missing new releases.
+- Direct `.zip` Playlist Import & Configurable Quick Picker: Import exported `.zip` music library archives directly without unpacking first, and choose which streaming apps appear in the quick picker.

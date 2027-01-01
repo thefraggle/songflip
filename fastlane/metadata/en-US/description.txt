@@ -17,15 +17,15 @@ Supported Audio & Podcast Services (11 Target Players & 16+ Sources):
 - Bandcamp & Shazam
 
 Key Features:
-- Seamless iOS Integration: Convert music links and open Spotify links from WhatsApp, Telegram, iMessage, Instagram, or Safari directly via the native Share Sheet.
+- Seamless iOS Integration: Convert music links, promo smart links (lnk.to, ffm.to, song.link), and Spotify links from WhatsApp, Telegram, iMessage, Instagram, or Safari directly via the native Share Sheet.
 - Listen & Flip (Audio Recognition & Offline Mode): Identify songs playing around you in clubs, bars, or on the radio with real-time acoustic signal guidance, instant haptic confirmation, save them to your history, and open them directly in your favorite player (3 free recognitions/month; unlimited + Offline Mode with SongFlip PRO).
 - Direct Song Search: Search for tracks and artists directly inside SongFlip and launch playback instantly in your favorite player with 1-tap Fast Flip – no existing song link required.
 - QR Code Music Sharing: Generate and scan universal QR codes for songs and albums – perfect for sharing music links in person across different streaming services.
-- Universal Playlist Converter, File Import (M3U) & Playlist Transfer: Convert playlists, import local .m3u, .m3u8, .csv, .xml, .json, and plain text files, and transfer playlists across Spotify, Apple Music, YouTube Music, TIDAL, and Deezer (first 5 tracks free; up to 200 tracks with SongFlip PRO) – featuring duplicate cleaning and AI ghost-track filtering.
+- Universal Playlist Converter, File Import & Direct Library Export: Convert playlists across Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Qobuz, and SoundCloud, save directly into your Apple Music or TIDAL library (encrypted on-device, zero server token storage), or import local .m3u, .m3u8, .csv, .xml, .json, .zip (my_spotify_data.zip), and plain text files (first 5 tracks free; up to 200 tracks with SongFlip PRO) – with duplicate cleaning and AI ghost-track filtering.
 - Audiophile Quality (Hi-Res & Lossless) & Favorites: Prioritize studio masters, 24-bit Hi-Res, Lossless, and Dolby Atmos over radio edits and compilations. Choose between live, remaster, or studio versions and pin favorite songs in history with a single tap.
 - Podcast Converter & Podcast Redirect Engine: Cross-platform resolution to convert and open podcast links for full shows and episodes in your favorite podcast player.
 - Direct Playback Engine: Instantly launches exact track, episode, and video IDs in your target player.
-- Quick Player Chooser & History: Choose your target player on the fly when multiple apps are installed, and revisit your recent music converter history anytime.
+- Configurable Quick Picker & History: Filter which streaming apps appear in the quick player chooser and revisit your recent music converter history anytime.
 - Shortcuts & Action Button Support: Integrate SongFlip into iOS Shortcuts or trigger instant music link redirect with the Action Button.
 - 100% Privacy & No Account: No account, no login required. SongFlip uses no ad tracking IDs, no ad trackers, and builds no personal listening profile.
 

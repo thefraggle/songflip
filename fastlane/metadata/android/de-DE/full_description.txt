@@ -6,8 +6,8 @@ Egal ob Spotify zu YouTube Music, Apple Podcasts zu Spotify, Spotify zu Apple Mu
 
 🚀 DIE WICHTIGSTEN FUNKTIONEN:
 
-• 14 Streaming- & Podcast-Plattformen:
-Songs und Podcasts automatisch konvertieren und weiterleiten zwischen Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp und Anghami. Erkennt auch Shazam & Last.fm sofort!
+• 15+ Streaming- & Podcast-Plattformen:
+Songs, Podcasts & Promo-Smart-Links (lnk.to, ffm.to, song.link) automatisch umleiten – über Spotify, YouTube Music, Apple Music, Apple Podcasts, Pocket Casts, Deezer, TIDAL, Amazon Music, Qobuz, Beatport, Audiomack, Idagio, SoundCloud, Bandcamp, Anghami, Shazam & Last.fm.
 
 • Listen & Flip – Lied erkennen & Musik identifizieren (auch offline):
 Lied erkennen, Musik erkennen & Tracks identifizieren in Bars, Clubs oder im Radio: Songs im Verlauf speichern und direkt im Wunsch-Player öffnen. Dank Signalqualitäts-Feedback und Offline-Modus werden Audio-Fingerabdrücke ohne Empfang gesichert und automatisch erkannt, sobald du wieder online bist.
@@ -18,8 +18,8 @@ Suche Songs & Interpreten direkt in SongFlip und starte die Wiedergabe per Fast 
 • QR-Codes für Audio & Songs teilen & scannen:
 Generiere und scanne universelle QR-Codes für Audio & Songs.
 
-• Universal Playlist Converter, Datei-Import (M3U) & Musik Transfer:
-Playlists konvertieren, Playlist übertragen kostenlos & Spotify zu Apple Playlist transferieren – zwischen Spotify, Apple Music, YouTube Music, TIDAL und Deezer. Importiere lokale Tracklisten (.m3u, .m3u8, .csv, Text) direkt in deine Playlists – inklusive Duplikat-Bereinigung, Ghost-Track-Filter, bis zu 200 Tracks und Cache (erste 5 Tracks kostenlos; bis zu 200 mit SongFlip PRO).
+• Universal Playlist Converter, Datei-Import & Mediathek-Export:
+Playlists konvertieren & umziehen (Spotify, Apple Music, YouTube Music, TIDAL, Deezer, Qobuz, SoundCloud), lokal verschlüsselt direkt in Apple Music & TIDAL speichern oder .m3u, .m3u8, .csv, .xml, .json, .zip (my_spotify_data.zip) & Text importieren – inkl. Duplikat-/Ghost-Filter (5 Tracks gratis; bis 200 mit PRO).
 
 • Podcast-Converter & Weiterleitung:
 Teile Sendungen und Episoden plattformübergreifend. SongFlip löst Episodentitel für die Podcast-Umleitung automatisch auf und startet sie direkt im bevorzugten Player.
@@ -28,7 +28,7 @@ Teile Sendungen und Episoden plattformübergreifend. SongFlip löst Episodentite
 Bevorzuge Studio-Originale, 24-Bit Hi-Res, Lossless & Dolby Atmos statt Radio-Edits und Compilations. Wähle Live- oder Studio-Versionen und pinne Favoriten mit 1-Tap an.
 
 • Schnellauswahl (Ask Every Time):
-Aktiviere die Schnellauswahl, um beim Öffnen von Songs oder Folgen flexibel den Ziel-Player zu wählen.
+Aktiviere die Schnellauswahl, filtere deine sichtbaren Dienste frei und wähle den Ziel-Player flexibel.
 
 • Smarter Redirect-Assistent (Android 12+):
 Prüft deine Audio-Apps und hilft dir mit einem Fingertipp, Standard-Apps konfliktfrei für den automatischen Musik-Link Redirect einzurichten.
