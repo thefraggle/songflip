@@ -1,5 +1,10 @@
 # Changelog (Deutsch)
 
+## [1.16.18] - 2027-01-01
+- **Promo-Smart-Links & treffsicheres Matching**: Promo- und Universal-Musiklinks (`lnk.to`, `ffm.to`, `song.link` u. a.) werden jetzt direkt weitergeleitet; verbesserte Songlängen-Prüfung und Katalog-Fallbacks verhindern falsche Kurz-Versionen oder fehlende Neuerscheinungen.
+- **Direkter `.zip`-Playlist-Import & anpassbare Schnellauswahl**: Exportierte `.zip`-Musikarchive lassen sich direkt ohne vorheriges Entpacken importieren, und die angezeigten Dienste in der Schnellauswahl sind nun frei filterbar.
+- **Browser-Extension v1.0.9**: Schließt leere Weiterleitungs-Tabs nach dem Start der Desktop-Musik-App automatisch und wählt passende Desktop-Links je nach System.
+
 ## [1.16.17] - 2026-12-31
 - **Regionale Storefront-Erkennung & Transliterations-Matching**: Ländererkennung priorisiert nun SIM- und Mobilfunk-Land vor der Systemsprache für treffsichere regionale Katalogabfragen, ergänzt um fehlertolerantes phonetisches Transliterations-Matching in App und Playlist-Konvertierung.
 - **Unterstützung für Open-Source-Player Meld**: Automatische Player-Erkennung und direkte 0-Klick-Übergabe für den freien YouTube-Music-Client Meld (`com.meld.app`) ergänzt.

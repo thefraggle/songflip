@@ -1,6 +1,6 @@
 # Chrome Web Store & Firefox AMO Listing — SongFlip
 
-> Last Updated: 2026-12-23 (v1.0.8)
+> Last Updated: 2027-01-01 (v1.0.9)
 
 ## Store Listing
 
@@ -119,7 +119,7 @@ https://songflip.link/privacy-policy.html
 ---
 
 ## Firefox Add-ons (AMO) Notes
-- Build package: `python3 scripts/build_extension.py` -> `extension/dist/songflip-firefox-v1.0.8.zip`
+- Build package: `python3 scripts/build_extension.py` -> `extension/dist/songflip-firefox-v1.0.9.zip`
 - Add-on ID: `extension@songflip.link` (`strict_min_version: 140.0`, `data_collection_permissions: { required: ["none"] }`, supports `optional_host_permissions` in MV3).
 - No minification or obfuscation is used; reviewers can inspect `background.js`, `popup.js`, and `shared.js` directly inside the XPI/ZIP package.
 
@@ -129,6 +129,7 @@ https://songflip.link/privacy-policy.html
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.0.9 | 2027-01-01 | Add OS-aware Apple Music desktop launch URIs (`itms://` on Windows, `music://` on macOS, web fallback on Linux), optional automatic tab cleanup after desktop app launch, and support for promo smart-link hubs (`lnk.to`, `ffm.to`, `orcd.co`, `bfan.link`, `hyperfollow.com`, `song.link`/`odesli.co`). |
 | 1.0.8 | 2026-12-23 | Add explicit `spotify-alternate.app.link` host & permission support, fix `amazon.*/music` URL matching, harden MV3 context-menu & auto-redirect race conditions, and enforce HTTPS on `.songflip` backup imports. |
 | 1.0.7 | 2026-12-22 | Unwrap Branch.io app-link shortlinks (`spotify.app.link` / `spotify-alternate.app.link`) and guard non-playable catalog navigation routes before lookup. |
 | 1.0.6 | 2026-12-17 | Route Qobuz web-player fallback links directly to play.qobuz.com and parse album-embedded ?track= URLs as single tracks. |

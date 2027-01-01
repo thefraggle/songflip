@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.16.18] - 2027-01-01
+- **Smart-Link Hubs & More Accurate Song Matching**: Promo and universal music links (`lnk.to`, `ffm.to`, `song.link`, and more) now open directly in your player, while improved duration checks and catalog fallbacks prevent mismatched snippets or missing new releases.
+- **Direct `.zip` Playlist Import & Configurable Quick Picker**: Import exported `.zip` music library archives directly without unpacking first, and choose which streaming apps appear in the quick picker.
+- **Browser Extension v1.0.9**: Automatically closes empty redirect tabs after opening your desktop music app and adapts desktop launch links to your system.
+
 ## [1.16.17] - 2026-12-31
 - **Regional Storefront & Transliteration Matching**: Prioritized SIM and mobile-network country detection for accurate regional catalog lookups regardless of system UI language, and added guarded phonetic transliteration matching across on-device and playlist resolvers.
 - **Meld Open-Source Player Support**: Added native zero-click discovery and verified App-Link handoff for the open-source YouTube Music client Meld (`com.meld.app`).

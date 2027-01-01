@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SongFlip: Music Link Redirector & Converter",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Open shared music, album, and podcast links in your preferred streaming player or copy a universal share link in one click.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -77,6 +77,17 @@
     "*://www.last.fm/*",
     "*://*.pocketcasts.com/*",
     "*://pca.st/*",
-    "*://*.shazam.com/*"
+    "*://*.shazam.com/*",
+    "*://song.link/*",
+    "*://album.link/*",
+    "*://pods.link/*",
+    "*://artist.link/*",
+    "*://odesli.co/*",
+    "*://lnk.to/*",
+    "*://*.lnk.to/*",
+    "*://ffm.to/*",
+    "*://orcd.co/*",
+    "*://bfan.link/*",
+    "*://hyperfollow.com/*"
   ]
 }
