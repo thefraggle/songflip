@@ -1,7 +1,7 @@
 # Changelog
 
 ## [1.16.17] - 2026-12-31
-- **Regional Storefront & Transliteration Matching**: Prioritized SIM and mobile-network country detection on Android for accurate regional catalog lookups regardless of system UI language, and added guarded phonetic transliteration matching across on-device and playlist resolvers.
+- **Regional Storefront & Transliteration Matching**: Prioritized SIM and mobile-network country detection for accurate regional catalog lookups regardless of system UI language, and added guarded phonetic transliteration matching across on-device and playlist resolvers.
 - **Meld Open-Source Player Support**: Added native zero-click discovery and verified App-Link handoff for the open-source YouTube Music client Meld (`com.meld.app`).
 
 ## [1.16.16] - 2026-12-29
@@ -14,7 +14,7 @@
 
 ## [1.16.14] - 2026-12-23
 - **Matching, Filter & Backup Hardening**: Fixed word-boundary detection in the opt-in playlist AI/ghost filter (`"Studio"`/`"Audio"` tracks stay untouched), kept remix/sped-up penalties intact on titles containing `"flip"` or `"cover"`, enforced exact path/query matching in the version picker, tightened client shortlink redirect & Tidal thread safety, and sped up `.songflip` backup imports (`O(N)`).
-- **Platform Lifecycle, Paywall & Browser Extension v1.0.8**: Added a 14s watchdog timeout and sandbox telemetry guard to the iOS Share Extension, native App Store Offer Code redemption in iOS Settings, server-time quota floor protection, lockscreen Quick Settings tile handling on Android, and `spotify-alternate.app.link` + `amazon.*/music` support with MV3 service-worker race fixes in Browser Extension v1.0.8.
+- **Platform Lifecycle, Upgrades & Browser Extension v1.0.8**: Added a 14s watchdog timeout and sandbox telemetry guard to the Share Extension, native Offer Code redemption in app settings, server-time quota floor protection, lockscreen Quick Settings tile handling, and `spotify-alternate.app.link` + `amazon.*/music` support with MV3 service-worker race fixes in Browser Extension v1.0.8.
 
 ## [1.16.13] - 2026-12-22
 - **Expanded Shortlink & Structured JSON Import**: Unwrapped deepview app-link shortlinks and guarded non-playable navigation routes before lookup, and added structured artist-array/album-object JSON playlist import support.

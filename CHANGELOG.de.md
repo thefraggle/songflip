@@ -1,7 +1,7 @@
 # Changelog (Deutsch)
 
 ## [1.16.17] - 2026-12-31
-- **Regionale Storefront-Erkennung & Transliterations-Matching**: Ländererkennung unter Android priorisiert nun SIM- und Mobilfunk-Land vor der Systemsprache für treffsichere regionale Katalogabfragen, ergänzt um fehlertolerantes phonetisches Transliterations-Matching in App und Playlist-Konvertierung.
+- **Regionale Storefront-Erkennung & Transliterations-Matching**: Ländererkennung priorisiert nun SIM- und Mobilfunk-Land vor der Systemsprache für treffsichere regionale Katalogabfragen, ergänzt um fehlertolerantes phonetisches Transliterations-Matching in App und Playlist-Konvertierung.
 - **Unterstützung für Open-Source-Player Meld**: Automatische Player-Erkennung und direkte 0-Klick-Übergabe für den freien YouTube-Music-Client Meld (`com.meld.app`) ergänzt.
 
 ## [1.16.16] - 2026-12-29
@@ -14,7 +14,7 @@
 
 ## [1.16.14] - 2026-12-23
 - **Matching-, Filter- & Backup-Härtung**: Wortgrenzen im optionalen Playlist-AI-/Ghost-Filter korrigiert (Titel mit `"Studio"`/`"Audio"` bleiben unberührt), Remix-/Sped-Up-Schutz auch bei Titeln mit `"Flip"`/`"Cover"` erhalten, exakten Pfad-/Query-Abgleich in der Versionsauswahl ergänzt, Shortlink-Redirect-Prüfung & Tidal-Thread-Safety gehärtet und `.songflip`-Backup-Importe auf `O(N)` beschleunigt.
-- **Plattform-Lifecycle, Paywall & Browser-Extension v1.0.8**: `14s`-Watchdog-Timeout und Sandbox-Telemetrie-Schutz in der iOS Share Extension ergänzt, native App-Store-Angebotscodes in den iOS-Einstellungen verlinkt, Serverzeit-Schutz für das Gratis-Erkennungskontingent, Sperrbildschirm-Handling für Android-Schnellkacheln sowie `spotify-alternate.app.link` & `amazon.*/music` inklusive MV3-Race-Fixes in Browser-Extension v1.0.8 umgesetzt.
+- **Plattform-Lifecycle, Upgrades & Browser-Extension v1.0.8**: `14s`-Watchdog-Timeout und Sandbox-Telemetrie-Schutz in der Share Extension ergänzt, native Angebotscodes in den App-Einstellungen verlinkt, Serverzeit-Schutz für das Gratis-Erkennungskontingent, Sperrbildschirm-Handling für Schnellkacheln sowie `spotify-alternate.app.link` & `amazon.*/music` inklusive MV3-Race-Fixes in Browser-Extension v1.0.8 umgesetzt.
 
 ## [1.16.13] - 2026-12-22
 - **Erweiterte Kurzlinks & JSON-Playlist-Import**: App-Link-Kurzlinks werden vor der Auflösung entpackt, nicht abspielbare Navigationsseiten frühzeitig abgefangen und strukturierte JSON-Exporte mit Künstlerlisten/Album-Objekten importiert.

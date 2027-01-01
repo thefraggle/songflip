@@ -1,2 +1,2 @@
 - Pålitelige lenker og historikk for deling av spillelister: Samlet generering av lenker for deling av spillelister på 16 tegn på tvers av historikk, utklippstavle og hurtigvelger med automatisk oppvarming for bakgrunnskonvertering.
-- Jevnere bibliotekeksport og arkpresentasjon: Fikset autorisasjonsstart i nettleserfane og håndtering av bakovernavigasjon på Android, umiddelbar åpning av spillelisteark ved første trykk på iOS og klipping av nederste knapp på kompakte skjermer.
+- Jevnere bibliotekeksport og arkpresentasjon: Fikset autorisasjonsstart i nettleserfane og håndtering av bakovernavigasjon, umiddelbar åpning av spillelisteark ved første trykk og klipping av nederste knapp på kompakte skjermer.
