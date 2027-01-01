@@ -235,11 +235,17 @@ fun QuickTargetPickerBottomSheet(
                         }
                     }
                     if (!isPro) {
-                        Text(
-                            text = "💎 PRO",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            ProCrownIcon(size = 13.dp)
+                            Text(
+                                text = "PRO",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     } else {
                         Icon(
                             imageVector = Icons.Default.Share,

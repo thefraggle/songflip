@@ -350,4 +350,71 @@ class UiDesignParityTest {
         assertTrue(quickPickerSwift.contains("resolveQuickPickerChoices"))
         assertTrue(shareVcSwift.contains("quick_picker_platforms"))
     }
+
+    @Test
+    fun brandLogosAndProCrownBadges_replaceLegacySingleNoteAndDiamondEmojis() {
+        val qsTileXml = resolveRepoFile("app/src/main/res/drawable/ic_qs_tile.xml").readText()
+        assertFalse("ic_qs_tile.xml must not use legacy single-note path", qsTileXml.contains("10.55"))
+
+        val iosMarkSvg = resolveRepoFile("iosApp/SongFlip/SongFlip/Assets.xcassets/ic_songflip_mark.imageset/ic_songflip_mark.svg").readText()
+        assertFalse("ic_songflip_mark.svg must not use legacy single-note path", iosMarkSvg.contains("10.55"))
+
+        val requiredAssets = listOf(
+            "app/src/main/res/drawable-nodpi/ic_songflip_logo.webp",
+            "app/src/main/res/drawable-nodpi/ic_songflip_pro_logo.webp",
+            "app/src/main/res/drawable/ic_pro_crown.xml",
+            "iosApp/SongFlip/SongFlip/Assets.xcassets/ic_songflip_logo.imageset/ic_songflip_logo.png",
+            "iosApp/SongFlip/SongFlip/Assets.xcassets/ic_songflip_logo.imageset/Contents.json",
+            "iosApp/SongFlip/SongFlip/Assets.xcassets/ic_songflip_pro_logo.imageset/ic_songflip_pro_logo.png",
+            "iosApp/SongFlip/SongFlip/Assets.xcassets/ic_songflip_pro_logo.imageset/Contents.json",
+            "iosApp/SongFlip/SongFlipShareExtension/Assets.xcassets/ic_songflip_logo.imageset/ic_songflip_logo.png",
+            "iosApp/SongFlip/SongFlipShareExtension/Assets.xcassets/ic_songflip_logo.imageset/Contents.json"
+        )
+        requiredAssets.forEach { path ->
+            assertTrue("Missing brand asset: $path", resolveRepoFile(path).exists())
+        }
+
+        val headerBanner = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/HeaderBanner.kt").readText()
+        assertTrue("HeaderBanner must use SongFlipLogoBadge", headerBanner.contains("SongFlipLogoBadge"))
+        assertFalse("HeaderBanner must not use ic_qs_tile", headerBanner.contains("ic_qs_tile"))
+
+        val iosTheme = resolveRepoFile("iosApp/SongFlip/SongFlip/SongFlipTheme.swift").readText()
+        assertTrue("SongFlipLogoBadgeView must use ic_songflip_logo", iosTheme.contains("ic_songflip_logo"))
+
+        val settingsProCard = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/settings/SettingsProCard.kt").readText()
+        val androidPaywall = resolveRepoFile("app/src/main/java/de/goork/songflip/ui/components/ProPaywallBottomSheet.kt").readText()
+        val iosSettings = resolveRepoFile("iosApp/SongFlip/SongFlip/SettingsSheetView.swift").readText()
+        val iosPaywall = resolveRepoFile("iosApp/SongFlip/SongFlip/ProPaywallSheetView.swift").readText()
+
+        assertTrue("SettingsProCard must use SongFlipProLogoBadge", settingsProCard.contains("SongFlipProLogoBadge"))
+        assertTrue("ProPaywallBottomSheet must use SongFlipProLogoBadge", androidPaywall.contains("SongFlipProLogoBadge"))
+        assertFalse("ProPaywallBottomSheet must not use party popper emoji", androidPaywall.contains("\uD83C\uDF89"))
+        assertTrue("SettingsSheetView must use SongFlipProLogoBadgeView", iosSettings.contains("SongFlipProLogoBadgeView"))
+        assertTrue("ProPaywallSheetView must use SongFlipProLogoBadgeView", iosPaywall.contains("SongFlipProLogoBadgeView"))
+        assertFalse("ProPaywallSheetView must not use party popper emoji", iosPaywall.contains("\uD83C\uDF89"))
+        assertFalse("ProPaywallSheetView must not use Color.green", iosPaywall.contains("Color.green"))
+
+        val diamondEmoji = "\uD83D\uDC8E"
+        resolveRepoFile("app/src/main/java").walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .forEach { file ->
+                val text = file.readText()
+                assertFalse("${file.name} must not contain diamond emoji", text.contains(diamondEmoji))
+                assertFalse("${file.name} must not use Icons.Outlined.Diamond", text.contains("Icons.Outlined.Diamond"))
+            }
+
+        resolveRepoFile("iosApp/SongFlip").walkTopDown()
+            .filter { it.isFile && it.extension == "swift" }
+            .forEach { file ->
+                val text = file.readText()
+                assertFalse("${file.name} must not contain diamond emoji", text.contains(diamondEmoji))
+            }
+
+        val enStrings = resolveRepoFile("app/src/main/res/values/strings.xml").readText()
+        val deStrings = resolveRepoFile("app/src/main/res/values-de/strings.xml").readText()
+        val xcstrings = resolveRepoFile("iosApp/SongFlip/SongFlip/Localizable.xcstrings").readText()
+        assertTrue("EN playlist_import_file_btn must mention .zip", enStrings.contains(".m3u8, .csv, .xml, .json, .zip"))
+        assertTrue("DE playlist_import_file_btn must mention .zip", deStrings.contains(".m3u8, .csv, .xml, .json, .zip"))
+        assertTrue("iOS playlist_import_file_btn must mention .zip", xcstrings.contains(".m3u8, .csv, .xml, .json, .zip"))
+    }
 }

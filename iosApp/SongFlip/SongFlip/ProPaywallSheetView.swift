@@ -27,8 +27,7 @@ struct ProPaywallSheetView: View {
 
                     // Active PRO Status Card
                     VStack(spacing: 14) {
-                        Text("🎉")
-                            .font(.system(size: 48))
+                        SongFlipProLogoBadgeView(size: 76)
                         Text(LocalizationManager.string(for: "pro_active_status", lang: lang))
                             .font(.title2)
                             .fontWeight(.bold)
@@ -65,11 +64,11 @@ struct ProPaywallSheetView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(28)
-                    .background(Color.green.opacity(0.12))
+                    .background(SongFlipTheme.emerald.opacity(0.12))
                     .cornerRadius(20)
                     .overlay(
                         RoundedRectangle(cornerRadius: 20)
-                            .stroke(Color.green.opacity(0.4), lineWidth: 1.5)
+                            .stroke(SongFlipTheme.emerald.opacity(0.4), lineWidth: 1.5)
                     )
                     .padding(.horizontal, 24)
 

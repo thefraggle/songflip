@@ -704,11 +704,17 @@ fun HistoryBottomSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "💎 " + stringResource(R.string.history_pro_teaser_title),
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            ProCrownIcon(size = 16.dp)
+                                            Text(
+                                                text = stringResource(R.string.history_pro_teaser_title),
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
                                         val hiddenCount = historyCount - 10
                                         Text(
                                             text = pluralStringResource(

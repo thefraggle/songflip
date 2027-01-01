@@ -174,8 +174,7 @@ struct ClipboardSmartBannerView: View {
                                 Image(systemName: "square.and.arrow.up")
                                     .font(.system(size: 13, weight: .semibold))
                                 if !isPro {
-                                    Text("💎")
-                                        .font(.system(size: 11))
+                                    ProCrownIconView(size: 11)
                                 }
                             }
                             .padding(.vertical, 10)

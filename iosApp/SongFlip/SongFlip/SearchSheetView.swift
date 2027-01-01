@@ -456,7 +456,7 @@ struct SearchSheetView: View {
             } else {
                 // Option A: 3-Punkte-Aktionsmenü (⋮)
                 Menu {
-                    // 1. Teilen / FlipPage (mit 💎 bei Free)
+                    // 1. Teilen / FlipPage (mit PRO-Krone bei Free)
                     if proManager.isPro, let validShareUrl = shareUrl {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -475,7 +475,7 @@ struct SearchSheetView: View {
                             paywallShownInSheet = true
                             showingPaywallSheet = true
                         } label: {
-                            Label("\(LocalizationManager.string(for: "share_universal_link", lang: lang)) 💎", systemImage: "square.and.arrow.up")
+                            Label("\(LocalizationManager.string(for: "share_universal_link", lang: lang)) (PRO)", systemImage: "crown.fill")
                         }
                     }
 

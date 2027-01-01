@@ -75,9 +75,12 @@ struct QuickTargetPickerSheetView: View {
                                     Spacer()
 
                                     if !isPro {
-                                        Text("💎 PRO")
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundColor(SongFlipTheme.emerald)
+                                        HStack(spacing: 4) {
+                                            ProCrownIconView(size: 11)
+                                            Text("PRO")
+                                                .font(.caption2.weight(.bold))
+                                                .foregroundColor(SongFlipTheme.emerald)
+                                        }
                                     } else {
                                         Image(systemName: "square.and.arrow.up")
                                             .font(.system(size: 14, weight: .semibold))

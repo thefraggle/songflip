@@ -772,7 +772,8 @@ struct ListenAndFlipSheetView: View {
                     onOpenPaywall()
                 }) {
                     HStack(spacing: 8) {
-                        Text("💎")
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 14, weight: .bold))
                         Text(LocalizationManager.string(for: "listen_unlock_pro", lang: lang))
                             .fontWeight(.bold)
                     }
@@ -823,7 +824,8 @@ struct ListenAndFlipSheetView: View {
                     onOpenPaywall()
                 }) {
                     HStack(spacing: 8) {
-                        Text("💎")
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 14, weight: .bold))
                         Text(LocalizationManager.string(for: "listen_unlock_pro", lang: lang))
                             .fontWeight(.bold)
                     }

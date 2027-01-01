@@ -37,6 +37,12 @@ enum SongFlipTheme {
     static func activeBorder(for scheme: ColorScheme) -> Color {
         emerald.opacity(scheme == .dark ? 0.55 : 0.45)
     }
+
+    static func proCrownGold(for scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.984, green: 0.749, blue: 0.141) // #FBBF24
+            : Color(red: 0.851, green: 0.467, blue: 0.024) // #D97706
+    }
 }
 
 struct SongFlipBackgroundView: View {
@@ -68,27 +74,46 @@ struct SongFlipLogoBadgeView: View {
     var size: CGFloat = 34
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.063, green: 0.725, blue: 0.506), // #10B981
-                            Color(red: 0.020, green: 0.588, blue: 0.412)  // #059669
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+        let radius = size * 0.28
+        Image("ic_songflip_logo")
+            .renderingMode(.original)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 1)
+            )
+    }
+}
 
-            Image("ic_songflip_mark")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundColor(.white)
-                .frame(width: size * 0.56, height: size * 0.56)
-        }
-        .frame(width: size, height: size)
+struct SongFlipProLogoBadgeView: View {
+    var size: CGFloat = 38
+
+    var body: some View {
+        let radius = size * 0.28
+        Image("ic_songflip_pro_logo")
+            .renderingMode(.original)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(Color(red: 0.984, green: 0.749, blue: 0.141).opacity(0.35), lineWidth: 1)
+            )
+    }
+}
+
+struct ProCrownIconView: View {
+    var size: CGFloat = 12
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Image(systemName: "crown.fill")
+            .font(.system(size: size, weight: .semibold))
+            .foregroundColor(SongFlipTheme.proCrownGold(for: colorScheme))
     }
 }
 

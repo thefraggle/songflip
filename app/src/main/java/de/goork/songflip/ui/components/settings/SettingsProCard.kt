@@ -25,9 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.goork.songflip.R
 import de.goork.songflip.data.ProState
+import de.goork.songflip.ui.components.SongFlipProLogoBadge
 import java.text.DateFormat
 import java.util.Date
 
@@ -67,7 +67,7 @@ fun SettingsProCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                Text("💎", fontSize = 20.sp)
+                SongFlipProLogoBadge(size = 38.dp, cornerRadius = 10.dp)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (isPro) stringResource(R.string.pro_active_status) else stringResource(R.string.pro_title),

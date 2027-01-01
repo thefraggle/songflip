@@ -59,9 +59,10 @@ class ShareViewController: UIViewController {
         view.addGestureRecognizer(tapGesture)
 
         iconImageView.translatesAutoresizingMaskIntoConstraints = false
-        iconImageView.image = UIImage(systemName: "music.note.list")
-        iconImageView.tintColor = UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)
-        iconImageView.contentMode = .scaleAspectFit
+        iconImageView.image = UIImage(named: "ic_songflip_logo") ?? UIImage(systemName: "music.note.list")
+        iconImageView.contentMode = .scaleAspectFill
+        iconImageView.layer.cornerRadius = 10
+        iconImageView.clipsToBounds = true
         iconImageView.alpha = 0
         view.addSubview(iconImageView)
 
@@ -310,11 +311,27 @@ class ShareViewController: UIViewController {
 
         if isProUser || FlipCoordinator.purchasesEnabled {
             if !isProUser {
+                let proStack = UIStackView()
+                proStack.axis = .horizontal
+                proStack.alignment = .center
+                proStack.spacing = 4
+                proStack.isUserInteractionEnabled = false
+
+                let crownIcon = UIImageView(image: UIImage(systemName: "crown.fill"))
+                crownIcon.translatesAutoresizingMaskIntoConstraints = false
+                crownIcon.tintColor = UIColor(red: 0.984, green: 0.749, blue: 0.141, alpha: 1.0)
+                crownIcon.contentMode = .scaleAspectFit
+                crownIcon.widthAnchor.constraint(equalToConstant: 12).isActive = true
+                crownIcon.heightAnchor.constraint(equalToConstant: 12).isActive = true
+
                 let proBadge = UILabel()
-                proBadge.text = "💎 PRO"
+                proBadge.text = "PRO"
                 proBadge.font = .systemFont(ofSize: 10, weight: .bold)
                 proBadge.textColor = UIColor(red: 0.11, green: 0.73, blue: 0.33, alpha: 1.0)
-                uRow.addArrangedSubview(proBadge)
+
+                proStack.addArrangedSubview(crownIcon)
+                proStack.addArrangedSubview(proBadge)
+                uRow.addArrangedSubview(proStack)
             } else {
                 let shareIcon = UIImageView(image: UIImage(systemName: "square.and.arrow.up"))
                 shareIcon.translatesAutoresizingMaskIntoConstraints = false

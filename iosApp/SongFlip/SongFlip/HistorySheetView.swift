@@ -206,10 +206,13 @@ struct HistorySheetView: View {
                                         AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "history_header"])
                                         showingPaywallSheet = true
                                     }) {
-                                        Text("💎 PRO")
-                                            .font(.caption2)
-                                            .fontWeight(.bold)
-                                            .foregroundColor(SongFlipTheme.emerald)
+                                        HStack(spacing: 4) {
+                                            ProCrownIconView(size: 11)
+                                            Text("PRO")
+                                                .font(.caption2)
+                                                .fontWeight(.bold)
+                                                .foregroundColor(SongFlipTheme.emerald)
+                                        }
                                     }
                                 }
                             }
@@ -440,7 +443,7 @@ struct HistorySheetView: View {
                                                 AptabaseClient.shared.trackEvent(eventName: "paywall_viewed", props: ["source": "history_universal_share"])
                                                 showingPaywallSheet = true
                                             } label: {
-                                                Label("\(LocalizationManager.string(for: "share_universal_link", lang: lang)) 💎", systemImage: "square.and.arrow.up")
+                                                Label("\(LocalizationManager.string(for: "share_universal_link", lang: lang)) (PRO)", systemImage: "crown.fill")
                                             }
                                         }
 
@@ -650,8 +653,7 @@ struct HistorySheetView: View {
                                 showingPaywallSheet = true
                             }) {
                                 HStack(spacing: 12) {
-                                    Text("💎")
-                                        .font(.title2)
+                                    SongFlipProLogoBadgeView(size: 34)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(LocalizationManager.string(for: "history_pro_teaser_title", lang: lang))
                                             .font(.subheadline)
@@ -716,7 +718,7 @@ struct HistorySheetView: View {
                 Button(LocalizationManager.string(for: "btn_cancel", lang: lang), role: .cancel) {}
             }
             .alert(
-                ProManager.purchasesEnabled ? "💎 SongFlip PRO" : "SongFlip",
+                ProManager.purchasesEnabled ? "SongFlip PRO" : "SongFlip",
                 isPresented: $showingFavoriteLimitAlert
             ) {
                 if ProManager.purchasesEnabled {

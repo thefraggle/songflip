@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.goork.songflip.R
+import de.goork.songflip.ui.components.ProCrownIcon
 import de.goork.songflip.core.cache.PortableBackupCodec
 import de.goork.songflip.core.engine.ProLimits
 import de.goork.songflip.core.engine.SongLinkEngine
@@ -157,7 +158,7 @@ fun SettingsUniversalShareCard(
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text("💎", fontSize = 12.sp)
+                    ProCrownIcon(size = 14.dp)
                 }
                 Text(
                     text = stringResource(R.string.share_universal_link_desc),

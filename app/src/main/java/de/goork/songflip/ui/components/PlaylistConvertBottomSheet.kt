@@ -1045,9 +1045,13 @@ fun PlaylistConvertBottomSheet(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     val baseLabel = stringResource(R.string.playlist_save_to_library_cta, targetPlatform.displayName)
                                     Text(
-                                        text = if (isPro) baseLabel else "$baseLabel 💎",
+                                        text = baseLabel,
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                                     )
+                                    if (!isPro) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        ProCrownIcon(size = 15.dp, tint = LocalContentColor.current)
+                                    }
                                 }
                             }
                             if (!saveLibraryError.isNullOrBlank()) {

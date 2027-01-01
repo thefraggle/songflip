@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -77,15 +76,7 @@ fun ProPaywallBottomSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text("💎", fontSize = 18.sp)
-                            }
-                        }
+                        SongFlipProLogoBadge(size = 36.dp, cornerRadius = 10.dp)
                         Text(
                             text = stringResource(R.string.pro_title),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -116,7 +107,7 @@ fun ProPaywallBottomSheet(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("🎉", fontSize = 40.sp)
+                        SongFlipProLogoBadge(size = 72.dp, cornerRadius = 18.dp)
                         Text(
                             text = stringResource(R.string.pro_active_status),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

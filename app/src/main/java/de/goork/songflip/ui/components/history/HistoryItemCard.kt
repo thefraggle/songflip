@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Tune
+import de.goork.songflip.ui.components.ProCrownIcon
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -354,7 +355,7 @@ fun HistoryItemCard(
                         }
                     )
 
-                    // 2. Share / FlipPage (mit 💎 bei Free)
+                    // 2. Share / FlipPage (mit PRO-Krone bei Free)
                     DropdownMenuItem(
                         text = {
                             Row(
@@ -363,7 +364,7 @@ fun HistoryItemCard(
                             ) {
                                 Text(stringResource(R.string.share_universal_link))
                                 if (!isPro) {
-                                    Text("💎", fontSize = 12.sp)
+                                    ProCrownIcon(size = 14.dp)
                                 }
                             }
                         },
@@ -421,7 +422,7 @@ fun HistoryItemCard(
                                 ) {
                                     Text(stringResource(R.string.disambiguate_title))
                                     if (!isPro) {
-                                        Text("💎", fontSize = 12.sp)
+                                        ProCrownIcon(size = 14.dp)
                                     }
                                 }
                             },

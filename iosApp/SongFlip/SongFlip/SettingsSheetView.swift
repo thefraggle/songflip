@@ -84,8 +84,7 @@ struct SettingsSheetView: View {
                             showingPaywallSheet = true
                         }) {
                             HStack(spacing: 14) {
-                                Text("💎")
-                                    .font(.title2)
+                                SongFlipProLogoBadgeView(size: 38)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(proManager.isPro ? LocalizationManager.string(for: "pro_active_status", lang: lang) : LocalizationManager.string(for: "pro_title", lang: lang))
                                         .font(.headline)
@@ -221,8 +220,7 @@ struct SettingsSheetView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
                                     Label(LocalizationManager.string(for: "settings_audiophile_title", lang: lang), systemImage: "slider.horizontal.3")
-                                    Text("💎")
-                                        .font(.caption)
+                                    ProCrownIconView(size: 12)
                                 }
                                 Text(LocalizationManager.string(for: "settings_audiophile_subtitle", lang: lang))
                                     .font(.caption)

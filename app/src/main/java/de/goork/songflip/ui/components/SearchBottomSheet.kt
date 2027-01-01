@@ -737,7 +737,7 @@ fun SearchBottomSheet(
                                         expanded = showMenu,
                                         onDismissRequest = { showMenu = false }
                                     ) {
-                                        // 1. Teilen / FlipPage (mit 💎 bei Free)
+                                        // 1. Teilen / FlipPage (mit PRO-Krone bei Free)
                                         DropdownMenuItem(
                                             text = {
                                                 Row(
@@ -746,7 +746,7 @@ fun SearchBottomSheet(
                                                 ) {
                                                     Text(stringResource(R.string.share_universal_link))
                                                     if (!proState.isPro) {
-                                                        Text("💎", fontSize = 12.sp)
+                                                        ProCrownIcon(size = 14.dp)
                                                     }
                                                 }
                                             },

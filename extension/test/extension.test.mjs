@@ -468,3 +468,8 @@ test('v1.0.9: OS-aware Apple Music URIs, tab cleanup action, and smart-link hubs
     assert.equal(detectPlatformFromUrl(hubUrl), 'smartLink', `Expected smartLink platform for: ${hubUrl}`);
   }
 });
+
+test('popup header brand-icon provides 1x and 2x HiDPI srcset', () => {
+  const popupHtml = fs.readFileSync(path.join(EXT_DIR, 'popup.html'), 'utf8');
+  assert.match(popupHtml, /src="icons\/icon-32\.png"[^>]*srcset="icons\/icon-32\.png 1x,\s*icons\/icon-48\.png 2x"/);
+});

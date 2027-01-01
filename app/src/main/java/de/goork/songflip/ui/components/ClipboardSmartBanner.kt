@@ -289,9 +289,8 @@ fun ClipboardSmartBanner(
                         modifier = Modifier.weight(1.0f)
                     ) {
                         if (!isPro) {
-                            Text(
-                                text = "💎",
-                                fontSize = 12.sp,
+                            ProCrownIcon(
+                                size = 14.dp,
                                 modifier = Modifier.padding(end = 4.dp)
                             )
                         } else {

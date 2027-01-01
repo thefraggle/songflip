@@ -792,8 +792,7 @@ struct PlaylistConverterView: View {
             // Freemium Pro Banner
             if !proManager.isPro && result.isLimited {
                 HStack(spacing: 12) {
-                    Text("💎")
-                        .font(.title2)
+                    SongFlipProLogoBadgeView(size: 34)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(LocalizationManager.string(for: "playlist_free_limit_title", lang: lang))
@@ -920,8 +919,12 @@ struct PlaylistConverterView: View {
                                     Image(systemName: "text.badge.plus")
                                         .font(.headline)
                                     let baseCta = String(format: LocalizationManager.string(for: "playlist_save_to_library_cta", lang: lang), targetPlatformName)
-                                    Text((proManager.isPro || !ProManager.purchasesEnabled) ? baseCta : "\(baseCta) 💎")
+                                    Text(baseCta)
                                         .font(.headline)
+                                    if !proManager.isPro && ProManager.purchasesEnabled {
+                                        Image(systemName: "crown.fill")
+                                            .font(.subheadline.weight(.bold))
+                                    }
                                 }
                             }
                             .foregroundColor(.white)

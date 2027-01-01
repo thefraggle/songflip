@@ -1039,7 +1039,9 @@ private fun ErrorContent(
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = BrandSpotify, contentColor = Color.White)
             ) {
-                Text("💎 ${stringResource(R.string.listen_unlock_pro)}", fontWeight = FontWeight.Bold)
+                ProCrownIcon(size = 16.dp, tint = Color.White)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.listen_unlock_pro), fontWeight = FontWeight.Bold)
             }
         } else {
             Button(

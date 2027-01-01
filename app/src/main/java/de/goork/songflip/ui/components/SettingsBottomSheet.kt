@@ -706,7 +706,7 @@ fun SettingsBottomSheet(
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                Text("💎", fontSize = 12.sp)
+                                ProCrownIcon(size = 14.dp)
                             }
                             Text(
                                 text = stringResource(R.string.settings_audiophile_subtitle),
