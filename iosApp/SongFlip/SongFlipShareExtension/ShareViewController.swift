@@ -369,8 +369,16 @@ class ShareViewController: UIViewController {
         contentHeightConstraint.isActive = true
         contentStack.addArrangedSubview(scrollView)
 
-        // Service Buttons
-        for platform in targetPlatforms {
+        // Service Buttons (filtered by user Quick Picker preferences if >= 2 valid entries)
+        let allowedPlatformKeys: Set<String> = Set(
+            (defaults.string(forKey: "quick_picker_platforms") ?? "")
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+        )
+        let filteredPlatforms = targetPlatforms.filter { allowedPlatformKeys.contains($0.key) }
+        let visiblePlatforms = filteredPlatforms.count >= 2 ? filteredPlatforms : targetPlatforms
+        for platform in visiblePlatforms {
             let button = UIButton(type: .system)
             button.translatesAutoresizingMaskIntoConstraints = false
             button.heightAnchor.constraint(equalToConstant: 44).isActive = true

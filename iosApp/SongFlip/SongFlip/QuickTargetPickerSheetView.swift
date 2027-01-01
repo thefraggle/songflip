@@ -96,7 +96,10 @@ struct QuickTargetPickerSheetView: View {
                             .buttonStyle(PlainButtonStyle())
                         }
 
-                        ForEach(PlatformChoice.allCases) { platform in
+                        let activeChoices = SettingsModel.resolveQuickPickerChoices(
+                            from: UserDefaults(suiteName: "group.de.goork.songflip") ?? .standard
+                        )
+                        ForEach(activeChoices) { platform in
                             Button(action: {
                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 onSelectTarget(platform.rawValue)

@@ -12,6 +12,7 @@ export const GITHUB_REPO_URL = 'https://github.com/thefraggle/songflip';
 export const DEFAULT_SETTINGS = {
   targetPlatform: 'spotify',
   preferDesktopApp: false,
+  closeTabAfterAppLaunch: true,
   autoRedirect: false,
   recentHistory: []
 };
@@ -75,7 +76,18 @@ export const OPTIONAL_MUSIC_ORIGINS = [
   '*://www.last.fm/*',
   '*://*.pocketcasts.com/*',
   '*://pca.st/*',
-  '*://*.shazam.com/*'
+  '*://*.shazam.com/*',
+  '*://song.link/*',
+  '*://album.link/*',
+  '*://pods.link/*',
+  '*://artist.link/*',
+  '*://odesli.co/*',
+  '*://lnk.to/*',
+  '*://*.lnk.to/*',
+  '*://ffm.to/*',
+  '*://orcd.co/*',
+  '*://bfan.link/*',
+  '*://hyperfollow.com/*'
 ];
 
 const SUPPORTED_DOMAIN_PATTERNS = [
@@ -120,7 +132,12 @@ const SUPPORTED_DOMAIN_PATTERNS = [
   /^album\.link$/i,
   /^pods\.link$/i,
   /^artist\.link$/i,
-  /^odesli\.co$/i
+  /^odesli\.co$/i,
+  /(^|\.)lnk\.to$/i,
+  /^(?:www\.)?ffm\.to$/i,
+  /^(?:www\.)?orcd\.co$/i,
+  /^(?:www\.)?bfan\.link$/i,
+  /^(?:www\.)?hyperfollow\.com$/i
 ];
 
 /**
@@ -241,6 +258,20 @@ export function detectPlatformFromUrl(url) {
     if (hostMatches(host, 'anghami.com')) return 'anghami';
     if (hostMatches(host, 'last.fm')) return 'lastfm';
     if (hostMatches(host, 'shazam.com')) return 'shazam';
+    if (
+      host === 'song.link' ||
+      host === 'album.link' ||
+      host === 'pods.link' ||
+      host === 'artist.link' ||
+      host === 'odesli.co' ||
+      hostMatches(host, 'lnk.to') ||
+      hostMatches(host, 'ffm.to') ||
+      hostMatches(host, 'orcd.co') ||
+      hostMatches(host, 'bfan.link') ||
+      hostMatches(host, 'hyperfollow.com')
+    ) {
+      return 'smartLink';
+    }
   } catch {
     return 'unknown';
   }
@@ -423,11 +454,20 @@ export function buildSearchFallbackUrl(targetKey, title = '', artist = '', local
   }
 }
 
+function appendAppMusicParam(search) {
+  const params = new URLSearchParams(search || '');
+  if (!params.has('app')) {
+    params.set('app', 'music');
+  }
+  const serialized = params.toString();
+  return serialized ? `?${serialized}` : '';
+}
+
 /**
  * Converts a resolved HTTPS player URL into a desktop protocol URI when preferDesktopApp is enabled.
  * Search fallbacks and unsupported schemes stay HTTPS.
  */
-export function toDesktopNativeUri(targetKey, webUrl) {
+export function toDesktopNativeUri(targetKey, webUrl, osHint = '') {
   if (!webUrl || typeof webUrl !== 'string' || isSearchFallbackUrl(webUrl)) {
     return webUrl;
   }
@@ -447,7 +487,17 @@ export function toDesktopNativeUri(targetKey, webUrl) {
       if (m) return `tidal://${m[1].toLowerCase()}/${m[2]}`;
     }
     if (targetKey === 'appleMusic') {
-      return `music://${parsed.host}${parsed.pathname}${parsed.search}`;
+      const normOs = (osHint || '').toLowerCase();
+      if (!normOs) {
+        return `music://${parsed.host}${parsed.pathname}${parsed.search}`;
+      }
+      if (normOs === 'win') {
+        return `itms://${parsed.host}${parsed.pathname}${appendAppMusicParam(parsed.search)}`;
+      }
+      if (normOs === 'mac') {
+        return `music://${parsed.host}${parsed.pathname}${appendAppMusicParam(parsed.search)}`;
+      }
+      return webUrl;
     }
     if (targetKey === 'qobuz') {
       const trackParam = parsed.searchParams.get('track');
@@ -465,6 +515,26 @@ export function toDesktopNativeUri(targetKey, webUrl) {
     return webUrl;
   }
   return webUrl;
+}
+
+export function isNativeDesktopSchemeUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  return /^(?:spotify:|music:\/\/|itms:\/\/|tidal:\/\/|deezer:\/\/|qobuzapp:\/\/|amznmp3:\/\/)/i.test(url.trim());
+}
+
+export function determineTabCleanupAction({
+  preferDesktopApp,
+  closeTabAfterAppLaunch,
+  destinationUrl,
+  previousTabUrl = ''
+}) {
+  if (!preferDesktopApp || !closeTabAfterAppLaunch) return 'none';
+  if (!isNativeDesktopSchemeUrl(destinationUrl)) return 'none';
+  const prev = (previousTabUrl || '').trim().toLowerCase();
+  if (!prev || prev === 'about:blank' || prev.startsWith('chrome://newtab') || prev.startsWith('about:newtab') || prev.startsWith('edge://newtab')) {
+    return 'close';
+  }
+  return 'back';
 }
 
 export function toQobuzWebPlayerUrl(webUrl) {
@@ -491,7 +561,7 @@ export function toQobuzWebPlayerUrl(webUrl) {
   return webUrl;
 }
 
-export function getTargetUrlFromResult(resolved, targetKey, preferDesktopApp = false) {
+export function getTargetUrlFromResult(resolved, targetKey, preferDesktopApp = false, osHint = '') {
   const meta = TARGET_PLATFORMS[targetKey] || TARGET_PLATFORMS.spotify;
   const links = resolved?.links || {};
   const isPodcast = Boolean(resolved?.isPodcast || resolved?.entityType === 'podcast');
@@ -500,7 +570,7 @@ export function getTargetUrlFromResult(resolved, targetKey, preferDesktopApp = f
     : (links[meta.linkKey] || links[targetKey]);
   const webUrl = direct || buildSearchFallbackUrl(targetKey, resolved?.title, resolved?.artist);
   if (preferDesktopApp) {
-    return toDesktopNativeUri(targetKey, webUrl);
+    return toDesktopNativeUri(targetKey, webUrl, osHint);
   }
   if (targetKey === 'qobuz') {
     return toQobuzWebPlayerUrl(webUrl);

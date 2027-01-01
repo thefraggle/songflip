@@ -174,6 +174,38 @@ struct SettingsSheetView: View {
                     }
                     .tint(SongFlipTheme.emerald)
 
+                    if settings.askEveryTime {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(LocalizationManager.string(for: "quick_picker_title", lang: lang))
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+
+                            ForEach(PlatformChoice.allCases) { choice in
+                                let isSelected = settings.quickPickerPlatforms.contains(choice.rawValue)
+                                Button(action: {
+                                    settings.toggleQuickPickerPlatform(choice.rawValue)
+                                }) {
+                                    HStack(spacing: 10) {
+                                        PlatformBrandIconView(platformKey: choice.rawValue, size: 18)
+                                        Text(choice.displayName)
+                                            .font(.subheadline)
+                                            .foregroundColor(.primary)
+                                        Spacer()
+                                        if isSelected {
+                                            Image(systemName: "checkmark")
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundColor(SongFlipTheme.emerald)
+                                        }
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(isSelected && settings.quickPickerPlatforms.count <= 2)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+
                     if ProManager.purchasesEnabled || proManager.isPro {
                         Toggle(isOn: Binding(
                             get: { proManager.isPro && settings.audiophileMode },

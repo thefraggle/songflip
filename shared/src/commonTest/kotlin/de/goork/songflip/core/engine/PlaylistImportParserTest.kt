@@ -296,4 +296,116 @@ class PlaylistImportParserTest {
         assertEquals("Nightcall", plainTracks[0].title)
         assertEquals("Kavinsky", plainTracks[0].artist)
     }
+
+    private fun buildStoredZip(entries: List<Pair<String, ByteArray>>): ByteArray {
+        val out = mutableListOf<Byte>()
+        fun writeU16(v: Int) {
+            out.add((v and 0xFF).toByte())
+            out.add(((v ushr 8) and 0xFF).toByte())
+        }
+        fun writeU32(v: Int) {
+            out.add((v and 0xFF).toByte())
+            out.add(((v ushr 8) and 0xFF).toByte())
+            out.add(((v ushr 16) and 0xFF).toByte())
+            out.add(((v ushr 24) and 0xFF).toByte())
+        }
+
+        val centralHeaders = mutableListOf<Byte>()
+        for ((name, data) in entries) {
+            val nameBytes = name.encodeToByteArray()
+            val localOffset = out.size
+            // Local file header
+            writeU32(0x04034B50)
+            writeU16(20) // version
+            writeU16(0)  // flags
+            writeU16(0)  // method STORED
+            writeU16(0)  // mod time
+            writeU16(0)  // mod date
+            writeU32(0)  // crc32 (not enforced by reader)
+            writeU32(data.size)
+            writeU32(data.size)
+            writeU16(nameBytes.size)
+            writeU16(0)  // extra len
+            out.addAll(nameBytes.toList())
+            out.addAll(data.toList())
+
+            fun addCentralU16(v: Int) {
+                centralHeaders.add((v and 0xFF).toByte())
+                centralHeaders.add(((v ushr 8) and 0xFF).toByte())
+            }
+            fun addCentralU32(v: Int) {
+                centralHeaders.add((v and 0xFF).toByte())
+                centralHeaders.add(((v ushr 8) and 0xFF).toByte())
+                centralHeaders.add(((v ushr 16) and 0xFF).toByte())
+                centralHeaders.add(((v ushr 24) and 0xFF).toByte())
+            }
+            addCentralU32(0x02014B50)
+            addCentralU16(20)
+            addCentralU16(20)
+            addCentralU16(0)
+            addCentralU16(0)
+            addCentralU16(0)
+            addCentralU16(0)
+            addCentralU32(0)
+            addCentralU32(data.size)
+            addCentralU32(data.size)
+            addCentralU16(nameBytes.size)
+            addCentralU16(0)
+            addCentralU16(0)
+            addCentralU16(0)
+            addCentralU16(0)
+            addCentralU32(0)
+            addCentralU32(localOffset)
+            centralHeaders.addAll(nameBytes.toList())
+        }
+
+        val centralOffset = out.size
+        out.addAll(centralHeaders)
+        // End of Central Directory
+        writeU32(0x06054B50)
+        writeU16(0)
+        writeU16(0)
+        writeU16(entries.size)
+        writeU16(entries.size)
+        writeU32(centralHeaders.size)
+        writeU32(centralOffset)
+        writeU16(0)
+        return out.toByteArray()
+    }
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    @Test
+    fun testZipImportExtractsSpotifyDataExportAndEnforcesSecurityGuards() {
+        val playlist1Json = """
+            {"playlists":[{"name":"Roadtrip","items":[{"track":{"trackName":"Midnight City","artistName":"M83"}}]}]}
+        """.trimIndent().encodeToByteArray()
+        val yourLibJson = """
+            {"tracks":[{"artist":"Daft Punk","track":"Instant Crush"},{"artist":"M83","track":"Midnight City"}]}
+        """.trimIndent().encodeToByteArray()
+        val userdataJson = """{"username":"ignored","email":"a@b.de"}""".encodeToByteArray()
+        val macOsJunk = """{"playlists":[{"name":"Junk","items":[{"track":{"trackName":"Junk","artistName":"Junk"}}]}]}""".encodeToByteArray()
+        val slipJson = """{"tracks":[{"artist":"Evil","track":"Slip"}]}""".encodeToByteArray()
+
+        val zipBytes = buildStoredZip(
+            listOf(
+                "Spotify Account Data/Playlist1.json" to playlist1Json,
+                "Spotify Account Data/YourLibrary.json" to yourLibJson,
+                "Spotify Account Data/Userdata.json" to userdataJson,
+                "__MACOSX/._Playlist1.json" to macOsJunk,
+                "../Playlist1.json" to slipJson
+            )
+        )
+
+        assertTrue(PlaylistImportParser.isZipMagic(zipBytes))
+        val tracks = PlaylistImportParser.parseZipBytes(zipBytes)
+        assertEquals(2, tracks.size)
+        assertEquals("Midnight City", tracks[0].title)
+        assertEquals("Instant Crush", tracks[1].title)
+
+        val base64 = kotlin.io.encoding.Base64.encode(zipBytes)
+        assertEquals(tracks, PlaylistImportParser.parseZipBase64(base64))
+
+        // Corrupt bytes return emptyList safely
+        assertTrue(PlaylistImportParser.parseZipBytes(byteArrayOf(1, 2, 3, 4)).isEmpty())
+    }
 }

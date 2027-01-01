@@ -308,4 +308,46 @@ class UiDesignParityTest {
             acousticSwift.contains("tryResumeContinuation") && acousticSwift.contains("tryMarkResumed")
         )
     }
+
+    @Test
+    fun quickPickerPlatforms_normalizeToggleAndIosParity() {
+        val all = SettingsRepository.ALL_QUICK_PICKER_PLATFORM_KEYS
+        assertEquals(11, all.size)
+
+        // null or blank -> all 11 platforms
+        assertEquals(all.toSet(), SettingsRepository.normalizeQuickPickerPlatforms(null, all))
+        assertEquals(all.toSet(), SettingsRepository.normalizeQuickPickerPlatforms("  ", all))
+
+        // Unknown keys dropped; < 2 valid keys -> fallback to all 11
+        assertEquals(
+            all.toSet(),
+            SettingsRepository.normalizeQuickPickerPlatforms("spotify,unknown_service", all)
+        )
+
+        // >= 2 valid keys preserved
+        assertEquals(
+            setOf("spotify", "appleMusic"),
+            SettingsRepository.normalizeQuickPickerPlatforms("spotify,appleMusic,invalid", all)
+        )
+
+        // Toggle guards: cannot drop below 2 platforms
+        val two = setOf("spotify", "appleMusic")
+        assertEquals(two, SettingsRepository.toggleQuickPickerPlatformInSet(two, "spotify", all))
+        assertEquals(
+            setOf("spotify", "appleMusic", "tidal"),
+            SettingsRepository.toggleQuickPickerPlatformInSet(two, "tidal", all)
+        )
+        assertEquals(
+            setOf("spotify", "appleMusic"),
+            SettingsRepository.toggleQuickPickerPlatformInSet(setOf("spotify", "appleMusic", "tidal"), "tidal", all)
+        )
+
+        // iOS parity check for shared App Group key
+        val settingsSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/SettingsModel.swift").readText()
+        val quickPickerSwift = resolveRepoFile("iosApp/SongFlip/SongFlip/QuickTargetPickerSheetView.swift").readText()
+        val shareVcSwift = resolveRepoFile("iosApp/SongFlip/SongFlipShareExtension/ShareViewController.swift").readText()
+        assertTrue(settingsSwift.contains("quick_picker_platforms"))
+        assertTrue(quickPickerSwift.contains("resolveQuickPickerChoices"))
+        assertTrue(shareVcSwift.contains("quick_picker_platforms"))
+    }
 }

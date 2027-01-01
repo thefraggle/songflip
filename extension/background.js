@@ -4,6 +4,7 @@ import {
   SONGFLIP_WEB_BASE,
   TARGET_PLATFORMS,
   detectPlatformFromUrl,
+  determineTabCleanupAction,
   extractMusicUrl,
   findHistoryMatch,
   getTargetUrlFromResult,
@@ -19,6 +20,18 @@ const ALARM_CLEAR_BADGE = 'songflip-clear-badge';
 const MAX_HISTORY_ITEMS = 5;
 
 let badgeClearTimer = null;
+let cachedPlatformOs = '';
+
+async function getPlatformOs() {
+  if (cachedPlatformOs) return cachedPlatformOs;
+  try {
+    const info = await chrome.runtime.getPlatformInfo();
+    cachedPlatformOs = info?.os || '';
+  } catch {
+    cachedPlatformOs = '';
+  }
+  return cachedPlatformOs;
+}
 
 async function getSettings() {
   let syncStored = {};
@@ -26,7 +39,8 @@ async function getSettings() {
     if (chrome.storage?.sync) {
       syncStored = await chrome.storage.sync.get({
         targetPlatform: DEFAULT_SETTINGS.targetPlatform,
-        preferDesktopApp: DEFAULT_SETTINGS.preferDesktopApp
+        preferDesktopApp: DEFAULT_SETTINGS.preferDesktopApp,
+        closeTabAfterAppLaunch: DEFAULT_SETTINGS.closeTabAfterAppLaunch
       });
     }
   } catch {
@@ -38,6 +52,9 @@ async function getSettings() {
     preferDesktopApp: typeof syncStored.preferDesktopApp === 'boolean'
       ? syncStored.preferDesktopApp
       : Boolean(stored.preferDesktopApp),
+    closeTabAfterAppLaunch: typeof syncStored.closeTabAfterAppLaunch === 'boolean'
+      ? syncStored.closeTabAfterAppLaunch
+      : (typeof stored.closeTabAfterAppLaunch === 'boolean' ? stored.closeTabAfterAppLaunch : DEFAULT_SETTINGS.closeTabAfterAppLaunch),
     autoRedirect: Boolean(stored.autoRedirect),
     recentHistory: Array.isArray(stored.recentHistory) ? stored.recentHistory : []
   };
@@ -166,9 +183,11 @@ async function openTabWithFallback(preferredUrl, webFallbackUrl, tabId = null) {
 }
 
 const tabAutoRedirectGuard = new Map();
+const tabLastNonMusicUrl = new Map();
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   tabAutoRedirectGuard.delete(tabId);
+  tabLastNonMusicUrl.delete(tabId);
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -219,10 +238,12 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       return;
     }
 
+    const osHint = await getPlatformOs();
     const destinationUrl = getTargetUrlFromResult(
       resolved,
       settings.targetPlatform,
-      settings.preferDesktopApp
+      settings.preferDesktopApp,
+      osHint
     );
     const webFallbackUrl = getTargetUrlFromResult(resolved, settings.targetPlatform, false);
     await openTabWithFallback(destinationUrl, webFallbackUrl);
@@ -261,6 +282,10 @@ async function markRecentlyRedirected(url) {
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   const candidateUrl = changeInfo.url || (changeInfo.status === 'loading' ? tab?.url : null);
+  if (candidateUrl && !isSupportedMusicUrl(candidateUrl) && /^https?:\/\//i.test(candidateUrl)) {
+    tabLastNonMusicUrl.set(tabId, candidateUrl);
+    return;
+  }
   if (!candidateUrl || !isSupportedMusicUrl(candidateUrl) || isPlaylistUrl(candidateUrl)) {
     return;
   }
@@ -296,10 +321,12 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     }
     if (resolved.isPlaylist || resolved.isAudiobook || resolved.status === 'audiobook_detected') return;
 
+    const osHint = await getPlatformOs();
     const preferredUrl = getTargetUrlFromResult(
       resolved,
       settings.targetPlatform,
-      settings.preferDesktopApp
+      settings.preferDesktopApp,
+      osHint
     );
     const webFallbackUrl = getTargetUrlFromResult(resolved, settings.targetPlatform, false);
     const destinationUrl = settings.preferDesktopApp ? preferredUrl : (/^https?:\/\//i.test(preferredUrl) ? preferredUrl : webFallbackUrl);
@@ -320,8 +347,25 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
         timestamp: Date.now()
       });
     }
+    const previousTabUrl = tabLastNonMusicUrl.get(tabId) || '';
     await openTabWithFallback(destinationUrl, webFallbackUrl, tabId);
     await flashBadge('✓', '#10B981');
+
+    const cleanupAction = determineTabCleanupAction({
+      preferDesktopApp: settings.preferDesktopApp,
+      closeTabAfterAppLaunch: settings.closeTabAfterAppLaunch,
+      destinationUrl,
+      previousTabUrl
+    });
+    if (cleanupAction === 'close') {
+      setTimeout(() => {
+        chrome.tabs.remove(tabId).catch(() => {});
+      }, 1200);
+    } else if (cleanupAction === 'back') {
+      setTimeout(() => {
+        chrome.tabs.goBack(tabId).catch(() => {});
+      }, 1200);
+    }
   } catch {
     // Keep original tab untouched on transient failure
   }

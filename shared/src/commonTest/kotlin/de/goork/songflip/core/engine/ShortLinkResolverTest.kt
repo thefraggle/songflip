@@ -273,4 +273,67 @@ class ShortLinkResolverTest {
             resolver.resolveCanonicalUrl("https://spotify.app.link/xyz789")
         )
     }
+
+    @Test
+    fun `resolveCanonicalUrl extracts streaming seed from Linkfire and FeatureFm self-canonical HTML and unwraps direct Odesli paths`() = runTest {
+        val linkfireHtml = """
+            <html>
+              <head>
+                <meta property="og:url" content="https://umg.lnk.to/new-single" />
+                <link rel="canonical" href="https://umg.lnk.to/new-single" />
+              </head>
+              <body>
+                <script>
+                  window.__DATA = {
+                    links: [
+                      "https:\/\/open.spotify.com\/track\/4PTG3Z6ehGkBFwjybzWkR8",
+                      "https:\/\/music.apple.com\/de\/album\/x\/123?i=456"
+                    ]
+                  };
+                </script>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val ffmHtml = """
+            <html>
+              <head>
+                <meta property="og:url" content="https://ffm.to/track1" />
+              </head>
+              <body>
+                <a href="https://music.apple.com/us/album/example/123?i=456">Apple Music</a>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val mockEngine = MockEngine { request ->
+            val u = request.url.toString()
+            when {
+                u.contains("umg.lnk.to/new-single") -> respond(
+                    content = linkfireHtml,
+                    status = HttpStatusCode.OK
+                )
+                u.contains("ffm.to/track1") -> respond(
+                    content = ffmHtml,
+                    status = HttpStatusCode.OK
+                )
+                else -> respond("", status = HttpStatusCode.OK)
+            }
+        }
+        val client = HttpClient(mockEngine) { followRedirects = false }
+        val resolver = ShortLinkResolver(client) { null }
+
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            resolver.resolveCanonicalUrl("https://umg.lnk.to/new-single")
+        )
+        assertEquals(
+            "https://music.apple.com/us/album/example/123?i=456",
+            resolver.resolveCanonicalUrl("https://ffm.to/track1")
+        )
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            resolver.resolveCanonicalUrl("https://song.link/s/4PTG3Z6ehGkBFwjybzWkR8")
+        )
+    }
 }

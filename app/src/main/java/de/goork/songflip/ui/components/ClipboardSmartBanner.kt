@@ -335,7 +335,10 @@ fun detectSourcePlatformName(url: String, universalLabel: String, unknownLabel: 
         lower.contains("idagio.com") -> "Idagio"
         lower.contains("anghami.com") -> "Anghami"
         lower.contains("shazam.com") -> "Shazam"
-        lower.contains("song.link") || lower.contains("album.link") || lower.contains("odesli.co") -> universalLabel
+        lower.contains("song.link") || lower.contains("album.link") || lower.contains("odesli.co") ||
+        lower.contains("pods.link") || lower.contains("artist.link") || lower.contains("lnk.to") ||
+        lower.contains("ffm.to") || lower.contains("orcd.co") || lower.contains("bfan.link") ||
+        lower.contains("hyperfollow.com") -> universalLabel
         else -> unknownLabel
     }
 }
@@ -382,5 +385,12 @@ fun isSupportedMusicUrl(text: String): Boolean {
            lower.contains("shazam.com") ||
            lower.contains("song.link") ||
            lower.contains("album.link") ||
-           lower.contains("odesli.co")
+           lower.contains("odesli.co") ||
+           lower.contains("pods.link") ||
+           lower.contains("artist.link") ||
+           lower.contains("lnk.to") ||
+           lower.contains("ffm.to") ||
+           lower.contains("orcd.co") ||
+           lower.contains("bfan.link") ||
+           lower.contains("hyperfollow.com")
 }

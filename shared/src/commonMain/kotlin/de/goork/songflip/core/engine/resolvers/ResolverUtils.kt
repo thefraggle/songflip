@@ -343,7 +343,9 @@ object ResolverUtils {
         isSpatialOrAtmos: Boolean = false,
         bitDepth: Int? = null,
         samplingRate: Double? = null,
-        albumTrackCount: Int? = null
+        albumTrackCount: Int? = null,
+        expectedDurationMs: Long? = null,
+        candidateDurationMs: Long? = null
     ): Int {
         if (!isMatch(query, candidateArtist, candidateTitle)) return Int.MIN_VALUE
 
@@ -430,7 +432,21 @@ object ResolverUtils {
             }
         }
 
+        score += computeDurationScoreDelta(expectedDurationMs, candidateDurationMs)
+
         return score
+    }
+
+    fun computeDurationScoreDelta(expectedDurationMs: Long?, candidateDurationMs: Long?): Int {
+        if (expectedDurationMs == null || expectedDurationMs <= 0L) return 0
+        if (candidateDurationMs == null || candidateDurationMs <= 0L) return 0
+        val diff = kotlin.math.abs(expectedDurationMs - candidateDurationMs)
+        return when {
+            diff <= 2_000L -> 25
+            diff <= 5_000L -> 10
+            diff > 30_000L -> -90
+            else -> 0
+        }
     }
 
     fun isArtistNameMatch(candidate: String?, target: String?): Boolean {

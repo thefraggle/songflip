@@ -387,14 +387,37 @@ fun MainScreen(
                             }
                         }
 
-                        // Guard against oversized files (> 2 MB) to prevent ANR / OOM
-                        if (fileSize > 2 * 1024 * 1024L) {
+                        // Guard against oversized files (> 15 MB for .zip archives, > 2 MB for text/json/csv)
+                        val isZipFile = fileName?.endsWith(".zip", ignoreCase = true) == true
+                        val maxAllowedBytes = if (isZipFile) 15 * 1024 * 1024L else 2 * 1024 * 1024L
+                        if (fileSize > maxAllowedBytes) {
                             return@withContext null
                         }
 
-                        val inputStream = context.contentResolver.openInputStream(uri)
-                        val content = inputStream?.bufferedReader()?.use { it.readText() } ?: ""
-                        val parsed = PlaylistImportParser.parse(content, fileNameHint = fileName)
+                        val rawBytes = context.contentResolver.openInputStream(uri)?.use { stream ->
+                            val buffer = ByteArray(8192)
+                            val out = java.io.ByteArrayOutputStream()
+                            var total = 0L
+                            while (true) {
+                                val read = stream.read(buffer)
+                                if (read <= 0) break
+                                total += read
+                                if (total > 15 * 1024 * 1024L) {
+                                    return@withContext null
+                                }
+                                out.write(buffer, 0, read)
+                            }
+                            out.toByteArray()
+                        } ?: ByteArray(0)
+
+                        val parsed = if (isZipFile || PlaylistImportParser.isZipMagic(rawBytes)) {
+                            PlaylistImportParser.parseZipBytes(rawBytes)
+                        } else {
+                            if (rawBytes.size > 2 * 1024 * 1024) {
+                                return@withContext null
+                            }
+                            PlaylistImportParser.parse(rawBytes.decodeToString(), fileNameHint = fileName)
+                        }
                         val cleanTitle = fileName?.substringBeforeLast('.') ?: context.getString(R.string.playlist_import_default_title)
                         Pair(parsed, cleanTitle)
                     }

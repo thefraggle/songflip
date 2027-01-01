@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
  * Parsed song item extracted from a playlist file (.m3u8, .csv, .xml, .json, plain text).
@@ -29,6 +31,51 @@ data class ParsedImportTrack(
 object PlaylistImportParser {
     private val jsonParser = Json { ignoreUnknownKeys = true; isLenient = true }
     private val BRACKET_NUMBERED_LINE_REGEX = Regex("""^\[\d+\]\s+\S""")
+    private val ALLOWED_ZIP_EXTENSIONS = setOf("json", "csv", "m3u", "m3u8", "xml", "plist", "txt")
+    private val IGNORED_SPOTIFY_EXPORT_FILES = setOf(
+        "userdata.json",
+        "identity.json",
+        "payments.json",
+        "follow.json",
+        "searchqueries.json",
+        "inferences.json",
+        "marquee.json",
+        "readme.txt",
+        "read_me_first.txt"
+    )
+
+    fun isZipMagic(bytes: ByteArray): Boolean = ZipArchiveReader.isZipMagic(bytes)
+
+    fun parseZipBytes(bytes: ByteArray): List<ParsedImportTrack> {
+        val entries = ZipArchiveReader.readEntries(bytes)
+        if (entries.isEmpty()) return emptyList()
+
+        val seenKeys = LinkedHashSet<String>()
+        val combined = mutableListOf<ParsedImportTrack>()
+        for (entry in entries) {
+            val baseName = entry.name.substringAfterLast('/').lowercase()
+            val ext = baseName.substringAfterLast('.', "")
+            if (ext !in ALLOWED_ZIP_EXTENSIONS) continue
+            if (baseName in IGNORED_SPOTIFY_EXPORT_FILES || baseName.startsWith("read_me")) continue
+
+            val text = runCatching { entry.bytes.decodeToString() }.getOrNull() ?: continue
+            val parsed = parse(text, fileNameHint = baseName)
+            for (track in parsed) {
+                val dedupeKey = "${track.artist.trim().lowercase()}::${track.title.trim().lowercase()}::${track.isrc.orEmpty().lowercase()}"
+                if (seenKeys.add(dedupeKey)) {
+                    combined.add(track)
+                }
+            }
+        }
+        return combined
+    }
+
+    @OptIn(ExperimentalEncodingApi::class)
+    fun parseZipBase64(base64: String): List<ParsedImportTrack> {
+        if (base64.isBlank()) return emptyList()
+        val decoded = runCatching { Base64.decode(base64.trim()) }.getOrNull() ?: return emptyList()
+        return parseZipBytes(decoded)
+    }
 
     private fun isLikelyJson(trimmed: String): Boolean {
         return trimmed.startsWith("{") || (trimmed.startsWith("[") && !BRACKET_NUMBERED_LINE_REGEX.containsMatchIn(trimmed))

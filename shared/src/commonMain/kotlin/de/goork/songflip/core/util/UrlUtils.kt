@@ -425,8 +425,79 @@ object UrlUtils {
             "amzn.asia",
             "a.co",
             "apple.co",
-            "shazam.com"
-        )
+            "shazam.com",
+            "song.link",
+            "album.link",
+            "pods.link",
+            "artist.link",
+            "odesli.co",
+            "lnk.to",
+            "ffm.to",
+            "orcd.co",
+            "bfan.link",
+            "hyperfollow.com"
+        ) || isDistroKidHyperfollowUrl(url)
+    }
+
+    private fun isDistroKidHyperfollowUrl(url: String): Boolean {
+        val clean = url.trim()
+        if (clean.isBlank()) return false
+        val host = extractDomain(clean)
+        if (!isHostOrSubdomain(host, "distrokid.com")) return false
+        val withoutScheme = clean.substringAfter("://", clean)
+        val path = "/" + withoutScheme.substringAfter("/", "").lowercase()
+        return path.startsWith("/hyperfollow/")
+    }
+
+    fun isSmartLinkAggregatorUrl(url: String): Boolean {
+        val clean = url.trim()
+        if (clean.isBlank()) return false
+        val host = extractDomain(clean)
+        return isHostOrSubdomain(
+            host,
+            "song.link",
+            "album.link",
+            "pods.link",
+            "artist.link",
+            "odesli.co",
+            "lnk.to",
+            "ffm.to",
+            "orcd.co",
+            "bfan.link",
+            "hyperfollow.com"
+        ) || isDistroKidHyperfollowUrl(clean)
+    }
+
+    fun unwrapAggregatorDirectUrl(url: String): String? {
+        val trimmed = url.trim()
+        if (trimmed.isBlank()) return null
+        return try {
+            val parsed = Url(trimmed)
+            val host = parsed.host.trim().lowercase()
+            if (host != "song.link" && host != "album.link" && host != "odesli.co") {
+                return null
+            }
+            val rawPath = parsed.encodedPath.trimStart('/')
+            if (rawPath.isBlank()) return null
+            if (rawPath.startsWith("https://", ignoreCase = true) || rawPath.startsWith("http://", ignoreCase = true)) {
+                val query = parsed.encodedQuery
+                val embedded = if (query.isNotEmpty()) "$rawPath?$query" else rawPath
+                return if (!isSmartLinkAggregatorUrl(embedded)) embedded else null
+            }
+            val isAlbumHost = host == "album.link"
+            val match = Regex("""^(s|i|d|y)/([A-Za-z0-9_-]+)$""", RegexOption.IGNORE_CASE).find(rawPath) ?: return null
+            val prefix = match.groupValues[1].lowercase()
+            val id = match.groupValues[2]
+            when (prefix) {
+                "s" -> "https://open.spotify.com/${if (isAlbumHost) "album" else "track"}/$id"
+                "i" -> if (id.all { it.isDigit() }) "https://music.apple.com/${if (isAlbumHost) "album" else "song"}/$id" else null
+                "d" -> if (id.all { it.isDigit() }) "https://www.deezer.com/${if (isAlbumHost) "album" else "track"}/$id" else null
+                "y" -> if (!isAlbumHost) "https://music.youtube.com/watch?v=$id" else null
+                else -> null
+            }
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     private val albumPathRegex = Regex("""(?:/album/|/albums/|album\.link/|\.bandcamp\.com/album/)""", RegexOption.IGNORE_CASE)
@@ -687,6 +758,7 @@ object UrlUtils {
         if (detectPlatform(clean) != null) return true
         if (isPodcastOrAudiobookUrl(clean)) return true
         if (isShortLinkDomain(clean)) return true
+        if (isSmartLinkAggregatorUrl(clean)) return true
         if (isLastFmUrl(clean)) return true
         val host = extractDomain(clean)
         return isHostOrSubdomain(
@@ -711,6 +783,7 @@ object UrlUtils {
         return when {
             isHostOrSubdomain(host, "shazam.com") -> "shazam"
             isLastFmUrl(url) -> "lastfm"
+            isSmartLinkAggregatorUrl(url) -> "smartlink"
             else -> "unknown"
         }
     }

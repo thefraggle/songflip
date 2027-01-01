@@ -66,9 +66,13 @@ fun QuickTargetPickerBottomSheet(
         )
     }
 
-    // Sort installed apps first for high-efficiency 1-tap UX
-    val sortedServices = remember(context) {
-        allServices.sortedByDescending { PackageUtils.isAppInstalled(context, it.key) }
+    // Filter by user-configured Quick Picker platforms and sort installed apps first
+    val enabledKeys = remember(context) {
+        de.goork.songflip.data.SettingsRepository(context).getQuickPickerPlatforms()
+    }
+    val sortedServices = remember(context, enabledKeys) {
+        val filteredServices = allServices.filter { it.key in enabledKeys }.ifEmpty { allServices }
+        filteredServices.sortedByDescending { PackageUtils.isAppInstalled(context, it.key) }
     }
 
     ModalBottomSheet(

@@ -557,51 +557,110 @@ fun SettingsBottomSheet(
 
             // 4b. Ask Target App Every Time Toggle Card
             var askEveryTimeEnabled by remember { mutableStateOf(settingsRepository.askEveryTime) }
+            var enabledQuickPickerPlatforms by remember { mutableStateOf(settingsRepository.getQuickPickerPlatforms()) }
+            val quickPickerServices = remember {
+                listOf(
+                    "youtubeMusic" to R.string.target_youtube_music,
+                    "appleMusic" to R.string.target_apple_music,
+                    "spotify" to R.string.target_spotify,
+                    "tidal" to R.string.target_tidal,
+                    "deezer" to R.string.target_deezer,
+                    "amazonMusic" to R.string.target_amazon_music,
+                    "soundcloud" to R.string.target_soundcloud,
+                    "qobuz" to R.string.target_qobuz,
+                    "audiomack" to R.string.target_audiomack,
+                    "idagio" to R.string.target_idagio,
+                    "anghami" to R.string.target_anghami
+                )
+            }
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.weight(1f)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.AltRoute,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_ask_every_time_title),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.AltRoute,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
                             )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.settings_ask_every_time_title),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_ask_every_time_subtitle),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = askEveryTimeEnabled,
+                            onCheckedChange = { isChecked ->
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                askEveryTimeEnabled = isChecked
+                                settingsRepository.askEveryTime = isChecked
+                            }
+                        )
+                    }
+                    if (askEveryTimeEnabled) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Text(
-                                text = stringResource(R.string.settings_ask_every_time_subtitle),
+                                text = stringResource(R.string.quick_picker_title),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            @OptIn(ExperimentalLayoutApi::class)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                quickPickerServices.forEach { (serviceKey, labelResId) ->
+                                    val isSelected = serviceKey in enabledQuickPickerPlatforms
+                                    FilterChip(
+                                        selected = isSelected,
+                                        enabled = !isSelected || enabledQuickPickerPlatforms.size > 2,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            enabledQuickPickerPlatforms = settingsRepository.toggleQuickPickerPlatform(serviceKey)
+                                        },
+                                        label = {
+                                            Text(
+                                                text = stringResource(labelResId),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Switch(
-                        checked = askEveryTimeEnabled,
-                        onCheckedChange = { isChecked ->
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            askEveryTimeEnabled = isChecked
-                            settingsRepository.askEveryTime = isChecked
-                        }
-                    )
                 }
             }
 

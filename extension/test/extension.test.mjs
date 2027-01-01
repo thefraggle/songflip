@@ -16,6 +16,8 @@ import {
   getTargetUrlFromResult,
   buildSearchFallbackUrl,
   isSearchFallbackUrl,
+  isNativeDesktopSchemeUrl,
+  determineTabCleanupAction,
   sanitizeCoverUrl,
   resolveMusicUrl
 } from '../shared.js';
@@ -183,7 +185,7 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
 
   for (const file of ['manifest.json', 'manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
-    assert.equal(manifest.version, '1.0.8');
+    assert.equal(manifest.version, '1.0.9');
     assert.ok(manifest.description.length > 20 && manifest.description.length <= 132);
     assert.equal(bannedBrandPattern.test(manifest.description), false, `${file} description contains brand keyword spam`);
   }
@@ -384,4 +386,85 @@ test('unwraps Branch spotify.app.link URLs in extractMusicUrl', () => {
     extractMusicUrl('https://spotify.app.link/?product=open&%24full_url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4PTG3Z6ehGkBFwjybzWkR8&si=xyz'),
     'https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8'
   );
+});
+
+test('v1.0.9: OS-aware Apple Music URIs, tab cleanup action, and smart-link hubs', () => {
+  // Backwards-compatible default without osHint
+  assert.equal(
+    toDesktopNativeUri('appleMusic', 'https://music.apple.com/us/album/test/123?i=456'),
+    'music://music.apple.com/us/album/test/123?i=456'
+  );
+  // OS-aware Apple Music launch schemes
+  assert.equal(
+    toDesktopNativeUri('appleMusic', 'https://music.apple.com/us/album/test/123?i=456', 'win'),
+    'itms://music.apple.com/us/album/test/123?i=456&app=music'
+  );
+  assert.equal(
+    toDesktopNativeUri('appleMusic', 'https://music.apple.com/us/album/test/123', 'win'),
+    'itms://music.apple.com/us/album/test/123?app=music'
+  );
+  assert.equal(
+    toDesktopNativeUri('appleMusic', 'https://music.apple.com/us/album/test/123?i=456', 'mac'),
+    'music://music.apple.com/us/album/test/123?i=456&app=music'
+  );
+  assert.equal(
+    toDesktopNativeUri('appleMusic', 'https://music.apple.com/us/album/test/123?i=456', 'linux'),
+    'https://music.apple.com/us/album/test/123?i=456'
+  );
+
+  assert.equal(isNativeDesktopSchemeUrl('spotify:track:123'), true);
+  assert.equal(isNativeDesktopSchemeUrl('itms://music.apple.com/us/album/test/123?app=music'), true);
+  assert.equal(isNativeDesktopSchemeUrl('music://music.apple.com/us/album/test/123?app=music'), true);
+  assert.equal(isNativeDesktopSchemeUrl('https://open.spotify.com/track/123'), false);
+
+  assert.equal(
+    determineTabCleanupAction({
+      preferDesktopApp: true,
+      closeTabAfterAppLaunch: true,
+      destinationUrl: 'itms://music.apple.com/us/album/test/123?app=music',
+      previousTabUrl: ''
+    }),
+    'close'
+  );
+  assert.equal(
+    determineTabCleanupAction({
+      preferDesktopApp: true,
+      closeTabAfterAppLaunch: true,
+      destinationUrl: 'spotify:track:123',
+      previousTabUrl: 'https://news.ycombinator.com/item?id=1'
+    }),
+    'back'
+  );
+  assert.equal(
+    determineTabCleanupAction({
+      preferDesktopApp: true,
+      closeTabAfterAppLaunch: false,
+      destinationUrl: 'spotify:track:123',
+      previousTabUrl: ''
+    }),
+    'none'
+  );
+  assert.equal(
+    determineTabCleanupAction({
+      preferDesktopApp: true,
+      closeTabAfterAppLaunch: true,
+      destinationUrl: 'https://open.spotify.com/track/123',
+      previousTabUrl: ''
+    }),
+    'none'
+  );
+
+  for (const hubUrl of [
+    'https://lnk.to/abc',
+    'https://umg.lnk.to/abc',
+    'https://ffm.to/abc',
+    'https://orcd.co/abc',
+    'https://bfan.link/abc',
+    'https://hyperfollow.com/abc',
+    'https://song.link/s/123',
+    'https://odesli.co/s/123'
+  ]) {
+    assert.equal(isSupportedMusicUrl(hubUrl), true, `Expected supported hub URL: ${hubUrl}`);
+    assert.equal(detectPlatformFromUrl(hubUrl), 'smartLink', `Expected smartLink platform for: ${hubUrl}`);
+  }
 });

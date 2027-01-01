@@ -1271,15 +1271,44 @@ struct PlaylistConverterView: View {
                     url.stopAccessingSecurityScopedResource()
                 }
             }
-            guard let content = self.readStringContents(of: url) else {
+            let fileName = url.lastPathComponent
+            let isZipExtension = url.pathExtension.lowercased() == "zip"
+            let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            if fileSize > 15 * 1024 * 1024 {
                 await MainActor.run {
                     self.isLoading = false
                     self.errorType = .generic
                 }
                 return
             }
-            let fileName = url.lastPathComponent
-            let parsed = PlaylistImportParser.shared.parse(content: content, fileNameHint: fileName)
+            let rawData = try? Data(contentsOf: url, options: [.mappedIfSafe])
+            let hasZipMagic: Bool = {
+                guard let d = rawData, d.count >= 4 else { return false }
+                return d[d.startIndex] == 0x50 && d[d.index(d.startIndex, offsetBy: 1)] == 0x4B &&
+                    ((d[d.index(d.startIndex, offsetBy: 2)] == 0x03 && d[d.index(d.startIndex, offsetBy: 3)] == 0x04) ||
+                     (d[d.index(d.startIndex, offsetBy: 2)] == 0x05 && d[d.index(d.startIndex, offsetBy: 3)] == 0x06))
+            }()
+
+            let parsed: [ParsedImportTrack]
+            if isZipExtension || hasZipMagic {
+                guard let zipData = rawData, zipData.count <= 15 * 1024 * 1024 else {
+                    await MainActor.run {
+                        self.isLoading = false
+                        self.errorType = .generic
+                    }
+                    return
+                }
+                parsed = PlaylistImportParser.shared.parseZipBase64(base64: zipData.base64EncodedString())
+            } else {
+                guard let content = self.readStringContents(of: url) else {
+                    await MainActor.run {
+                        self.isLoading = false
+                        self.errorType = .generic
+                    }
+                    return
+                }
+                parsed = PlaylistImportParser.shared.parse(content: content, fileNameHint: fileName)
+            }
             guard !parsed.isEmpty else {
                 await MainActor.run {
                     self.isLoading = false

@@ -20,6 +20,7 @@ const elements = {
   targetSelect: document.getElementById('target-select'),
   toggleDesktopApp: document.getElementById('toggle-desktop-app'),
   toggleAutoRedirect: document.getElementById('toggle-auto-redirect'),
+  toggleCloseTab: document.getElementById('toggle-close-tab'),
   toggleAppsBtn: document.getElementById('btn-toggle-apps'),
   form: document.getElementById('convert-form'),
   urlInput: document.getElementById('url-input'),
@@ -323,7 +324,8 @@ async function init() {
     if (chrome.storage?.sync) {
       syncStored = await chrome.storage.sync.get({
         targetPlatform: DEFAULT_SETTINGS.targetPlatform,
-        preferDesktopApp: DEFAULT_SETTINGS.preferDesktopApp
+        preferDesktopApp: DEFAULT_SETTINGS.preferDesktopApp,
+        closeTabAfterAppLaunch: DEFAULT_SETTINGS.closeTabAfterAppLaunch
       });
     }
   } catch {
@@ -349,6 +351,9 @@ async function init() {
     preferDesktopApp: typeof syncStored.preferDesktopApp === 'boolean'
       ? syncStored.preferDesktopApp
       : Boolean(stored.preferDesktopApp),
+    closeTabAfterAppLaunch: typeof syncStored.closeTabAfterAppLaunch === 'boolean'
+      ? syncStored.closeTabAfterAppLaunch
+      : (typeof stored.closeTabAfterAppLaunch === 'boolean' ? stored.closeTabAfterAppLaunch : DEFAULT_SETTINGS.closeTabAfterAppLaunch),
     autoRedirect,
     recentHistory: Array.isArray(stored.recentHistory) ? stored.recentHistory : []
   };
@@ -356,6 +361,10 @@ async function init() {
   elements.targetSelect.value = currentSettings.targetPlatform;
   elements.toggleDesktopApp.checked = currentSettings.preferDesktopApp;
   elements.toggleAutoRedirect.checked = currentSettings.autoRedirect;
+  if (elements.toggleCloseTab) {
+    elements.toggleCloseTab.checked = currentSettings.closeTabAfterAppLaunch;
+    elements.toggleCloseTab.disabled = !currentSettings.preferDesktopApp;
+  }
   renderHistory(currentSettings.recentHistory);
 
   elements.resultCover.addEventListener('error', () => {
@@ -374,8 +383,18 @@ async function init() {
 
   elements.toggleDesktopApp.addEventListener('change', async () => {
     currentSettings.preferDesktopApp = elements.toggleDesktopApp.checked;
+    if (elements.toggleCloseTab) {
+      elements.toggleCloseTab.disabled = !currentSettings.preferDesktopApp;
+    }
     await saveSyncedSetting({ preferDesktopApp: currentSettings.preferDesktopApp });
   });
+
+  if (elements.toggleCloseTab) {
+    elements.toggleCloseTab.addEventListener('change', async () => {
+      currentSettings.closeTabAfterAppLaunch = elements.toggleCloseTab.checked;
+      await saveSyncedSetting({ closeTabAfterAppLaunch: currentSettings.closeTabAfterAppLaunch });
+    });
+  }
 
   elements.toggleAutoRedirect.addEventListener('change', async () => {
     const wantsEnable = elements.toggleAutoRedirect.checked;

@@ -1029,6 +1029,46 @@ class UrlUtilsTest {
             assertFalse(UrlUtils.isNonConvertiblePlatformNavigationUrl(url), "Expected false for $url")
         }
     }
+
+    @Test
+    fun testSmartLinkAggregatorsAndOdesliDirectUnwrap() {
+        val hubUrls = listOf(
+            "https://lnk.to/abc",
+            "https://umg.lnk.to/new-single",
+            "https://ffm.to/track",
+            "https://orcd.co/release",
+            "https://bfan.link/song",
+            "https://hyperfollow.com/artist",
+            "https://distrokid.com/hyperfollow/artist/track",
+            "https://odesli.co/s/123",
+            "https://song.link/s/4PTG3Z6ehGkBFwjybzWkR8"
+        )
+        for (url in hubUrls) {
+            assertTrue(UrlUtils.isSmartLinkAggregatorUrl(url), "Expected isSmartLinkAggregatorUrl=true for $url")
+            assertTrue(UrlUtils.isShortLinkDomain(url), "Expected isShortLinkDomain=true for $url")
+            assertTrue(UrlUtils.isSupportedMusicOrAggregatorUrl(url), "Expected isSupportedMusicOrAggregatorUrl=true for $url")
+        }
+
+        assertFalse(UrlUtils.isSmartLinkAggregatorUrl("https://distrokid.com/pricing"))
+        assertFalse(UrlUtils.isSmartLinkAggregatorUrl("https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8"))
+
+        assertEquals(
+            "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+            UrlUtils.unwrapAggregatorDirectUrl("https://song.link/s/4PTG3Z6ehGkBFwjybzWkR8")
+        )
+        assertEquals(
+            "https://music.apple.com/song/1440857781",
+            UrlUtils.unwrapAggregatorDirectUrl("https://song.link/i/1440857781")
+        )
+        assertEquals(
+            "https://www.deezer.com/album/302127",
+            UrlUtils.unwrapAggregatorDirectUrl("https://album.link/d/302127")
+        )
+        assertEquals(
+            "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+            UrlUtils.unwrapAggregatorDirectUrl("https://song.link/y/dQw4w9WgXcQ")
+        )
+    }
 }
 
 

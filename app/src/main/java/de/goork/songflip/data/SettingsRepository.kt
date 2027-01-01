@@ -182,6 +182,20 @@ class SettingsRepository(context: Context) {
             prefs.edit().putBoolean(KEY_ASK_EVERY_TIME, value).apply()
         }
 
+    fun getQuickPickerPlatforms(): Set<String> {
+        return normalizeQuickPickerPlatforms(prefs.getString(KEY_QUICK_PICKER_PLATFORMS, null))
+    }
+
+    fun toggleQuickPickerPlatform(key: String): Set<String> = synchronized(GLOBAL_LOCK) {
+        val current = getQuickPickerPlatforms()
+        val updated = toggleQuickPickerPlatformInSet(current, key)
+        if (updated != current) {
+            val orderedCsv = ALL_QUICK_PICKER_PLATFORM_KEYS.filter { it in updated }.joinToString(",")
+            prefs.edit().putString(KEY_QUICK_PICKER_PLATFORMS, orderedCsv).apply()
+        }
+        updated
+    }
+
     var audiophileMode: Boolean
         get() = prefs.getBoolean(KEY_AUDIOPHILE_MODE, false)
         set(value) {
@@ -252,6 +266,46 @@ class SettingsRepository(context: Context) {
         private const val KEY_AUTO_CLIPBOARD_DETECT = "auto_clipboard_detect"
         private const val KEY_TELEMETRY_ENABLED = "telemetry_enabled"
         private const val KEY_ASK_EVERY_TIME = "ask_every_time"
+        const val KEY_QUICK_PICKER_PLATFORMS = "quick_picker_platforms"
+        val ALL_QUICK_PICKER_PLATFORM_KEYS = listOf(
+            "youtubeMusic",
+            "appleMusic",
+            "spotify",
+            "tidal",
+            "deezer",
+            "amazonMusic",
+            "soundcloud",
+            "qobuz",
+            "audiomack",
+            "idagio",
+            "anghami"
+        )
+
+        fun normalizeQuickPickerPlatforms(
+            rawCsv: String?,
+            allKeys: List<String> = ALL_QUICK_PICKER_PLATFORM_KEYS
+        ): Set<String> {
+            if (rawCsv.isNullOrBlank()) return allKeys.toSet()
+            val allowed = allKeys.toSet()
+            val parsed = rawCsv.split(',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && it in allowed }
+                .toSet()
+            return if (parsed.size >= 2) parsed else allKeys.toSet()
+        }
+
+        fun toggleQuickPickerPlatformInSet(
+            current: Set<String>,
+            key: String,
+            allKeys: List<String> = ALL_QUICK_PICKER_PLATFORM_KEYS
+        ): Set<String> {
+            if (key !in allKeys) return current
+            return if (key in current) {
+                if (current.size > 2) current - key else current
+            } else {
+                current + key
+            }
+        }
         private const val KEY_AUDIOPHILE_MODE = "audiophile_mode"
         private const val KEY_PREFERRED_YOUTUBE_PLAYER = "preferred_youtube_player"
         private const val KEY_PREFERRED_TIDAL_PLAYER = "preferred_tidal_player"

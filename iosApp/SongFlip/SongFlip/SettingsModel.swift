@@ -265,6 +265,37 @@ class SettingsModel: ObservableObject {
     @Published var askEveryTime: Bool {
         didSet { defaults.set(askEveryTime, forKey: "ask_every_time") }
     }
+    @Published var quickPickerPlatforms: Set<String> {
+        didSet {
+            let ordered = PlatformChoice.allCases.map(\.rawValue).filter { quickPickerPlatforms.contains($0) }
+            defaults.set(ordered.joined(separator: ","), forKey: "quick_picker_platforms")
+        }
+    }
+
+    static func resolveQuickPickerChoices(from defaults: UserDefaults) -> [PlatformChoice] {
+        guard let rawCsv = defaults.string(forKey: "quick_picker_platforms"), !rawCsv.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return PlatformChoice.allCases
+        }
+        let validSet = Set(rawCsv.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
+        let filtered = PlatformChoice.allCases.filter { validSet.contains($0.rawValue) }
+        return filtered.count >= 2 ? filtered : PlatformChoice.allCases
+    }
+
+    var enabledQuickPickerChoices: [PlatformChoice] {
+        let filtered = PlatformChoice.allCases.filter { quickPickerPlatforms.contains($0.rawValue) }
+        return filtered.count >= 2 ? filtered : PlatformChoice.allCases
+    }
+
+    func toggleQuickPickerPlatform(_ key: String) {
+        guard PlatformChoice(rawValue: key) != nil else { return }
+        if quickPickerPlatforms.contains(key) {
+            if quickPickerPlatforms.count > 2 {
+                quickPickerPlatforms.remove(key)
+            }
+        } else {
+            quickPickerPlatforms.insert(key)
+        }
+    }
     @Published var audiophileMode: Bool {
         didSet { defaults.set(audiophileMode, forKey: "audiophile_mode") }
     }
@@ -310,6 +341,7 @@ class SettingsModel: ObservableObject {
         self.telemetryEnabled = initialTelemetry
         AptabaseClient.shared.setEnabled(enabled: initialTelemetry)
         self.askEveryTime = storage.object(forKey: "ask_every_time") as? Bool ?? false
+        self.quickPickerPlatforms = Set(Self.resolveQuickPickerChoices(from: storage).map(\.rawValue))
         self.audiophileMode = storage.object(forKey: "audiophile_mode") as? Bool ?? false
 
         let savedLang = storage.string(forKey: "app_language")

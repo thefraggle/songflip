@@ -290,6 +290,7 @@
                 <data android:host="open.spotify.com" />
                 <data android:host="spotify.link" />
                 <data android:host="spotify.app.link" />
+                <data android:host="spotify-alternate.app.link" />
                 <data android:host="spoti.fi" />
             </intent-filter>
 
@@ -341,6 +342,7 @@
                 <data android:host="www.deezer.com" />
                 <data android:host="m.deezer.com" />
                 <data android:host="deezer.page.link" />
+                <data android:host="dzr.page.link" />
                 <data android:host="link.deezer.com" />
             </intent-filter>
 
@@ -383,6 +385,7 @@
                 <data android:host="soundcloud.com" />
                 <data android:host="m.soundcloud.com" />
                 <data android:host="on.soundcloud.com" />
+                <data android:host="soundcloud.app.goo.gl" />
             </intent-filter>
 
             <!-- Bandcamp URL Interception -->
@@ -476,6 +479,41 @@
                 <data android:host="anghami.com" />
                 <data android:host="www.anghami.com" />
                 <data android:host="play.anghami.com" />
+            </intent-filter>
+
+            <!-- Podcast URL Interception -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="podcasts.apple.com" />
+                <data android:host="pca.st" />
+                <data android:host="pocketcasts.com" />
+                <data android:host="play.pocketcasts.com" />
+                <data android:host="overcast.fm" />
+                <data android:host="castbox.fm" />
+            </intent-filter>
+
+            <!-- Smart-Link Aggregator & Promo Hub Interception -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="song.link" />
+                <data android:host="album.link" />
+                <data android:host="pods.link" />
+                <data android:host="artist.link" />
+                <data android:host="odesli.co" />
+                <data android:host="lnk.to" />
+                <data android:host="*.lnk.to" />
+                <data android:host="ffm.to" />
+                <data android:host="orcd.co" />
+                <data android:host="bfan.link" />
+                <data android:host="hyperfollow.com" />
             </intent-filter>
         </activity>
 

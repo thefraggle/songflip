@@ -62,6 +62,27 @@ class ShortLinkResolver(
         return shortLinkLock.withLock { shortLinkResolutionCache[url] }
     }
 
+    internal fun extractStreamingSeedFromAggregatorHtml(html: String): String? {
+        if (html.isBlank()) return null
+        val unescaped = html.replace("\\/", "/").replace("&amp;", "&")
+        val patterns = listOf(
+            Regex("""https://open\.spotify\.com/(?:intl-[a-z-]+/)?(?:track|album|artist|episode|show)/[A-Za-z0-9]{15,30}""", RegexOption.IGNORE_CASE),
+            Regex("""https://(?:geo\.)?music\.apple\.com/[a-z]{2}/(?:album|song|artist)/[^\s"'<>\\]+""", RegexOption.IGNORE_CASE),
+            Regex("""https://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?(?:track|album|artist)/\d+""", RegexOption.IGNORE_CASE),
+            Regex("""https://(?:listen\.)?tidal\.com/(?:browse/)?(?:track|album|artist)/\d+""", RegexOption.IGNORE_CASE),
+            Regex("""https://(?:open|play)\.qobuz\.com/(?:track|album|artist)/[A-Za-z0-9_-]+""", RegexOption.IGNORE_CASE),
+            Regex("""https://music\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}""", RegexOption.IGNORE_CASE),
+            Regex("""https://podcasts\.apple\.com/[^\s"'<>\\]+/id\d+""", RegexOption.IGNORE_CASE),
+        )
+        for (regex in patterns) {
+            val candidate = regex.find(unescaped)?.value?.trim() ?: continue
+            if (!UrlUtils.isSmartLinkAggregatorUrl(candidate) && isAllowedRedirectTarget(candidate)) {
+                return UrlUtils.normalizeUrl(candidate)
+            }
+        }
+        return null
+    }
+
     /**
      * Extracts redirect targets embedded in HTML meta tags or canonical links
      * when shortlink hosts (e.g. on.soundcloud.com) serve an HTML landing page instead of HTTP 3xx.
@@ -78,10 +99,14 @@ class ShortLinkResolver(
         for (regex in patterns) {
             val match = regex.find(html)?.groupValues?.getOrNull(1)?.trim()
             if (!match.isNullOrBlank() && (match.startsWith("https://", ignoreCase = true) || match.startsWith("http://", ignoreCase = true))) {
-                return match.replace("&amp;", "&")
+                val cleaned = match.replace("&amp;", "&")
+                if (UrlUtils.isSmartLinkAggregatorUrl(cleaned)) {
+                    extractStreamingSeedFromAggregatorHtml(html)?.let { return it }
+                }
+                return cleaned
             }
         }
-        return UrlUtils.extractEmbeddedBranchTarget(html)
+        return UrlUtils.extractEmbeddedBranchTarget(html) ?: extractStreamingSeedFromAggregatorHtml(html)
     }
 
     private suspend fun resolveViaGetHop(originalUrl: String, currentUrl: String): GetHopOutcome {
@@ -133,6 +158,12 @@ class ShortLinkResolver(
     suspend fun resolveCanonicalUrl(url: String): String {
         val cached = shortLinkLock.withLock { shortLinkResolutionCache[url] }
         if (cached != null) return cached
+
+        UrlUtils.unwrapAggregatorDirectUrl(url)?.let { unwrapped ->
+            if (isAllowedRedirectTarget(unwrapped)) {
+                return cacheResolvedShortLink(url, UrlUtils.normalizeUrl(unwrapped))
+            }
+        }
 
         if (url.contains("shazam.com")) {
             val appleUrl = resolveShazam(url)
