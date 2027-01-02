@@ -185,7 +185,7 @@ test('manifest and store listing descriptions avoid CWS Yellow Argon brand keywo
 
   for (const file of ['manifest.json', 'manifest.firefox.json']) {
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, file), 'utf8'));
-    assert.equal(manifest.version, '1.0.9');
+    assert.equal(manifest.version, '1.0.10');
     assert.ok(manifest.description.length > 20 && manifest.description.length <= 132);
     assert.equal(bannedBrandPattern.test(manifest.description), false, `${file} description contains brand keyword spam`);
   }
@@ -472,4 +472,68 @@ test('v1.0.9: OS-aware Apple Music URIs, tab cleanup action, and smart-link hubs
 test('popup header brand-icon provides 1x and 2x HiDPI srcset', () => {
   const popupHtml = fs.readFileSync(path.join(EXT_DIR, 'popup.html'), 'utf8');
   assert.match(popupHtml, /src="icons\/icon-32\.png"[^>]*srcset="icons\/icon-32\.png 1x,\s*icons\/icon-48\.png 2x"/);
+});
+
+test('classifyFlipInput and resolveMusicInput handle URLs and free-text search queries (#300)', async () => {
+  const shared = await import('../shared.js');
+  assert.deepEqual(
+    shared.classifyFlipInput('https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc'),
+    { kind: 'url', value: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT' }
+  );
+  assert.deepEqual(
+    shared.classifyFlipInput('https://example.com/some-article'),
+    { kind: 'unsupported_url', value: 'https://example.com/some-article' }
+  );
+  assert.deepEqual(
+    shared.classifyFlipInput('  Daft Punk - One More Time  '),
+    { kind: 'query', value: 'Daft Punk - One More Time' }
+  );
+  assert.deepEqual(shared.classifyFlipInput('a'), { kind: 'invalid', value: '' });
+
+  let requestedUrl = '';
+  const mockFetch = async (url) => {
+    requestedUrl = url;
+    return {
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({
+        status: 'success',
+        matchedBySearch: true,
+        item: {
+          title: 'One More Time',
+          artist: 'Daft Punk',
+          sourcePlatform: 'appleMusic',
+          hash: 'abc123456789',
+          links: { spotify: 'https://open.spotify.com/track/0DiWol3AO6WpXZgp0goxAV' }
+        }
+      })
+    };
+  };
+  const res = await shared.resolveMusicInput('Daft Punk One More Time', mockFetch);
+  assert.match(requestedUrl, /^https:\/\/cache\.songflip\.link\/resolve\?q=Daft%20Punk%20One%20More%20Time$/);
+  assert.equal(res.status, 'success');
+  assert.equal(res.title, 'One More Time');
+  assert.equal(res.smartUrl, 'https://songflip.link/s/abc123456789');
+});
+
+test('manifests v1.0.10 declare omnibox sf, Alt+Shift+F command, and zero extra host_permissions (#300)', () => {
+  for (const mf of ['manifest.json', 'manifest.firefox.json']) {
+    const data = JSON.parse(fs.readFileSync(path.join(EXT_DIR, mf), 'utf8'));
+    assert.equal(data.version, '1.0.10', `${mf} must be bumped to 1.0.10`);
+    assert.equal(data.omnibox?.keyword, 'sf', `${mf} must declare omnibox keyword sf`);
+    assert.equal(data.commands?._execute_action?.suggested_key?.default, 'Alt+Shift+F', `${mf} must declare Alt+Shift+F`);
+    assert.deepEqual(data.host_permissions, ['https://cache.songflip.link/*'], `${mf} must not add extra host_permissions`);
+  }
+});
+
+test('formatOmniboxDescription escapes XML characters for Chrome while leaving Firefox plain text (#300)', async () => {
+  const shared = await import('../shared.js');
+  assert.equal(
+    shared.formatOmniboxDescription('Simon & Garfunkel <Live> "1981"', false),
+    'Simon &amp; Garfunkel &lt;Live&gt; &quot;1981&quot;'
+  );
+  assert.equal(
+    shared.formatOmniboxDescription('Simon & Garfunkel <Live>', true),
+    'Simon & Garfunkel <Live>'
+  );
 });

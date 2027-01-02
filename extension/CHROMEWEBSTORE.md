@@ -1,6 +1,6 @@
 # Chrome Web Store & Firefox AMO Listing — SongFlip
 
-> Last Updated: 2027-01-01 (v1.0.9)
+> Last Updated: 2027-01-02 (v1.0.10)
 
 ## Store Listing
 
@@ -14,8 +14,9 @@ Open shared music, album, and podcast links in your preferred streaming player o
 SongFlip converts shared music, album, and podcast links between streaming services in one click—free, open-source (GPLv3), and without user accounts or tracking.
 
 Key Features:
-- Active-Tab Detection: Convert the music link from your current browser tab automatically when opening the SongFlip popup.
-- Right-Click Context Menu: Right-click any supported music or podcast link on social media, chat apps, or anywhere on the web to open it directly in your preferred streaming player or open its universal Flippage (songflip.link/s/...).
+- Active-Tab Detection & Free-Text Search: Convert the music link from your current browser tab automatically, or type any song title and artist directly in the popup to find and open it in your preferred player.
+- Address Bar Omnibox & Shortcut: Type `sf <song or link>` in the browser address bar or press `Alt+Shift+F` to open SongFlip and jump straight to your track.
+- Right-Click Context Menu: Right-click any supported music link or highlighted song title on social media, chat apps, or anywhere on the web to open it directly in your preferred streaming player or open its universal Flippage (songflip.link/s/...).
 - Desktop App or Web Player: Optionally convert links to OS-adapted desktop app launch URIs instead of browser tabs, with optional automatic redirect-tab cleanup.
 - 0-Click Auto-Redirect: Optionally redirect newly opened streaming tabs and promo/universal smart-links (`lnk.to`, `ffm.to`, `orcd.co`, `bfan.link`, `hyperfollow.com`, `song.link`) automatically to your chosen default player.
 - Universal Share Links: Copy a clean Flippage URL (songflip.link) so friends can open the track or album on their own preferred service.

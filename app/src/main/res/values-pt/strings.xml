@@ -476,4 +476,10 @@
     <string name="playlist_confidence_isrc">ISRC</string>
     <string name="playlist_confidence_direct">Correspondência direta</string>
     <string name="playlist_confidence_fallback">Busca alternativa</string>
+    <string name="history_bundle_title">Bundle %1$d tracks as playlist</string>
+    <string name="history_bundle_scope_session">Last Session (%1$d)</string>
+    <string name="history_bundle_scope_all">All (%1$d)</string>
+    <string name="history_bundle_queue_play">Play Queue</string>
+    <string name="history_bundle_share_link">Share Link</string>
+    <string name="history_bundle_export">Export .m3u8 / .csv</string>
 </resources>

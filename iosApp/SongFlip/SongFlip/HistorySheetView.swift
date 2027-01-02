@@ -18,7 +18,19 @@ struct HistorySheetView: View {
     @State private var refreshingItemId: UUID? = nil
     @State private var disambiguateItem: HistoryItem? = nil
     @State private var qrCodePayload: QRCodePayload? = nil
+    @State private var bundleScope: HistoryBundleScope = .lastSession
+    @State private var isBundlingQueue = false
+    @State private var isBundlingShare = false
+    @State private var bundleShareActivity: BundleShareActivity? = nil
+    @State private var bundleErrorMessage: String? = nil
+    @State private var cachedBundleShareKey: String = ""
+    @State private var cachedBundleShareUrl: String? = nil
     var onOpenPlaylist: ((String, String) -> Void)? = nil
+
+    struct BundleShareActivity: Identifiable {
+        let id = UUID()
+        let items: [Any]
+    }
 
     struct QRCodePayload: Identifiable {
         let id = UUID()
@@ -273,6 +285,10 @@ struct HistorySheetView: View {
                                     }
                                 }
                                 .textCase(nil)
+                            }
+
+                            if filterMode == .acoustic || filterMode == .favorites {
+                                historyBundleSectionHeader
                             }
                         }) {
                         ForEach(displayedItems) { item in
@@ -748,6 +764,20 @@ struct HistorySheetView: View {
                 QRCodeSheetView(url: payload.url, title: payload.title, artist: payload.artist, lang: lang)
                     .preferredColorScheme(settings.colorScheme)
             }
+            .sheet(item: $bundleShareActivity) { payload in
+                HistoryShareSheet(activityItems: payload.items)
+            }
+            .alert(
+                LocalizationManager.string(for: "playlist_error_title", lang: lang),
+                isPresented: Binding(
+                    get: { bundleErrorMessage != nil },
+                    set: { if !$0 { bundleErrorMessage = nil } }
+                )
+            ) {
+                Button(LocalizationManager.string(for: "btn_close", lang: lang), role: .cancel) {}
+            } message: {
+                Text(bundleErrorMessage ?? "")
+            }
             .preferredColorScheme(settings.colorScheme)
             .onAppear {
                 history.loadHistory()
@@ -794,4 +824,277 @@ struct HistorySheetView: View {
             return URL(string: "https://songflip.link/s/\(shortId)")
         }
     }
+
+    @ViewBuilder
+    private var historyBundleSectionHeader: some View {
+        let kmpItems = displayedItems.map { item in
+            LinkHistoryItem(
+                cacheKey: item.cacheKey,
+                canonicalUrl: item.sourceUrl,
+                targetPlatformKey: item.targetPlatform,
+                targetUrl: item.targetUrl,
+                platform: item.targetPlatform,
+                title: item.title,
+                artist: item.artist,
+                isAlbum: item.isAlbum,
+                timestamp: Int64(item.timestamp.timeIntervalSince1970 * 1000.0),
+                thumbnailUrl: item.thumbnailUrl,
+                isFavorite: item.isFavorite,
+                isAcoustic: item.isAcoustic
+            )
+        }
+        let allEligible = HistoryPlaylistBundler.shared.filterEligibleTracks(items: kmpItems)
+        if allEligible.count >= 2 {
+            let sessionEligible = HistoryPlaylistBundler.shared.selectScopeItems(items: kmpItems, scope: .lastSession)
+            let isFav = (filterMode == .favorites)
+            let showScopeToggle = !isFav && sessionEligible.count >= 2 && sessionEligible.count < allEligible.count
+            let activeItems = (showScopeToggle && bundleScope == .lastSession) ? sessionEligible : allEligible
+            let newestTs = activeItems.first?.timestamp ?? Int64(Date().timeIntervalSince1970 * 1000.0)
+            let bundleTitle = HistoryPlaylistBundler.shared.defaultBundleTitle(isFavorites: isFav, epochMs: newestTs)
+            let bundledTracks = HistoryPlaylistBundler.shared.toPlaylistTrackItems(items: activeItems, targetPlatformKey: settings.targetPlatform)
+            let supportsQueue = PlaylistExporter.shared.supportsBatchQueue(targetPlatform: settings.targetPlatform)
+            let cacheKey = "\(showScopeToggle ? bundleScope.name : "ALL")|\(activeItems.count)|\(newestTs)|\(settings.targetPlatform)"
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(format: LocalizationManager.string(for: "history_bundle_title", lang: lang), activeItems.count))
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.primary)
+
+                if showScopeToggle {
+                    HStack(spacing: 8) {
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            bundleScope = .lastSession
+                        }) {
+                            Text(String(format: LocalizationManager.string(for: "history_bundle_scope_session", lang: lang), sessionEligible.count))
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(bundleScope == .lastSession ? SongFlipTheme.emerald.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
+                                .foregroundColor(bundleScope == .lastSession ? SongFlipTheme.emerald : .secondary)
+                                .cornerRadius(12)
+                        }
+                        .buttonStyle(.plain)
+
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            bundleScope = .all
+                        }) {
+                            Text(String(format: LocalizationManager.string(for: "history_bundle_scope_all", lang: lang), allEligible.count))
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(bundleScope == .all ? SongFlipTheme.emerald.opacity(0.2) : Color(uiColor: .secondarySystemGroupedBackground))
+                                .foregroundColor(bundleScope == .all ? SongFlipTheme.emerald : .secondary)
+                                .cornerRadius(12)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                HStack(spacing: 8) {
+                    if supportsQueue {
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                            launchBundleQueue(
+                                activeItems: activeItems,
+                                bundledTracks: bundledTracks,
+                                bundleTitle: bundleTitle
+                            )
+                        }) {
+                            HStack(spacing: 5) {
+                                if isBundlingQueue {
+                                    ProgressView()
+                                        .scaleEffect(0.75)
+                                } else {
+                                    Image(systemName: "play.fill")
+                                        .font(.caption)
+                                }
+                                Text(LocalizationManager.string(for: "history_bundle_queue_play", lang: lang))
+                                    .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(SongFlipTheme.emerald)
+                            .foregroundColor(.black)
+                            .cornerRadius(10)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isBundlingQueue || isBundlingShare)
+                    }
+
+                    Button(action: {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        shareBundleUniversalLink(
+                            activeItems: activeItems,
+                            bundleTitle: bundleTitle,
+                            cacheKey: cacheKey
+                        )
+                    }) {
+                        HStack(spacing: 5) {
+                            if isBundlingShare {
+                                ProgressView()
+                                    .scaleEffect(0.75)
+                            } else {
+                                Image(systemName: "square.and.arrow.up")
+                                    .font(.caption)
+                            }
+                            Text(LocalizationManager.string(for: "history_bundle_share_link", lang: lang))
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground))
+                        .foregroundColor(.primary)
+                        .cornerRadius(10)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isBundlingQueue || isBundlingShare)
+
+                    Menu {
+                        Button(action: {
+                            exportBundleFile(ext: "m3u8", title: bundleTitle, tracks: bundledTracks)
+                        }) {
+                            Label(LocalizationManager.string(for: "playlist_export_m3u8", lang: lang), systemImage: "music.note.list")
+                        }
+                        Button(action: {
+                            exportBundleFile(ext: "csv", title: bundleTitle, tracks: bundledTracks)
+                        }) {
+                            Label(LocalizationManager.string(for: "playlist_export_csv", lang: lang), systemImage: "tablecells")
+                        }
+                    } label: {
+                        Image(systemName: "arrow.down.doc")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground))
+                            .foregroundColor(.primary)
+                            .cornerRadius(10)
+                    }
+                    .disabled(isBundlingQueue || isBundlingShare)
+                }
+            }
+            .padding(12)
+            .background(Color(uiColor: .secondarySystemGroupedBackground).opacity(0.6))
+            .cornerRadius(12)
+            .textCase(nil)
+            .padding(.top, 4)
+        }
+    }
+
+    private func launchBundleQueue(
+        activeItems: [LinkHistoryItem],
+        bundledTracks: [PlaylistTrackItem],
+        bundleTitle: String
+    ) {
+        if HistoryPlaylistBundler.shared.hasDirectBatchQueueIds(tracks: bundledTracks, targetPlatformKey: settings.targetPlatform),
+           let directStr = PlaylistExporter.shared.calculateChunks(
+               tracks: bundledTracks,
+               chunkSize: PlaylistExporter.shared.DEFAULT_CHUNK_SIZE,
+               targetPlatform: settings.targetPlatform,
+               playlistTitle: bundleTitle
+           ).first?.zeroOAuthUrl,
+           let directUrl = URL(string: directStr) {
+            UIApplication.shared.open(directUrl)
+            return
+        }
+
+        isBundlingQueue = true
+        Task {
+            do {
+                let importTracks = HistoryPlaylistBundler.shared.toParsedImportTracks(items: activeItems)
+                let token = proManager.authToken
+                let converted = try await PlaylistConverterEngine.companion.shared.convertImportedTracksOrThrow(
+                    tracks: importTracks,
+                    targetPlatformKey: settings.targetPlatform,
+                    isPro: proManager.isPro,
+                    playlistTitle: bundleTitle,
+                    authToken: token.isEmpty ? nil : token
+                )
+                await MainActor.run {
+                    isBundlingQueue = false
+                    if let targetStr = converted.zeroOAuthUrl ?? converted.webShareUrl, let url = URL(string: targetStr) {
+                        UIApplication.shared.open(url)
+                    } else {
+                        bundleErrorMessage = LocalizationManager.string(for: "playlist_error_desc", lang: lang)
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    isBundlingQueue = false
+                    bundleErrorMessage = LocalizationManager.string(for: "playlist_error_desc", lang: lang)
+                }
+            }
+        }
+    }
+
+    private func shareBundleUniversalLink(
+        activeItems: [LinkHistoryItem],
+        bundleTitle: String,
+        cacheKey: String
+    ) {
+        if cachedBundleShareKey == cacheKey, let cached = cachedBundleShareUrl, let shareUrl = URL(string: cached) {
+            bundleShareActivity = BundleShareActivity(items: [shareUrl])
+            return
+        }
+
+        isBundlingShare = true
+        Task {
+            do {
+                let importTracks = HistoryPlaylistBundler.shared.toParsedImportTracks(items: activeItems)
+                let token = proManager.authToken
+                let converted = try await PlaylistConverterEngine.companion.shared.convertImportedTracksOrThrow(
+                    tracks: importTracks,
+                    targetPlatformKey: settings.targetPlatform,
+                    isPro: proManager.isPro,
+                    playlistTitle: bundleTitle,
+                    authToken: token.isEmpty ? nil : token
+                )
+                let rawShare = converted.webShareUrl ?? "https://songflip.link/p/\(converted.playlistId)"
+                await MainActor.run {
+                    isBundlingShare = false
+                    cachedBundleShareKey = cacheKey
+                    cachedBundleShareUrl = rawShare
+                    if let shareUrl = URL(string: rawShare) {
+                        bundleShareActivity = BundleShareActivity(items: [shareUrl])
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    isBundlingShare = false
+                    bundleErrorMessage = LocalizationManager.string(for: "playlist_error_desc", lang: lang)
+                }
+            }
+        }
+    }
+
+    private func exportBundleFile(ext: String, title: String, tracks: [PlaylistTrackItem]) {
+        let safeTitle = title.isEmpty ? "SongFlip Playlist" : title
+        let content = ext == "csv"
+            ? PlaylistExporter.shared.exportToCsv(title: safeTitle, tracks: tracks)
+            : PlaylistExporter.shared.exportToM3u8(title: safeTitle, tracks: tracks)
+        let cleanName = safeTitle
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .joined(separator: "_")
+            .prefix(50)
+        let fileUrl = FileManager.default.temporaryDirectory.appendingPathComponent("\(cleanName).\(ext)")
+        do {
+            try content.write(to: fileUrl, atomically: true, encoding: .utf8)
+            bundleShareActivity = BundleShareActivity(items: [fileUrl])
+        } catch {
+            bundleErrorMessage = LocalizationManager.string(for: "playlist_error_desc", lang: lang)
+        }
+    }
+}
+
+private struct HistoryShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

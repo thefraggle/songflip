@@ -485,6 +485,18 @@ fun HistoryBottomSheet(
                     }
                 }
 
+                if ((filterMode == "identified" || filterMode == "favorites") &&
+                    de.goork.songflip.core.engine.HistoryPlaylistBundler.eligibleTrackCount(displayedItems) >= 2
+                ) {
+                    HistoryPlaylistBundleCard(
+                        items = displayedItems,
+                        isFavorites = filterMode == "favorites",
+                        targetPlatformKey = effectiveTargetKey,
+                        isPro = isPro,
+                        modifier = Modifier.padding(bottom = 10.dp)
+                    )
+                }
+
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()

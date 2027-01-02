@@ -6,12 +6,14 @@ import {
   SONGFLIP_WEB_BASE,
   TARGET_PLATFORMS,
   TESTFLIGHT_URL,
+  classifyFlipInput,
   extractMusicUrl,
   getTargetUrlFromResult,
   isAudiobookUrl,
   isPlaylistUrl,
   isSearchFallbackUrl,
   isSupportedMusicUrl,
+  resolveMusicInput,
   resolveMusicUrl,
   sanitizeCoverUrl
 } from './shared.js';
@@ -251,37 +253,45 @@ function renderHistory(items) {
   elements.historySection.classList.remove('hidden');
 }
 
-async function resolveAndDisplay(rawUrl) {
-  const cleanUrl = extractMusicUrl(rawUrl) || rawUrl.trim();
-  if (!cleanUrl || !isSupportedMusicUrl(cleanUrl)) {
-    showStatus('Enter a valid Spotify, Apple Music, YouTube Music, Tidal, Deezer, Qobuz, or Last.fm link.', 'error');
+async function resolveAndDisplay(rawInput) {
+  const classified = classifyFlipInput(rawInput);
+  if (classified.kind === 'invalid' || classified.kind === 'unsupported_url') {
+    showStatus('Paste a supported music link or enter a song title & artist.', 'error');
     return;
   }
 
-  if (isPlaylistUrl(cleanUrl)) {
-    hideStatus();
-    showAppFunnel('Playlist Detected');
-    return;
-  }
+  const cleanInput = classified.value;
+  if (classified.kind === 'url') {
+    if (isPlaylistUrl(cleanInput)) {
+      hideStatus();
+      showAppFunnel('Playlist Detected');
+      return;
+    }
 
-  if (isAudiobookUrl(cleanUrl)) {
-    hideStatus();
-    showAppFunnel('Audiobook Detected');
-    return;
-  }
+    if (isAudiobookUrl(cleanInput)) {
+      hideStatus();
+      showAppFunnel('Audiobook Detected');
+      return;
+    }
 
-  const cachedMatch = findHistoryMatch(cleanUrl);
-  if (cachedMatch) {
-    hideStatus();
-    renderResolvedTrack(cachedMatch);
-    return;
+    const cachedMatch = findHistoryMatch(cleanInput);
+    if (cachedMatch) {
+      hideStatus();
+      renderResolvedTrack(cachedMatch);
+      return;
+    }
   }
 
   setFormBusy(true);
-  showStatus('Resolving link across streaming catalogs...', 'loading');
+  showStatus(
+    classified.kind === 'query'
+      ? 'Searching catalog & matching streaming links...'
+      : 'Resolving link across streaming catalogs...',
+    'loading'
+  );
 
   try {
-    const resolved = await resolveMusicUrl(cleanUrl);
+    const resolved = await resolveMusicInput(cleanInput);
     hideStatus();
 
     if (resolved.isPlaylist) {
@@ -300,7 +310,7 @@ async function resolveAndDisplay(rawUrl) {
       artist: resolved.artist,
       coverUrl: resolved.coverUrl,
       sourcePlatform: resolved.sourcePlatform,
-      sourceUrl: cleanUrl,
+      sourceUrl: classified.kind === 'url' ? cleanInput : resolved.smartUrl,
       isAlbum: Boolean(resolved.isAlbum),
       isPodcast: Boolean(resolved.isPodcast),
       smartUrl: resolved.smartUrl,
@@ -311,8 +321,12 @@ async function resolveAndDisplay(rawUrl) {
     const stored = await chrome.storage.local.get({ recentHistory: [] });
     currentSettings.recentHistory = stored.recentHistory;
     renderHistory(currentSettings.recentHistory);
+  if (elements.urlInput) {
+    elements.urlInput.focus();
+    elements.urlInput.select();
+  }
   } catch (err) {
-    showStatus(err?.message || 'Could not resolve this music link.', 'error');
+    showStatus(err?.message || 'Could not resolve this music link or search query.', 'error');
   } finally {
     setFormBusy(false);
   }
@@ -366,6 +380,10 @@ async function init() {
     elements.toggleCloseTab.disabled = !currentSettings.preferDesktopApp;
   }
   renderHistory(currentSettings.recentHistory);
+  if (elements.urlInput) {
+    elements.urlInput.focus();
+    elements.urlInput.select();
+  }
 
   elements.resultCover.addEventListener('error', () => {
     if (!elements.resultCover.getAttribute('src')?.endsWith('icons/icon-128.png')) {
@@ -589,6 +607,10 @@ async function init() {
       currentSettings.recentHistory = existing.slice(0, 50);
       await chrome.storage.local.set({ recentHistory: currentSettings.recentHistory });
       renderHistory(currentSettings.recentHistory);
+  if (elements.urlInput) {
+    elements.urlInput.focus();
+    elements.urlInput.select();
+  }
       showStatus(`Imported ${added} entries from .songflip backup.`, 'info');
     } catch {
       showStatus('Invalid .songflip backup file.', 'error');

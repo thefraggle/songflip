@@ -1,1 +1,2 @@
-- Smart-Link-hubbar och mer exakt låtmatchning: Kampanj- och universella musiklänkar (`lnk.to`, `ffm.to`, `song.link` med flera) öppnas nu direkt i din spelare, medan förbättrade varaktighetskontroller och katalogalternativ förhindrar felmatchade klipp eller saknade nya releaser.
+- 1-Tapp Club-Mode Playlist Bundles: Bunta identifierade spår från din senaste session eller favoriter till en direkt spelarkö, universell spellistdelänk eller export av `.m3u8`/`.csv` med ett tryck.
+- Unified Search & Flip (Web & Extension v1.0.10): Sök spår efter titel och artist direkt i webbkonverteraren (med 30-tals förhandsvisning), tilläggspopup, adressfältet "sf" eller via "Alt+Shift+F".

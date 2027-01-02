@@ -149,11 +149,12 @@ object AcousticRecognizer {
         }
 
         return try {
-            val appCheckToken = AppCheckHelper.getAppCheckTokenOrNull(context)
+            val appCheckResult = AppCheckHelper.getAppCheckTokenResult(context)
             val req = AppCheckHelper.buildShazamTokenRequest(
                 endpointUrl = endpoint,
                 appVersion = de.goork.songflip.BuildConfig.VERSION_NAME,
-                appCheckToken = appCheckToken
+                appCheckToken = appCheckResult.token,
+                diagStatus = appCheckResult.diagStatus
             )
             httpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {

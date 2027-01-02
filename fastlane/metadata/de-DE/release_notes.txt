@@ -1,3 +1,2 @@
-- Promo-Smart-Links & treffsicheres Matching: Promo- und Universal-Musiklinks (`lnk.to`, `ffm.to`, `song.link` u. a.) werden jetzt direkt weitergeleitet; verbesserte Songlängen-Prüfung und Katalog-Fallbacks verhindern falsche Kurz-Versionen oder fehlende Neuerscheinungen.
-- Direkter `.zip`-Playlist-Import & anpassbare Schnellauswahl: Exportierte `.zip`-Musikarchive lassen sich direkt ohne vorheriges Entpacken importieren, und die angezeigten Dienste in der Schnellauswahl sind nun frei filterbar.
-- Browser-Extension v1.0.9: Schließt leere Weiterleitungs-Tabs nach dem Start der Desktop-Musik-App automatisch und wählt passende Desktop-Links je nach System.
+- 1-Tap Playlist-Bundle im Verlauf: Bündele erkannte Club-Tracks der letzten Session oder Favoriten direkt als Player-Queue, Universal-Link oder `.m3u8`/`.csv`-Export.
+- Unified Search & Flip (Web & Extension v1.0.10): Direkte Titelsuche im Web-Konverter (inkl. 30s-Hörprobe), Extension-Popup, `sf`-Adresszeile oder per `Alt+Shift+F`.

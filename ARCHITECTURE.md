@@ -175,7 +175,7 @@ The codebase separates platform-specific UI from deterministic platform-agnostic
 ```text
 ├── app/                  # Native Android App (Jetpack Compose, MVVM ViewModels, Material 3, Quick Settings Tile)
 ├── iosApp/               # Native iOS App (SwiftUI, Share Extension, App Intents)
-├── extension/            # Desktop Browser Extension (Chrome, Firefox & Edge Manifest V3, URL-only client)
+├── extension/            # Desktop Browser Extension (Chrome, Firefox & Edge Manifest V3: popup, omnibox `sf`, `Alt+Shift+F`, URL & free-text search)
 ├── shared/               # Kotlin Multiplatform Core (Shared by Android & iOS)
 │   ├── src/commonMain/   # Shared URL sanitizers, SQLDelight cache manager, HTTP engine (Ktor), models
 │   ├── src/androidMain/  # Android SQLDelight driver, Keystore coupon storage & PackageUtils
@@ -191,7 +191,7 @@ The codebase separates platform-specific UI from deterministic platform-agnostic
 - **System App-Link Grabber Detection:** Android 12+ (API 31+) domain verification integration queries `DomainVerificationManager.getDomainVerificationUserState()` to detect third-party streaming clients capturing domain links and provides 1-tap navigation to `Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS`.
 - **Harmonized Backstack Navigation & Material 3 Styling:** Restored backstack state retention when navigating between settings and system link guides, alongside uniform `containerColor = MaterialTheme.colorScheme.surface` across all bottom sheets.
 - **Local-First OAuth PKCE & Library Export (`shared/src/commonMain/kotlin/de/goork/songflip/core/engine/oauth/`):** `OAuthPkceHelper` (backed by platform `secureRandomBytes` CSPRNG and RFC 3986 callback validation), `ConnectedMusicAuthStore` (via hardware-encrypted `AndroidKeyStore` `enc_v1:` / `SharedKeychainStore`), and `PlaylistLibraryWriter` create playlists directly in Apple Music and TIDAL v2 libraries without storing user tokens on external servers, differentiating private library launches (`p.XXXX`) from catalog playlists (`pl.u-...`).
-- **Portable Local Backups (`PortableBackupCodec`):** Schema-v1 `.songflip` JSON export/import across Android, iOS, and Browser Extension with size/URL validation and duplicate-free merging without requiring an account.
+- **Portable Local Backups & History Playlist Bundling (`PortableBackupCodec`, `HistoryPlaylistBundler`):** Schema-v1 `.songflip` JSON export/import across Android, iOS, and Browser Extension with size/URL validation and duplicate-free merging without requiring an account. `HistoryPlaylistBundler` filters non-album tracks, deduplicates `(artist, title)`, isolates 18-hour Offline Club Mode sessions, and maps history items into 1-tap Zero-OAuth queues, `.m3u8`/`.csv` exports, or universal `/p/` playlist shares.
 - **Unified Design System & Memory Bounds:** Synchronized dark-first NightSlate/Emerald tokens with WCAG-AA contrast helpers, bundled vector service icons across main apps and share extensions, and bounded Coil image memory caching (`ImageMemoryPolicy` with `TRIM_MEMORY_UI_HIDDEN` eviction).
 - **Zero Drift:** Bug fixes, URL parsing rules, and caching invariants only need to be written and unit-tested once in `shared/commonMain`.
 
@@ -235,7 +235,7 @@ The iOS architecture decouples the main user interface (`de.goork.SongFlip`) fro
 
 SongFlip is built around strict data minimalism:
 1. **No User Accounts:** Users never log in or provide emails.
-2. **No Listening Habit Profiling:** Resolved links are never tied to user identities. When a hosted backend is configured, `GET /resolve?url=...` and `POST /ingest` transmit the music URL over HTTPS and store it server-side under a truncated SHA-256 hash of the canonical URL.
+2. **No Listening Habit Profiling:** Resolved links are never tied to user identities. When a hosted backend is configured, `GET /resolve?url=...` (or `GET /resolve?q=...` for seed-first catalog search returning `previewUrl` and canonical cross-platform links) and `POST /ingest` transmit only the requested music URL or query over HTTPS and store resolved metadata server-side under a truncated SHA-256 hash of the canonical URL.
 3. **No Third-Party Advertising SDKs:** Zero tracking cookies, zero advertising networks (Google Ads, Meta Pixel, Adjust, AppsFlyer are strictly absent).
 4. **Self-Hosted Privacy Telemetry:** Anonymous diagnostic metrics (Aptabase / Umami) with zero cookies, no IP retention, and a user-facing opt-out toggle (`telemetry_enabled` in Android/iOS settings).
 5. **Zero-Tracking In-App Feedback:** In-app feedback reports (`/api/feedback`) collect only user-provided messages, category, and basic client version metadata. Client IPs are held in ephemeral memory strictly for sliding-window rate limiting (max 5/min) and are never stored in Firestore.

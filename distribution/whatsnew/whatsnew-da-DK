@@ -1,1 +1,2 @@
-- Smart-Link-hubs og mere præcis sangmatching: Promo- og universelle musiklinks (`lnk.to`, `ffm.to`, `song.link` og flere) åbnes nu direkte i din afspiller, mens forbedrede varighedskontroller og katalog-fallbacks forhindrer uoverensstemmende uddrag eller manglende nye udgivelser.
+- 1-Tap Club-Mode Playlist Bundles: Bundle identificerede numre fra din sidste session eller favoritter i en direkte afspillerkø, universelt playlistedelingslink eller `.m3u8`/`.csv` eksport med et enkelt tryk.
+- Unified Search & Flip (Web & Extension v1.0.10): Søg efter numre efter titel og kunstner direkte i webkonverteren (med 30'er preview), popup-udvidelser, "sf" adresselinje omnibox eller via "Alt+Shift+F".

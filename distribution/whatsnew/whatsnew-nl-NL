@@ -1,1 +1,2 @@
-- Smart-Link-hubs en nauwkeuriger nummermatchen: Promotie- en universele muzieklinks (`lnk.to`, `ffm.to`, `song.link` en meer) worden nu rechtstreeks in je speler geopend, terwijl verbeterde duurcontroles en catalogus-fallbacks voorkomen dat er niet-overeenkomende fragmenten zijn of dat er nieuwe releases ontbreken.
+- 1-Tap Club-modus afspeellijstbundels: Bundel geïdentificeerde nummers van je laatste sessie of favorieten in een directe spelerswachtrij, universele link voor het delen van afspeellijsten of `.m3u8`/`.csv`-export met één tik.
+- Unified Search & Flip (Web & Extensie v1.0.10): Zoek nummers op titel en artiest rechtstreeks in de webconverter (met 30s preview), extensiepop-up, `sf` adresbalk-omnibox of via `Alt+Shift+F`.

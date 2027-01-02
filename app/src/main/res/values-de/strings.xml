@@ -520,4 +520,10 @@
     <string name="playlist_confidence_isrc">ISRC</string>
     <string name="playlist_confidence_direct">Titel-Match</string>
     <string name="playlist_confidence_fallback">Such-Fallback</string>
+    <string name="history_bundle_title">%1$d Tracks als Playlist bündeln</string>
+    <string name="history_bundle_scope_session">Letzte Session (%1$d)</string>
+    <string name="history_bundle_scope_all">Alle (%1$d)</string>
+    <string name="history_bundle_queue_play">Queue starten</string>
+    <string name="history_bundle_share_link">Link teilen</string>
+    <string name="history_bundle_export">.m3u8 / .csv exportieren</string>
 </resources>

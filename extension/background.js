@@ -3,14 +3,17 @@ import {
   OPTIONAL_MUSIC_ORIGINS,
   SONGFLIP_WEB_BASE,
   TARGET_PLATFORMS,
+  classifyFlipInput,
   detectPlatformFromUrl,
   determineTabCleanupAction,
   extractMusicUrl,
   findHistoryMatch,
+  formatOmniboxDescription,
   getTargetUrlFromResult,
   isAudiobookUrl,
   isPlaylistUrl,
   isSupportedMusicUrl,
+  resolveMusicInput,
   resolveMusicUrl
 } from './shared.js';
 
@@ -192,15 +195,17 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const rawCandidate = info.linkUrl || info.selectionText || info.pageUrl || tab?.url || '';
-  const extractedUrl = extractMusicUrl(rawCandidate);
+  const classified = classifyFlipInput(rawCandidate);
+  const canQuerySelection = !info.linkUrl && Boolean(info.selectionText) && classified.kind === 'query';
 
-  if (!extractedUrl || !isSupportedMusicUrl(extractedUrl)) {
+  if (classified.kind !== 'url' && !canQuerySelection) {
     await flashBadge('!', '#F59E0B');
     return;
   }
 
-  if (isPlaylistUrl(extractedUrl) || isAudiobookUrl(extractedUrl)) {
-    await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
+  const cleanInput = classified.value;
+  if (classified.kind === 'url' && (isPlaylistUrl(cleanInput) || isAudiobookUrl(cleanInput))) {
+    await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(cleanInput)}` });
     await flashBadge('APP', '#3B82F6');
     return;
   }
@@ -209,11 +214,11 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     await flashBadge('...', '#334155');
     const settings = await getSettings();
     const history = await getHistoryList();
-    let resolved = findHistoryMatch(history, extractedUrl);
+    let resolved = classified.kind === 'url' ? findHistoryMatch(history, cleanInput) : null;
     if (!resolved) {
-      resolved = await resolveMusicUrl(extractedUrl);
+      resolved = await resolveMusicInput(cleanInput);
       if (resolved.isPlaylist || resolved.isAudiobook || resolved.status === 'audiobook_detected') {
-        await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(extractedUrl)}` });
+        await chrome.tabs.create({ url: `${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(cleanInput)}` });
         await flashBadge('APP', '#3B82F6');
         return;
       }
@@ -223,7 +228,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         artist: resolved.artist,
         coverUrl: resolved.coverUrl,
         sourcePlatform: resolved.sourcePlatform,
-        sourceUrl: extractedUrl,
+        sourceUrl: classified.kind === 'url' ? cleanInput : resolved.smartUrl,
         isAlbum: Boolean(resolved.isAlbum),
         isPodcast: Boolean(resolved.isPodcast),
         smartUrl: resolved.smartUrl,
@@ -252,6 +257,98 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     await flashBadge('ERR', '#EF4444');
   }
 });
+
+// Omnibox: `sf <song or link>` (#300) — never query network on keystrokes to respect rate limits
+if (chrome.omnibox) {
+  const isFirefoxOmnibox = typeof browser !== 'undefined' && Boolean(browser.runtime?.getBrowserInfo);
+  chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
+    const query = (text || '').trim();
+    const { targetPlatform } = await getSettings();
+    const targetName = (TARGET_PLATFORMS[targetPlatform] || TARGET_PLATFORMS.spotify).name;
+    try {
+      const desc = query
+        ? `SongFlip: Open "${query}" in ${targetName}`
+        : `SongFlip: Type a song, artist, or music URL to open in ${targetName}`;
+      chrome.omnibox.setDefaultSuggestion({
+        description: formatOmniboxDescription(desc, isFirefoxOmnibox)
+      });
+    } catch {
+      // Ignore invalid suggestion formatting
+    }
+    if (query.length >= 2) {
+      suggest([
+        {
+          content: `!share ${query}`,
+          description: formatOmniboxDescription(`SongFlip: Copy/Open universal Flippage for "${query}"`, isFirefoxOmnibox)
+        }
+      ]);
+    }
+  });
+
+  chrome.omnibox.onInputEntered.addListener(async (text, disposition) => {
+    const raw = (text || '').trim();
+    const openShare = raw.startsWith('!share ');
+    const input = openShare ? raw.slice(7).trim() : raw;
+    const classified = classifyFlipInput(input);
+    const openDest = async (url, fallbackUrl = url) => {
+      if (disposition === 'currentTab') {
+        const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+        await openTabWithFallback(url, fallbackUrl, active?.id ?? null);
+      } else if (disposition === 'newBackgroundTab') {
+        await chrome.tabs.create({ url, active: false }).catch(() => chrome.tabs.create({ url: fallbackUrl, active: false }));
+      } else {
+        await openTabWithFallback(url, fallbackUrl, null);
+      }
+    };
+
+    if (classified.kind !== 'url' && classified.kind !== 'query') {
+      await openDest(`${SONGFLIP_WEB_BASE}/converter.html`);
+      return;
+    }
+
+    try {
+      await flashBadge('...', '#334155');
+      const settings = await getSettings();
+      const resolved = await resolveMusicInput(classified.value);
+      if (resolved.isPlaylist || resolved.isAudiobook) {
+        await openDest(`${SONGFLIP_WEB_BASE}/converter.html?url=${encodeURIComponent(classified.value)}`);
+        await flashBadge('APP', '#3B82F6');
+        return;
+      }
+
+      await saveHistoryEntry({
+        title: resolved.title,
+        artist: resolved.artist,
+        coverUrl: resolved.coverUrl,
+        sourcePlatform: resolved.sourcePlatform,
+        sourceUrl: classified.kind === 'url' ? classified.value : resolved.smartUrl,
+        isAlbum: Boolean(resolved.isAlbum),
+        isPodcast: Boolean(resolved.isPodcast),
+        smartUrl: resolved.smartUrl,
+        links: resolved.links,
+        timestamp: Date.now()
+      });
+
+      if (openShare) {
+        await openDest(resolved.smartUrl);
+        await flashBadge('✓', '#10B981');
+        return;
+      }
+
+      const osHint = await getPlatformOs();
+      const dest = getTargetUrlFromResult(resolved, settings.targetPlatform, settings.preferDesktopApp, osHint);
+      const fallback = getTargetUrlFromResult(resolved, settings.targetPlatform, false);
+      await openDest(dest, fallback);
+      await flashBadge('✓', '#10B981');
+    } catch {
+      await flashBadge('ERR', '#EF4444');
+      const fallbackParam = classified.kind === 'query'
+        ? `q=${encodeURIComponent(classified.value)}`
+        : `url=${encodeURIComponent(classified.value)}`;
+      await openDest(`${SONGFLIP_WEB_BASE}/converter.html?${fallbackParam}`);
+    }
+  });
+}
 
 async function wasRecentlyRedirected(url) {
   try {

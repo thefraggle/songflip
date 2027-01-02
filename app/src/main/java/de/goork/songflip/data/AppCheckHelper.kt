@@ -11,6 +11,12 @@ import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderF
 import de.goork.songflip.BuildConfig
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+
+data class AppCheckFetchResult(
+    val token: String?,
+    val diagStatus: String
+)
 
 /**
  * Programmatic Firebase App Check (Play Integrity) helper (#295, Phase 1 soft rollout).
@@ -86,35 +92,65 @@ object AppCheckHelper {
         }
     }
 
-    fun getAppCheckTokenOrNull(context: Context, timeoutMs: Long = DEFAULT_TOKEN_TIMEOUT_MS): String? {
+    internal fun classifyException(t: Throwable): String {
+        var cur: Throwable? = t
+        while (cur != null) {
+            if (cur is TimeoutException) return "timeout"
+            val name = cur.javaClass.simpleName
+            val msg = cur.message.orEmpty()
+            if (name.contains("Integrity", ignoreCase = true) ||
+                name.contains("AppCheck", ignoreCase = true) ||
+                msg.contains("PlayIntegrity", ignoreCase = true) ||
+                msg.contains("attestation", ignoreCase = true)
+            ) {
+                return "attestation_failed"
+            }
+            cur = cur.cause
+        }
+        return "error"
+    }
+
+    fun getAppCheckTokenResult(context: Context, timeoutMs: Long = DEFAULT_TOKEN_TIMEOUT_MS): AppCheckFetchResult {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             Log.w(TAG, "Skipping blocking App Check fetch on main thread")
-            return null
+            return AppCheckFetchResult(null, "main_thread")
         }
-        if (!initIfConfigured(context)) return null
+        if (!initIfConfigured(context)) {
+            return AppCheckFetchResult(null, "unconfigured")
+        }
         return try {
             val tokenResult = Tasks.await(
                 FirebaseAppCheck.getInstance().getAppCheckToken(false),
                 timeoutMs,
                 TimeUnit.MILLISECONDS
             )
-            tokenResult.token.takeIf { it.isNotBlank() }
+            val token = tokenResult.token.takeIf { it.isNotBlank() }
+            if (token != null) AppCheckFetchResult(token, "ok") else AppCheckFetchResult(null, "empty")
         } catch (t: Throwable) {
-            Log.w(TAG, "App Check token unavailable (soft mode fallback): ${t.message}")
-            null
+            val diag = classifyException(t)
+            Log.w(TAG, "App Check token unavailable ($diag): ${t.message}")
+            AppCheckFetchResult(null, diag)
         }
+    }
+
+    fun getAppCheckTokenOrNull(context: Context, timeoutMs: Long = DEFAULT_TOKEN_TIMEOUT_MS): String? {
+        return getAppCheckTokenResult(context, timeoutMs).token
     }
 
     internal fun buildShazamTokenRequest(
         endpointUrl: String,
         appVersion: String = BuildConfig.VERSION_NAME,
-        appCheckToken: String?
+        appCheckToken: String?,
+        diagStatus: String? = null
     ): Request = Request.Builder()
         .url(endpointUrl)
         .header("x-web-client", "songflip-app")
         .header("x-app-version", appVersion)
         .header("x-client-platform", "android")
         .apply {
+            if (!diagStatus.isNullOrBlank()) {
+                header("x-appcheck-diag", diagStatus.trim().take(32))
+            }
             if (!appCheckToken.isNullOrBlank()) {
                 header("X-Firebase-AppCheck", appCheckToken)
             }

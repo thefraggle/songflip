@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.19] - 2027-01-02
+- **1-Tap Club-Mode Playlist Bundles**: Bundle identified tracks from your last session or favorites into a direct player queue, universal playlist share link, or `.m3u8`/`.csv` export in one tap.
+- **Unified Search & Flip (Web & Extension v1.0.10)**: Search tracks by title and artist directly in the web converter (with 30s preview), extension popup, `sf` address-bar omnibox, or via `Alt+Shift+F`.
+
 ## [1.16.18] - 2027-01-01
 - **Smart-Link Hubs & More Accurate Song Matching**: Promo and universal music links (`lnk.to`, `ffm.to`, `song.link`, and more) now open directly in your player, while improved duration checks and catalog fallbacks prevent mismatched snippets or missing new releases.
 - **Direct `.zip` Playlist Import & Configurable Quick Picker**: Import exported `.zip` music library archives directly without unpacking first, and choose which streaming apps appear in the quick picker.

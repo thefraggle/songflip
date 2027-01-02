@@ -578,22 +578,66 @@ export function getTargetUrlFromResult(resolved, targetKey, preferDesktopApp = f
   return webUrl;
 }
 
-/**
- * Resolves a music, album, or podcast URL directly via SongFlip's public
- * cache.songflip.link/resolve endpoint.
- */
-export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
-  const cleanUrl = extractMusicUrl(rawUrl) || rawUrl?.trim();
-  if (!cleanUrl) {
-    throw new Error('No valid music URL provided.');
+export function formatOmniboxDescription(text, isFirefox = false) {
+  const str = String(text ?? '');
+  if (isFirefox) return str;
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function classifyFlipInput(rawText) {
+  if (!rawText || typeof rawText !== 'string') {
+    return { kind: 'invalid', value: '' };
   }
+  const trimmed = rawText.replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!trimmed) {
+    return { kind: 'invalid', value: '' };
+  }
+
+  const extractedUrl = extractMusicUrl(trimmed);
+  if (extractedUrl) {
+    if (isSupportedMusicUrl(extractedUrl)) {
+      return { kind: 'url', value: extractedUrl };
+    }
+    return { kind: 'unsupported_url', value: extractedUrl };
+  }
+
+  if (/^spotify:(episode|show):[a-zA-Z0-9]+$/i.test(trimmed)) {
+    return { kind: 'url', value: trimmed };
+  }
+
+  if (trimmed.length >= 2) {
+    return { kind: 'query', value: trimmed.slice(0, 120) };
+  }
+
+  return { kind: 'invalid', value: '' };
+}
+
+/**
+ * Resolves a music, album, podcast URL or free-text search query via
+ * cache.songflip.link/resolve (#300).
+ */
+export async function resolveMusicInput(rawInput, fetchImpl = globalThis.fetch) {
+  const classified = classifyFlipInput(rawInput);
+  if (classified.kind === 'invalid' || classified.kind === 'unsupported_url') {
+    throw new Error('No valid music URL or song query provided.');
+  }
+
+  const param = classified.kind === 'query'
+    ? `q=${encodeURIComponent(classified.value)}`
+    : `url=${encodeURIComponent(classified.value)}`;
+  const cleanUrl = classified.kind === 'url' ? classified.value : '';
 
   const headers = {
     'X-Web-Client': 'songflip-extension',
     'Accept': 'application/json'
   };
 
-  const res = await fetchImpl(`${SONGFLIP_CACHE_BASE}/resolve?url=${encodeURIComponent(cleanUrl)}`, {
+  const res = await fetchImpl(`${SONGFLIP_CACHE_BASE}/resolve?${param}`, {
     method: 'GET',
     headers,
     signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined
@@ -621,7 +665,7 @@ export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
       isPlaylist: true,
       isAudiobook: false,
       isPodcast: false,
-      platform: data.platform || detectPlatformFromUrl(cleanUrl),
+      platform: data.platform || (cleanUrl ? detectPlatformFromUrl(cleanUrl) : 'unknown'),
       originalUrl: data.originalUrl || cleanUrl
     };
   }
@@ -632,7 +676,7 @@ export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
       isPlaylist: false,
       isAudiobook: true,
       isPodcast: false,
-      platform: data.platform || detectPlatformFromUrl(cleanUrl),
+      platform: data.platform || (cleanUrl ? detectPlatformFromUrl(cleanUrl) : 'unknown'),
       originalUrl: data.originalUrl || cleanUrl
     };
   }
@@ -645,7 +689,7 @@ export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
       isPlaylist: false,
       isAudiobook: false,
       isPodcast: true,
-      sourcePlatform: pItem.sourcePlatform || detectPlatformFromUrl(cleanUrl),
+      sourcePlatform: pItem.sourcePlatform || (cleanUrl ? detectPlatformFromUrl(cleanUrl) : 'podcast'),
       title: pItem.episodeTitle || pItem.showTitle || 'Podcast Episode',
       artist: pItem.showTitle || 'Podcast',
       album: '',
@@ -665,18 +709,28 @@ export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
       isAudiobook: false,
       isPodcast: false,
       isAlbum: Boolean(item.isAlbum),
-      sourcePlatform: item.sourcePlatform || detectPlatformFromUrl(cleanUrl),
+      matchedBySearch: Boolean(data.matchedBySearch || classified.kind === 'query'),
+      sourcePlatform: item.sourcePlatform || (cleanUrl ? detectPlatformFromUrl(cleanUrl) : 'appleMusic'),
       title: item.title || 'Unknown Track',
       artist: (item.artist || '').replace(/ - Topic$/i, ''),
       album: item.isAlbum ? '' : (item.album || ''),
       coverUrl: item.thumbnailUrl || '',
+      previewUrl: item.previewUrl || '',
       smartHash: hash,
       smartUrl: `${SONGFLIP_WEB_BASE}/s/${hash}`,
       links: item.links || {}
     };
   }
 
-  throw new Error(data.message || data.error || 'Could not resolve this music link.');
+  throw new Error(data.message || data.error || 'Could not resolve this music link or search query.');
+}
+
+/**
+ * Resolves a music, album, or podcast URL directly via SongFlip's public
+ * cache.songflip.link/resolve endpoint.
+ */
+export async function resolveMusicUrl(rawUrl, fetchImpl = globalThis.fetch) {
+  return resolveMusicInput(rawUrl, fetchImpl);
 }
 
 /**

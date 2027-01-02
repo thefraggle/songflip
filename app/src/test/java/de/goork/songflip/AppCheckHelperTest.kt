@@ -1,5 +1,6 @@
 package de.goork.songflip
 
+import de.goork.songflip.data.AppCheckFetchResult
 import de.goork.songflip.data.AppCheckHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,5 +77,24 @@ class AppCheckHelperTest {
     @Test
     fun `default timeout accommodates Play Integrity cold handshake`() {
         assertTrue(AppCheckHelper.DEFAULT_TOKEN_TIMEOUT_MS >= 4000L)
+    }
+
+    @Test
+    fun `buildShazamTokenRequest attaches x-appcheck-diag header and classifies exceptions`() {
+        val reqWithDiag = AppCheckHelper.buildShazamTokenRequest(
+            endpointUrl = "https://example.invalid/getShazamToken",
+            appVersion = "1.16.19",
+            appCheckToken = null,
+            diagStatus = "timeout"
+        )
+        assertEquals("timeout", reqWithDiag.header("x-appcheck-diag"))
+        assertNull(reqWithDiag.header("X-Firebase-AppCheck"))
+
+        val okResult = AppCheckFetchResult(token = "jwt-123", diagStatus = "ok")
+        assertEquals("jwt-123", okResult.token)
+        assertEquals("ok", okResult.diagStatus)
+        assertEquals("timeout", AppCheckHelper.classifyException(java.util.concurrent.TimeoutException("timed out")))
+        assertEquals("attestation_failed", AppCheckHelper.classifyException(IllegalStateException("PlayIntegrity failed")))
+        assertEquals("error", AppCheckHelper.classifyException(RuntimeException("unexpected")))
     }
 }

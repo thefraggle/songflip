@@ -1,1 +1,2 @@
-- Älykkäät linkityskeskukset ja tarkempi kappaleiden tunnistus: Kampanjoiden ja Universal Musicin linkit (`lnk.to`, `ffm.to`, `song.link` ja muut) avautuvat nyt suoraan soittimessasi, ja parannetut keston tarkistukset sekä katalogin varavaihtoehdot estävät väärin tunnistetut otteet ja uutuuksien puuttumisen.
+- 1-Tap Club-tilan soittolistapaketit: Liitä tunnistetut kappaleet edellisestä istunnostasi tai suosikkejasi suoraan pelaajajonoon, yleiseen soittolistan jakamislinkkiin tai `.m3u8`/`.csv-vientiin yhdellä napautuksella.
+- Unified Search & Flip (Web & Extension v1.0.10): Hae kappaleita nimen ja esittäjän mukaan suoraan verkkomuuntimessa (30s esikatselu), laajennuksen ponnahdusikkunassa, sf-osoitepalkin omniboxissa tai Alt+Shift+F-näppäimillä.
